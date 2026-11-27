@@ -64,6 +64,7 @@ export default defineConfig({
   plugins: [svelte(), dataPlugin()],
   server: { port: 5173, host: true, fs: { allow: [".."] } }, // host: true listens on IPv4 and IPv6, so both localhost and 127.0.0.1 work
   preview: { port: 4173, host: true },
-  build: { target: "es2022", chunkSizeWarningLimit: 1500 },
+  // Two pages: the current app (index.html) and the atlas being built to replace it (atlas.html).
+  build: { target: "es2022", chunkSizeWarningLimit: 1500, rollupOptions: { input: { main: resolve(here, "index.html"), atlas: resolve(here, "atlas.html") } } },
   test: { include: ["src/**/*.test.ts"], environment: "node" },
 });

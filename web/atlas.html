@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wasatch Front Atlas</title>
+<meta name="description" content="An explorable atlas of the 90 cities, towns and places of the Wasatch Front: map any measure, look inside a place, follow its commutes, watch growth to 2050.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="#" id="home"><b>Wasatch Front Atlas</b><span>90 places, six counties</span></a>
+    <div class="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+      <input id="q" type="search" placeholder="Find a place (press /)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-autocomplete="list" aria-label="Find a place">
+      <ul id="q-list" class="list" role="listbox" hidden></ul>
+    </div>
+    <span class="spacer"></span>
+    <button type="button" class="btn kbtn" id="cmdbtn" aria-label="Go to anything (Control K)"><kbd>Ctrl K</kbd>Go to anything</button>
+    <button type="button" class="btn" id="theme" aria-label="Switch light or dark">Dark</button>
+  </header>
+  <main class="main">
+    <aside class="dossier" id="dossier" aria-label="Place profile"><div class="loading">Reading figures for 90 places</div></aside>
+    <section class="stage" aria-label="All places: map, plots and growth">
+      <div class="stage-head">
+        <div class="mtitle" id="mtitle"><h2>Loading the atlas</h2></div>
+        <div class="views" role="tablist" aria-label="View" id="views"></div>
+      </div>
+      <div class="canvas" id="canvas">
+        <svg class="map" id="map" role="img" aria-label="Map of the 90 places"></svg>
+        <div class="year" id="year" aria-hidden="true"></div>
+        <div class="fstat" id="fstat" role="status" hidden></div>
+        <div class="tips" id="tips" hidden><p><b>Three things to try</b></p><ul><li>Click any figure on the left to map it here.</li><li>Drag along the bar under the dots to pick every place in a range.</li><li>Press Ctrl K to jump to any place, measure or view.</li></ul><button type="button" class="btn" id="tips-ok">Got it</button></div>
+        <div class="zoomctl" id="zoomctl"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" class="fit" id="zfit" aria-label="Fit the region">Fit</button></div>
+      </div>
+      <div class="stage-foot" id="foot"></div>
+    </section>
+    <div class="srcsheet" id="srcsheet" hidden></div>
+  </main>
+</div>
+<div class="tip" id="tip" role="status"></div>
+<div class="cmdk" id="cmdk" hidden><div class="ck-in" role="dialog" aria-modal="true" aria-label="Go to anything"><input id="ck-q" type="text" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="ck-list" aria-autocomplete="list" placeholder="Search places, measures, views and topics"><ul id="ck-list" role="listbox" aria-label="Results"></ul><p class="ck-foot">Arrow keys to move, Enter to go, Esc to close.</p></div></div>
+<noscript><p class="noscript">This atlas draws its maps and charts with JavaScript. Turn scripting on to explore the 90 places; the figures come from the Census Bureau, LEHD and WFRC.</p></noscript>
+<script type="module" src="./src/atlas/main.ts"></script>
+</body>
+</html>

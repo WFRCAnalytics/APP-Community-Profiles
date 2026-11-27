@@ -1,0 +1,36 @@
+// Entry for atlas.html. Loads the atlas data built by `uv run profiles atlas` (served from data/web/atlas/),
+// then starts the atlas. The first version runs the prototype's code (legacy.js) unchanged on that data;
+// it is being replaced by Svelte components one part at a time.
+import "./atlas.css";
+import * as d3 from "d3";
+import JSZip from "jszip";
+
+const DATA_URL = new URL("data/web/atlas/", document.baseURI);
+
+function block(id: string, text: string): void {
+  const el = document.createElement("script");
+  el.type = "application/json";
+  el.id = id;
+  el.textContent = text;
+  document.body.appendChild(el);
+}
+
+async function start(): Promise<void> {
+  Object.assign(window, { d3, JSZip });
+  const [data, geo] = await Promise.all(
+    ["data.json", "geo.json"].map(async (f) => {
+      const r = await fetch(new URL(f, DATA_URL));
+      if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`);
+      return r.text();
+    }),
+  );
+  block("cp-data", data);
+  block("cp-geo", geo);
+  await import("./legacy.js");
+}
+
+start().catch((e: unknown) => {
+  const box = document.querySelector("#dossier");
+  if (box) box.innerHTML = `<p class="loading">The atlas data did not load (${String(e)}). Run <code>uv run profiles atlas</code> and reload.</p>`;
+  console.error(e);
+});

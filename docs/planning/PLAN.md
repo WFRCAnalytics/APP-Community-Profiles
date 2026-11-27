@@ -1,7 +1,27 @@
 # Community Profiles: plan to make it a planning and economic development tool
 
-**Status:** draft for review · **Date:** 2026-11-26 · **Branch:** `dev` · **Nothing is built yet.**
-**Read this first:** section 1 (one page). Then section 9 (decisions) if you only have ten minutes.
+**Status:** draft for review · **Date:** 2026-11-26, updated 2026-11-27 · **Branch:** `dev` · **A working prototype exists (`prototype/atlas/`); the Svelte app is being rebuilt to match it.**
+**Read this first:** section 1 (one page). Then section 9 (decisions) if you only have ten minutes. Where this plan and the prototype differ, the prototype decisions below win.
+
+### What the prototype settled (2026-11-27)
+
+The prototype was reviewed screen by screen with WFRC staff. These decisions replace the matching parts of sections 4 to 6 and 9.
+
+| Topic | Decision | Replaces |
+|---|---|---|
+| Layout | One screen, two halves. Left: the selected place in topic tabs that fit without scrolling (Overview, People, Housing, Economy, Getting around, Growth). Right: all 90 places in five views (Compare places, Look inside, Commutes, Growth to 2050, Plot two measures). Six other layouts were drawn and compared; this one was kept. | §4b seven-screen rail (D1) |
+| Tiles | A tile shows only the measure, its unit and value, a "low reliability" flag when the CV is over 30%, and an info icon. Clicking it maps all 90 places; comparison, spread and change live on the map. | §3 tile rules |
+| Overview | A rank board (each measure's spread across the 90 places, the place marked), places most like this one, and measures where it ranks near the top or bottom. No radar: it mixed unrelated measures. | Snapshot |
+| Peers | Up to two compared places, shown on every chart, strip and the map. | D5 (four) |
+| Sources | Every figure has an info icon that opens one source panel: table ID and title, universe, variable-level calculation, links to data.census.gov and the Census API, margin of error and a citation to copy. A "Sources" index lists every figure, with CSV and citation copy. | §3 rule on sources |
+| Exports | Every chart, the map and each page export as PNG, SVG or CSV from an export panel (preview, size, colours, title and source frame). A page exports as a ZIP of PNGs. | P4 |
+| Time | Measures with annual history map year by year with a slider and play, on one colour scale across years; a Level or Change lens on every measure with an earlier period. | §4c year slider |
+| Counties | County-only content appears only for counties: QCEW jobs, establishments and pay, and a WFEDD measures card whose CSV uses the WFEDD workbook's columns. | P3 (first part) |
+| Growth | WFRC travel-model city-area households and jobs to 2050 (RTP 2023, release 9.0.0) beside the population projection. | §5.2 |
+| Charts | Ordered categories use 100% stacked bars (place, county, region, peers); unordered categories use bars with benchmark marks. Charts that answer the same question share a card with a switch. | §5 chart types |
+| Not shown | Hover-to-preview on the map (click instead); interpretive sentences (still deferred). | — |
+
+WFEDD coverage: about 10 of the workbook's 27 metrics are in the prototype. Labor force ages 20 to 64, prime-age participation, part-time share and the Gini index come from `profiles atlas-county`. Business Dynamics, BEA, BLS business survival, FCC broadband and Gardner visitor spending are county-level additions for Phase 2. Center development, EDA funding, the Hachman and business dynamics indexes and office space per capita stay out (D10).
 
 | § | Section | What you get |
 |---|---|---|
@@ -334,7 +354,10 @@ Refresh schedule (documented in METHODOLOGY.md): ACS each December; population e
 **In short:** four phases, each ending with something reviewable on GitHub Pages. Phases follow the framework's phasing. Only Phase 0 has no visible change.
 
 ### Phase 0: Foundations (no visible change)
-- [ ] D-1 metric definition file covering every metric already shown
+- [x] Atlas data in the pipeline: `profiles wfrc` (WFRC open data) and `profiles atlas` (data/web/atlas/), matching the prototype's data
+- [ ] `profiles atlas-county` run with a Census key (S2301, S2303, B19083 for the WFEDD card)
+- [ ] Atlas page in the Svelte app (`web/atlas.html`), first running the prototype's code on pipeline data, then rebuilt as components
+- [ ] D-1 metric definition file covering every metric already shown (the prototype's `X` and `PROV` registries are the starting point)
 - [ ] D-2 WFRC place crosswalk with test
 - [ ] Geography scope change per decision D2
 - [ ] Reliability rule (rule 6) and change rule (rule 7) implemented in the data layer, with unit tests
@@ -391,7 +414,7 @@ Refresh schedule (documented in METHODOLOGY.md): ACS each December; population e
 | **D2** ◆ | Picker scope | (a) WFRC's six counties and their cities and places; (b) all of Utah | **(a) by default, with Utah kept as a benchmark.** WFRC-only metrics would be empty for most of the state, and statewide adds noise for WFRC staff. Drop MPO, RPO and workshop areas from the picker. | Phase 0 |
 | **D3** ◆ | Wasatch Choice progress indicators (the framework's key question) | (A) link only; (B) show the Big 5 values in the profile, plus a link to the dashboard; (C) fully rebuild them here (history, maps, "learn more") | **(B), see below** | Phase 1 |
 | **D4** | Forecast vintage | RTP 2023 adopted; RTP 2027 draft; both | **RTP 2023 adopted until RTP 2027 is adopted (May 2027).** Public profiles should not show a draft that may change; WFRC staff have the draft layers directly. | Phase 1 |
-| **D5** | Benchmarks and peers | County + region default, up to 4 user peers, no ranks; or suggested peers | **Default + user peers; no suggested peers yet.** Suggested peers need published criteria. | Phase 1 |
+| **D5** | Benchmarks and peers | County + region default, up to 4 user peers, no ranks; or suggested peers | **Settled by the prototype: county + region default, up to 2 user peers** (only two peer colours stay distinct for colour-blind readers). "Places most like this one" is shown as a starting point, with its 18-measure method stated. | Phase 1 |
 | **D6** | Reliability cut-off | CV 20% (NYC), 30% (Census guidance), 40% | **30%** for greying; hide from the brief above it | Phase 0 |
 | **D7** | HB 436 housing-unit figure | Publish as a baseline; show as a reference estimate; leave out | **A reference estimate, clearly labelled, until WFRC housing staff and the state housing office (HCD) agree on the method.** A number cities file with the state needs an agreed source. | Phase 1 |
 | **D8** | Community Focus Areas on the People screen | Phase 1 / Phase 3 / not at all | **Phase 3, after WFRC confirms the definition and naming.** The RTP and the open data layer currently define it differently. | Phase 3 |

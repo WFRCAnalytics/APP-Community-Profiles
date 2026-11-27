@@ -14,3 +14,7 @@ node_modules/
 /web/playwright-report/
 /web/test-results/
 *.tsbuildinfo
+
+# Atlas prototype build output and test screenshots
+/prototype/atlas/dist/
+/prototype/atlas/tests/out/

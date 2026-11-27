@@ -278,7 +278,7 @@ function drawInside(prev) {
     .attr("data-tip", t => { const v = DATA.tracts[t] && DATA.tracts[t][key]; return `<b>${v == null ? "Not published" : esc(TRACT[key][1](v))}</b><br><span class="dim">${esc(TRACT[key][0])}, tract ${t.slice(5)}</span>`; });
   S._tractBr = br;
   if (pl && S.ctr) gi.append("g").selectAll("path").data(pl.centers.map(c => ({ ...c, g: GEO.centers[c.i] && GEO.centers[c.i].g })).filter(c => c.g)).join("path")
-    .attr("class", c => "ctr" + (/Center/.test(c.type) ? "" : " dist")).attr("d", c => path(c.g) || "").attr("data-tip", c => `<b>${esc(c.name || "Unnamed")}</b><br><span class="dim">${esc(c.type)}, Wasatch Choice</span>`);
+    .attr("class", c => "ctr" + (/Center/.test(c.type) ? "" : " dist")).style("fill", c => ctrCol(c.type)).attr("d", c => path(c.g) || "").attr("data-tip", c => `<b>${esc(c.name || "Unnamed")}</b><br><span class="dim">${esc(c.type)}, Wasatch Choice</span>`);
   if (pl && S.rtp) gi.append("g").selectAll("path").data(pl.rtpIds.map(i => GEO.rtp[i]).filter(r => r && r.g)).join("path")
     .attr("class", r => "rtp " + r.mode.split(" ")[0]).attr("d", r => path(r.g) || "").attr("data-tip", r => `<b>${esc(r.name)}</b><br><span class="dim">${esc(r.mode)}, phase ${r.phase}${r.cost ? ", " + fUsdK(r.cost) : ""}</span>`);
   zoomTo([g], 0.08);
@@ -448,7 +448,7 @@ function renderFoot() {
     const br = S._tractBr || [];
     f.innerHTML = `<div class="foot-row"><div class="chips"><button type="button" class="chip" data-tog="ctr" aria-pressed="${S.ctr}">Centers</button><button type="button" class="chip" data-tog="rtp" aria-pressed="${S.rtp}">RTP projects</button></div></div>
       <div class="foot-row" style="margin-top:10px"><span class="ramp">${esc(TRACT[S.tract][1](br[0] ?? 0))} or less ${[1, 2, 3, 4, 5, 6, 7].map(c => `<i style="background:var(--seq-${c})"></i>`).join("")} ${esc(TRACT[S.tract][1](br[5] ?? 0))} or more</span>
-      ${S.ctr ? `<span class="key"><i style="background:var(--panel);outline:1.4px solid var(--ink);background-image:repeating-linear-gradient(45deg,var(--ink-2) 0 1px,transparent 1px 5px)"></i>Center</span><span class="key"><i style="outline:1px dashed var(--ink)"></i>District</span>` : ""}
+      ${S.ctr && a.plan ? Object.keys(CTR_COL).filter(t => a.plan.centers.some(c => c.type === t)).map(t => `<span class="key"><i style="background:${CTR_COL[t]}"></i>${esc(t)}</span>`).join("") : ""}
       ${S.rtp ? `<span class="key"><span class="swatch" style="color:var(--ink);border-top-width:3px"></span>Highway</span><span class="key"><span class="swatch" style="color:var(--accent);border-top-width:3px"></span>Transit</span><span class="key"><span class="swatch dash" style="color:var(--ink-2)"></span>Active transportation</span>` : ""}</div>
       <p class="foot-note">Tract classes are sevenths of all 407 tracts in the six counties, so maps of different places compare. Tract estimates carry wide margins; read the pattern, not one tract.</p>`;
     return;
@@ -686,10 +686,13 @@ function commuteBlock(a) {
     <div class="stack tall"><div style="flex:${c.inC};background:var(--seq-4)" data-tip="<b>${fInt(c.inC)}</b> commute in"></div><div style="flex:${c.live};background:var(--accent)" data-tip="<b>${fInt(c.live)}</b> live and work here"></div><div style="flex:${c.outC};background:var(--seq-6)" data-tip="<b>${fInt(c.outC)}</b> commute out"></div></div>
     <button type="button" class="link" data-go="commute">Map the flows</button>`;
 }
-const CTR_COL = { "Metropolitan Center": "var(--seq-7)", "Urban Center": "var(--seq-6)", "City Center": "var(--seq-5)", "Neighborhood Center": "var(--seq-4)" };
+/* Wasatch Choice colors, as WFRC's own center layer draws them (renderer on CenterType) */
+const CTR_COL = { "Metropolitan Center": "var(--wc-metro)", "Urban Center": "var(--wc-urban)", "City Center": "var(--wc-city)", "Neighborhood Center": "var(--wc-neighborhood)",
+  "Employment District": "var(--wc-employment)", "Retail District": "var(--wc-retail)", "Industrial District": "var(--wc-industrial)", "Education District": "var(--wc-education)", "Special District": "var(--wc-special)" };
+const ctrCol = t => CTR_COL[t] || "var(--wc-special)";
 function planBlock(a) {
   const pl = a.plan; if (!pl || !pl.ctrLand || !Object.keys(pl.ctrLand).length) return `<p class="empty">No Wasatch Choice centers or districts inside ${esc(a.name)}.</p>`;
-  const land = Object.entries(pl.ctrLand).sort((p, q) => q[1] - p[1]), out = Math.max(0, 100 - d3.sum(land, d => d[1])), col = t => CTR_COL[t] || "var(--rule-2)";
+  const land = Object.entries(pl.ctrLand).sort((p, q) => q[1] - p[1]), out = Math.max(0, 100 - d3.sum(land, d => d[1])), col = ctrCol;
   const modes = d3.rollups(pl.rtp || [], v => d3.sum(v, d => d.n), d => d.mode);
   return `<div class="stack tall">${land.map(([t, v]) => `<div style="flex:${v};background:${col(t)}" data-tip="<b>${fP(v)}</b> ${esc(t)}"></div>`).join("")}<div style="flex:${out};background:var(--bg-2)" data-tip="<b>${fP(out)}</b> outside centers and districts"></div></div>
     <div class="legend">${land.slice(0, 6).map(([t, v]) => `<span class="key"><i style="background:${col(t)}"></i>${esc(t)} ${fP(v, 1)}</span>`).join("")}</div>
@@ -768,7 +771,7 @@ function silhouette(a) {
     <svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
       <path class="sil-shape" d="${pj(g) || ""}"/>
       <defs><clipPath id="silclip"><path d="${pj(g) || ""}"/></clipPath></defs>
-      <g clip-path="url(#silclip)">${ctr.map(c => `<path class="sil-ctr${/Center/.test(c.type) ? "" : " dist"}" d="${pj(c.g) || ""}"/>`).join("")}
+      <g clip-path="url(#silclip)">${ctr.map(c => `<path class="sil-ctr${/Center/.test(c.type) ? "" : " dist"}" style="fill:${ctrCol(c.type)}" d="${pj(c.g) || ""}"/>`).join("")}
       ${tr.map(r => `<path class="sil-rtp" d="${pj(r.g) || ""}"/>`).join("")}</g>
       <path class="sil-edge draw" pathLength="1" d="${pj(g) || ""}"/>
     </svg></button>`;
@@ -1183,7 +1186,7 @@ CH.commute = function (a, w, h, el) {
 };
 CH.plan = function (a, w, h, el) {
   const pl = a.plan; if (!pl || !pl.ctrLand || !Object.keys(pl.ctrLand).length) return `<p class="empty">No Wasatch Choice centers or districts inside ${esc(a.name)}.</p>`;
-  const land = Object.entries(pl.ctrLand).sort((p, q) => q[1] - p[1]), out = Math.max(0, 100 - d3.sum(land, d => d[1])), col = t => CTR_COL[t] || "var(--rule-2)";
+  const land = Object.entries(pl.ctrLand).sort((p, q) => q[1] - p[1]), out = Math.max(0, 100 - d3.sum(land, d => d[1])), col = ctrCol;
   const items = [...land, ["Outside centers and districts", out]], bh = 26; let x = 0, s = svgOpen(w, h, "Land in Wasatch Choice centers");
   items.forEach(([t, v], i) => { const sw = w * v / 100; s += `<rect class="gxr" x="${x}" y="0" width="${Math.max(0, sw - 1.5)}" height="${bh}" style="fill:${i === items.length - 1 ? "var(--bg-2)" : col(t)}" data-tip="<b>${fP(v)}</b> ${esc(t)}"/>`; x += sw; });
   let lx = 0, ly = bh + 18; land.forEach(([t, v]) => { const lab = `${t} ${fP(v, 1)}`, tw = 20 + lab.length * 6.3; if (lx + tw > w) { lx = 0; ly += 17; } s += `<rect x="${lx}" y="${ly - 9}" width="11" height="10" rx="2" style="fill:${col(t)}"/><text class="tx" x="${lx + 15}" y="${ly}">${esc(lab)}</text>`; lx += tw; });

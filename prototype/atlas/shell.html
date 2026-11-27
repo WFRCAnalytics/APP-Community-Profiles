@@ -13,6 +13,9 @@
 :root {
   color-scheme: light;
   --font: "Overpass", ui-sans-serif, system-ui, sans-serif;
+  /* Wasatch Choice center and district colors, from the renderer of WFRC's WCV_Centers_and_Regional_Land_Uses layer (CenterType) */
+  --wc-metro: #a62966; --wc-urban: #e65937; --wc-city: #f2a03e; --wc-neighborhood: #f8dc26;
+  --wc-employment: #f4abcd; --wc-retail: #f4cacd; --wc-industrial: #ded2e8; --wc-education: #badad7; --wc-special: #b2b2b2;
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
   --t-xs: 0.75rem; --t-sm: 0.875rem; --t-md: 1rem; --t-lg: 1.25rem; --t-xl: 1.6rem; --t-2xl: 2.4rem; --t-3xl: 3.2rem;
   --ease: cubic-bezier(0.65, 0, 0.35, 1); --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -145,8 +148,8 @@ svg text { font-family: var(--font); }
 .lab { font-size: 12px; font-weight: 600; fill: var(--ink-2); paint-order: stroke; stroke: var(--halo); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none; transition: opacity var(--dur) var(--ease); }
 .lab.me { fill: var(--ink); font-weight: 800; font-size: 14px; }
 .tract { stroke: var(--halo); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
-.ctr { fill: url(#hatch); stroke: var(--ink); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-.ctr.dist { fill: none; stroke-dasharray: 4 3; stroke-width: 1; }
+.ctr { fill-opacity: 0.78; stroke: var(--ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.ctr.dist { fill-opacity: 0.7; stroke-dasharray: 4 3; stroke-width: 1; }
 .rtp { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .rtp.Highway { stroke: var(--ink); stroke-width: 3.2; }
 .rtp.Transit { stroke: var(--accent); stroke-width: 3; }
@@ -540,8 +543,8 @@ svg text { font-family: var(--font); }
 .sil { border: 0; background: none; padding: 0; width: 250px; height: 136px; display: block; border-radius: var(--radius); }
 .sil svg { width: 100%; height: 100%; display: block; overflow: hidden; }
 .sil-shape { fill: var(--seq-2); }
-.sil-ctr { fill: var(--accent); fill-opacity: 0.85; }
-.sil-ctr.dist { fill: url(#hatch); fill-opacity: 1; stroke: var(--ink); stroke-width: 0.6; stroke-opacity: 0.5; }
+.sil-ctr { fill-opacity: 0.95; stroke: var(--ink); stroke-width: 0.5; stroke-opacity: 0.6; }
+.sil-ctr.dist { fill-opacity: 0.85; }
 .sil-rtp { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
 .sil-edge { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
 .sil-loc path { fill: var(--bg-2); stroke: var(--rule-2); stroke-width: 0.6; }

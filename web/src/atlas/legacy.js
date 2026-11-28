@@ -1543,9 +1543,9 @@ function mapRows() {
   const a = A(S.place);
   if (S.view === "commute") {
     const c = a.commute; if (!c) return null;
-    return { head: ["Direction", "From", "To", "Workers, 2023", "Share of that direction (%)", "Rank"], rows: commuteFlows(a).map(f => {
+    return { head: ["Direction", "From (home)", "To (job)", "Workers, 2023", "Share of direction (%)", "Rank"], rows: commuteFlows(a).map(f => {
       const to = f.dirn === "to", list = to ? c.to : c.from, tot = to ? c.outC : c.inC;
-      return [to ? `${a.name} residents working elsewhere` : `Workers in ${a.name} living elsewhere`, to ? a.name : f.name, to ? f.name : a.name, f.n, tot ? +(100 * f.n / tot).toFixed(2) : "", list.findIndex(x => x.id === f.id) + 1]; }) };
+      return [to ? "Commute out" : "Commute in", to ? a.name : f.name, to ? f.name : a.name, f.n, tot ? +(100 * f.n / tot).toFixed(2) : "", list.findIndex(x => x.id === f.id) + 1]; }) };
   }
   if (S.view === "inside") {
     const key = S.tract, ids = (a.plan && a.plan.tracts) || [];
@@ -1583,14 +1583,23 @@ const XICO = {
   pdf: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M12 2.5V6h3.5"/><path d="M7.5 11h5M7.5 14h5"/></svg>`,
   zip: `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="11" height="9" rx="1.5"/><rect x="6" y="8" width="11" height="9" rx="1.5"/></svg>`
 };
+/* The CSV preview: the first rows, or for commutes in both directions the first rows of each, so the preview shows both. */
+function csvSample(rows) {
+  if (XT && XT.kind === "map" && S.view === "commute" && S.dir === "both") {
+    const out = rows.rows.filter(r => r[0] === "Commute out"), inn = rows.rows.filter(r => r[0] === "Commute in");
+    return [...out.slice(0, 3), ...inn.slice(0, 3)];
+  }
+  return rows.rows.slice(0, 6);
+}
 function xRender() {
   const d = $("#xdlg"); if (!d || !XT) return;
   const isCsv = XS.fmt === "csv", o = isCsv ? null : xPreview(), a = A(S.place);
   const rows = isCsv ? (XT.kind === "map" ? mapRows() : chartRows(XT.key, a)) : null;
   const fmts = [["png", "PNG", "Picture"], ["svg", "SVG", "Editable"], ["csv", "CSV", "Data"]];
-  const size = isCsv ? (rows ? `${rows.rows.length} rows, ${rows.head.length} columns` : "") : o ? (XS.fmt === "png" ? `${Math.round(o.w * PX).toLocaleString("en-US")} × ${Math.round(o.h * PX).toLocaleString("en-US")} px at ${DPI} dpi` : "Vector, sharp at any size") : "";
+  const shown = rows ? csvSample(rows).length : 0;
+  const size = isCsv ? (rows ? (shown < rows.rows.length ? `Preview of ${shown} of ${rows.rows.length} rows; the file has them all` : `${rows.rows.length} rows, ${rows.head.length} columns`) : "") : o ? (XS.fmt === "png" ? `${Math.round(o.w * PX).toLocaleString("en-US")} × ${Math.round(o.h * PX).toLocaleString("en-US")} px at ${DPI} dpi` : "Vector, sharp at any size") : "";
   d.querySelector(".xbody").innerHTML = `
-    <div class="xprev${isCsv ? " is-csv" : ""}">${isCsv ? (rows ? `<div class="xcsv">${tbl(rows.head, rows.rows.slice(0, 6).map(r => r.map(v => String(v))))}</div>` : `<p class="empty">No table for this chart.</p>`) : o ? `<img alt="Preview of the export" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(o.svg)}">` : `<p class="empty">Nothing to draw for this place.</p>`}</div>
+    <div class="xprev${isCsv ? " is-csv" : ""}">${isCsv ? (rows ? `<div class="xcsv">${tbl(rows.head, csvSample(rows).map(r => r.map(v => String(v))))}</div>` : `<p class="empty">No table for this chart.</p>`) : o ? `<img alt="Preview of the export" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(o.svg)}">` : `<p class="empty">Nothing to draw for this place.</p>`}</div>
     <p class="xsize">${esc(size)}</p>
     <div class="xfmt" role="radiogroup" aria-label="Format">${fmts.map(([v, l, n]) => `<button type="button" role="radio" data-xopt="fmt|${v}" aria-checked="${XS.fmt === v}">${XICO[v]}<b>${l}</b><small>${n}</small></button>`).join("")}</div>
     ${!isCsv ? `<div class="xopt-row">${XT.kind !== "map" ? `<div class="xseg sm" role="radiogroup" aria-label="Colors"><button type="button" role="radio" data-xopt="theme|light" aria-checked="${XS.theme === "light"}">Light</button><button type="button" role="radio" data-xopt="theme|shown" aria-checked="${XS.theme === "shown"}">As shown</button></div>` : ""}

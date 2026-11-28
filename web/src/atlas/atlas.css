@@ -851,3 +851,6 @@ svg text { font-family: var(--font); }
 .pxitem b { display: block; font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
 .pxitem small { display: block; font-size: var(--t-xs); color: var(--muted); font-weight: 400; }
 .pxmenu > .xmsg { display: block; margin: var(--s-1) var(--s-4) 0; }
+.xdlg .xprev.is-csv { display: block; overflow: auto; }
+.xdlg .xprev.is-csv .xcsv { max-height: none; overflow: visible; }
+.xdlg .xprev.is-csv table { font-size: var(--t-xs); }

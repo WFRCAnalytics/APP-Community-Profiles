@@ -713,3 +713,17 @@ svg text { font-family: var(--font); }
   .topics { display: none; }
   .panel { overflow: visible; }
 }
+
+/* ---------- MapLibre stage (stage.ts) ---------- */
+#mapgl.mapgl { position: absolute; inset: 0; z-index: 1; }
+.mapgl[hidden] { display: none; }
+.canvas:has(#mapgl:not([hidden])) svg.map { visibility: hidden; pointer-events: none; }
+.canvas:has(#mapgl:not([hidden])) .zoomctl { display: none !important; }
+.year { z-index: 2; }
+.fstat, .tips { z-index: 3; }
+.mapgl .maplibregl-ctrl-group { background: var(--panel); box-shadow: var(--shadow); }
+.mapgl .maplibregl-ctrl-group button { width: 34px; height: 34px; }
+.mapgl .maplibregl-ctrl-scale { background: var(--panel); color: var(--ink-2); border-color: var(--ink-2); }
+.canvas:has(#mapgl:not([hidden])) .year { right: auto; bottom: auto; left: var(--s-5); top: var(--s-3); font-size: clamp(2.6rem, 6vw, 4.5rem); color: var(--ink); }
+.canvas:has(#mapgl:not([hidden])) .year.on { opacity: 0.32; }
+.canvas:has(#mapgl:not([hidden])) .year small { text-align: left; }

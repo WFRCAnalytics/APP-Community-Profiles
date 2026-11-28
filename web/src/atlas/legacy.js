@@ -254,7 +254,46 @@ function draw(prev) {
   ({ compare: drawCompare, inside: drawInside, commute: drawCommute, grow: drawGrow, scatter: drawScatter })[v](prev);
   outlines();
   renderHead(); renderFoot(); applyFilter();
+  glSync(true);
 }
+
+/* ---------- the MapLibre stage (stage.ts) draws every view but the plot; this hands it the current view ---------- */
+function glSync(frame) {
+  const gl = window.ATLAS_GL; if (!gl) return;
+  const v = S.view, a = A(S.place);
+  if (v === "scatter") { gl.sync({ visible: false, places: [], sel: S.place, peers: S.peers, inside: null, bubbles: null, flows: null, frame: null }); return; }
+  let col, op;
+  if (v === "compare") { const k = S.m, br = stageBreaks(k), on = S.filter && S.filter.k === S.m; col = d => fill(cls(br, stageV(k, d))); op = d => (!on || inRange(d)) ? 0.82 : 0.08; }
+  else if (v === "inside") { col = () => "var(--neutral)"; op = d => d.id === S.place ? 0 : 0.22; }
+  else if (v === "commute") { col = d => d.id === S.place ? "var(--accent)" : "var(--neutral)"; op = d => d.id === S.place ? 0.32 : 0.16; }
+  else { col = () => "var(--neutral)"; op = () => 0.18; }
+  const places = PLACES.map(d => ({ id: d.id, color: col(d), op: op(d) }));
+  let inside = null, bubbles = null, flows = null, fr = frame ? { region: true } : null;
+  if (v === "inside") {
+    const pl = a.plan, key = S.tract, br = S._tractBr || [];
+    inside = { place: a.id,
+      tracts: ((pl && pl.tracts) || []).filter(t => GEO.tracts[t]).map(t => { const val = DATA.tracts[t] && DATA.tracts[t][key]; return { id: t, g: GEO.tracts[t], color: val == null ? "var(--neutral)" : fill(cls(br, val)), tip: `<b>${val == null ? "Not published" : esc(TRACT[key][1](val))}</b><br><span class="dim">${esc(TRACT[key][0])}, tract ${t.slice(5)}</span>` }; }),
+      centers: pl && S.ctr ? pl.centers.map(c => ({ ...c, g: GEO.centers[c.i] && GEO.centers[c.i].g })).filter(c => c.g).map(c => ({ g: c.g, color: ctrCol(c.type), dist: !/Center/.test(c.type), tip: `<b>${esc(c.name || "Unnamed")}</b><br><span class="dim">${esc(c.type)}, Wasatch Choice</span>` })) : [],
+      rtp: pl && S.rtp ? pl.rtpIds.map(i => GEO.rtp[i]).filter(r => r && r.g).map(r => ({ g: r.g, mode: r.mode, tip: `<b>${esc(r.name)}</b><br><span class="dim">${esc(r.mode)}, phase ${r.phase}${r.cost ? ", " + fUsdK(r.cost) : ""}</span>` })) : [] };
+    fr = { geoms: [geoOf(a.id)], pad: 28 };
+  }
+  if (v === "grow") bubbles = growBubbles();
+  if (v === "commute" && a.commute && geoOf(a.id)) {
+    const fl = a.commute[S.dir].filter(f => f.xy), c0 = d3.geoCentroid(geoOf(a.id));
+    flows = { place: a.id, places: [{ id: a.id, name: a.name, lon: c0[0], lat: c0[1] }, ...fl.map(f => ({ id: f.id, name: f.name, lon: f.xy[0], lat: f.xy[1] }))],
+      flows: fl.map(f => S.dir === "to" ? { origin: a.id, dest: f.id, count: f.n, name: `residents of ${a.name} work in ${f.name}` } : { origin: f.id, dest: a.id, count: f.n, name: `people who work in ${a.name} live in ${f.name}` }) };
+    fr = { geoms: [geoOf(a.id), ...fl.map(f => ({ type: "Point", coordinates: f.xy }))], pad: 56, maxZoom: 11 };
+  }
+  gl.sync({ visible: true, places, sel: S.place, peers: S.peers, inside, bubbles, flows, frame: fr });
+}
+function growBubbles() {
+  const r = rScale(), y = S.year;
+  return PLACES.map(d => { const c = d3.geoCentroid(GEO.places[d.id]), p = popAt(d, y), b = a2010(d), held = y > 2024 && p == null;
+    return { id: d.id, lon: c[0], lat: c[1], r: Math.max(1.5, r(p ?? popAt(d, 2024) ?? 0)), color: d.id === S.place ? "var(--accent)" : p && b ? fill(cls(GBR, 100 * (p / b - 1))) : "var(--neutral)",
+      op: held ? 0.35 : 0.9, ring: d.id === S.place ? "var(--ink)" : d.id === S.peers[0] ? "var(--peer-1)" : d.id === S.peers[1] ? "var(--peer-2)" : "var(--halo)" }; });
+}
+window.__atlasHover = (hit, e) => { if (!hit) { hot(null); return hideTip(); } if (hit.tip) { hot(null); return showTip(hit.tip, e.clientX, e.clientY); } hot(hit.id); showTip(tipFor(hit.id), e.clientX, e.clientY); };
+
 
 function drawCompare(prev) {
   const k = S.m, br = stageBreaks(k);
@@ -331,6 +370,7 @@ function setYear(y, animate) {
     .style("opacity", d => y > 2024 && popAt(d, y) == null ? 0.35 : 0.92);
   t.attr("cx", d => scr(d.id)[0]).attr("cy", d => scr(d.id)[1]).attr("r", d => r(popAt(d, y) ?? popAt(d, 2024) ?? 0));
   const yi = $("#yr-in"); if (yi) { yi.value = y; $("#yr-v").textContent = y; }
+  if (S.view === "grow") glSync(false);
 }
 const a2010 = a => a.pop && (a.pop[2010] || a.pop[2011]);
 function stopPlay() { if (playing) { playing.stop(); playing = null; const b = $("#play"); if (b) b.innerHTML = PLAY; } }
@@ -416,6 +456,7 @@ function applyFilter() {
   if (S.view === "compare") d3.select("#g-pl").selectAll("path").style("opacity", d => !on || inRange(d) ? 1 : 0.12);
   d3.selectAll("#swarm .sd").classed("dim", function () { return on && !inRange(A(this.dataset.id)); });
   if (!st) return;
+  glSync(false);
   if (!on) { st.hidden = true; st.innerHTML = ""; return; }
   const x = X[S.filter.k], list = PLACES.filter(inRange).sort((p, q) => stageV(S.filter.k, q) - stageV(S.filter.k, p));
   st.hidden = false;
@@ -1531,7 +1572,7 @@ function wireCombo(input, list, onPick, exclude) {
 }
 
 /* ---------- interaction ---------- */
-function hot(id) { d3.selectAll(".pl.hot, .bub.hot, .sd.hot").classed("hot", false); if (id) d3.selectAll(`[data-id="${id}"]`).filter(".pl, .bub, .sd").classed("hot", true); }
+function hot(id) { if (window.ATLAS_GL) window.ATLAS_GL.setHot(id || null); d3.selectAll(".pl.hot, .bub.hot, .sd.hot").classed("hot", false); if (id) d3.selectAll(`[data-id="${id}"]`).filter(".pl, .bub, .sd").classed("hot", true); }
 function tipFor(id) {
   const a = A(id); if (!a) return "";
   if (S.view === "grow") { const p = popAt(a, S.year); return `<b>${esc(a.name)}</b><br>${p ? fInt(p) + " residents in " + S.year : "No WFRC projection"}<br><span class="dim">${fInt(a.pop[2010])} in 2010</span>`; }
@@ -1541,11 +1582,11 @@ function tipFor(id) {
 }
 function wireStage() {
   const c = $("#canvas");
-  c.addEventListener("pointermove", e => { const t = e.target.closest("[data-id], [data-tip]"); if (!t) { hot(null); return hideTip(); } if (t.dataset.tip) { hot(null); return showTip(t.dataset.tip, e.clientX, e.clientY); } hot(t.dataset.id); showTip(tipFor(t.dataset.id), e.clientX, e.clientY); });
-  c.addEventListener("pointerleave", () => { hot(null); hideTip(); });
+  c.addEventListener("pointermove", e => { if (e.target.closest("#mapgl")) return; const t = e.target.closest("[data-id], [data-tip]"); if (!t) { hot(null); return hideTip(); } if (t.dataset.tip) { hot(null); return showTip(t.dataset.tip, e.clientX, e.clientY); } hot(t.dataset.id); showTip(tipFor(t.dataset.id), e.clientX, e.clientY); });
+  c.addEventListener("pointerleave", () => { if (S.view !== "scatter" && window.ATLAS_GL) return; hot(null); hideTip(); });
   let down = null;
   c.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
-  c.addEventListener("click", e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return; const t = e.target.closest("[data-id]"); if (t && A(t.dataset.id)) select(t.dataset.id); });
+  c.addEventListener("click", e => { if (e.target.closest("#mapgl")) return; if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return; const t = e.target.closest("[data-id]"); if (t && A(t.dataset.id)) select(t.dataset.id); });
 }
 function select(id) {
   if (!A(id) || id === S.place) return;
@@ -1594,7 +1635,7 @@ document.addEventListener("click", e => {
   if (t.closest("#tlatest")) { stopTPlay(); YR = null; drawCompare("compare"); renderHead(); renderFoot(); applyFilter(); return; }
   if (t.closest("#swap")) { [S.x, S.y] = [S.y, S.x]; draw("scatter"); writeHash(); return; }
   if (t.closest("#print")) { try { window.print(); } catch (err) {} return; }
-  if (t.closest("#theme")) { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; themeLabel(); try { localStorage.setItem("atlas-theme", r.dataset.theme); } catch (err) {} return; }
+  if (t.closest("#theme")) { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; themeLabel(); if (window.ATLAS_GL) window.ATLAS_GL.setMode(r.dataset.theme); try { localStorage.setItem("atlas-theme", r.dataset.theme); } catch (err) {} return; }
   if (t.closest("#zin")) { svg.transition().duration(RM ? 0 : 300).call(zoom.scaleBy, 1.6); return; }
   if (t.closest("#zout")) { svg.transition().duration(RM ? 0 : 300).call(zoom.scaleBy, 1 / 1.6); return; }
   if (t.closest("#zfit")) { zoomFit(); return; }
@@ -1691,4 +1732,4 @@ addEventListener("hashchange", () => { const prev = S.view, pl = S.place; readHa
 /* ---------- test hook: the Playwright checks read and drive the atlas through these names ---------- */
 for (const [k, get] of Object.entries({ S: () => S, X: () => X, DATA: () => DATA, GEO: () => GEO, YR: () => YR, pvK: () => pvK, srcOpen: () => srcOpen }))
   Object.defineProperty(window, k, { get, configurable: true });
-Object.assign(window, { update, renderDossier, openSource, closeSource, setYR, select, draw });
+Object.assign(window, { update, renderDossier, openSource, closeSource, setYR, select, draw, glSync });

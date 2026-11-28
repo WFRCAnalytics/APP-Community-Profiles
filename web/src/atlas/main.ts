@@ -27,6 +27,15 @@ async function start(): Promise<void> {
   block("cp-data", data);
   block("cp-geo", geo);
   await import("./legacy.js");
+  // The MapLibre stage draws every view but the plot. It loads after the atlas so the page is usable while MapLibre starts.
+  const { AtlasStage } = await import("./stage");
+  const w = window as any, root = document.documentElement;
+  const mode = (root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) as "light" | "dark";
+  w.ATLAS_GL = new AtlasStage(document.querySelector("#mapgl") as HTMLElement, { places: w.GEO.places, counties: w.GEO.counties }, mode, {
+    hover: (hit, e) => w.__atlasHover(hit, e),
+    click: (id) => w.select(id),
+  });
+  w.glSync(true);
 }
 
 start().catch((e: unknown) => {

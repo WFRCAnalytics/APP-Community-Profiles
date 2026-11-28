@@ -521,7 +521,7 @@ function renderHead() {
     h = `<div class="mrow">${pvK && pvK === S.m ? `<span class="pvb">Preview</span>` : ""}<button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(x.label)}${yrOn(S.m) ? `, ${YR}` : ""}${caret}</button>${hasC ? `<span class="lens" role="group" aria-label="Show the level or the change"><button type="button" data-lens="lvl" aria-pressed="${S.m === b}">Level</button><button type="button" data-lens="chg" aria-pressed="${S.m !== b}">Change</button></span>` : ""}</div><p>${yrOn(S.m) ? (S.m === "tax" ? `Fiscal year ${YR}, nominal dollars per resident` : `5-year ACS estimate ending ${YR}${S.m === "units" ? "" : ", nominal dollars"}`) + ". Colors use one scale across all years" : esc(x.unit) + ". Each place is shaded by its seventh of the 90"}. ${info(S.m, x.label)}<button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? menuHtml() : ""}`; }
   else if (S.view === "inside") h = `<div class="mrow"><button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(TRACT[S.tract][0])}${caret}</button></div><p>By Census tract inside ${esc(a.name)}, 2020–24, with Wasatch Choice centers and 2023 RTP projects. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? `<div class="menu tmenu" role="menu"><div><h3>Census tracts, 2020–24</h3>${Object.entries(TRACT).map(([k, [l]]) => `<button type="button" role="menuitem" data-tract="${k}" aria-current="${S.tract === k}">${esc(l)}</button>`).join("")}</div></div>` : ""}`;
   else if (S.view === "commute") h = `<h2>${S.dir === "to" ? `Where ${esc(a.name)} residents work` : S.dir === "from" ? `Where people who work in ${esc(a.name)} live` : `Commutes to and from ${esc(a.name)}`}</h2><p>The ${S.routes || 25} largest flows${S.dir === "both" ? " each way" : ""}, 2023. Color and width show workers; arrows point to the job. LEHD LODES origin–destination. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
-  else if (S.view === "grow") h = `<h2>From 2010 to 2050</h2><p>Circles sized by residents, shaded by growth since 2010. Census estimates to 2024; after that each place follows its WFRC projected rate.</p>`;
+  else if (S.view === "grow") h = `<h2>From 2010 to 2050</h2><p>Circles sized by residents, shaded by growth since 2010. Census estimates to 2024; after that each place follows its WFRC projected rate. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
   else h = `<h2>${esc(X[S.y].label)} against ${esc(X[S.x].label.toLowerCase())}</h2><p>Each circle is a place, sized by residents. Dashed lines mark the WFRC region.</p>`;
   $("#mtitle").innerHTML = h;
 }
@@ -1538,9 +1538,33 @@ function mapExport(opt) {
   const x = X[S.m], sv = $("#map"); if (!sv) return null;
   return frameSvg(sv, { title: S.view === "compare" ? x.label : $("#mtitle h2") ? $("#mtitle h2").textContent : "Map", sub: S.view === "compare" ? `All 90 places, ${x.unit}` : A(S.place).name, src: S.view === "compare" ? srcShort(S.m) : S.view === "commute" ? "LEHD LODES8 origin-destination (JT00), 2023. Basemap shapes: Census places and counties" : S.view === "inside" ? `ACS 2020–24 by Census tract; WFRC Wasatch Choice centers; WFRC 2023 RTP projects` : S.view === "grow" ? "Census PEP V2024; WFRC progress measures (pop_proj)" : srcShort(S.m), frame: opt.frame, scope: document.body });
 }
+/* The map's table: what the current view shows, not always the Compare places measure. */
 function mapRows() {
-  const x = X[S.m];
-  return { head: ["Place", "County", "Kind", x.label + " (" + x.unit + ")", "Rank from the top", "Places with data"], rows: vals(S.m).slice().reverse().map((d, i, arr) => { const a = A(d.id); return [a.name, a.county ? A(a.county).name : "", a.kind, +d.v.toFixed(4), i + 1, arr.length]; }) };
+  const a = A(S.place);
+  if (S.view === "commute") {
+    const c = a.commute; if (!c) return null;
+    return { head: ["Direction", "From", "To", "Workers, 2023", "Share of that direction (%)", "Rank"], rows: commuteFlows(a).map(f => {
+      const to = f.dirn === "to", list = to ? c.to : c.from, tot = to ? c.outC : c.inC;
+      return [to ? `${a.name} residents working elsewhere` : `Workers in ${a.name} living elsewhere`, to ? a.name : f.name, to ? f.name : a.name, f.n, tot ? +(100 * f.n / tot).toFixed(2) : "", list.findIndex(x => x.id === f.id) + 1]; }) };
+  }
+  if (S.view === "inside") {
+    const key = S.tract, ids = (a.plan && a.plan.tracts) || [];
+    return { head: ["Census tract (GEOID)", `${TRACT[key][0]}, 2020-24`], rows: ids.map(t => { const v = DATA.tracts[t] && DATA.tracts[t][key]; return [t, v == null ? "" : +(+v).toFixed(2)]; }) };
+  }
+  if (S.view === "grow") {
+    const y = S.year;
+    return { head: ["Place", "County", `Residents, ${y}${y > 2024 ? " (projected)" : ""}`, "Residents, 2010", "Growth since 2010 (%)"], rows: PLACES.map(d => { const p = popAt(d, y), b = a2010(d); return [d.name, d.county ? A(d.county).name : "", p == null ? "" : Math.round(p), b || "", p && b ? +(100 * (p / b - 1)).toFixed(2) : ""]; }).sort((p, q) => (q[2] || 0) - (p[2] || 0)) };
+  }
+  const x = X[S.m], yr = yrOn(S.m) ? ` (${YR})` : "";
+  return { head: ["Place", "County", "Kind", `${x.label}${yr} (${x.unit})`, "Rank from the top", "Places with data"], rows: stageVals(S.m).slice().reverse().map((d, i, arr) => { const p = A(d.id); return [p.name, p.county ? A(p.county).name : "", p.kind, +d.v.toFixed(4), i + 1, arr.length]; }) };
+}
+/* File name and source line for the map export, by view */
+function mapMeta() {
+  const a = A(S.place);
+  if (S.view === "commute") return { base: `${slug(a.name)}-commutes-${S.dir}-top-${S.routes || 25}`, src: "LEHD LODES8 origin-destination (JT00), 2023" };
+  if (S.view === "inside") return { base: `${slug(a.name)}-tracts-${slug(TRACT[S.tract][0])}`, src: "ACS 5-year 2020-24, by Census tract" };
+  if (S.view === "grow") return { base: `wasatch-front-residents-${S.year}`, src: "Census PEP V2024; after 2024, WFRC progress measures (pop_proj)" };
+  return { base: `wasatch-front-${slug(X[S.m].label)}${yrOn(S.m) ? "-" + YR : ""}`, src: srcShort(S.m) };
 }
 async function rasterize(svgText, w, h, scale) {
   const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText); await img.decode();
@@ -1590,9 +1614,9 @@ function placeDlg(btn) {
 function closeExport() { const d = $("#xdlg"); if (d) { d.remove(); if (XT && XT.returnTo && XT.returnTo.isConnected) XT.returnTo.focus(); } XT = null; }
 async function xSave() {
   const a = A(S.place), msg = t => { const m = $("#xmsg"); if (m) m.textContent = t; };
-  const base = XT.kind === "map" ? `wasatch-front-${slug(X[S.m].label)}` : `${slug(a.name)}-${slug(XT.title)}`;
+  const base = XT.kind === "map" ? mapMeta().base : `${slug(a.name)}-${slug(XT.title)}`;
   msg("Preparing…");
-  if (XS.fmt === "csv") { const d = XT.kind === "map" ? mapRows() : chartRows(XT.key, a); if (!d) return msg("No table for this chart."); return saveFile(base + ".csv", csvText(d, [`Source: ${XT.kind === "map" ? srcShort(S.m) : srcShort("c:" + XT.key)}`, "Wasatch Front Atlas, WFRC"]), "text/csv", msg); }
+  if (XS.fmt === "csv") { const d = XT.kind === "map" ? mapRows() : chartRows(XT.key, a); if (!d) return msg("No table for this chart."); return saveFile(base + ".csv", csvText(d, [`Source: ${XT.kind === "map" ? mapMeta().src : srcShort("c:" + XT.key)}`, "Wasatch Front Atlas, WFRC"]), "text/csv", msg); }
   const o = xPreview(); if (!o) return msg("Nothing to export.");
   if (XS.fmt === "svg") return saveFile(base + ".svg", o.svg, "image/svg+xml", msg);
   const blob = await rasterize(o.svg, o.w, o.h, PX); return saveFile(base + ".png", blob, "image/png", msg);

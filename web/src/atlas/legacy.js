@@ -85,9 +85,9 @@ function hideTip() { tipEl.style.opacity = 0; }
 const GROUPS = ["People", "Housing", "Economy", "Getting around", "Growth"];
 const X = {};
 function add(k, g, sh, o = {}) { const m = M[k] || {}; X[k] = Object.assign({ key: k, g, short: sh, label: m.label, unit: m.unit, src: m.src, fmt: m.fmt, wfrc: m.wfrc, cv: m.cv, v: a => val(k, a) }, o); }
-add("popg", "Growth", "Growth 2019–24", { label: "Population growth", unit: "2019 to 2024", src: "Census population estimates", fmt: fS, v: a => growth(a.pop, 2019, 2024) });
-add("pop50g", "Growth", "Growth to 2050", { label: "Projected population growth", unit: "2024 to 2050, WFRC projection", src: "WFRC progress measures", fmt: fS, wfrc: 1, v: a => { const x = M.pop50.cmp(a); return x == null || x < -99 ? null : x; } });
 const tdmG = (a, k) => { const t = a && a.tdm && a.tdm[k]; return t && t[2024] && t[2050] ? 100 * (t[2050] / t[2024] - 1) : null; };
+add("popg", "Growth", "Growth 2019–24", { label: "Population growth", unit: "2015–19 to 2020–24 ACS", src: "ACS 5-year estimates", fmt: fS, v: a => { const s_ = acsSer(a, "pop"); return s_[2019] && s_[2024] ? 100 * (s_[2024] / s_[2019] - 1) : null; } });
+add("pop50g", "Growth", "Growth to 2050", { label: "Projected population growth", unit: "2024 to 2050, WFRC travel model", src: "WFRC travel demand model", fmt: fS, wfrc: 1, v: a => tdmG(a, "pop") });
 add("hh50g", "Growth", "Households to 2050", { label: "Projected household growth", unit: "2024 to 2050, WFRC travel model", src: "WFRC travel demand model", fmt: fS, wfrc: 1, v: a => tdmG(a, "hh") });
 add("job50g", "Growth", "Jobs to 2050", { label: "Projected job growth", unit: "2024 to 2050, WFRC travel model", src: "WFRC travel demand model", fmt: fS, wfrc: 1, v: a => tdmG(a, "emp") });
 add("hhsize", "Growth", "Household size");
@@ -403,11 +403,12 @@ function placeFlowTip(id) {
 }
 window.__flowTip = flowTip; window.__placeFlowTip = placeFlowTip;
 
-/* growth over time: Census estimates to 2024, then each place's WFRC projected rate */
+/* Growth over time: ACS 5-year estimates (each release's end year) to 2024, then WFRC travel-model (SE) projections, both as published. */
+const acsSer = (a, k) => (a && a.acs && a.acs.series && a.acs.series[k]) || {};
+const tdmSer = (a, k) => (a && a.tdm && a.tdm[k]) || {};
 function popAt(a, y) {
-  if (y <= 2024) return a.pop && a.pop[y] || null;
-  const w = a.wfrc && a.wfrc.pop; if (!w || !w[2024] || !w[y] || !a.pop[2024]) return null;
-  return a.pop[2024] * w[y] / w[2024];
+  if (y <= 2024) { const v = acsSer(a, "pop")[y]; return v > 0 ? v : null; }
+  const v = tdmSer(a, "pop")[y]; return v > 0 ? v : null;
 }
 const GBR = [0, 10, 25, 50, 100, 200];
 function drawGrow(prev) {
@@ -419,7 +420,7 @@ function drawGrow(prev) {
 function rScale() { const mx = d3.max(PLACES, a => popAt(a, 2050) || a.pop[2024]); return d3.scaleSqrt().domain([0, mx]).range([0, Math.min(W, H) * 0.058]); }
 function setYear(y, animate) {
   S.year = y; const r = rScale();
-  $("#year").innerHTML = `${y}<small>${y <= 2024 ? "Census estimate" : "WFRC projection"}</small>`;
+  $("#year").innerHTML = `${y}<small>${y <= 2024 ? "ACS estimate" : "WFRC projection"}</small>`;
   const sel = d3.select("#g-bub").selectAll("circle").sort((p, q) => (popAt(q, 2024) || 0) - (popAt(p, 2024) || 0));
   const t = animate ? sel.transition(tr()) : sel.transition().duration(RM ? 0 : 200).ease(d3.easeLinear);
   sel.classed("held", d => y > 2024 && popAt(d, y) == null).style("fill", d => { const p = popAt(d, y) ?? (y > 2024 ? null : null), b = a2010(d); return p && b ? fill(cls(GBR, 100 * (p / b - 1))) : "var(--neutral)"; })
@@ -428,7 +429,7 @@ function setYear(y, animate) {
   const yi = $("#yr-in"); if (yi) { yi.value = y; $("#yr-v").textContent = y; }
   if (S.view === "grow") glSync(false);
 }
-const a2010 = a => a.pop && (a.pop[2010] || a.pop[2011]);
+const a2010 = a => { const s_ = acsSer(a, "pop"); return s_[2010] || s_[2011] || s_[2013] || null; };
 function stopPlay() { if (playing) { playing.stop(); playing = null; const b = $("#play"); if (b) b.innerHTML = PLAY; } }
 const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>', PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>';
 function togglePlay() {
@@ -528,7 +529,7 @@ function renderHead() {
     h = `<div class="mrow">${pvK && pvK === S.m ? `<span class="pvb">Preview</span>` : ""}<button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(x.label)}${yrOn(S.m) ? `, ${YR}` : ""}${caret}</button>${hasC ? `<span class="lens" role="group" aria-label="Show the level or the change"><button type="button" data-lens="lvl" aria-pressed="${S.m === b}">Level</button><button type="button" data-lens="chg" aria-pressed="${S.m !== b}">Change</button></span>` : ""}</div><p>${yrOn(S.m) ? (S.m === "tax" ? `Fiscal year ${YR}, nominal dollars per resident` : `5-year ACS estimate ending ${YR}${S.m === "units" ? "" : ", nominal dollars"}`) + ". Colors use one scale across all years" : esc(x.unit) + ". Each place is shaded by its seventh of the 90"}. ${info(S.m, x.label)}<button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? menuHtml() : ""}`; }
   else if (S.view === "inside") h = `<div class="mrow"><button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(TRACT[S.tract][0])}${caret}</button></div><p>By Census tract inside ${esc(a.name)}, 2020–24, with Wasatch Choice centers and 2023 RTP projects. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? `<div class="menu tmenu" role="menu"><div><h3>Census tracts, 2020–24</h3>${Object.entries(TRACT).map(([k, [l]]) => `<button type="button" role="menuitem" data-tract="${k}" aria-current="${S.tract === k}">${esc(l)}</button>`).join("")}</div></div>` : ""}`;
   else if (S.view === "commute") h = `<h2>${S.dir === "to" ? `Where ${esc(a.name)} residents work` : S.dir === "from" ? `Where people who work in ${esc(a.name)} live` : `Commutes to and from ${esc(a.name)}`}</h2><p>The ${S.routes || 25} largest flows${S.dir === "both" ? " each way" : ""}, 2023. Color and width show workers; arrows point to the job. LEHD LODES origin–destination. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
-  else if (S.view === "grow") h = `<h2>From 2010 to 2050</h2><p>Circles sized by residents, shaded by growth since 2010. Census estimates to 2024; after that each place follows its WFRC projected rate. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
+  else if (S.view === "grow") h = `<h2>From 2010 to 2050</h2><p>Circles sized by residents, shaded by growth since 2010. ACS estimates to 2024; WFRC travel-model projections after. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
   else h = `<h2>${esc(X[S.y].label)} against ${esc(X[S.x].label.toLowerCase())}</h2><p>Each circle is a place, sized by residents. Dashed lines mark the WFRC region.</p>`;
   $("#mtitle").innerHTML = h;
 }
@@ -559,10 +560,10 @@ function renderFoot() {
     return;
   }
   if (S.view === "grow") {
-    const held = PLACES.filter(p => !(p.wfrc && p.wfrc.pop && p.wfrc.pop[2050])).length;
+    const held = PLACES.filter(p => !tdmSer(p, "pop")[2050]).length;
     f.innerHTML = `<div class="foot-row"><div class="slider"><button type="button" class="play" id="play" aria-label="Play 2010 to 2050">${PLAY}</button><span class="yr" id="yr-v">${S.year}</span><input type="range" id="yr-in" min="2010" max="2050" step="1" value="${S.year}" aria-label="Year"></div>
       <span class="ramp">Growth since 2010: below 0 ${[1, 2, 3, 4, 5, 6, 7].map(c => `<i style="background:var(--seq-${c})"></i>`).join("")} 200% or more</span></div>
-      <p class="foot-note">After 2024, ${held} places without a WFRC projection hold their 2024 size and fade, outlined in dashes. Projections are WFRC city-area values; each place's 2024 estimate grows at that rate.</p>`;
+      <p class="foot-note">After 2024, ${held} places without a WFRC projection hold their 2024 size and fade, outlined in dashes. Projections are WFRC city-area values, so a place can step up or down at 2025.</p>`;
     return;
   }
   f.innerHTML = `<div class="foot-row"><label class="sel-ctl">Across <select id="sx">${opts(S.x)}</select></label><label class="sel-ctl">Up <select id="sy">${opts(S.y)}</select></label><button type="button" class="btn" id="swap">Swap axes</button></div>
@@ -676,33 +677,18 @@ const svgOpen = (w, h, label) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" heig
 function endLabels(items, minGap = 14) { items.sort((p, q) => p.y - q.y); for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + minGap); return items; }
 
 const CH = {
-  pop(a, w, h, el) {
-    const est_ = d3.range(2010, 2025).map(y => [y, a.pop && a.pop[y]]).filter(d => d[1]), pr = d3.range(2024, 2051).map(y => [y, popAt(a, y)]).filter(d => d[1]);
-    if (est_.length < 2) return `<p class="empty">No annual population estimates are published for ${esc(a.name)}.</p>`;
-    const m = { l: 52, r: 64, t: 16, b: 26 }, sx = d3.scaleLinear().domain([2010, 2050]).range([m.l, w - m.r]);
-    const sy = d3.scaleLinear().domain([0, d3.max([...est_, ...pr], d => d[1]) * 1.08]).nice(4).range([h - m.b, m.t]), ln = d3.line().x(d => sx(d[0])).y(d => sy(d[1]));
-    const ar = d3.area().x(d => sx(d[0])).y0(sy(0)).y1(d => sy(d[1]));
-    let s = svgOpen(w, h, `Residents of ${a.name}, 2010 to 2050`);
-    s += `<rect x="${sx(2024)}" y="${m.t}" width="${sx(2050) - sx(2024)}" height="${h - m.b - m.t}" class="proj-bg"/><text class="tx" x="${sx(2024) + 8}" y="${m.t + 14}">Projected</text>`;
-    sy.ticks(4).forEach(t => s += `<line class="gl-line" x1="${m.l}" x2="${w - m.r}" y1="${sy(t)}" y2="${sy(t)}"/><text class="tx" x="${m.l - 8}" y="${sy(t) + 4}" text-anchor="end">${fK(t)}</text>`);
-    [2010, 2020, 2030, 2040, 2050].forEach(y => s += `<text class="tx" x="${sx(y)}" y="${h - 6}" text-anchor="middle">${y}</text>`);
-    s += `<path d="${ar(est_)}" class="area-me"/><path d="${ln(est_)}" class="ln-me draw" pathLength="1"/>`;
-    if (el) el._hv = { sx, sy, top: m.t, bot: h - m.b, x0: 2010, x1: pr.length > 1 ? 2050 : est_[est_.length - 1][0], fmt: fInt, label: y => `${y}${y > 2024 ? ", projected" : ""}`, series: [{ n: "Residents", c: "var(--accent)", pts: [...est_, ...pr.slice(1)] }] };
-    if (pr.length > 1) s += `<path d="${ar(pr)}" class="area-me proj"/><path d="${ln(pr)}" class="ln-me" style="stroke-dasharray:6 5"/>`;
-    const pts = [est_[0], est_[est_.length - 1], pr.length > 1 ? pr[pr.length - 1] : null].filter(Boolean);
-    pts.forEach((p, i) => s += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" class="c-me-f"/><text class="tx big" x="${sx(p[0]) + (i === 2 ? 8 : 0)}" y="${sy(p[1]) - 12}" text-anchor="${i === 2 ? "start" : "middle"}">${fK(p[1])}</text>`);
-    return s + "</svg>";
-  },
+  pop(a, w, h, el) { return histProj(a, w, h, el, "pop"); },
   growIdx(a, w, h, el) {
-    const ser = benchSeries(a).map(d => { const b0 = d.b.pop && d.b.pop[2010]; return { ...d, pts: b0 ? d3.range(2010, 2025).filter(y => d.b.pop[y]).map(y => [y, 100 * d.b.pop[y] / b0]) : [] }; }).filter(d => d.pts.length > 1);
+    // Indexed to the 2009–13 ACS = 100: the first release published for every area, the WFRC region included.
+    const ser = benchSeries(a).map(d => { const s_ = acsSer(d.b, "pop"), b0 = s_[2013]; return { ...d, pts: b0 ? d3.range(2013, 2025).filter(y => s_[y]).map(y => [y, 100 * s_[y] / b0]) : [] }; }).filter(d => d.pts.length > 1);
     if (!ser.length) return `<p class="empty">No population series to compare.</p>`;
-    const m = { l: 36, r: 118, t: 10, b: 24 }, sx = d3.scaleLinear().domain([2010, 2024]).range([m.l, w - m.r]);
+    const m = { l: 36, r: 118, t: 10, b: 24 }, sx = d3.scaleLinear().domain([2013, 2024]).range([m.l, w - m.r]);
     const sy = d3.scaleLinear().domain([Math.min(95, d3.min(ser, d => d3.min(d.pts, p => p[1]))), d3.max(ser, d => d3.max(d.pts, p => p[1]))]).nice(4).range([h - m.b, m.t]), ln = d3.line().x(d => sx(d[0])).y(d => sy(d[1]));
-    let s = svgOpen(w, h, "Population indexed to 2010");
+    let s = svgOpen(w, h, "Population indexed to 2009–13");
     sy.ticks(4).forEach(t => s += `<line class="gl-line" x1="${m.l}" x2="${w - m.r}" y1="${sy(t)}" y2="${sy(t)}"/><text class="tx" x="${m.l - 6}" y="${sy(t) + 4}" text-anchor="end">${t}</text>`);
-    [2010, 2017, 2024].forEach(y => s += `<text class="tx" x="${sx(y)}" y="${h - 6}" text-anchor="middle">${y}</text>`);
+    [2013, 2018, 2024].forEach(y => s += `<text class="tx" x="${sx(y)}" y="${h - 6}" text-anchor="middle">${y}</text>`);
     ser.slice().reverse().forEach(d => s += `<path d="${ln(d.pts)}" class="draw" pathLength="1" style="fill:none;stroke:${BENCH_COL[d.k]};stroke-width:${d.k === "me" ? 3 : 1.8}"/>`);
-    if (el) el._hv = { sx, sy, top: m.t, bot: h - m.b, x0: 2010, x1: 2024, fmt: v => v.toFixed(1), label: y => `${y}, index 2010 = 100`, series: ser.map(d => ({ n: d.k === "reg" ? "WFRC region" : d.n, c: BENCH_COL[d.k], pts: d.pts })) };
+    if (el) el._hv = { sx, sy, top: m.t, bot: h - m.b, x0: 2013, x1: 2024, fmt: v => v.toFixed(1), label: y => `ACS ending ${y}, index 2009–13 = 100`, series: ser.map(d => ({ n: d.k === "reg" ? "WFRC region" : d.n, c: BENCH_COL[d.k], pts: d.pts })) };
     endLabels(ser.map(d => ({ d, y: sy(d.pts[d.pts.length - 1][1]) }))).forEach(({ d, y }) => s += `<text class="tx" x="${w - m.r + 6}" y="${y + 4}"><tspan style="font-weight:800;fill:var(--ink)">${Math.round(d.pts[d.pts.length - 1][1])}</tspan> <tspan style="fill:${d.k === "me" ? "var(--accent-ink)" : "var(--ink-2)"}">${esc(d.k === "cty" ? short(d.b) : d.k === "reg" ? "Region" : d.n)}</tspan></text>`);
     return s + "</svg>";
   },
@@ -757,8 +743,8 @@ const CH = {
   },
 };
 const CAP = {
-  pop: a => `Residents. Census estimates to 2024; after that, grown at WFRC's projected rate for ${esc(a.name)}${popAt(a, 2050) ? "" : " (none published, so the line stops)"}.`,
-  growIdx: () => "Residents indexed to 2010 = 100, Census estimates.",
+  pop: a => `Residents. Solid: ACS 5-year estimates, each at its end year. Dashed: WFRC travel-model projections (RTP 2023)${tdmSer(a, "pop")[2050] ? "" : "; none for this place"}. The two are shown as published, so they need not meet in 2024.`,
+  growIdx: () => "Residents indexed to the 2009–13 ACS = 100, ACS 5-year estimates.",
   idx: () => "Each indexed to 2010–14 = 100. Nominal dollars, ACS 5-year estimates ending each year.",
   jobs: () => "Primary jobs located here each year, and employed residents in 2013, 2018 and 2023. LEHD LODES.",
   ato: () => "Jobs within a typical commute, WFRC access to opportunities. Later years assume the 2023 RTP is built. Ink rules mark the WFRC region.",
@@ -842,7 +828,7 @@ function renderDossier() {
   const a = A(S.place), p50 = popAt(a, 2050);
   $("#dossier").innerHTML = `
   <header class="d-head${S._anim ? " enter" : ""}"><div class="d-id"><div class="d-name"><h1>${esc(a.name)}</h1><p class="kind">${esc(kindLine(a))}</p></div>
-    <div class="figs"><button type="button" data-src="f:pop"><b>${fK(a.pop && a.pop[2024])}</b><span>residents, 2024</span></button><button type="button" data-src="f:pop50"><b>${p50 ? fK(p50) : "–"}</b><span>${p50 ? "by 2050 at WFRC's rate" : "no WFRC projection"}</span></button><button type="button" data-src="f:jobs"><b>${fK(a.jobs && a.jobs[2023])}</b><span>jobs here, 2023</span></button><button type="button" data-src="f:inc"><b>${a.acs && est(acs(a).inc) ? fUsdK(est(acs(a).inc)) : "–"}</b><span>median household income</span></button></div></div>${silhouette(a)}</header>
+    <div class="figs"><button type="button" data-src="f:pop"><b>${fK(acsSer(a, "pop")[2024])}</b><span>residents, 2020–24</span></button><button type="button" data-src="f:pop50"><b>${p50 ? fK(p50) : "–"}</b><span>${p50 ? "by 2050, WFRC projection" : "no WFRC projection"}</span></button><button type="button" data-src="f:jobs"><b>${fK(a.jobs && a.jobs[2023])}</b><span>jobs here, 2023</span></button><button type="button" data-src="f:inc"><b>${a.acs && est(acs(a).inc) ? fUsdK(est(acs(a).inc)) : "–"}</b><span>median household income</span></button></div></div>${silhouette(a)}</header>
   <nav class="topics" role="tablist" aria-label="Topics">${TOPICS.map(([k, l]) => `<button type="button" role="tab" data-topic="${k}" aria-selected="${S.topic === k}" tabindex="${S.topic === k ? 0 : -1}">${l}</button>`).join("")}<span class="spacer"></span><span class="pxwrap"><button type="button" class="tlink" data-pexport aria-haspopup="true">${DLI}Export</button></span><button type="button" class="tlink" data-src="index">${INFO}Sources</button></nav>
   <div class="panel${S._anim ? " enter" : ""}" role="tabpanel" aria-label="${esc(TOPICS.find(t => t[0] === S.topic)[1])}">${S.topic === "overview" ? overviewPage(a) : topicPage2(a, S.topic)}</div>
   <section class="print-notes"><p>Sources: Census population estimates (Vintage 2024); ACS 5-year 2010–14, 2015–19, 2020–24; LEHD LODES 8; WFRC regional progress measures, Wasatch Choice centers and the Final 2023 RTP; Utah State Tax Commission via WFRC. Ranks compare a place with the other 89.</p></section>`;
@@ -1014,8 +1000,8 @@ const DS = {
 const v_ = (t, ...n) => n.map(i => `${t}_${String(i).padStart(3, "0")}E`);
 const sumOf = xs => xs.length > 3 ? `${xs[0]} + … + ${xs[xs.length - 1]} (${xs.length} lines)` : xs.join(" + ");
 const PROV = {
-  popg: { src: ["pep"], calc: "POPESTIMATE2024 (Vintage 2024) ÷ POPESTIMATE2019 (Vintage 2019) − 1", note: "Vintage 2019 is based on the 2010 Census and Vintage 2024 on the 2020 Census, so the two series are not strictly continuous across 2019 and 2020." },
-  pop50g: { src: ["wfrc"], fields: ["pop_proj_2024", "pop_proj_2050"], calc: "pop_proj_2050 ÷ pop_proj_2024 − 1", note: "WFRC projects population for its city areas. These can differ from Census place boundaries." },
+  popg: { src: ["acs"], t: ["B01001"], calc: "B01001_001E (2020–2024) ÷ B01001_001E (2015–2019) − 1", note: "Two 5-year releases that do not overlap." },
+  pop50g: { src: ["tdm"], fields: ["SECategory population", "YEAR2024", "YEAR2050"], calc: "YEAR2050 ÷ YEAR2024 − 1, population for the city area", note: "WFRC projects city areas, which can differ from Census place boundaries." },
   units: { src: ["acs"], t: ["B25002"], calc: "B25002_001E, all housing units" },
   hh: { src: ["acs"], t: ["B25003"], calc: "B25003_001E, occupied housing units (one household each)" },
   hhsize: { src: ["pep", "acs"], t: ["B25003"], calc: "POPESTIMATE2024 ÷ B25003_001E (occupied housing units = households)", note: "Total residents include people in group quarters, so this runs slightly high where many live in dorms or care homes." },
@@ -1053,8 +1039,8 @@ const PROV = {
   disab: { src: ["acs"], t: ["B18101"], calc: `${sumOf(v_("B18101", 4, 7, 10, 13, 16, 19, 23, 26, 29, 32, 35, 38))}, the "with a disability" lines, ÷ B18101_001E` },
   bband: { src: ["acs"], t: ["B28002"], calc: "B28002_004E (broadband of any type) ÷ B28002_001E" },
   /* charts */
-  "c:pop": { title: "Residents, 2010 to 2050", src: ["pep", "wfrc"], fields: ["pop_proj_2024 … pop_proj_2050"], calc: "Census estimates (POPESTIMATE2010 to POPESTIMATE2024); from 2025, POPESTIMATE2024 × pop_proj_year ÷ pop_proj_2024" },
-  "c:growIdx": { title: "Growth compared since 2010", src: ["pep"], calc: "POPESTIMATEyear ÷ POPESTIMATE2010 × 100 for each area" },
+  "c:pop": { title: "Residents, 2010 to 2050", src: ["acs", "tdm"], t: ["B01001"], fields: ["Population_Projections_City_Area_RTP_2023: YEAR2024 … YEAR2050"], calc: "Solid: B01001_001E for each 5-year release, at its end year (2006–2010 to 2020–2024). Dashed: the WFRC city-area projection for each year, as published" },
+  "c:growIdx": { title: "Growth compared since 2009–13", src: ["acs"], t: ["B01001"], calc: "B01001_001E for each release ÷ B01001_001E (2009–2013) × 100, for each area" },
   "c:idx": { title: "Housing costs and income", src: ["acs"], t: ["B25077", "B25064", "B19013"], years: "2010–2014 to 2020–2024, one 5-year release per year", calc: "B25077_001E, B25064_001E and B19013_001E each ÷ their 2010–2014 value × 100" },
   "c:jobs": { title: "Jobs and working residents", src: ["lodes"], lodes: ["wac", "rac"], calc: "WAC C000 for 2013 to 2023; RAC C000 for 2013, 2018 and 2023" },
   "c:ato": { title: "Jobs reachable", src: ["wfrc"], fields: ["weighted_ato_jobauto_CY … FY3", "weighted_ato_jobtransit_CY … FY3"], calc: "CY = 2023; FY1, FY2 and FY3 = 2032, 2042 and 2050 with the RTP built" },
@@ -1065,17 +1051,17 @@ const PROV = {
   "c:race": { title: "Race and ethnicity", src: ["acs"], t: ["B03002"], calc: "B03002_003E (White), _012E (Hispanic or Latino), _006E (Asian), _007E (Pacific Islander), _004E (Black), _005E + _008E + _009E (other), each ÷ B03002_001E" },
   "c:commute": { title: "Who fills the jobs", src: ["lodes"], lodes: ["od"], calc: "OD S000, 2023: live and work here = home and work block both inside; commute in = work inside, home outside; commute out = home inside, work outside" },
   "c:plan": { title: "Land in Wasatch Choice centers", src: ["wcv", "rtp"], calc: "Area of each center or district polygon inside the place boundary ÷ the place's area; RTP projects counted when at least 10% of their length is inside" },
-  "f:pop": { title: "Residents, 2024", src: ["pep"], calc: "POPESTIMATE2024" },
-  "f:pop50": { title: "Residents by 2050", src: ["pep", "wfrc"], fields: ["pop_proj_2024", "pop_proj_2050"], calc: "POPESTIMATE2024 × pop_proj_2050 ÷ pop_proj_2024" },
+  "f:pop": { title: "Residents, 2020–24", src: ["acs"], t: ["B01001"], calc: "B01001_001E, 2020–2024 ACS 5-year estimate" },
+  "f:pop50": { title: "Residents by 2050", src: ["tdm"], fields: ["Population_Projections_City_Area_RTP_2023: YEAR2050"], calc: "YEAR2050, population for the city area" },
   "f:jobs": { title: "Jobs located here, 2023", src: ["lodes"], lodes: ["wac"], calc: "WAC C000, 2023" },
 };
 PROV["f:inc"] = Object.assign({ title: "Median household income" }, PROV.inc);
 Object.assign(PROV, {
   hh50g: { src: ["tdm"], fields: ["SECategory TOTHH", "YEAR2024", "YEAR2050"], calc: "YEAR2050 ÷ YEAR2024 − 1, households (TOTHH) for the city area", note: "WFRC models city areas, which can differ from Census place boundaries. County and region totals sum every city area inside them." },
   job50g: { src: ["tdm"], fields: ["SECategory ALLEMP", "YEAR2024", "YEAR2050"], calc: "YEAR2050 ÷ YEAR2024 − 1, all jobs (ALLEMP) for the city area", note: "The model counts all jobs, including self-employed and other jobs LEHD does not, so its totals run higher than the LODES job counts elsewhere in the atlas." },
-  "c:tdmhh": { title: "Households, 2019 to 2050", src: ["tdm"], fields: ["SECategory TOTHH", "YEAR2019 … YEAR2050"], calc: "Households for the city area each year; 2019 to 2023 are model base years, later years projections" },
-  "c:tdmemp": { title: "Jobs, 2019 to 2050", src: ["tdm"], fields: ["SECategory ALLEMP", "YEAR2019 … YEAR2050"], calc: "All jobs for the city area each year; 2019 to 2023 are model base years, later years projections" },
-  "c:proj": { title: "Projected growth, 2024 to 2050", src: ["wfrc", "tdm"], fields: ["pop_proj_2024", "pop_proj_2050", "TOTHH YEAR2024, YEAR2050", "ALLEMP YEAR2024, YEAR2050"], calc: "Each measure's 2050 value ÷ its 2024 value − 1, for each area" },
+  "c:tdmhh": { title: "Households, 2010 to 2050", src: ["acs", "tdm"], t: ["B25003"], fields: ["Household_Projections_City_Area_RTP_2023: TOTHH YEAR2024 … YEAR2050"], calc: "Solid: B25003_001E (occupied units = households) for each release, at its end year. Dashed: WFRC city-area households, as published" },
+  "c:tdmemp": { title: "Jobs, 2013 to 2050", src: ["lodes", "tdm"], lodes: ["wac"], fields: ["All_Jobs_Projections_City_Area_RTP_2023: ALLEMP YEAR2024 … YEAR2050"], calc: "Solid: WAC C000 (primary jobs) for each year. Dashed: WFRC city-area all jobs, as published. ACS has no count of jobs by workplace for places in the local data" },
+  "c:proj": { title: "Projected growth, 2024 to 2050", src: ["tdm"], fields: ["population YEAR2024, YEAR2050", "TOTHH YEAR2024, YEAR2050", "ALLEMP YEAR2024, YEAR2050"], calc: "Each measure's 2050 value ÷ its 2024 value − 1, for each area" },
 });
 Object.values(X).filter(x => x.base).forEach(x => { const p = PROV[x.base]; if (p) PROV[x.key] = Object.assign({}, p, { title: x.label, calc: p.chg || p.calc, chg: null }); });
 const pTitle = k => PROV[k].title || (X[k] && X[k].label) || k;
@@ -1312,31 +1298,40 @@ Object.assign(PROV, {
 });
 CHART_KEYS.push("c:afford", "c:tax", "c:built", "c:hhtype");
 
-function tdmChart(a, w, h, el, key, label, unit) {
-  const t = a.tdm && a.tdm[key]; if (!t) return `<p class="empty">${esc(a.name)} is not modeled as its own city area. WFRC projects cities and towns, not unincorporated places.</p>`;
-  const pts = Object.entries(t).map(([y, v]) => [+y, v]).sort((p, q) => p[0] - q[0]);
-  const m = { l: 52, r: 64, t: 16, b: 26 }, sx = d3.scaleLinear().domain([2019, 2050]).range([m.l, w - m.r]);
-  const sy = d3.scaleLinear().domain([0, d3.max(pts, d => d[1]) * 1.1]).nice(4).range([h - m.b, m.t]), ln = d3.line().x(d => sx(d[0])).y(d => sy(d[1])), ar = d3.area().x(d => sx(d[0])).y0(sy(0)).y1(d => sy(d[1]));
-  const base = pts.filter(d => d[0] <= 2023), proj = pts.filter(d => d[0] >= 2023);
-  let s = svgOpen(w, h, label);
-  s += `<rect x="${sx(2023)}" y="${m.t}" width="${sx(2050) - sx(2023)}" height="${h - m.b - m.t}" class="proj-bg"/><text class="tx" x="${sx(2023) + 8}" y="${m.t + 14}">Projected</text>`;
+/* History then projection, each as published: a solid line for the estimates and a dashed one for WFRC's projection, with no splice
+   where they meet (WFRC's city areas and base data differ a little from the Census place). */
+const HP = {
+  pop: { hist: a => acsSer(a, "pop"), histName: "ACS estimate", unit: "Residents", x0: 2010, label: "Residents, 2010 to 2050" },
+  hh: { hist: a => acsSer(a, "hh"), histName: "ACS estimate", unit: "Households", x0: 2010, label: "Households, 2010 to 2050" },
+  emp: { hist: a => a.jobs || {}, histName: "LEHD jobs", unit: "Jobs", x0: 2013, label: "Jobs, 2013 to 2050" },
+};
+function histProj(a, w, h, el, key) {
+  const c = HP[key], H_ = Object.entries(c.hist(a)).map(([y, v]) => [+y, +v]).filter(d => d[1] > 0 && d[0] >= c.x0 && d[0] <= 2024).sort((p, q) => p[0] - q[0]);
+  const P_ = Object.entries(tdmSer(a, key)).map(([y, v]) => [+y, +v]).filter(d => d[1] > 0 && d[0] >= 2024).sort((p, q) => p[0] - q[0]);
+  if (H_.length < 2 && P_.length < 2) return `<p class="empty">No ${c.unit.toLowerCase()} series is published for ${esc(a.name)}.</p>`;
+  const m = { l: 52, r: 64, t: 16, b: 26 }, sx = d3.scaleLinear().domain([c.x0, 2050]).range([m.l, w - m.r]);
+  const sy = d3.scaleLinear().domain([0, d3.max([...H_, ...P_], d => d[1]) * 1.1]).nice(4).range([h - m.b, m.t]), ln = d3.line().x(d => sx(d[0])).y(d => sy(d[1])), ar = d3.area().x(d => sx(d[0])).y0(sy(0)).y1(d => sy(d[1]));
+  let s = svgOpen(w, h, `${c.label}, ${a.name}`);
+  s += `<rect x="${sx(2024)}" y="${m.t}" width="${sx(2050) - sx(2024)}" height="${h - m.b - m.t}" class="proj-bg"/><text class="tx" x="${sx(2024) + 8}" y="${m.t + 14}">WFRC projection</text>`;
   sy.ticks(4).forEach(v => s += `<line class="gl-line" x1="${m.l}" x2="${w - m.r}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tx" x="${m.l - 8}" y="${sy(v) + 4}" text-anchor="end">${fK(v)}</text>`);
-  [2019, 2030, 2040, 2050].forEach(y => s += `<text class="tx" x="${sx(y)}" y="${h - 6}" text-anchor="middle">${y}</text>`);
-  s += `<path d="${ar(pts)}" class="area-me"/><path d="${ln(base)}" class="ln-me draw" pathLength="1"/><path d="${ln(proj)}" class="ln-me" style="stroke-dasharray:6 5"/>`;
-  [pts.find(d => d[0] === 2023), pts[pts.length - 1]].filter(Boolean).forEach((p, i) => s += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" class="c-me-f"/><text class="tx big" x="${sx(p[0]) + (i ? 8 : 0)}" y="${sy(p[1]) - 12}" text-anchor="${i ? "start" : "middle"}">${fK(p[1])}</text>`);
-  if (el) el._hv = { sx, sy, top: m.t, bot: h - m.b, x0: 2019, x1: 2050, fmt: fInt, label: y => `${y}${y > 2023 ? ", projected" : ", model base year"}`, series: [{ n: unit, c: "var(--accent)", pts }] };
+  [c.x0, 2024, 2050].forEach(y => s += `<text class="tx" x="${sx(y)}" y="${h - 6}" text-anchor="middle">${y}</text>`);
+  if (H_.length > 1) s += `<path d="${ar(H_)}" class="area-me"/><path d="${ln(H_)}" class="ln-me draw" pathLength="1"/>`;
+  if (P_.length > 1) s += `<path d="${ar(P_)}" class="area-me proj"/><path d="${ln(P_)}" class="ln-me" style="stroke-dasharray:6 5"/>`;
+  const marks = [H_[0], H_[H_.length - 1], P_[P_.length - 1]].filter(Boolean);
+  marks.forEach((p, i) => { const last = p === P_[P_.length - 1]; s += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="4.5" class="c-me-f"/><text class="tx big" x="${sx(p[0]) + (last ? 8 : 0)}" y="${sy(p[1]) - 12}" text-anchor="${last ? "start" : "middle"}">${fK(p[1])}</text>`; });
+  if (el) el._hv = { sx, sy, top: m.t, bot: h - m.b, x0: c.x0, x1: 2050, fmt: fInt, label: y => `${y}`, series: [{ n: c.histName, c: "var(--accent)", pts: H_ }, { n: "WFRC projection", c: "var(--ink-2)", pts: P_ }] };
   return s + "</svg>";
 }
-CH.tdmhh = (a, w, h, el) => tdmChart(a, w, h, el, "hh", "Households, 2019 to 2050", "Households");
-CH.tdmemp = (a, w, h, el) => tdmChart(a, w, h, el, "emp", "Jobs, 2019 to 2050", "Jobs");
+CH.tdmhh = (a, w, h, el) => histProj(a, w, h, el, "hh");
+CH.tdmemp = (a, w, h, el) => histProj(a, w, h, el, "emp");
 CH.proj = (a, w, h, el) => {
-  const g = { Residents: b => b && b.wfrc && b.wfrc.pop && b.wfrc.pop[2024] && b.wfrc.pop[2050] ? 100 * (b.wfrc.pop[2050] / b.wfrc.pop[2024] - 1) : null, Households: b => tdmG(b, "hh"), Jobs: b => tdmG(b, "emp") };
+  const g = { Residents: b => tdmG(b, "pop"), Households: b => tdmG(b, "hh"), Jobs: b => tdmG(b, "emp") };
   return catBars(a, w, h, el, "Projected growth, 2024 to 2050", Object.keys(g), (b, i, c) => g[c](b), v => fS(v, 0));
 };
 Object.assign(CAP, {
-  tdmhh: () => "Households in the city area. 2019 to 2023 are model base years; later years are WFRC projections for the 2023 RTP.",
-  tdmemp: () => "All jobs in the city area, including the self-employed, so totals run higher than LODES. Projections for the 2023 RTP.",
-  proj: a => `Growth from 2024 to 2050. Residents from WFRC's progress measures; households and jobs from the travel model. Bars: ${esc(a.name)}. Marks: county, region and compared places.`,
+  tdmhh: () => "Households. Solid: ACS 5-year estimates (occupied units). Dashed: WFRC travel-model projections (RTP 2023), shown as published.",
+  tdmemp: () => "Jobs located here. Solid: LEHD LODES primary jobs (ACS does not count jobs by workplace). Dashed: WFRC travel-model projections of all jobs, including the self-employed, so they run higher.",
+  proj: a => `Growth from 2024 to 2050, WFRC travel-model projections (RTP 2023). Bars: ${esc(a.name)}. Marks: county, region and compared places.`,
 });
 CHART_KEYS.push("c:tdmhh", "c:tdmemp", "c:proj");
 
@@ -1420,7 +1415,7 @@ const PAGES_COUNTY = {
 
 /* topic pages: a lead card and side cards, any of which may offer alternative charts */
 const PAGES2 = {
-  growth: { lead: [["Residents, 2010 to 2050", "pop", "Residents"], ["Households, 2019 to 2050", "tdmhh", "Households"], ["Jobs, 2019 to 2050", "tdmemp", "Jobs"]], side: [[["Projected growth, 2024 to 2050", "proj", "To 2050"], ["Growth since 2010", "growIdx", "Since 2010"]], [["Land in Wasatch Choice centers", "plan"]]] },
+  growth: { lead: [["Residents, 2010 to 2050", "pop", "Residents"], ["Households, 2010 to 2050", "tdmhh", "Households"], ["Jobs, 2013 to 2050", "tdmemp", "Jobs"]], side: [[["Projected growth, 2024 to 2050", "proj", "To 2050"], ["Growth since 2009–13", "growIdx", "Since 2013"]], [["Land in Wasatch Choice centers", "plan"]]] },
   housing: { lead: [["Have housing costs outpaced income?", "idx", "Costs vs income"], ["Years of income to buy the median home", "afford", "Years to buy"]], sides: { shares: [[["Types of homes", "htype"]], [["Age of homes", "built"]]], counts: [[["Housing stock", "stock"]]] }, sideLabels: { shares: "Shares", counts: "Counts" } },
   economy: { lead: [["Jobs and working residents", "jobs", "Jobs"], ["Taxable sales per resident", "tax", "Sales"]], side: [[["Jobs by sector, 2023", "sectors"]]] },
   access: { lead: [["Jobs reachable, now and with the RTP", "ato"]], side: [[["How residents get to work", "mode"]], [["Who fills the jobs", "commute"]]] },
@@ -1543,7 +1538,7 @@ function chartExport(key, title, opt) {
 }
 function mapExport(opt) {
   const x = X[S.m], sv = $("#map"); if (!sv) return null;
-  return frameSvg(sv, { title: S.view === "compare" ? x.label : $("#mtitle h2") ? $("#mtitle h2").textContent : "Map", sub: S.view === "compare" ? `All 90 places, ${x.unit}` : A(S.place).name, src: S.view === "compare" ? srcShort(S.m) : S.view === "commute" ? "LEHD LODES8 origin-destination (JT00), 2023. Basemap shapes: Census places and counties" : S.view === "inside" ? `ACS 2020–24 by Census tract; WFRC Wasatch Choice centers; WFRC 2023 RTP projects` : S.view === "grow" ? "Census PEP V2024; WFRC progress measures (pop_proj)" : srcShort(S.m), frame: opt.frame, scope: document.body });
+  return frameSvg(sv, { title: S.view === "compare" ? x.label : $("#mtitle h2") ? $("#mtitle h2").textContent : "Map", sub: S.view === "compare" ? `All 90 places, ${x.unit}` : A(S.place).name, src: S.view === "compare" ? srcShort(S.m) : S.view === "commute" ? "LEHD LODES8 origin-destination (JT00), 2023. Basemap shapes: Census places and counties" : S.view === "inside" ? `ACS 2020–24 by Census tract; WFRC Wasatch Choice centers; WFRC 2023 RTP projects` : S.view === "grow" ? "ACS 5-year estimates (B01001); WFRC travel-model projections (RTP 2023)" : srcShort(S.m), frame: opt.frame, scope: document.body });
 }
 /* The map's table: what the current view shows, not always the Compare places measure. */
 function mapRows() {
@@ -1570,7 +1565,7 @@ function mapMeta() {
   const a = A(S.place);
   if (S.view === "commute") return { base: `${slug(a.name)}-commutes-${S.dir}-top-${S.routes || 25}`, src: "LEHD LODES8 origin-destination (JT00), 2023" };
   if (S.view === "inside") return { base: `${slug(a.name)}-tracts-${slug(TRACT[S.tract][0])}`, src: "ACS 5-year 2020-24, by Census tract" };
-  if (S.view === "grow") return { base: `wasatch-front-residents-${S.year}`, src: "Census PEP V2024; after 2024, WFRC progress measures (pop_proj)" };
+  if (S.view === "grow") return { base: `wasatch-front-residents-${S.year}`, src: "ACS 5-year (B01001) to 2024; WFRC travel-model projections after" };
   return { base: `wasatch-front-${slug(X[S.m].label)}${yrOn(S.m) ? "-" + YR : ""}`, src: srcShort(S.m) };
 }
 async function rasterize(svgText, w, h, scale) {
@@ -1708,7 +1703,7 @@ function wireCombo(input, list, onPick, exclude) {
 function hot(id) { if (window.ATLAS_GL) window.ATLAS_GL.setHot(id || null); d3.selectAll(".pl.hot, .bub.hot, .sd.hot").classed("hot", false); if (id) d3.selectAll(`[data-id="${id}"]`).filter(".pl, .bub, .sd").classed("hot", true); }
 function tipFor(id) {
   const a = A(id); if (!a) return "";
-  if (S.view === "grow") { const p = popAt(a, S.year); return `<b>${esc(a.name)}</b><br>${p ? fInt(p) + " residents in " + S.year : "No WFRC projection"}<br><span class="dim">${fInt(a.pop[2010])} in 2010</span>`; }
+  if (S.view === "grow") { const p = popAt(a, S.year); return `<b>${esc(a.name)}</b><br>${p ? fInt(p) + " residents in " + S.year : "No WFRC projection"}<br><span class="dim">${fInt(a2010(a))} in the 2006–10 ACS</span>`; }
   const k = S.view === "compare" ? S.m : null;
   if (k) { const v = stageV(k, a); if (v == null) return `<b>${esc(a.name)}</b><br><span class="dim">${yrOn(k) ? "Not published for " + YR : esc(whyX(k, a))}</span>`; const sv_ = stageVals(k).map(d => d.v), ab = { n: d3.bisectLeft(sv_, v), of: sv_.length }; return `<b>${esc(a.name)}</b><br>${esc(X[k].fmt(v))} <span class="dim">${esc(X[k].short.toLowerCase())}</span><br><span class="dim">Higher than ${ab.n} of ${ab.of - 1} other places</span>`; }
   return `<b>${esc(a.name)}</b><br><span class="dim">${esc(kindLine(a))}</span>`;

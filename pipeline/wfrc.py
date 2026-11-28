@@ -5,7 +5,7 @@
 - Taxable_Sales, layer 0: Utah State Tax Commission taxable sales by city and supersector, summed per fiscal year;
 - WCV_Centers_and_Regional_Land_Uses, layer 0: Wasatch Choice centers and districts;
 - Final_2023_RTP_Projects, layer 1: 2023 RTP project lines;
-- Household_ and All_Jobs_Projections_City_Area_RTP_2023: travel demand model city-area projections, 2019-2050.
+- Population_, Household_ and All_Jobs_Projections_City_Area_RTP_2023: travel demand model city-area projections, 2019-2050.
 """
 from __future__ import annotations
 
@@ -84,3 +84,4 @@ def run(refresh: bool = False) -> None:
            "returnGeometry": "true", "maxAllowableOffset": "0.0005", "outSR": "4326", "f": "geojson"}
     _save("tdm_households.geojson", lambda: _features("Household_Projections_City_Area_RTP_2023", 0, tdm), refresh)
     _save("tdm_jobs.geojson", lambda: _features("All_Jobs_Projections_City_Area_RTP_2023", 0, tdm), refresh)
+    _save("tdm_population.geojson", lambda: _features("Population_Projections_City_Area_RTP_2023", 0, tdm), refresh)

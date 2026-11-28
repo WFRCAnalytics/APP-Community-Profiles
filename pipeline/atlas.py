@@ -28,7 +28,7 @@ COUNTY_ACS = DATA / "web" / "atlas" / "county_acs.json"
 
 
 def merge_tdm(data: dict, place_shapes: dict, county_shapes: dict) -> None:
-    """Travel demand model city-area households (TOTHH) and jobs (ALLEMP), 2019-2050. A place takes the city area
+    """Travel demand model city-area population, households (TOTHH) and jobs (ALLEMP), 2019-2050. A place takes the city area
     with its name that overlaps it; counties and the region sum every city area whose interior point they contain."""
     areas = data["areas"]
     norm = lambda s: {"mill creek": "millcreek"}.get(s.lower().replace(" city", "").replace(" town", "").replace("-", " ").strip(),
@@ -38,7 +38,7 @@ def merge_tdm(data: dict, place_shapes: dict, county_shapes: dict) -> None:
         if a["kind"] in ("City", "Town", "Metro township", "CDP"):
             byname[norm(a["name"])].append(pid)
     res: dict = {}
-    for key, fname in (("hh", "tdm_households.geojson"), ("emp", "tdm_jobs.geojson")):
+    for key, fname in (("pop", "tdm_population.geojson"), ("hh", "tdm_households.geojson"), ("emp", "tdm_jobs.geojson")):
         for f in json.load(open(f"{DL}/{fname}", encoding="utf-8"))["features"]:
             p = f["properties"]
             series = {y: p[f"YEAR{y}"] for y in range(2019, 2051) if p.get(f"YEAR{y}") is not None}
@@ -151,7 +151,7 @@ def build() -> None:
     TABLES = ["B19013", "B25077", "B25064", "B25003", "B25002", "B11012", "B25070", "B25091", "B25024", "B25034", "B01001", "B01002",
               "B03002", "B08301", "B08013", "B23025", "B15003", "B17001", "C16001", "B18101", "B28002", "B25044"]
     VINT = [2014, 2019, 2024]
-    SERIES_VARS = ["B19013_001", "B25077_001", "B25064_001", "B25002_001"]
+    SERIES_VARS = ["B19013_001", "B25077_001", "B25064_001", "B25002_001", "B01001_001", "B25003_001"]
     acs = defaultdict(dict)  # (id, vintage) -> var -> (est, moe)
     pat = "|".join(TABLES)
     for gt, ids in GEOFILE.items():
@@ -267,7 +267,7 @@ def build() -> None:
         o["bband"] = pct("B28002", ["B28002_004"])
         o["noveh"] = pct("B25044", ["B25044_003", "B25044_010"])
         o["series"] = {k: {yr: V(gid, yr, var)[0] for yr in range(2010, 2025) if V(gid, yr, var)[0]} for k, var in
-                       (("inc", "B19013_001"), ("val", "B25077_001"), ("rent", "B25064_001"), ("units", "B25002_001"))}
+                       (("inc", "B19013_001"), ("val", "B25077_001"), ("rent", "B25064_001"), ("units", "B25002_001"), ("pop", "B01001_001"), ("hh", "B25003_001"))}
         return o
 
     # ---------------- PEP ----------------

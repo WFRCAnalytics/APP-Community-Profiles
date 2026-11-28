@@ -1770,7 +1770,7 @@ document.addEventListener("click", e => {
   if (t.closest("#tlatest")) { stopTPlay(); YR = null; drawCompare("compare"); renderHead(); renderFoot(); applyFilter(); return; }
   if (t.closest("#swap")) { [S.x, S.y] = [S.y, S.x]; draw("scatter"); writeHash(); return; }
   if (t.closest("#print")) { try { window.print(); } catch (err) {} return; }
-  if (t.closest("#theme")) { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; themeLabel(); if (window.ATLAS_GL) window.ATLAS_GL.setMode(r.dataset.theme); try { localStorage.setItem("atlas-theme", r.dataset.theme); } catch (err) {} return; }
+  if (t.closest("#theme")) { setTheme(!isDark()); return; }
   if (t.closest("#zin")) { svg.transition().duration(RM ? 0 : 300).call(zoom.scaleBy, 1.6); return; }
   if (t.closest("#zout")) { svg.transition().duration(RM ? 0 : 300).call(zoom.scaleBy, 1 / 1.6); return; }
   if (t.closest("#zfit")) { zoomFit(); return; }
@@ -1792,7 +1792,18 @@ document.addEventListener("input", e => { if (e.target.id === "yr-in") { stopPla
 document.addEventListener("change", e => { if (e.target.id === "xframe") { XS.frame = e.target.checked; xRender(); return; } if (e.target.id === "sx") { S.x = e.target.value; draw("scatter"); writeHash(); } if (e.target.id === "sy") { S.y = e.target.value; draw("scatter"); writeHash(); } });
 document.addEventListener("pointermove", e => { if (e.target.closest("#dossier .chart")) { const t0 = e.target.closest("[data-tip]"); if (t0) showTip(t0.dataset.tip, e.clientX, e.clientY); return; } const t = e.target.closest("#dossier [data-tip], #foot [data-tip], #swarm [data-id]"); if (!t) { if (!e.target.closest("#canvas")) hideTip(); if (e.target.closest("#foot")) hot(null); return; } if (t.dataset.id) { hot(t.dataset.id); showTip(tipFor(t.dataset.id), e.clientX, e.clientY); } else showTip(t.dataset.tip, e.clientX, e.clientY); });
 document.addEventListener("click", e => { const t = e.target.closest("#swarm [data-id]"); if (t) select(t.dataset.id); });
-function themeLabel() { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches, b = $("#theme"); if (b) b.setAttribute("aria-checked", String(dark)); }
+/* Theme: follow the system until the reader picks one; a pick is remembered, and picking the system's own theme follows the system again. */
+const sysDark = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => { const r = document.documentElement; return r.dataset.theme ? r.dataset.theme === "dark" : sysDark.matches; };
+function applyTheme() { themeLabel(); if (window.ATLAS_GL) window.ATLAS_GL.setMode(isDark() ? "dark" : "light"); if (DATA) update(); }
+function setTheme(dark) {
+  const r = document.documentElement;
+  if (dark === sysDark.matches) { delete r.dataset.theme; try { localStorage.removeItem("atlas-theme"); } catch (e) {} }
+  else { r.dataset.theme = dark ? "dark" : "light"; try { localStorage.setItem("atlas-theme", r.dataset.theme); } catch (e) {} }
+  applyTheme();
+}
+sysDark.addEventListener("change", () => { if (!document.documentElement.dataset.theme) applyTheme(); });
+function themeLabel() { const b = $("#theme"); if (!b) return; const dark = isDark(), sys = !document.documentElement.dataset.theme; b.setAttribute("aria-checked", String(dark)); b.title = `${dark ? "Dark" : "Light"} theme${sys ? ", following your system" : ""}. Click to switch.`; }
 
 /* ---------- command palette: every place, measure, view and topic from the keyboard ---------- */
 let ckItems = [], ckAct = 0, ckReturn = null;
@@ -1851,7 +1862,6 @@ addEventListener("hashchange", () => { const prev = S.view, pl = S.place; readHa
 
 /* ---------- start ---------- */
 (function start() {
-  try { const th = localStorage.getItem("atlas-theme"); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
   DATA = JSON.parse(document.getElementById("cp-data").textContent);
   GEO = JSON.parse(document.getElementById("cp-geo").textContent);
   PLACES = Object.values(DATA.areas).filter(a => isPlace(a) && GEO.places[a.id]);

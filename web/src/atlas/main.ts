@@ -17,6 +17,9 @@ function block(id: string, text: string): void {
   document.body.appendChild(el);
 }
 
+// A remembered theme is applied before anything draws; with none, the page follows the system (CSS prefers-color-scheme).
+try { const th = localStorage.getItem("atlas-theme"); if (th === "dark" || th === "light") document.documentElement.dataset.theme = th; } catch { /* storage blocked: follow the system */ }
+
 async function start(): Promise<void> {
   // flowmap.gl's default Teal flow colours, so the live commute map and its exports match.
   Object.assign(window, { d3, JSZip, ATLAS_FLOW: { ramps: ATLAS_FLOW_RAMPS, sel: SELECTED } });

@@ -65,10 +65,15 @@ export class AtlasStage {
   constructor(private el: HTMLElement, geo: { places: Record<string, Geom>; counties: Record<string, Geom> }, mode: Mode, private hooks: StageHooks) {
     this.geo = geo;
     this.mode = mode;
-    this.map = new maplibregl.Map({ container: el, style: BLANK(mode) as any, bounds: [[-112.65, 40.35], [-111.6, 41.95]], fitBoundsOptions: { padding: 24 }, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+    this.map = new maplibregl.Map({ container: el, style: BLANK(mode) as any, bounds: [[-112.65, 40.35], [-111.6, 41.95]], fitBoundsOptions: { padding: 24 }, attributionControl: false, dragRotate: false, pitchWithRotate: false });
     this.map.touchZoomRotate.disableRotation();
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     this.map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "imperial" }), "bottom-left");
+    // The basemap credits, in the page's own type (MapLibre's attribution control does not follow the page style).
+    const credit = document.createElement("div");
+    credit.className = "glattr";
+    credit.innerHTML = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
+    el.appendChild(credit);
     this.map.on("error", (e) => console.warn("atlas map:", (e as any).error?.message ?? e));
     this.map.on("style.load", () => this.addLayers());
     this.loadBasemap();

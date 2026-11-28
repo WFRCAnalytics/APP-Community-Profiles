@@ -1554,12 +1554,39 @@ async function xSave() {
   const blob = await rasterize(o.svg, o.w, o.h, XT.kind === "map" ? 2 : XS.size === "slide" ? 2 : 2); return saveFile(base + ".png", blob, "image/png", msg);
 }
 /* page export: every chart on this page as PNG in one ZIP, or every figure as CSV */
+/* Page export: the PDF profile (the main app's document and poster, built by report.ts through window.ATLAS_PDF), every chart on the
+   page as PNGs in a ZIP, or every figure as CSV. The menu is placed on the page, under its button, so the tab row cannot clip it. */
+const PDF = { orientation: "portrait", format: "document" };
+try { const o = localStorage.getItem("wfrc-profiles-report-orientation"), f = localStorage.getItem("wfrc-profiles-report-format"); if (o === "landscape") PDF.orientation = o; if (f === "poster") PDF.format = f; } catch (e) {}
+let pdfAbort = null;
+function pdfSeg(name, opts) { return `<div class="xseg" role="radiogroup" aria-label="${name}">${opts.map(([v, l]) => `<button type="button" role="radio" data-pdfopt="${name}|${v}" aria-checked="${PDF[name] === v}">${l}</button>`).join("")}</div>`; }
 function pageExportMenu(btn) {
   document.querySelectorAll(".pxmenu").forEach(m => m.remove());
-  const m = document.createElement("div"); m.className = "xmenu pxmenu"; m.setAttribute("role", "menu");
-  const t = TOPICS.find(x => x[0] === S.topic)[1];
-  m.innerHTML = `<p>Export ${esc(t)} for ${esc(A(S.place).name)}</p><button type="button" role="menuitem" data-pexp="zip">Every chart on this page<small>PNG pictures in one ZIP, light colors</small></button><button type="button" role="menuitem" data-pexp="csv">Every figure for this place<small>One CSV with tables and calculations</small></button><span class="xmsg" role="status"></span>`;
-  btn.parentElement.appendChild(m); m.querySelector("button").focus();
+  const a = A(S.place), m = document.createElement("div"); m.className = "xmenu pxmenu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Export");
+  const t = TOPICS.find(x => x[0] === S.topic)[1], cmp = S.peers[0] ? A(S.peers[0]).name : null;
+  m.innerHTML = `<p class="pxh">PDF profile of ${esc(a.name)}${cmp ? ` with ${esc(cmp)}` : ""}</p>
+    <div class="pxpdf">${pdfSeg("format", [["document", "Document"], ["poster", "Poster"]])}${pdfSeg("orientation", [["portrait", "Portrait"], ["landscape", "Landscape"]])}
+    <button type="button" class="btn primary" data-pexp="pdf">Download PDF</button><div class="pxbar" hidden><i></i></div></div>
+    <p class="pxh">This page, ${esc(t)}</p>
+    <button type="button" role="menuitem" data-pexp="zip">Every chart on this page<small>PNG pictures in one ZIP, light colors</small></button>
+    <button type="button" role="menuitem" data-pexp="csv">Every figure for this place<small>One CSV with tables and calculations</small></button>
+    <span class="xmsg" role="status"></span>`;
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
+  m.style.width = w + "px"; m.style.left = clamp(r.right - w, 12, innerWidth - w - 12) + "px"; m.style.top = (r.bottom + 6) + "px";
+  m._btn = btn; m.querySelector("[data-pexp]").focus();
+}
+async function pagePdf(menu) {
+  const msg = t => { const el = menu.querySelector(".xmsg"); if (el) el.textContent = t; }, bar = menu.querySelector(".pxbar"), go = menu.querySelector('[data-pexp="pdf"]');
+  if (pdfAbort) { pdfAbort.abort(); return; }
+  if (!window.ATLAS_PDF) return msg("The PDF builder did not load. Reload the page and try again.");
+  pdfAbort = new AbortController(); go.textContent = "Cancel"; bar.hidden = false;
+  try {
+    const { blob, filename } = await window.ATLAS_PDF({ id: S.place, cmp: S.peers[0], orientation: PDF.orientation, format: PDF.format, signal: pdfAbort.signal,
+      progress: (d, n, l) => { msg(l || "Building"); bar.firstElementChild.style.width = Math.round(100 * d / Math.max(1, n)) + "%"; } });
+    await saveFile(filename, blob, "application/pdf", msg);
+  } catch (e) { msg(e && e.name === "AbortError" ? "Cancelled." : "The PDF could not be built: " + (e && e.message || e)); console.error(e); }
+  finally { pdfAbort = null; if (go.isConnected) { go.textContent = "Download PDF"; bar.hidden = true; } }
 }
 async function pageExport(kind, menu) {
   const a = A(S.place), msg = t => { const el = menu.querySelector(".xmsg"); if (el) el.textContent = t; };
@@ -1632,9 +1659,10 @@ document.addEventListener("click", e => {
   if (t.closest("#xsave")) { xSave(); return; }
   if (t.closest("#xclose")) { closeExport(); return; }
   const pxb = t.closest("[data-pexport]"); if (pxb) { const o_ = document.querySelector(".pxmenu"); if (o_) o_.remove(); else pageExportMenu(pxb); return; }
-  const pe = t.closest("[data-pexp]"); if (pe) { pageExport(pe.dataset.pexp, pe.closest(".pxmenu")); return; }
+  const pe = t.closest("[data-pexp]"); if (pe) { if (pe.dataset.pexp === "pdf") pagePdf(pe.closest(".pxmenu")); else pageExport(pe.dataset.pexp, pe.closest(".pxmenu")); return; }
+  const po = t.closest("[data-pdfopt]"); if (po) { const [k, v] = po.dataset.pdfopt.split("|"); PDF[k] = v; try { localStorage.setItem(k === "format" ? "wfrc-profiles-report-format" : "wfrc-profiles-report-orientation", v); } catch (err) {} po.parentElement.querySelectorAll("[data-pdfopt]").forEach(b => b.setAttribute("aria-checked", String(b === po))); return; }
   if (!t.closest("#xdlg") && $("#xdlg")) closeExport();
-  if (!t.closest(".pxmenu")) document.querySelectorAll(".pxmenu").forEach(m_ => m_.remove());
+  if (!t.closest(".pxmenu") && !pdfAbort) document.querySelectorAll(".pxmenu").forEach(m_ => m_.remove());
   if (t.closest("#tips-ok")) { $("#tips").hidden = true; try { localStorage.setItem("atlas-tips", "1"); } catch (err) {} return; }
   if (t.closest("#ss-close")) { closeSource(); return; }
   if (t.closest("#ss-copy")) { copyText($("#ss-cite").textContent, $("#ss-msg"), "Citation copied."); return; }

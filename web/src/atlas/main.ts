@@ -39,6 +39,8 @@ async function start(): Promise<void> {
     click: (id) => w.select(id),
   });
   w.glSync(true);
+  // The PDF profile (same as the main app's Report button); its data engine and PDF code load on first use.
+  w.ATLAS_PDF = async (r: import("./report").ReportRequest) => (await import("./report")).buildPdf(r);
 }
 
 start().catch((e: unknown) => {

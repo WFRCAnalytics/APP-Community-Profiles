@@ -138,7 +138,7 @@ const pop24 = a => (a && a.pop && a.pop[2024]) || 0;
 /* ---------- state ---------- */
 const VIEWS = [["compare", "Compare places"], ["inside", "Look inside"], ["commute", "Commutes"], ["grow", "Growth to 2050"], ["scatter", "Plot two measures"]];
 const TRACT = { inc: ["Median household income", fUsdK], rent: ["Households renting", v => fP(v, 0)], burdenR: ["Renters paying 30%+", v => fP(v, 0)], dens: ["Residents per km²", fInt], age: ["Median age", v => v.toFixed(0)] };
-S = { alt: {}, tables: new Set(), filter: null, place: "4943660", topic: "overview", view: "compare", m: "inc", x: "inc", y: "val", tract: "inc", year: 2024, dir: "to", peers: [], ctr: true, rtp: true };
+S = { alt: {}, tables: new Set(), filter: null, place: "4943660", topic: "overview", view: "compare", m: "inc", x: "inc", y: "val", tract: "inc", year: 2024, dir: "both", peers: [], ctr: true, rtp: true };
 let PLACES, PL_IDS, W = 900, H = 600, proj, path, T = d3.zoomIdentity, C = {}, zoom, playing = null, menuOpen = false;
 const svg = d3.select("#map");
 
@@ -279,9 +279,9 @@ function glSync(frame) {
   }
   if (v === "grow") bubbles = growBubbles();
   if (v === "commute" && a.commute && geoOf(a.id)) {
-    const fl = a.commute[S.dir].filter(f => f.xy), c0 = d3.geoCentroid(geoOf(a.id));
-    flows = { place: a.id, places: [{ id: a.id, name: a.name, lon: c0[0], lat: c0[1] }, ...fl.map(f => ({ id: f.id, name: f.name, lon: f.xy[0], lat: f.xy[1] }))],
-      flows: fl.map(f => S.dir === "to" ? { origin: a.id, dest: f.id, count: f.n, name: `residents of ${a.name} work in ${f.name}` } : { origin: f.id, dest: a.id, count: f.n, name: `people who work in ${a.name} live in ${f.name}` }) };
+    const fl = commuteFlows(a), c0 = d3.geoCentroid(geoOf(a.id));
+    const seen = new Map(); fl.forEach(f => { if (!seen.has(f.id)) seen.set(f.id, { id: f.id, name: f.name, lon: f.xy[0], lat: f.xy[1] }); });
+    flows = { place: a.id, places: [{ id: a.id, name: a.name, lon: c0[0], lat: c0[1] }, ...seen.values()], flows: fl.map(f => ({ origin: f.origin, dest: f.dest, count: f.n, name: "" })) };
     fr = { geoms: [geoOf(a.id), ...fl.map(f => ({ type: "Point", coordinates: f.xy }))], pad: 56, maxZoom: 11 };
   }
   gl.sync({ visible: true, places, sel: S.place, peers: S.peers, inside, bubbles, flows, frame: fr });
@@ -329,7 +329,7 @@ function drawCommute() {
   d3.select("#g-pl").selectAll("path").style("opacity", 1).style("fill", d => d.id === a.id ? "var(--bg-2)" : "var(--neutral)");
   d3.select("#g-bub").selectAll("circle").attr("r", 0);
   const c = a.commute;
-  if (c) { const fl = c[S.dir].filter(f => f.xy); zoomTo([geoOf(a.id), ...fl.map(f => ({ type: "Point", coordinates: f.xy }))], 0.1, 6); }
+  if (c) { const fl = commuteFlows(a); zoomTo([geoOf(a.id), ...fl.map(f => ({ type: "Point", coordinates: f.xy }))], 0.1, 6); }
   drawArcs();
   mapLabels([]);
 }
@@ -338,7 +338,7 @@ function drawCommute() {
    jobs at each place. main.ts supplies the app's ramps as window.ATLAS_FLOW. */
 function FLOWSTYLE() {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches, m = dark ? "dark" : "light";
-  const F = window.ATLAS_FLOW || { ramps: { light: ["#F6C9B4", "#EE9A74", "#E0663A", "#A8401C"], dark: ["#5A3A2C", "#9C4F2F", "#D9693B", "#FFB089"] }, sel: { light: "#1B2A47", dark: "#C9D6F2" } };
+  const F = window.ATLAS_FLOW || { ramps: { light: ["#78C679", "#31A354", "#006837", "#00441B"], dark: ["#31A354", "#78C679", "#C2E699", "#FFFFCC"] }, sel: { light: "#1B2A47", dark: "#C9D6F2" } };
   return { ramp: F.ramps[m], sel: F.sel[m], halo: dark ? "#0A1F2E" : "#ffffff", node: dark ? "#a3b8c6" : "#5b6577" };
 }
 function rampAt(stops, t) {
@@ -348,8 +348,8 @@ function rampAt(stops, t) {
 function drawArcs() {
   const a = A(S.place), c = a.commute, g = d3.select("#g-arc"); g.selectAll("*").remove();
   if (!c || !geoOf(a.id)) return;
-  const st = FLOWSTYLE(), fl = c[S.dir].filter(f => f.xy), o = T.apply(C[a.id] || path.centroid(geoOf(a.id)));
-  const flows = fl.map(f => ({ ...f, p: T.apply(proj(f.xy[0], f.xy[1])) })).map(f => S.dir === "to" ? { ...f, A: o, B: f.p, oid: a.id, did: f.id } : { ...f, A: f.p, B: o, oid: f.id, did: a.id });
+  const st = FLOWSTYLE(), fl = commuteFlows(a), o = T.apply(C[a.id] || path.centroid(geoOf(a.id)));
+  const flows = fl.map(f => ({ ...f, p: T.apply(proj(f.xy[0], f.xy[1])) })).map(f => f.dirn === "to" ? { ...f, A: o, B: f.p, oid: a.id, did: f.id } : { ...f, A: f.p, B: o, oid: f.id, did: a.id });
   const peak = Math.max(1, ...flows.map(f => f.n)), floor = Math.min(...flows.map(f => f.n), peak);
   const widthOf = n => 0.6 + 14 * Math.pow(n / peak, 0.7), colourOf = n => rampAt(st.ramp, Math.pow((n - floor) / Math.max(1, peak - floor), 0.5));
   const peakNode = Math.max(1, ...flows.map(f => f.n)), nodeR = (id, n) => id === a.id ? 6 : 2.4 + 4.6 * Math.sqrt(n / peakNode);
@@ -359,13 +359,41 @@ function drawArcs() {
     const pt = (al, ac) => `${(P[0] + ux * al + rx * (gap + ac)).toFixed(1)},${(P[1] + uy * al + ry * (gap + ac)).toFixed(1)}`, tip = len - rb;
     return { f, d: `M${pt(ra, 0)}L${pt(tip, 0)}L${pt(tip - ah, wd + hw)}L${pt(tip - ah, wd)}L${pt(ra, wd)}Z`, col: colourOf(f.n) };
   });
-  const tip = f => `<b>${fInt(f.n)}</b> ${S.dir === "to" ? `residents of ${esc(a.name)} work in` : `people who work in ${esc(a.name)} live in`} ${esc(f.name)}`;
+  const tip = f => flowTip(f.origin, f.dest);
   g.selectAll("path.fhalo").data(shapes).join("path").attr("class", "fhalo").attr("d", d => d.d).style("fill", st.halo).style("fill-opacity", 0.55).style("stroke", st.halo).style("stroke-width", 1.6).style("stroke-opacity", 0.55).style("stroke-linejoin", "round").style("pointer-events", "none");
   g.selectAll("path.farrow").data(shapes).join("path").attr("class", "farrow").attr("d", d => d.d).style("fill", d => d.col).style("fill-opacity", 0.93).attr("data-tip", d => tip(d.f));
-  g.selectAll("circle.node").data(flows).join("circle").attr("class", "node").attr("cx", f => f.p[0]).attr("cy", f => f.p[1]).attr("r", f => nodeR(f.id, f.n)).style("fill", st.halo).style("fill-opacity", 0.85).style("stroke", st.node).style("stroke-width", 0.8);
+  const nodes = [...d3.rollup(flows, v => ({ ...v[0], n: d3.sum(v, f => f.n), out: d3.sum(v.filter(f => f.dirn === "to"), f => f.n), inn: d3.sum(v.filter(f => f.dirn === "from"), f => f.n) }), f => f.id).values()];
+  g.selectAll("circle.node").data(nodes).join("circle").attr("class", "node").attr("cx", f => f.p[0]).attr("cy", f => f.p[1]).attr("r", f => nodeR(f.id, f.n)).style("fill", st.halo).style("fill-opacity", 0.85).style("stroke", st.node).style("stroke-width", 0.8);
   g.append("circle").attr("cx", o[0]).attr("cy", o[1]).attr("r", 6).style("fill", st.sel).style("fill-opacity", 0.9).style("stroke", st.halo).style("stroke-width", 1.4);
-  g.selectAll("text").data([...flows].sort((p, q) => q.n - p.n).slice(0, 6)).join("text").attr("class", "lab").attr("x", f => f.p[0] + nodeR(f.id, f.n) + 4).attr("y", f => f.p[1] + 4).text(f => `${f.name} ${fK(f.n)}`);
+  g.selectAll("text").data([...nodes].sort((p, q) => q.n - p.n).slice(0, 6)).join("text").attr("class", "lab").attr("x", f => f.p[0] + nodeR(f.id, f.n) + 4).attr("y", f => f.p[1] + 4).text(f => `${f.name} ${f.out && f.inn ? `${fK(f.out)} out, ${fK(f.inn)} in` : fK(f.n)}`);
 }
+
+/* ---------- commute flows for the chosen direction: residents' workplaces, workers' homes, or both ---------- */
+function commuteFlows(a) {
+  const c = a.commute; if (!c) return [];
+  const out = S.dir !== "from" ? c.to.filter(f => f.xy).map(f => ({ ...f, dirn: "to", origin: a.id, dest: f.id })) : [];
+  const inn = S.dir !== "to" ? c.from.filter(f => f.xy).map(f => ({ ...f, dirn: "from", origin: f.id, dest: a.id })) : [];
+  return [...out, ...inn];
+}
+/* Hover tooltips for the commute map: a flow, or a place with both directions, each with a share bar. */
+function tipBar(n, of, col) { const pc = of ? Math.min(100, 100 * n / of) : 0; return `<span class="tbar"><i style="width:${pc.toFixed(1)}%;background:${col}"></i></span>`; }
+function flowTip(origin, dest) {
+  const a = A(S.place), c = a.commute; if (!c) return "";
+  const f = commuteFlows(a).find(x => x.origin === origin && x.dest === dest); if (!f) return "";
+  const ramp = FLOWSTYLE().ramp, col = ramp[ramp.length - 1];
+  if (f.dirn === "to") { const rank = c.to.findIndex(x => x.id === f.id) + 1;
+    return `<b>${esc(a.name)} → ${esc(f.name)}</b><div class="tnum">${fInt(f.n)} <span class="dim">residents of ${esc(a.name)} work here</span></div>${tipBar(f.n, c.outC, col)}<span class="dim">${fP(100 * f.n / c.outC, 1)} of the ${fInt(c.outC)} who commute out, ${rank === 1 ? "largest" : "#" + rank} destination</span>`; }
+  const rank = c.from.findIndex(x => x.id === f.id) + 1;
+  return `<b>${esc(f.name)} → ${esc(a.name)}</b><div class="tnum">${fInt(f.n)} <span class="dim">people who work in ${esc(a.name)} live here</span></div>${tipBar(f.n, c.inC, col)}<span class="dim">${fP(100 * f.n / c.inC, 1)} of the ${fInt(c.inC)} who commute in, ${rank === 1 ? "largest" : "#" + rank} source</span>`;
+}
+function placeFlowTip(id) {
+  const a = A(S.place), c = a.commute; if (!c) return tipFor(id);
+  const ramp = FLOWSTYLE().ramp, col = ramp[ramp.length - 1];
+  if (id === a.id) return `<b>${esc(a.name)}</b><div class="trow"><span>Live and work here</span><b>${fInt(c.live)}</b></div>${tipBar(c.live, c.live + c.inC, "var(--accent)")}<div class="trow"><span>Commute in</span><b>${fInt(c.inC)}</b></div>${tipBar(c.inC, c.live + c.inC, col)}<div class="trow"><span>Commute out</span><b>${fInt(c.outC)}</b></div>${tipBar(c.outC, c.live + c.outC, col)}<span class="dim">Primary jobs, 2023. Click a place to open it.</span>`;
+  const to = c.to.find(x => x.id === id), fr = c.from.find(x => x.id === id), nm = (to || fr || {}).name || (A(id) || {}).name || "";
+  return `<b>${esc(nm)}</b>${to ? `<div class="trow"><span>${esc(a.name)} residents working here</span><b>${fInt(to.n)}</b></div>${tipBar(to.n, c.outC, col)}` : ""}${fr ? `<div class="trow"><span>Residents here working in ${esc(a.name)}</span><b>${fInt(fr.n)}</b></div>${tipBar(fr.n, c.inC, col)}` : ""}${to && fr ? `<span class="dim">Net ${to.n >= fr.n ? "outflow" : "inflow"} of ${fInt(Math.abs(to.n - fr.n))} workers</span>` : ""}${A(id) ? `<span class="dim">Click to open ${esc(nm)}.</span>` : ""}`;
+}
+window.__flowTip = flowTip; window.__placeFlowTip = placeFlowTip;
 
 /* growth over time: Census estimates to 2024, then each place's WFRC projected rate */
 function popAt(a, y) {
@@ -491,7 +519,7 @@ function renderHead() {
   if (S.view === "compare") { const b = baseOf(S.m), hasC = !!X["c_" + b];
     h = `<div class="mrow">${pvK && pvK === S.m ? `<span class="pvb">Preview</span>` : ""}<button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(x.label)}${yrOn(S.m) ? `, ${YR}` : ""}${caret}</button>${hasC ? `<span class="lens" role="group" aria-label="Show the level or the change"><button type="button" data-lens="lvl" aria-pressed="${S.m === b}">Level</button><button type="button" data-lens="chg" aria-pressed="${S.m !== b}">Change</button></span>` : ""}</div><p>${yrOn(S.m) ? (S.m === "tax" ? `Fiscal year ${YR}, nominal dollars per resident` : `5-year ACS estimate ending ${YR}${S.m === "units" ? "" : ", nominal dollars"}`) + ". Colors use one scale across all years" : esc(x.unit) + ". Each place is shaded by its seventh of the 90"}. ${info(S.m, x.label)}<button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? menuHtml() : ""}`; }
   else if (S.view === "inside") h = `<div class="mrow"><button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(TRACT[S.tract][0])}${caret}</button></div><p>By Census tract inside ${esc(a.name)}, 2020–24, with Wasatch Choice centers and 2023 RTP projects. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? `<div class="menu tmenu" role="menu"><div><h3>Census tracts, 2020–24</h3>${Object.entries(TRACT).map(([k, [l]]) => `<button type="button" role="menuitem" data-tract="${k}" aria-current="${S.tract === k}">${esc(l)}</button>`).join("")}</div></div>` : ""}`;
-  else if (S.view === "commute") h = `<h2>${S.dir === "to" ? `Where ${esc(a.name)} residents work` : `Where people who work in ${esc(a.name)} live`}</h2><p>The eight largest flows, 2023. Color and width show workers; arrows point to the job. LEHD LODES origin–destination. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
+  else if (S.view === "commute") h = `<h2>${S.dir === "to" ? `Where ${esc(a.name)} residents work` : S.dir === "from" ? `Where people who work in ${esc(a.name)} live` : `Commutes to and from ${esc(a.name)}`}</h2><p>The eight largest flows${S.dir === "both" ? " each way" : ""}, 2023. Color and width show workers; arrows point to the job. LEHD LODES origin–destination. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
   else if (S.view === "grow") h = `<h2>From 2010 to 2050</h2><p>Circles sized by residents, shaded by growth since 2010. Census estimates to 2024; after that each place follows its WFRC projected rate.</p>`;
   else h = `<h2>${esc(X[S.y].label)} against ${esc(X[S.x].label.toLowerCase())}</h2><p>Each circle is a place, sized by residents. Dashed lines mark the WFRC region.</p>`;
   $("#mtitle").innerHTML = h;
@@ -516,7 +544,7 @@ function renderFoot() {
   }
   if (S.view === "commute") {
     const c = a.commute;
-    f.innerHTML = c ? `<div class="foot-row"><div class="chips" role="group" aria-label="Direction"><button type="button" class="chip" data-dir="to" aria-pressed="${S.dir === "to"}">Where residents work</button><button type="button" class="chip" data-dir="from" aria-pressed="${S.dir === "from"}">Where workers live</button></div>
+    f.innerHTML = c ? `<div class="foot-row"><div class="chips" role="group" aria-label="Direction"><button type="button" class="chip" data-dir="both" aria-pressed="${S.dir === "both"}">Both</button><button type="button" class="chip" data-dir="to" aria-pressed="${S.dir === "to"}">Where residents work</button><button type="button" class="chip" data-dir="from" aria-pressed="${S.dir === "from"}">Where workers live</button></div>
       <div class="kv"><div><b>${fInt(c.live)}</b><span>live and work here</span></div><div><b>${fInt(c.inC)}</b><span>commute in</span></div><div><b>${fInt(c.outC)}</b><span>commute out</span></div></div></div>
       <div class="stack" aria-hidden="true"><div style="flex:${c.inC};background:var(--seq-4)"></div><div style="flex:${c.live};background:var(--accent)"></div><div style="flex:${c.outC};background:var(--seq-6)"></div></div>
       <p class="foot-note">Jobs here are commute in plus live and work here; working residents are live and work here plus commute out. Primary jobs, 2023.</p>` : `<p class="foot-note">No commute flows are published for ${esc(a.name)}.</p>`;
@@ -1238,8 +1266,8 @@ CH.sectors = (a, w, h, el) => {
 CH.commute = function (a, w, h, el) {
   const c = a.commute; if (!c) return `<p class="empty">No commute flows published for ${esc(a.name)}.</p>`;
   const parts = [["Commute in", c.inC, "var(--seq-4)", "var(--ink)"], ["Live and work here", c.live, "var(--accent)", "var(--on-accent)"], ["Commute out", c.outC, "var(--seq-6)", "var(--panel)"]], tot = c.inC + c.live + c.outC;
-  const bh = Math.min(40, h - 54), y = 34; let x = 0, s = svgOpen(w, h, "Who fills the jobs");
-  parts.forEach(([l, v, col, ink]) => { const sw = w * v / tot; s += `<text class="tx" x="${x + 2}" y="12" style="font-weight:800;fill:var(--ink);font-size:14px">${fInt(v)}</text><text class="tx" x="${x + 2}" y="27">${esc(l)}</text><rect class="gxr" x="${x}" y="${y}" width="${Math.max(1, sw - 2)}" height="${bh}" style="fill:${col}" data-tip="<b>${fInt(v)}</b> ${esc(l.toLowerCase())}"/>`; x += sw; });
+  const bh = Math.max(12, Math.min(40, h - 84)), y = 34; let x = 0, s = svgOpen(w, h, "Who fills the jobs");
+  parts.forEach(([l, v, col, ink], i) => { const sw = w * v / tot, last = i === parts.length - 1, tx = last ? w - 2 : x + 2, an = last ? "end" : "start"; s += `<text class="tx" x="${tx}" y="12" text-anchor="${an}" style="font-weight:800;fill:var(--ink);font-size:14px">${fInt(v)}</text><text class="tx" x="${tx}" y="27" text-anchor="${an}">${esc(l)}</text><rect class="gxr" x="${x}" y="${y}" width="${Math.max(1, sw - 2)}" height="${bh}" style="fill:${col}" data-tip="<b>${fInt(v)}</b> ${esc(l.toLowerCase())}"/>`; x += sw; });
   s += `<line x1="0" x2="${w * (c.inC + c.live) / tot - 2}" y1="${y + bh + 8}" y2="${y + bh + 8}" style="stroke:var(--ink-2);stroke-width:1.5"/><text class="tx" x="0" y="${y + bh + 22}">Jobs here ${fInt(c.inC + c.live)}</text>`;
   s += `<line x1="${w * c.inC / tot}" x2="${w}" y1="${y + bh + 30}" y2="${y + bh + 30}" style="stroke:var(--ink-2);stroke-width:1.5"/><text class="tx" x="${w}" y="${y + bh + 44}" text-anchor="end">Working residents ${fInt(c.live + c.outC)}</text>`;
   if (el) el._csv = { head: ["Flow", "Workers, 2023"], rows: parts.map(p => [p[0], p[1]]) };

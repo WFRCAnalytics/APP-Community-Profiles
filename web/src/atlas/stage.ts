@@ -3,8 +3,7 @@
 // rendering underneath, hidden, because map exports (PNG and SVG) are drawn from it.
 import * as maplibregl from "maplibre-gl";
 import { BLANK, STYLES } from "../lib/map";
-import { SELECTED } from "../lib/classes";
-import { ATLAS_FLOW_RAMPS } from "./flowcolors";
+import { FLOW_RAMPS, HIGHLIGHT, SELECTED } from "../lib/classes";
 
 type Mode = "light" | "dark";
 type Geom = GeoJSON.Geometry;
@@ -65,15 +64,10 @@ export class AtlasStage {
   constructor(private el: HTMLElement, geo: { places: Record<string, Geom>; counties: Record<string, Geom> }, mode: Mode, private hooks: StageHooks) {
     this.geo = geo;
     this.mode = mode;
-    this.map = new maplibregl.Map({ container: el, style: BLANK(mode) as any, bounds: [[-112.65, 40.35], [-111.6, 41.95]], fitBoundsOptions: { padding: 24 }, attributionControl: false, dragRotate: false, pitchWithRotate: false });
+    this.map = new maplibregl.Map({ container: el, style: BLANK(mode) as any, bounds: [[-112.65, 40.35], [-111.6, 41.95]], fitBoundsOptions: { padding: 24 }, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
     this.map.touchZoomRotate.disableRotation();
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     this.map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "imperial" }), "bottom-left");
-    // The basemap credits, in the page's own type (MapLibre's attribution control does not follow the page style).
-    const credit = document.createElement("div");
-    credit.className = "glattr";
-    credit.innerHTML = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-    el.appendChild(credit);
     this.map.on("error", (e) => console.warn("atlas map:", (e as any).error?.message ?? e));
     this.map.on("style.load", () => this.addLayers());
     this.loadBasemap();
@@ -214,21 +208,22 @@ export class AtlasStage {
     const s = this.state, fl = s?.visible ? s.flows : null;
     if (!fl) { this.overlay.setProps({ layers: [] }); return; }
     const dark = this.mode === "dark";
-    // The same look as the current app's flow map (lib/flowmap.ts): straight flows with a half arrowhead, the atlas brick ramp, fading.
+    // The same look as the current app's flow map (lib/flowmap.ts): straight flows with a half arrowhead, the green job ramp, fading.
     this.overlay.setProps({ layers: [new this.Flowmap({
       id: "atlas-flows",
       data: { locations: fl.places, flows: fl.flows },
       getLocationId: (p: any) => p.id, getLocationName: (p: any) => p.name, getLocationLon: (p: any) => p.lon, getLocationLat: (p: any) => p.lat,
       getFlowOriginId: (f: any) => f.origin, getFlowDestId: (f: any) => f.dest, getFlowMagnitude: (f: any) => f.count,
-      colorScheme: [...ATLAS_FLOW_RAMPS[this.mode]], darkMode: dark, flowLinesRenderingMode: "straight", flowLineThicknessScale: 1.5,
+      colorScheme: [...FLOW_RAMPS[this.mode]], darkMode: dark, flowLinesRenderingMode: "straight", flowLineThicknessScale: 1.5,
       fadeEnabled: true, fadeAmount: 15, adaptiveScalesEnabled: true, locationTotalsEnabled: true, locationLabelsEnabled: false, clusteringEnabled: false,
-      highlightColor: SELECTED[this.mode], maxTopFlowsDisplayNum: 5000, pickable: true,
+      highlightColor: HIGHLIGHT[this.mode], maxTopFlowsDisplayNum: 5000, pickable: true,
       onHover: (info: any, event: any) => {
         const o = info?.object, e = (event?.srcEvent?.originalEvent ?? event?.srcEvent) as MouseEvent | undefined;
         if (!e) return;
         if (!o) { this.hooks.hover(null, e); return; }
-        if (o.type === "flow") { const f = fl.flows.find((x) => x.origin === String(o.origin.id) && x.dest === String(o.dest.id)); this.hooks.hover({ tip: `<b>${(o.count as number).toLocaleString("en-US")}</b> ${f?.name ?? ""}` }, e); }
-        else this.hooks.hover({ id: String(o.id) }, e);
+        const w = window as any;
+        if (o.type === "flow") this.hooks.hover({ tip: w.__flowTip(String(o.origin.id), String(o.dest.id)) }, e);
+        else this.hooks.hover({ tip: w.__placeFlowTip(String(o.id)) }, e);
       },
       onClick: (info: any) => { const o = info?.object; if (o?.type === "location" && String(o.id) !== fl.place) this.hooks.click(String(o.id)); },
     })] });

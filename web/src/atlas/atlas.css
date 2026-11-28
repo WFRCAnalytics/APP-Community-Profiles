@@ -759,7 +759,7 @@ svg text { font-family: var(--font); }
 #mapgl .maplibregl-ctrl-attrib.maplibregl-compact { box-sizing: border-box; display: flex; align-items: center; height: 26px; min-height: 26px; padding: 0 28px 0 10px; border-radius: 13px; box-shadow: none; border: 1px solid var(--rule-2); line-height: 1; }
 #mapgl .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { width: 26px; padding: 0; }
 #mapgl .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner { line-height: 1.2; }
-#mapgl .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button { top: 50%; right: 1px; transform: translateY(-50%); width: 22px; height: 22px; }
+#mapgl .maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button { top: 50%; right: 0; transform: translateY(-50%); width: 24px; height: 24px; }
 #mapgl .maplibregl-ctrl-attrib a { color: var(--ink-2); }
 #mapgl .maplibregl-ctrl-attrib a:hover { color: var(--accent-ink); }
 #mapgl .maplibregl-ctrl-attrib-button { background-color: transparent; }
@@ -778,7 +778,7 @@ svg text { font-family: var(--font); }
 #mapgl .maplibregl-ctrl button:focus { box-shadow: none; }
 #mapgl .maplibregl-ctrl button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* MapLibre's info toggle is a <summary>, not a <button>: draw its icon centred in the circle, and use the page's focus outline */
-#mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-position: center; background-size: 20px 20px; border-radius: 50%; }
+#mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-position: center; background-size: 24px 24px; border-radius: 50%; }
 #mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button:focus { box-shadow: none; outline: none; }
 #mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 

@@ -1857,7 +1857,7 @@ addEventListener("hashchange", () => { const prev = S.view, pl = S.place; readHa
   PLACES = Object.values(DATA.areas).filter(a => isPlace(a) && GEO.places[a.id]);
   readHash(); themeLabel(); tips();
   buildStage();
-  { const k = $("#qkey"); if (k && /Mac|iPhone|iPad/.test(navigator.platform)) k.textContent = "⌘ K"; }
+  { const k = $("#qkey"); if (k && /Mac|iPhone|iPad/.test(navigator.platform)) k.title = "Press / to search (⌘K also works)"; }
   const v0 = S.view; S.view = v0; draw("compare"); renderDossier(); writeHash();
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const box = $("#canvas").getBoundingClientRect(); if (Math.abs(box.width - W) > 2 || Math.abs(box.height - H) > 2) { buildStage(); draw(S.view); } else if (S.view === "compare") swarm(); }, 120); }).observe($("#canvas"));
   let dt; new ResizeObserver(() => { clearTimeout(dt); dt = setTimeout(fillCharts, 120); }).observe($("#dossier"));

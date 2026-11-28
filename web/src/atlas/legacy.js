@@ -1536,9 +1536,25 @@ function chartExport(key, title, opt) {
   if (sv) out = frameSvg(sv, { title, sub: `${a.name}, ${kindLine(a)}`, src: PROV["c:" + key] ? srcShort("c:" + key) : "", frame: opt.frame, scope: host });
   host.remove(); return out;
 }
+/* Title and subtitle of a map export: the variable, place, year and scope actually shown in the view. */
+function mapTitles() {
+  const a = A(S.place);
+  if (S.view === "inside") {
+    const parts = [S.ctr && "Wasatch Choice centers", S.rtp && "2023 RTP projects"].filter(Boolean);
+    return { title: `${TRACT[S.tract][0]} by Census tract`, sub: `${a.name}, ACS 2020–24${parts.length ? ", with " + parts.join(" and ") : ""}` };
+  }
+  if (S.view === "commute") {
+    const n = S.routes || 25, who = S.dir === "to" ? `Where ${a.name} residents work` : S.dir === "from" ? `Where people who work in ${a.name} live` : `Commutes to and from ${a.name}`;
+    return { title: who, sub: `The ${n} largest flows${S.dir === "both" ? " each way" : ""}, primary jobs, 2023` };
+  }
+  if (S.view === "grow") return { title: `Residents, ${S.year}${S.year > 2024 ? " (projected)" : ""}`, sub: `All places, sized by residents and shaded by growth since 2006–10. ${S.year <= 2024 ? `ACS 5-year estimate ending ${S.year}` : "WFRC travel-model projection"}` };
+  const x = X[S.m], yr = yrOn(S.m) ? YR : null;
+  return { title: `${x.label}${yr ? `, ${yr}` : ""}`, sub: `All 90 places, ${yr ? (S.m === "tax" ? `fiscal year ${yr}` : `ACS 5-year ending ${yr}`) : x.unit}${S.filter && S.filter.k === S.m ? `; ${x.fmt(S.filter.lo)} to ${x.fmt(S.filter.hi)} highlighted` : ""}` };
+}
 function mapExport(opt) {
-  const x = X[S.m], sv = $("#map"); if (!sv) return null;
-  return frameSvg(sv, { title: S.view === "compare" ? x.label : $("#mtitle h2") ? $("#mtitle h2").textContent : "Map", sub: S.view === "compare" ? `All 90 places, ${x.unit}` : A(S.place).name, src: S.view === "compare" ? srcShort(S.m) : S.view === "commute" ? "LEHD LODES8 origin-destination (JT00), 2023. Basemap shapes: Census places and counties" : S.view === "inside" ? `ACS 2020–24 by Census tract; WFRC Wasatch Choice centers; WFRC 2023 RTP projects` : S.view === "grow" ? "ACS 5-year estimates (B01001); WFRC travel-model projections (RTP 2023)" : srcShort(S.m), frame: opt.frame, scope: document.body });
+  const sv = $("#map"); if (!sv) return null;
+  const t = mapTitles();
+  return frameSvg(sv, { title: t.title, sub: t.sub, src: mapMeta().src, frame: opt.frame, scope: document.body });
 }
 /* The map's table: what the current view shows, not always the Compare places measure. */
 function mapRows() {
@@ -1566,7 +1582,7 @@ function mapMeta() {
   if (S.view === "commute") return { base: `${slug(a.name)}-commutes-${S.dir}-top-${S.routes || 25}`, src: "LEHD LODES8 origin-destination (JT00), 2023" };
   if (S.view === "inside") return { base: `${slug(a.name)}-tracts-${slug(TRACT[S.tract][0])}`, src: "ACS 5-year 2020-24, by Census tract" };
   if (S.view === "grow") return { base: `wasatch-front-residents-${S.year}`, src: "ACS 5-year (B01001) to 2024; WFRC travel-model projections after" };
-  return { base: `wasatch-front-${slug(X[S.m].label)}${yrOn(S.m) ? "-" + YR : ""}`, src: srcShort(S.m) };
+  return { base: `wasatch-front-${slug(X[S.m].label)}${yrOn(S.m) ? "-" + YR : ""}`, src: yrOn(S.m) ? (S.m === "tax" ? `Utah State Tax Commission via WFRC, fiscal year ${YR}; Census PEP` : srcShort(S.m).replace("2020–24", `${YR - 4}–${String(YR).slice(2)}`)) : srcShort(S.m) };
 }
 async function rasterize(svgText, w, h, scale) {
   const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText); await img.decode();
@@ -1613,7 +1629,7 @@ function xRender() {
 function openExport(target, anchor) {
   closeExport(); XT = target;
   const d = document.createElement("div"); d.id = "xdlg"; d.className = "xdlg"; d.setAttribute("role", "dialog"); d.setAttribute("aria-labelledby", "xdlg-h");
-  d.innerHTML = `<header class="xh"><div><b id="xdlg-h">${target.kind === "map" ? "Export map" : "Export chart"}</b><span>${esc(target.kind === "map" ? ($("#mtitle h2, #mtitle .mbtn") || {}).textContent || "This map" : target.title)}</span></div><button type="button" class="xclose" id="xclose" aria-label="Close export"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header><div class="xbody"></div><footer><button type="button" class="btn primary xgo" id="xsave">Save</button><span class="xmsg" id="xmsg" role="status"></span></footer>`;
+  d.innerHTML = `<header class="xh"><div><b id="xdlg-h">${target.kind === "map" ? "Export map" : "Export chart"}</b><span>${esc(target.kind === "map" ? mapTitles().title : target.title)}</span></div><button type="button" class="xclose" id="xclose" aria-label="Close export"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header><div class="xbody"></div><footer><button type="button" class="btn primary xgo" id="xsave">Save</button><span class="xmsg" id="xmsg" role="status"></span></footer>`;
   anchor.appendChild(d); xRender(); $("#xsave").focus(); XT.returnTo = target.btn;
 }
 function placeDlg(btn) {

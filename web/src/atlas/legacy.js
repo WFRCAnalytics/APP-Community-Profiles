@@ -338,7 +338,7 @@ function drawCommute() {
    jobs at each place. main.ts supplies the app's ramps as window.ATLAS_FLOW. */
 function FLOWSTYLE() {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches, m = dark ? "dark" : "light";
-  const F = window.ATLAS_FLOW || { ramps: { light: ["#78C679", "#31A354", "#006837", "#00441B"], dark: ["#31A354", "#78C679", "#C2E699", "#FFFFCC"] }, sel: { light: "#1B2A47", dark: "#C9D6F2" } };
+  const F = window.ATLAS_FLOW || { ramps: { light: ["#d1eeea", "#a8dbd9", "#85c4c9", "#68abb8", "#4f90a6", "#3b738f", "#2a5674"], dark: ["#2a5674", "#3b738f", "#4f90a6", "#68abb8", "#85c4c9", "#a8dbd9", "#d1eeea"] }, sel: { light: "#1B2A47", dark: "#C9D6F2" } };
   return { ramp: F.ramps[m], sel: F.sel[m], halo: dark ? "#0A1F2E" : "#ffffff", node: dark ? "#a3b8c6" : "#5b6577" };
 }
 function rampAt(stops, t) {
@@ -365,7 +365,14 @@ function drawArcs() {
   const nodes = [...d3.rollup(flows, v => ({ ...v[0], n: d3.sum(v, f => f.n), out: d3.sum(v.filter(f => f.dirn === "to"), f => f.n), inn: d3.sum(v.filter(f => f.dirn === "from"), f => f.n) }), f => f.id).values()];
   g.selectAll("circle.node").data(nodes).join("circle").attr("class", "node").attr("cx", f => f.p[0]).attr("cy", f => f.p[1]).attr("r", f => nodeR(f.id, f.n)).style("fill", st.halo).style("fill-opacity", 0.85).style("stroke", st.node).style("stroke-width", 0.8);
   g.append("circle").attr("cx", o[0]).attr("cy", o[1]).attr("r", 6).style("fill", st.sel).style("fill-opacity", 0.9).style("stroke", st.halo).style("stroke-width", 1.4);
-  g.selectAll("text").data([...nodes].sort((p, q) => q.n - p.n).slice(0, 6)).join("text").attr("class", "lab").attr("x", f => f.p[0] + nodeR(f.id, f.n) + 4).attr("y", f => f.p[1] + 4).text(f => `${f.name} ${f.out && f.inn ? `${fK(f.out)} out, ${fK(f.inn)} in` : fK(f.n)}`);
+  // Labels in order of size; one that would overlap a label already placed is left off (the tooltip and CSV name every place).
+  const placed = [], labs = [];
+  for (const f of [...nodes].sort((p, q) => q.n - p.n).slice(0, 8)) {
+    const t = `${f.name} ${f.out && f.inn ? `${fK(f.out)} out, ${fK(f.inn)} in` : fK(f.n)}`, x = f.p[0] + nodeR(f.id, f.n) + 4, y = f.p[1] + 4, w = t.length * 6.6, box = [x, y - 11, w, 14];
+    if (placed.some(b => box[0] < b[0] + b[2] && b[0] < box[0] + box[2] && box[1] < b[1] + b[3] && b[1] < box[1] + box[3])) continue;
+    placed.push(box); labs.push({ t, x, y });
+  }
+  g.selectAll("text").data(labs).join("text").attr("class", "lab").attr("x", d => d.x).attr("y", d => d.y).text(d => d.t);
 }
 
 /* ---------- commute flows for the chosen direction: residents' workplaces, workers' homes, or both ---------- */
@@ -1597,7 +1604,7 @@ function xRender() {
   const rows = isCsv ? (XT.kind === "map" ? mapRows() : chartRows(XT.key, a)) : null;
   const fmts = [["png", "PNG", "Picture"], ["svg", "SVG", "Editable"], ["csv", "CSV", "Data"]];
   const shown = rows ? csvSample(rows).length : 0;
-  const size = isCsv ? (rows ? (shown < rows.rows.length ? `Preview of ${shown} of ${rows.rows.length} rows; the file has them all` : `${rows.rows.length} rows, ${rows.head.length} columns`) : "") : o ? (XS.fmt === "png" ? `${Math.round(o.w * PX).toLocaleString("en-US")} × ${Math.round(o.h * PX).toLocaleString("en-US")} px at ${DPI} dpi` : "Vector, sharp at any size") : "";
+  const size = isCsv ? (rows ? (shown < rows.rows.length ? `Preview of ${shown} of ${rows.rows.length} rows` : `${rows.rows.length} rows, ${rows.head.length} columns`) : "") : o ? (XS.fmt === "png" ? `${Math.round(o.w * PX).toLocaleString("en-US")} × ${Math.round(o.h * PX).toLocaleString("en-US")} px at ${DPI} dpi` : "Vector, sharp at any size") : "";
   d.querySelector(".xbody").innerHTML = `
     <div class="xprev${isCsv ? " is-csv" : ""}">${isCsv ? (rows ? `<div class="xcsv">${tbl(rows.head, csvSample(rows).map(r => r.map(v => String(v))))}</div>` : `<p class="empty">No table for this chart.</p>`) : o ? `<img alt="Preview of the export" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(o.svg)}">` : `<p class="empty">Nothing to draw for this place.</p>`}</div>
     <p class="xsize">${esc(size)}</p>

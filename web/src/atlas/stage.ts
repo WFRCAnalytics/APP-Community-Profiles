@@ -3,7 +3,8 @@
 // rendering underneath, hidden, because map exports (PNG and SVG) are drawn from it.
 import * as maplibregl from "maplibre-gl";
 import { BLANK, STYLES } from "../lib/map";
-import { FLOW_RAMPS, HIGHLIGHT, SELECTED } from "../lib/classes";
+import { SELECTED } from "../lib/classes";
+import { ATLAS_FLOW_RAMPS } from "./flowcolors";
 
 type Mode = "light" | "dark";
 type Geom = GeoJSON.Geometry;
@@ -83,7 +84,7 @@ export class AtlasStage {
 
   // The basemap is fetched; until it arrives (or if it cannot be) the layers draw on a plain background.
   private loadBasemap() {
-    fetch(STYLES[this.mode]).then((r) => r.json()).then((style) => this.map.setStyle(style, { diff: false })).catch(() => {});
+    fetch(STYLES[this.mode]).then((r) => r.json()).then((style) => { this.ready = false; this.map.setStyle(style, { diff: false }); }).catch(() => {});
   }
 
   setMode(mode: Mode) {
@@ -151,7 +152,7 @@ export class AtlasStage {
   }
 
   setHot(id: string | null) {
-    if (!this.ready || id === this.hotId) return;
+    if (!this.ready || !this.map.isStyleLoaded() || id === this.hotId) return;
     if (this.hotId && this.geo.places[this.hotId]) this.map.setFeatureState({ source: "places", id: this.hotId }, { hot: false });
     this.hotId = id;
     if (id && this.geo.places[id]) this.map.setFeatureState({ source: "places", id }, { hot: true });
@@ -161,7 +162,7 @@ export class AtlasStage {
     this.el.hidden = !state.visible;
     this.state = state;
     if (state.visible) this.map.resize();
-    if (this.ready) this.apply(state, false);
+    if (this.ready && this.map.isStyleLoaded()) this.apply(state, false);
     this.drawFlows();
   }
 
@@ -208,15 +209,15 @@ export class AtlasStage {
     const s = this.state, fl = s?.visible ? s.flows : null;
     if (!fl) { this.overlay.setProps({ layers: [] }); return; }
     const dark = this.mode === "dark";
-    // The same look as the current app's flow map (lib/flowmap.ts): straight flows with a half arrowhead, the green job ramp, fading.
+    // The same look as the current app's flow map (lib/flowmap.ts): straight flows with a half arrowhead, the atlas brick ramp, fading.
     this.overlay.setProps({ layers: [new this.Flowmap({
       id: "atlas-flows",
       data: { locations: fl.places, flows: fl.flows },
       getLocationId: (p: any) => p.id, getLocationName: (p: any) => p.name, getLocationLon: (p: any) => p.lon, getLocationLat: (p: any) => p.lat,
       getFlowOriginId: (f: any) => f.origin, getFlowDestId: (f: any) => f.dest, getFlowMagnitude: (f: any) => f.count,
-      colorScheme: [...FLOW_RAMPS[this.mode]], darkMode: dark, flowLinesRenderingMode: "straight", flowLineThicknessScale: 1.5,
+      colorScheme: [...ATLAS_FLOW_RAMPS[this.mode]], darkMode: dark, flowLinesRenderingMode: "straight", flowLineThicknessScale: 1.5,
       fadeEnabled: true, fadeAmount: 15, adaptiveScalesEnabled: true, locationTotalsEnabled: true, locationLabelsEnabled: false, clusteringEnabled: false,
-      highlightColor: HIGHLIGHT[this.mode], maxTopFlowsDisplayNum: 5000, pickable: true,
+      highlightColor: SELECTED[this.mode], maxTopFlowsDisplayNum: 5000, pickable: true,
       onHover: (info: any, event: any) => {
         const o = info?.object, e = (event?.srcEvent?.originalEvent ?? event?.srcEvent) as MouseEvent | undefined;
         if (!e) return;

@@ -333,12 +333,12 @@ function drawCommute() {
   drawArcs();
   mapLabels([]);
 }
-/* The flow look of the current app (Flowmap.gl, and report/maps.tsx for print): straight flows drawn smallest first, one green ramp for
+/* The flow look of the current app (Flowmap.gl, and report/maps.tsx for print): straight flows drawn smallest first, one ramp for
    the number of jobs, a half arrowhead at the job end that grows with the line, a pale outline round each flow, and circles sized by the
    jobs at each place. main.ts supplies the app's ramps as window.ATLAS_FLOW. */
 function FLOWSTYLE() {
   const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches, m = dark ? "dark" : "light";
-  const F = window.ATLAS_FLOW || { ramps: { light: ["#78C679", "#31A354", "#006837", "#00441B"], dark: ["#31A354", "#78C679", "#C2E699", "#FFFFCC"] }, sel: { light: "#1B2A47", dark: "#C9D6F2" } };
+  const F = window.ATLAS_FLOW || { ramps: { light: ["#F6C9B4", "#EE9A74", "#E0663A", "#A8401C"], dark: ["#5A3A2C", "#9C4F2F", "#D9693B", "#FFB089"] }, sel: { light: "#1B2A47", dark: "#C9D6F2" } };
   return { ramp: F.ramps[m], sel: F.sel[m], halo: dark ? "#0A1F2E" : "#ffffff", node: dark ? "#a3b8c6" : "#5b6577" };
 }
 function rampAt(stops, t) {

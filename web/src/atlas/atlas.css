@@ -29,6 +29,7 @@
   --land: oklch(91% 0.012 140); --edge: oklch(80% 0.012 170); --neutral: oklch(85% 0.012 190); --water: oklch(89% 0.02 215);
   --dot: oklch(45% 0.05 230 / 0.55); --halo: oklch(98.6% 0.004 170); --scrim: oklch(20% 0.03 245 / 0.35);
   --shadow: 0 1px 2px oklch(24% 0.035 245 / 0.08), 0 8px 24px oklch(24% 0.035 245 / 0.10);
+  --gl-land: oklch(97% 0.003 110); --gl-edge: oklch(84% 0.006 110); --gl-place: oklch(91% 0.005 110); --gl-line: oklch(99.5% 0 0);
   --lt-bg: oklch(95.5% 0.007 170); --lt-bg-2: oklch(92.5% 0.009 175); --lt-panel: oklch(98.6% 0.004 170); --lt-ink: oklch(24% 0.035 245); --lt-ink-2: oklch(36% 0.03 245); --lt-muted: oklch(49% 0.02 240); --lt-rule: oklch(87% 0.01 200); --lt-rule-2: oklch(76% 0.014 210); --lt-accent: oklch(63% 0.19 38); --lt-accent-ink: oklch(51% 0.17 38); --lt-on-accent: oklch(99% 0.003 60); --lt-accent-wash: oklch(63% 0.19 38 / 0.16); --lt-peer-1: oklch(47% 0.14 262); --lt-peer-2: oklch(70% 0.14 82); --lt-seq-1: oklch(94% 0.035 172); --lt-seq-2: oklch(87% 0.055 180); --lt-seq-3: oklch(79% 0.07 190); --lt-seq-4: oklch(69% 0.08 205); --lt-seq-5: oklch(58% 0.085 222); --lt-seq-6: oklch(46% 0.085 238); --lt-seq-7: oklch(34% 0.075 252); --lt-land: oklch(91% 0.012 140); --lt-edge: oklch(80% 0.012 170); --lt-neutral: oklch(85% 0.012 190); --lt-water: oklch(89% 0.02 215); --lt-dot: oklch(45% 0.05 230 / 0.55); --lt-halo: oklch(98.6% 0.004 170); --lt-scrim: oklch(20% 0.03 245 / 0.35); --lt-shadow: 0 1px 2px oklch(24% 0.035 245 / 0.08), 0 8px 24px oklch(24% 0.035 245 / 0.10);
 }
 :root[data-theme="dark"] {
@@ -44,6 +45,7 @@
   --land: oklch(25% 0.022 240); --edge: oklch(35% 0.022 240); --neutral: oklch(32% 0.024 235); --water: oklch(22% 0.03 235);
   --dot: oklch(80% 0.04 210 / 0.45); --halo: oklch(20% 0.025 245);
   --shadow: 0 1px 2px oklch(5% 0.02 245 / 0.4), 0 10px 30px oklch(5% 0.02 245 / 0.5);
+  --gl-land: oklch(27% 0.01 250); --gl-edge: oklch(38% 0.012 250); --gl-place: oklch(32% 0.012 250); --gl-line: oklch(22% 0.01 250);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -59,6 +61,7 @@
     --land: oklch(25% 0.022 240); --edge: oklch(35% 0.022 240); --neutral: oklch(32% 0.024 235); --water: oklch(22% 0.03 235);
     --dot: oklch(80% 0.04 210 / 0.45); --halo: oklch(20% 0.025 245);
     --shadow: 0 1px 2px oklch(5% 0.02 245 / 0.4), 0 10px 30px oklch(5% 0.02 245 / 0.5);
+    --gl-land: oklch(27% 0.01 250); --gl-edge: oklch(38% 0.012 250); --gl-place: oklch(32% 0.012 250); --gl-line: oklch(22% 0.01 250);
   }
 }
 
@@ -727,3 +730,8 @@ svg text { font-family: var(--font); }
 .canvas:has(#mapgl:not([hidden])) .year { right: auto; bottom: auto; left: var(--s-5); top: var(--s-3); font-size: clamp(2.6rem, 6vw, 4.5rem); color: var(--ink); }
 .canvas:has(#mapgl:not([hidden])) .year.on { opacity: 0.32; }
 .canvas:has(#mapgl:not([hidden])) .year small { text-align: left; }
+
+/* The SVG stage under MapLibre is what map exports draw from: give it the basemap's quiet greys (OpenFreeMap Positron and Dark),
+   so a downloaded map reads like the one on screen. */
+.canvas:has(#mapgl:not([hidden])) svg.map { --land: var(--gl-land); --edge: var(--gl-edge); --neutral: var(--gl-place); --halo: var(--gl-line); --bg: var(--gl-land); }
+.sel.flowsel { stroke: var(--ink); stroke-width: 1.6; }

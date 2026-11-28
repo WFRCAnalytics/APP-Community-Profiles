@@ -203,7 +203,7 @@ function place() {
   if (S.view === "scatter") return;
   d3.select("#g-bub").selectAll("circle").attr("cx", d => scr(d.id)[0]).attr("cy", d => scr(d.id)[1]);
   d3.select("#g-lab").selectAll("text").attr("x", d => scr(d.id)[0] + (d.dx || 0)).attr("y", d => scr(d.id)[1] + (d.dy || 0));
-  if (S.view === "commute") drawArcs(false);
+  if (S.view === "commute") drawArcs();
 }
 
 /* ---------- labels on the map ---------- */
@@ -219,7 +219,7 @@ const bigPlaces = n => PLACES.slice().sort((p, q) => (q.pop[2024] || 0) - (p.pop
 function outlines() {
   const items = [];
   const a = A(S.place);
-  if (a) items.push({ id: a.id, c: a.kind === "County" ? "sel cty-sel" : "sel" });
+  if (a) items.push({ id: a.id, c: (a.kind === "County" ? "sel cty-sel" : "sel") + (S.view === "commute" ? " flowsel" : "") });
   S.peers.forEach((id, i) => items.push({ id, c: "sel p" + (i + 1) }));
   d3.select("#g-sel").selectAll("path").data(items.filter(d => geoOf(d.id)), d => d.id + d.c).join("path").attr("class", d => d.c).attr("d", d => path(geoOf(d.id))).style("opacity", S.view === "scatter" ? 0 : 1);
   d3.select("#g-bub").selectAll("circle").classed("me", d => d.id === S.place).classed("p1", d => d.id === S.peers[0]).classed("p2", d => d.id === S.peers[1]);
@@ -265,7 +265,7 @@ function glSync(frame) {
   let col, op;
   if (v === "compare") { const k = S.m, br = stageBreaks(k), on = S.filter && S.filter.k === S.m; col = d => fill(cls(br, stageV(k, d))); op = d => (!on || inRange(d)) ? 0.82 : 0.08; }
   else if (v === "inside") { col = () => "var(--neutral)"; op = d => d.id === S.place ? 0 : 0.22; }
-  else if (v === "commute") { col = d => d.id === S.place ? "var(--accent)" : "var(--neutral)"; op = d => d.id === S.place ? 0.32 : 0.16; }
+  else if (v === "commute") { col = d => d.id === S.place ? (FLOWSTYLE().sel) : "var(--neutral)"; op = d => d.id === S.place ? 0.16 : 0.12; }
   else { col = () => "var(--neutral)"; op = () => 0.18; }
   const places = PLACES.map(d => ({ id: d.id, color: col(d), op: op(d) }));
   let inside = null, bubbles = null, flows = null, fr = frame ? { region: true } : null;
@@ -326,25 +326,45 @@ function drawInside(prev) {
 
 function drawCommute() {
   const a = A(S.place);
-  d3.select("#g-pl").selectAll("path").style("opacity", 1).style("fill", d => d.id === a.id ? "var(--accent-wash)" : "var(--neutral)");
+  d3.select("#g-pl").selectAll("path").style("opacity", 1).style("fill", d => d.id === a.id ? "var(--bg-2)" : "var(--neutral)");
   d3.select("#g-bub").selectAll("circle").attr("r", 0);
   const c = a.commute;
   if (c) { const fl = c[S.dir].filter(f => f.xy); zoomTo([geoOf(a.id), ...fl.map(f => ({ type: "Point", coordinates: f.xy }))], 0.1, 6); }
-  drawArcs(true);
+  drawArcs();
   mapLabels([]);
 }
-function drawArcs(fresh) {
-  const a = A(S.place), c = a.commute, g = d3.select("#g-arc");
-  if (!c || !geoOf(a.id)) { g.selectAll("*").remove(); return; }
-  const fl = c[S.dir].filter(f => f.xy), mx = d3.max(fl, f => f.n) || 1, o = T.apply(C[a.id] || path.centroid(geoOf(a.id)));
-  const pts = fl.map(f => { const d = T.apply(proj(f.xy[0], f.xy[1])), dx = d[0] - o[0], dy = d[1] - o[1], s = S.dir === "to" ? [o, d] : [d, o], bend = 0.25;
-    return { ...f, d, w: 1.5 + 14 * Math.sqrt(f.n / mx), p: `M${s[0][0]},${s[0][1]} Q${(o[0] + d[0]) / 2 - dy * bend},${(o[1] + d[1]) / 2 + dx * bend} ${s[1][0]},${s[1][1]}` }; });
-  g.selectAll("path.arc").data(pts, d => d.name).join("path").attr("class", "arc").attr("d", d => d.p).attr("stroke-width", d => d.w)
-    .attr("data-tip", d => `<b>${fInt(d.n)}</b> ${S.dir === "to" ? "residents work in" : "workers live in"} ${esc(d.name)}`);
-  g.selectAll("path.arc-flow").data(pts, d => d.name).join("path").attr("class", "arc-flow").attr("d", d => d.p).attr("stroke-width", d => Math.max(1.5, d.w * 0.35)).style("pointer-events", "none");
-  g.selectAll("circle").data(pts, d => d.name).join("circle").attr("class", "node").attr("cx", d => d.d[0]).attr("cy", d => d.d[1]).attr("r", d => 3 + 5 * Math.sqrt(d.n / mx));
-  g.selectAll("text").data(pts.slice(0, 6), d => d.name).join("text").attr("class", "lab").attr("x", d => d.d[0] + 9).attr("y", d => d.d[1] + 4).text(d => `${d.name} ${fK(d.n)}`);
-  if (fresh && !RM) g.selectAll("path.arc").each(function () { const L = this.getTotalLength(); d3.select(this).attr("stroke-dasharray", `${L} ${L}`).attr("stroke-dashoffset", L).transition().delay(DUR * 0.6).duration(900).ease(d3.easeCubicOut).attr("stroke-dashoffset", 0).on("end", function () { d3.select(this).attr("stroke-dasharray", null); }); });
+/* The flow look of the current app (Flowmap.gl, and report/maps.tsx for print): straight flows drawn smallest first, one green ramp for
+   the number of jobs, a half arrowhead at the job end that grows with the line, a pale outline round each flow, and circles sized by the
+   jobs at each place. main.ts supplies the app's ramps as window.ATLAS_FLOW. */
+function FLOWSTYLE() {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches, m = dark ? "dark" : "light";
+  const F = window.ATLAS_FLOW || { ramps: { light: ["#78C679", "#31A354", "#006837", "#00441B"], dark: ["#31A354", "#78C679", "#C2E699", "#FFFFCC"] }, sel: { light: "#1B2A47", dark: "#C9D6F2" } };
+  return { ramp: F.ramps[m], sel: F.sel[m], halo: dark ? "#0A1F2E" : "#ffffff", node: dark ? "#a3b8c6" : "#5b6577" };
+}
+function rampAt(stops, t) {
+  const x = Math.min(1, Math.max(0, t)) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), f = x - i, hx = (c, k) => parseInt(c.slice(1 + 2 * k, 3 + 2 * k), 16);
+  return "#" + [0, 1, 2].map(k => Math.round(hx(stops[i], k) + (hx(stops[i + 1], k) - hx(stops[i], k)) * f).toString(16).padStart(2, "0")).join("");
+}
+function drawArcs() {
+  const a = A(S.place), c = a.commute, g = d3.select("#g-arc"); g.selectAll("*").remove();
+  if (!c || !geoOf(a.id)) return;
+  const st = FLOWSTYLE(), fl = c[S.dir].filter(f => f.xy), o = T.apply(C[a.id] || path.centroid(geoOf(a.id)));
+  const flows = fl.map(f => ({ ...f, p: T.apply(proj(f.xy[0], f.xy[1])) })).map(f => S.dir === "to" ? { ...f, A: o, B: f.p, oid: a.id, did: f.id } : { ...f, A: f.p, B: o, oid: f.id, did: a.id });
+  const peak = Math.max(1, ...flows.map(f => f.n)), floor = Math.min(...flows.map(f => f.n), peak);
+  const widthOf = n => 0.6 + 14 * Math.pow(n / peak, 0.7), colourOf = n => rampAt(st.ramp, Math.pow((n - floor) / Math.max(1, peak - floor), 0.5));
+  const peakNode = Math.max(1, ...flows.map(f => f.n)), nodeR = (id, n) => id === a.id ? 6 : 2.4 + 4.6 * Math.sqrt(n / peakNode);
+  const shapes = [...flows].sort((p, q) => p.n - q.n).map(f => {
+    const P = f.A, Q = f.B, dx = Q[0] - P[0], dy = Q[1] - P[1], len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, rx = -uy, ry = ux;
+    const wd = widthOf(f.n), ra = nodeR(f.oid, f.n), rb = nodeR(f.did, f.n) + 0.8, gap = 0.8, ah = Math.min(len * 0.45, 5 + wd * 1.7), hw = wd * 0.9 + 3;
+    const pt = (al, ac) => `${(P[0] + ux * al + rx * (gap + ac)).toFixed(1)},${(P[1] + uy * al + ry * (gap + ac)).toFixed(1)}`, tip = len - rb;
+    return { f, d: `M${pt(ra, 0)}L${pt(tip, 0)}L${pt(tip - ah, wd + hw)}L${pt(tip - ah, wd)}L${pt(ra, wd)}Z`, col: colourOf(f.n) };
+  });
+  const tip = f => `<b>${fInt(f.n)}</b> ${S.dir === "to" ? `residents of ${esc(a.name)} work in` : `people who work in ${esc(a.name)} live in`} ${esc(f.name)}`;
+  g.selectAll("path.fhalo").data(shapes).join("path").attr("class", "fhalo").attr("d", d => d.d).style("fill", st.halo).style("fill-opacity", 0.55).style("stroke", st.halo).style("stroke-width", 1.6).style("stroke-opacity", 0.55).style("stroke-linejoin", "round").style("pointer-events", "none");
+  g.selectAll("path.farrow").data(shapes).join("path").attr("class", "farrow").attr("d", d => d.d).style("fill", d => d.col).style("fill-opacity", 0.93).attr("data-tip", d => tip(d.f));
+  g.selectAll("circle.node").data(flows).join("circle").attr("class", "node").attr("cx", f => f.p[0]).attr("cy", f => f.p[1]).attr("r", f => nodeR(f.id, f.n)).style("fill", st.halo).style("fill-opacity", 0.85).style("stroke", st.node).style("stroke-width", 0.8);
+  g.append("circle").attr("cx", o[0]).attr("cy", o[1]).attr("r", 6).style("fill", st.sel).style("fill-opacity", 0.9).style("stroke", st.halo).style("stroke-width", 1.4);
+  g.selectAll("text").data([...flows].sort((p, q) => q.n - p.n).slice(0, 6)).join("text").attr("class", "lab").attr("x", f => f.p[0] + nodeR(f.id, f.n) + 4).attr("y", f => f.p[1] + 4).text(f => `${f.name} ${fK(f.n)}`);
 }
 
 /* growth over time: Census estimates to 2024, then each place's WFRC projected rate */
@@ -470,8 +490,8 @@ function renderHead() {
   const a = A(S.place), x = X[S.m]; let h;
   if (S.view === "compare") { const b = baseOf(S.m), hasC = !!X["c_" + b];
     h = `<div class="mrow">${pvK && pvK === S.m ? `<span class="pvb">Preview</span>` : ""}<button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(x.label)}${yrOn(S.m) ? `, ${YR}` : ""}${caret}</button>${hasC ? `<span class="lens" role="group" aria-label="Show the level or the change"><button type="button" data-lens="lvl" aria-pressed="${S.m === b}">Level</button><button type="button" data-lens="chg" aria-pressed="${S.m !== b}">Change</button></span>` : ""}</div><p>${yrOn(S.m) ? (S.m === "tax" ? `Fiscal year ${YR}, nominal dollars per resident` : `5-year ACS estimate ending ${YR}${S.m === "units" ? "" : ", nominal dollars"}`) + ". Colors use one scale across all years" : esc(x.unit) + ". Each place is shaded by its seventh of the 90"}. ${info(S.m, x.label)}<button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? menuHtml() : ""}`; }
-  else if (S.view === "inside") h = `<div class="mrow"><button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(TRACT[S.tract][0])}${caret}</button></div><p>By Census tract inside ${esc(a.name)}, 2020–24, with Wasatch Choice centers and 2023 RTP projects.</p>${menuOpen ? `<div class="menu tmenu" role="menu"><div><h3>Census tracts, 2020–24</h3>${Object.entries(TRACT).map(([k, [l]]) => `<button type="button" role="menuitem" data-tract="${k}" aria-current="${S.tract === k}">${esc(l)}</button>`).join("")}</div></div>` : ""}`;
-  else if (S.view === "commute") h = `<h2>${S.dir === "to" ? `Where ${esc(a.name)} residents work` : `Where people who work in ${esc(a.name)} live`}</h2><p>The eight largest flows, 2023. Width is proportional to workers. LEHD LODES origin–destination.</p>`;
+  else if (S.view === "inside") h = `<div class="mrow"><button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(TRACT[S.tract][0])}${caret}</button></div><p>By Census tract inside ${esc(a.name)}, 2020–24, with Wasatch Choice centers and 2023 RTP projects. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? `<div class="menu tmenu" role="menu"><div><h3>Census tracts, 2020–24</h3>${Object.entries(TRACT).map(([k, [l]]) => `<button type="button" role="menuitem" data-tract="${k}" aria-current="${S.tract === k}">${esc(l)}</button>`).join("")}</div></div>` : ""}`;
+  else if (S.view === "commute") h = `<h2>${S.dir === "to" ? `Where ${esc(a.name)} residents work` : `Where people who work in ${esc(a.name)} live`}</h2><p>The eight largest flows, 2023. Color and width show workers; arrows point to the job. LEHD LODES origin–destination. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
   else if (S.view === "grow") h = `<h2>From 2010 to 2050</h2><p>Circles sized by residents, shaded by growth since 2010. Census estimates to 2024; after that each place follows its WFRC projected rate.</p>`;
   else h = `<h2>${esc(X[S.y].label)} against ${esc(X[S.x].label.toLowerCase())}</h2><p>Each circle is a place, sized by residents. Dashed lines mark the WFRC region.</p>`;
   $("#mtitle").innerHTML = h;
@@ -1409,7 +1429,7 @@ function toRgb(c) {
   x.clearRect(0, 0, 1, 1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const [r, g, b, al] = x.getImageData(0, 0, 1, 1).data;
   return (RGB[c] = al < 255 ? `rgba(${r},${g},${b},${(al / 255).toFixed(3)})` : `rgb(${r},${g},${b})`);
 }
-const PROPS = ["fill", "fill-opacity", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "opacity", "font-size", "font-weight", "paint-order", "text-anchor"];
+const PROPS = ["vector-effect", "fill", "fill-opacity", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "opacity", "font-size", "font-weight", "paint-order", "text-anchor"];
 function chartSvg(card) {
   const sv = card.querySelector(".chart svg"); if (!sv) return null;
   const W = sv.viewBox.baseVal.width, H = sv.viewBox.baseVal.height, clone = sv.cloneNode(true), src = sv.querySelectorAll("*"), dst = clone.querySelectorAll("*");
@@ -1481,7 +1501,7 @@ function chartExport(key, title, opt) {
 }
 function mapExport(opt) {
   const x = X[S.m], sv = $("#map"); if (!sv) return null;
-  return frameSvg(sv, { title: S.view === "compare" ? x.label : $("#mtitle h2") ? $("#mtitle h2").textContent : "Map", sub: S.view === "compare" ? `All 90 places, ${x.unit}` : A(S.place).name, src: S.view === "compare" ? srcShort(S.m) : "See the source panel", frame: opt.frame, scope: document.body });
+  return frameSvg(sv, { title: S.view === "compare" ? x.label : $("#mtitle h2") ? $("#mtitle h2").textContent : "Map", sub: S.view === "compare" ? `All 90 places, ${x.unit}` : A(S.place).name, src: S.view === "compare" ? srcShort(S.m) : S.view === "commute" ? "LEHD LODES8 origin-destination (JT00), 2023. Basemap shapes: Census places and counties" : S.view === "inside" ? `ACS 2020–24 by Census tract; WFRC Wasatch Choice centers; WFRC 2023 RTP projects` : S.view === "grow" ? "Census PEP V2024; WFRC progress measures (pop_proj)" : srcShort(S.m), frame: opt.frame, scope: document.body });
 }
 function mapRows() {
   const x = X[S.m];

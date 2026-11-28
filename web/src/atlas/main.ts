@@ -4,6 +4,7 @@
 import "./atlas.css";
 import * as d3 from "d3";
 import JSZip from "jszip";
+import { FLOW_RAMPS, SELECTED } from "../lib/classes";
 
 const DATA_URL = new URL("data/web/atlas/", document.baseURI);
 
@@ -16,7 +17,8 @@ function block(id: string, text: string): void {
 }
 
 async function start(): Promise<void> {
-  Object.assign(window, { d3, JSZip });
+  // The current app's flow colours, so the atlas's commute map and its SVG export match the main flow map.
+  Object.assign(window, { d3, JSZip, ATLAS_FLOW: { ramps: FLOW_RAMPS, sel: SELECTED } });
   const [data, geo] = await Promise.all(
     ["data.json", "geo.json"].map(async (f) => {
       const r = await fetch(new URL(f, DATA_URL));

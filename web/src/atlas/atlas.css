@@ -774,3 +774,7 @@ svg text { font-family: var(--font); }
 .tip > .dim { display: block; margin-top: 2px; }
 #mapgl .maplibregl-ctrl button:focus { box-shadow: none; }
 #mapgl .maplibregl-ctrl button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* MapLibre's info toggle is a <summary>, not a <button>: draw its icon centred in the circle, and use the page's focus outline */
+#mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-position: center; background-size: 20px 20px; border-radius: 50%; }
+#mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button:focus { box-shadow: none; outline: none; }
+#mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

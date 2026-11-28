@@ -24,7 +24,7 @@ const path = require('path');
   }
   // interactions
   await page.evaluate(() => { location.hash = '4943660-compare-inc'; }); await page.waitForTimeout(300);
-  await page.fill('#q', 'Ogd'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  await page.click('#q'); await page.keyboard.type('Ogd'); await page.waitForTimeout(150); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   if (!/Ogden/.test(await page.textContent('h1'))) errs.push('search failed');
   await page.fill('#pq', 'Roy'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   if (!(await page.evaluate(() => S.peers.length))) errs.push('peer failed');

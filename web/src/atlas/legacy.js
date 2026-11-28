@@ -1460,7 +1460,11 @@ function toRgb(c) {
 const PROPS = ["vector-effect", "fill", "fill-opacity", "stroke", "stroke-width", "stroke-dasharray", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "opacity", "font-size", "font-weight", "paint-order", "text-anchor"];
 function chartSvg(card) {
   const sv = card.querySelector(".chart svg"); if (!sv) return null;
-  const W = sv.viewBox.baseVal.width, H = sv.viewBox.baseVal.height, clone = sv.cloneNode(true), src = sv.querySelectorAll("*"), dst = clone.querySelectorAll("*");
+  const W = sv.viewBox.baseVal.width, clone = sv.cloneNode(true);
+  // Crop to what is drawn: a chart that fills less than its box leaves no empty band above the notes.
+  let H = sv.viewBox.baseVal.height; try { const bb = sv.getBBox(); if (bb.height > 0) H = Math.min(H, Math.ceil(bb.y + bb.height + 6)); } catch (e) {}
+  clone.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const src = sv.querySelectorAll("*"), dst = clone.querySelectorAll("*");
   src.forEach((n, i) => { const cs = getComputedStyle(n); dst[i].setAttribute("style", PROPS.map(p => { let v = cs.getPropertyValue(p); if (p === "fill" || p === "stroke") v = toRgb(v); if (p === "stroke-dasharray" && n.getAttribute("pathLength")) v = "none"; return v ? `${p}:${v}` : ""; }).filter(Boolean).join(";") + ";font-family:Overpass,Arial,sans-serif"); dst[i].removeAttribute("class"); dst[i].removeAttribute("data-tip"); dst[i].removeAttribute("pathLength"); });
   clone.querySelectorAll("g").forEach(g => { if (!g.children.length) g.remove(); });
   const a = A(S.place), key = card.dataset.key, cs = getComputedStyle(document.body), bg = toRgb(getComputedStyle(document.querySelector(".dossier")).backgroundColor), ink = toRgb(cs.color), mut = toRgb(getComputedStyle(card.querySelector(".cap") || card).color);
@@ -1507,8 +1511,8 @@ function exportMenu(btn) {
 function tableFor2(k, a) { const d = chartRows(k, a); if (!d) return ""; const f = v => typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: Math.abs(v) < 100 ? 1 : 0 }) : String(v); return tbl(d.head, d.rows.map(r => r.map(f))); }
 
 /* ---------- export panel: preview, format, size, colors, frame; per chart, for the map and per page ---------- */
-const XS = { fmt: "png", size: "report", theme: "light", frame: true };
-const XSIZE = { report: { w: 760, h: 380, label: "Report", note: "1,600 px wide" }, slide: { w: 1180, h: 560, label: "Slide", note: "16:9, 2,400 px wide" } };
+const XS = { fmt: "png", theme: "light", frame: true };
+const DPI = 300, PX = DPI / 96; /* PNG exports at 300 dpi: one CSS pixel is 1/96 inch */
 function frameSvg(sv, { title, sub, src, frame, scope }) {
   const W = sv.viewBox.baseVal.width, H = sv.viewBox.baseVal.height, clone = sv.cloneNode(true), a = sv.querySelectorAll("*"), b = clone.querySelectorAll("*");
   a.forEach((n, i) => { const cs = getComputedStyle(n); b[i].setAttribute("style", PROPS.map(p => { let v = cs.getPropertyValue(p); if (p === "fill" || p === "stroke") v = toRgb(v); if (p === "stroke-dasharray" && n.getAttribute("pathLength")) v = "none"; return v ? `${p}:${v}` : ""; }).filter(Boolean).join(";") + ";font-family:Overpass,Arial,sans-serif"); ["class", "data-tip", "data-id", "pathLength", "data-m"].forEach(x => b[i].removeAttribute(x)); });
@@ -1520,9 +1524,11 @@ function frameSvg(sv, { title, sub, src, frame, scope }) {
   return { w: OW, h: OH, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${OW}" height="${OH}" viewBox="0 0 ${OW} ${OH}"><rect width="${OW}" height="${OH}" fill="${bg}"/>${frame ? `<text x="${pad}" y="36" ${f} font-size="21" font-weight="800" fill="${ink}">${esc(title)}</text><text x="${pad}" y="58" ${f} font-size="14" fill="${mut}">${esc(sub)}</text>` : ""}${new XMLSerializer().serializeToString(clone)}${frame ? `<text x="${pad}" y="${OH - 30}" ${f} font-size="12" fill="${mut}">Source: ${esc(src)}</text><text x="${pad}" y="${OH - 13}" ${f} font-size="12" fill="${mut}">Wasatch Front Atlas, Wasatch Front Regional Council</text>` : ""}</svg>` };
 }
 function chartExport(key, title, opt) {
-  const a = A(S.place), sz = XSIZE[opt.size], host = document.createElement("div");
+  // The chart at the size it has on screen (its card), so the export matches what the reader sees.
+  const a = A(S.place), el = document.querySelector(`#dossier .chart[data-chart="${key}"]`), r = el ? el.getBoundingClientRect() : null;
+  const w = Math.max(320, Math.round(r && r.width || 640)), hh = Math.max(160, Math.round(r && r.height || 320)), host = document.createElement("div");
   host.className = "xoff" + (opt.theme === "light" ? " export-light" : ""); document.body.appendChild(host);
-  host.innerHTML = CH[key](a, sz.w, sz.h, {});
+  host.innerHTML = CH[key](a, w, hh, {});
   const sv = host.querySelector("svg"); let out = null;
   if (sv) out = frameSvg(sv, { title, sub: `${a.name}, ${kindLine(a)}`, src: PROV["c:" + key] ? srcShort("c:" + key) : "", frame: opt.frame, scope: host });
   host.remove(); return out;
@@ -1554,10 +1560,12 @@ function xRender() {
     <div class="xprev">${isCsv ? (rows ? `<div class="xcsv">${tbl(rows.head, rows.rows.slice(0, 6).map(r => r.map(v => String(v))))}${rows.rows.length > 6 ? `<p>and ${rows.rows.length - 6} more rows</p>` : ""}</div>` : `<p class="empty">No table for this chart.</p>`) : o ? `<img alt="Preview of the export" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(o.svg)}">` : `<p class="empty">Nothing to draw for this place.</p>`}</div>
     <div class="xopts">
       <div><span class="xl">Format</span>${seg("fmt", [["png", "PNG", "picture"], ["svg", "SVG", "editable"], ["csv", "CSV", "data"]], XS.fmt)}</div>
-      ${!isCsv && XT.kind !== "map" ? `<div><span class="xl">Size</span>${seg("size", Object.entries(XSIZE).map(([k, v]) => [k, v.label, XS.fmt === "png" ? v.note : ""]), XS.size)}</div><div><span class="xl">Colors</span>${seg("theme", [["light", "Light", "for print"], ["shown", "As shown", ""]], XS.theme)}</div>` : ""}
+      ${!isCsv && XT.kind !== "map" ? `<div><span class="xl">Colors</span>${seg("theme", [["light", "Light", "for print"], ["shown", "As shown", ""]], XS.theme)}</div>` : ""}
       ${!isCsv ? `<label class="xchk"><input type="checkbox" id="xframe" ${XS.frame ? "checked" : ""}> Title, place and source</label>` : `<p class="xnote">Includes the source and the place in the last lines.</p>`}
     </div>`;
   d.querySelector("#xsave").textContent = `Save ${XS.fmt.toUpperCase()}`;
+  // The preview's size is known only once it loads: place the panel again then, so Save stays on screen.
+  const im = d.querySelector(".xprev img"); if (im && XT.btn) im.onload = () => { if (XT && XT.btn) placeDlg(XT.btn); };
 }
 function openExport(target, anchor) {
   closeExport(); XT = target;
@@ -1569,7 +1577,7 @@ function placeDlg(btn) {
   const d = $("#xdlg"); if (!d) return; const r = btn.getBoundingClientRect(), dw = Math.min(420, innerWidth - 24);
   d.style.width = dw + "px"; d.style.left = clamp(r.right - dw, 12, innerWidth - dw - 12) + "px";
   const dh = d.getBoundingClientRect().height, below = r.bottom + 8, above = r.top - dh - 8;
-  d.style.top = (below + dh < innerHeight - 8 ? below : Math.max(8, above)) + "px";
+  d.style.top = clamp(below + dh < innerHeight - 8 ? below : above, 8, Math.max(8, innerHeight - dh - 8)) + "px";
 }
 function closeExport() { const d = $("#xdlg"); if (d) { d.remove(); if (XT && XT.returnTo && XT.returnTo.isConnected) XT.returnTo.focus(); } XT = null; }
 async function xSave() {
@@ -1579,7 +1587,7 @@ async function xSave() {
   if (XS.fmt === "csv") { const d = XT.kind === "map" ? mapRows() : chartRows(XT.key, a); if (!d) return msg("No table for this chart."); return saveFile(base + ".csv", csvText(d, [`Source: ${XT.kind === "map" ? srcShort(S.m) : srcShort("c:" + XT.key)}`, "Wasatch Front Atlas, WFRC"]), "text/csv", msg); }
   const o = xPreview(); if (!o) return msg("Nothing to export.");
   if (XS.fmt === "svg") return saveFile(base + ".svg", o.svg, "image/svg+xml", msg);
-  const blob = await rasterize(o.svg, o.w, o.h, XT.kind === "map" ? 2 : XS.size === "slide" ? 2 : 2); return saveFile(base + ".png", blob, "image/png", msg);
+  const blob = await rasterize(o.svg, o.w, o.h, PX); return saveFile(base + ".png", blob, "image/png", msg);
 }
 /* page export: every chart on this page as PNG in one ZIP, or every figure as CSV */
 /* Page export: the PDF profile (the main app's document and poster, built by report.ts through window.ATLAS_PDF), every chart on the
@@ -1621,7 +1629,7 @@ async function pageExport(kind, menu) {
   if (kind === "csv") return saveFile(`${slug(a.name)}-all-figures.csv`, csvFor(a), "text/csv", msg);
   if (!window.JSZip) return msg("The ZIP library did not load. Save charts one at a time.");
   const zip = new JSZip(), cards = [...document.querySelectorAll("#dossier .panel .card[data-key]")]; let n = 0;
-  for (const c of cards) { msg(`Drawing ${++n} of ${cards.length}…`); const o = chartExport(c.dataset.key, c.dataset.title, { size: "report", theme: "light", frame: true }); if (!o) continue; zip.file(`${String(n).padStart(2, "0")}-${slug(c.dataset.title)}.png`, await rasterize(o.svg, o.w, o.h, 2)); }
+  for (const c of cards) { msg(`Drawing ${++n} of ${cards.length}…`); const o = chartExport(c.dataset.key, c.dataset.title, { theme: "light", frame: true }); if (!o) continue; zip.file(`${String(n).padStart(2, "0")}-${slug(c.dataset.title)}.png`, await rasterize(o.svg, o.w, o.h, PX)); }
   zip.file("sources.csv", csvFor(a));
   msg("Packing…"); const blob = await zip.generateAsync({ type: "blob" });
   return saveFile(`${slug(a.name)}-${slug(TOPICS.find(x => x[0] === S.topic)[1])}-charts.zip`, blob, "application/zip", msg);
@@ -1679,7 +1687,7 @@ document.addEventListener("click", e => {
   const ln = t.closest("[data-lens]"); if (ln) { const b = baseOf(S.m), nk = ln.dataset.lens === "chg" ? "c_" + b : b; if (X[nk] && nk !== S.m) { S.m = nk; update("compare"); } return; }
   if (t.closest("#fclear")) { S.filter = null; swarm(); applyFilter(); return; }
   const dtg = t.closest("[data-table]"); if (dtg) { const k = dtg.dataset.table; S.tables.has(k) ? S.tables.delete(k) : S.tables.add(k); renderDossier(); const nb = $(`[data-table="${k}"]`); if (nb) nb.focus(); return; }
-  if (t.closest("#cmdbtn")) { ckOpen(); return; }
+  if (t.closest("#q")) { ckOpen(); return; }
   const alt = t.closest("[data-alt]"); if (alt) { const [slot, k] = alt.dataset.alt.split("|"); if (S.alt[slot] !== k) { S.alt[slot] = k; S._anim = true; renderDossier(); const nb = document.querySelector(`[data-alt="${slot}|${k}"]`); if (nb) nb.focus(); } return; }
   const xb = t.closest("[data-export]"); if (xb) { if ($("#xdlg") && XT && XT.btn === xb) { closeExport(); return; } const c_ = xb.closest(".card"); openExport({ kind: "chart", key: c_.dataset.key, title: c_.dataset.title, btn: xb }, document.body); placeDlg(xb); return; }
   const mx = t.closest("[data-mexport]"); if (mx) { if ($("#xdlg") && XT && XT.kind === "map") { closeExport(); return; } openExport({ kind: "map", btn: mx }, document.body); placeDlg(mx); return; }
@@ -1726,14 +1734,14 @@ document.addEventListener("keydown", e => {
     e.preventDefault(); const attr = list[j].dataset.topic ? "data-topic" : "data-view", val = list[j].getAttribute(attr); list[j].click();
     const nx = document.querySelector(`[${attr}="${val}"]`); if (nx) nx.focus(); return;
   }
-  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $("#q").focus(); return; }
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); ckOpen(); return; }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#xdlg")) { closeExport(); return; } if (e.key === "Escape" && document.querySelector(".pxmenu")) { document.querySelector(".pxmenu").remove(); return; } if (e.key === "Escape" && document.querySelector(".xmenu")) { const m_ = document.querySelector(".xmenu"), b_ = m_.closest(".card").querySelector("[data-export]"); m_.remove(); if (b_) b_.focus(); return; } if (e.key === "Escape" && S.filter && !srcOpen && !menuOpen) { S.filter = null; swarm(); applyFilter(); } if (e.key === "Escape" && srcOpen) { closeSource(); return; } if (e.key === "Escape" && menuOpen) { menuOpen = false; renderHead(); $("#mbtn") && $("#mbtn").focus(); } });
 document.addEventListener("input", e => { if (e.target.id === "yr-in") { stopPlay(); setYear(+e.target.value, false); } if (e.target.id === "ty") { stopTPlay(); setYR(+e.target.value); const l = $("#tlatest"); if (l) l.hidden = false; } });
 document.addEventListener("change", e => { if (e.target.id === "xframe") { XS.frame = e.target.checked; xRender(); return; } if (e.target.id === "sx") { S.x = e.target.value; draw("scatter"); writeHash(); } if (e.target.id === "sy") { S.y = e.target.value; draw("scatter"); writeHash(); } });
 document.addEventListener("pointermove", e => { if (e.target.closest("#dossier .chart")) { const t0 = e.target.closest("[data-tip]"); if (t0) showTip(t0.dataset.tip, e.clientX, e.clientY); return; } const t = e.target.closest("#dossier [data-tip], #foot [data-tip], #swarm [data-id]"); if (!t) { if (!e.target.closest("#canvas")) hideTip(); if (e.target.closest("#foot")) hot(null); return; } if (t.dataset.id) { hot(t.dataset.id); showTip(tipFor(t.dataset.id), e.clientX, e.clientY); } else showTip(t.dataset.tip, e.clientX, e.clientY); });
 document.addEventListener("click", e => { const t = e.target.closest("#swarm [data-id]"); if (t) select(t.dataset.id); });
-function themeLabel() { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; $("#theme").textContent = dark ? "Light" : "Dark"; }
+function themeLabel() { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches, b = $("#theme"); if (b) b.setAttribute("aria-checked", String(dark)); }
 
 /* ---------- command palette: every place, measure, view and topic from the keyboard ---------- */
 let ckItems = [], ckAct = 0, ckReturn = null;
@@ -1798,7 +1806,7 @@ addEventListener("hashchange", () => { const prev = S.view, pl = S.place; readHa
   PLACES = Object.values(DATA.areas).filter(a => isPlace(a) && GEO.places[a.id]);
   readHash(); themeLabel(); tips();
   buildStage();
-  wireCombo($("#q"), $("#q-list"), id => select(id));
+  { const k = $("#qkey"); if (k && /Mac|iPhone|iPad/.test(navigator.platform)) k.textContent = "⌘ K"; }
   const v0 = S.view; S.view = v0; draw("compare"); renderDossier(); writeHash();
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const box = $("#canvas").getBoundingClientRect(); if (Math.abs(box.width - W) > 2 || Math.abs(box.height - H) > 2) { buildStage(); draw(S.view); } else if (S.view === "compare") swarm(); }, 120); }).observe($("#canvas"));
   let dt; new ResizeObserver(() => { clearTimeout(dt); dt = setTimeout(fillCharts, 120); }).observe($("#dossier"));

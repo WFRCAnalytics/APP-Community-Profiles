@@ -778,3 +778,21 @@ svg text { font-family: var(--font); }
 #mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button { background-position: center; background-size: 20px 20px; border-radius: 50%; }
 #mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button:focus { box-shadow: none; outline: none; }
 #mapgl .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* ---------- navbar: one search field that opens the palette, and a theme switch ---------- */
+.searchbtn { flex: 1; max-width: 460px; display: flex; align-items: center; gap: var(--s-2); height: 38px; padding: 0 var(--s-2) 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--bg); color: var(--muted); font-size: var(--t-sm); text-align: left; cursor: text; transition: border-color var(--dur-s) var(--ease), background-color var(--dur-s) var(--ease); }
+.searchbtn:hover { border-color: var(--ink-2); background: var(--panel); }
+.searchbtn svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; }
+.searchbtn span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.searchbtn kbd { flex: none; font: 600 var(--t-xs) var(--font); color: var(--ink-2); padding: 2px var(--s-2); border: 1px solid var(--rule-2); border-radius: var(--radius-s); background: var(--panel); }
+.themesw { flex: none; border: 0; background: none; padding: var(--s-1); border-radius: 999px; }
+.sw-track { position: relative; display: flex; align-items: center; justify-content: space-between; width: 56px; height: 28px; padding: 0 7px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--rule-2); transition: background-color var(--dur) var(--ease); }
+.sw-track svg { width: 14px; height: 14px; position: relative; z-index: 1; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; transition: stroke var(--dur) var(--ease); }
+.sw-track .sw-moon { fill: var(--muted); stroke: none; }
+.sw-knob { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--panel); box-shadow: var(--shadow); transition: transform var(--dur) var(--ease-out); }
+.themesw[aria-checked="true"] .sw-knob { transform: translateX(28px); }
+.themesw[aria-checked="false"] .sw-sun { stroke: var(--accent-ink); }
+.themesw[aria-checked="true"] .sw-track .sw-moon { fill: var(--accent-ink); }
+.themesw:hover .sw-track { border-color: var(--ink-2); }
+@media (max-width: 900px) { .searchbtn { order: 3; flex-basis: 100%; max-width: none; } }
+.xdlg { max-height: calc(100dvh - 16px); overflow-y: auto; }

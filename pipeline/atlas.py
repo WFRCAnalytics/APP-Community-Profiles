@@ -306,8 +306,8 @@ def build() -> None:
     def commute(gid):
         live = sum(s for k, x, s in od[gid] if k == "out" and x == gid)
         jobs = wac[gid].get((2023, "C000")); res = rac[gid].get((2023, "C000"))
-        outs = sorted([(x, s) for k, x, s in od[gid] if k == "out" and x != gid], key=lambda t: -t[1])[:8]
-        ins = sorted([(x, s) for k, x, s in od[gid] if k == "in" and x != gid], key=lambda t: -t[1])[:8]
+        outs = sorted([(x, s) for k, x, s in od[gid] if k == "out" and x != gid], key=lambda t: -t[1])[:50]
+        ins = sorted([(x, s) for k, x, s in od[gid] if k == "in" and x != gid], key=lambda t: -t[1])[:50]
         fmt = lambda lst: [{"id": x, "name": all_place_names.get(x, "Rest of Utah" if x.startswith("other") or x.startswith("rest") else x), "n": s, "xy": cent.get(x) if x[:1].isdigit() else None} for x, s in lst]
         return {"live": live, "inC": (jobs - live) if jobs else None, "outC": (res - live) if res else None, "res": res,
                 "to": fmt(outs), "from": fmt(ins)}

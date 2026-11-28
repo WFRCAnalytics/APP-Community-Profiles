@@ -138,7 +138,7 @@ const pop24 = a => (a && a.pop && a.pop[2024]) || 0;
 /* ---------- state ---------- */
 const VIEWS = [["compare", "Compare places"], ["inside", "Look inside"], ["commute", "Commutes"], ["grow", "Growth to 2050"], ["scatter", "Plot two measures"]];
 const TRACT = { inc: ["Median household income", fUsdK], rent: ["Households renting", v => fP(v, 0)], burdenR: ["Renters paying 30%+", v => fP(v, 0)], dens: ["Residents per km²", fInt], age: ["Median age", v => v.toFixed(0)] };
-S = { alt: {}, tables: new Set(), filter: null, place: "4943660", topic: "overview", view: "compare", m: "inc", x: "inc", y: "val", tract: "inc", year: 2024, dir: "both", peers: [], ctr: true, rtp: true };
+S = { alt: {}, tables: new Set(), filter: null, place: "4943660", topic: "overview", view: "compare", m: "inc", x: "inc", y: "val", tract: "inc", year: 2024, dir: "both", routes: 25, peers: [], ctr: true, rtp: true };
 let PLACES, PL_IDS, W = 900, H = 600, proj, path, T = d3.zoomIdentity, C = {}, zoom, playing = null, menuOpen = false;
 const svg = d3.select("#map");
 
@@ -371,8 +371,9 @@ function drawArcs() {
 /* ---------- commute flows for the chosen direction: residents' workplaces, workers' homes, or both ---------- */
 function commuteFlows(a) {
   const c = a.commute; if (!c) return [];
-  const out = S.dir !== "from" ? c.to.filter(f => f.xy).map(f => ({ ...f, dirn: "to", origin: a.id, dest: f.id })) : [];
-  const inn = S.dir !== "to" ? c.from.filter(f => f.xy).map(f => ({ ...f, dirn: "from", origin: f.id, dest: a.id })) : [];
+  const n = S.routes || 25;
+  const out = S.dir !== "from" ? c.to.filter(f => f.xy).slice(0, n).map(f => ({ ...f, dirn: "to", origin: a.id, dest: f.id })) : [];
+  const inn = S.dir !== "to" ? c.from.filter(f => f.xy).slice(0, n).map(f => ({ ...f, dirn: "from", origin: f.id, dest: a.id })) : [];
   return [...out, ...inn];
 }
 /* Hover tooltips for the commute map: a flow, or a place with both directions, each with a share bar. */
@@ -519,7 +520,7 @@ function renderHead() {
   if (S.view === "compare") { const b = baseOf(S.m), hasC = !!X["c_" + b];
     h = `<div class="mrow">${pvK && pvK === S.m ? `<span class="pvb">Preview</span>` : ""}<button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(x.label)}${yrOn(S.m) ? `, ${YR}` : ""}${caret}</button>${hasC ? `<span class="lens" role="group" aria-label="Show the level or the change"><button type="button" data-lens="lvl" aria-pressed="${S.m === b}">Level</button><button type="button" data-lens="chg" aria-pressed="${S.m !== b}">Change</button></span>` : ""}</div><p>${yrOn(S.m) ? (S.m === "tax" ? `Fiscal year ${YR}, nominal dollars per resident` : `5-year ACS estimate ending ${YR}${S.m === "units" ? "" : ", nominal dollars"}`) + ". Colors use one scale across all years" : esc(x.unit) + ". Each place is shaded by its seventh of the 90"}. ${info(S.m, x.label)}<button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? menuHtml() : ""}`; }
   else if (S.view === "inside") h = `<div class="mrow"><button type="button" class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="${menuOpen}">${esc(TRACT[S.tract][0])}${caret}</button></div><p>By Census tract inside ${esc(a.name)}, 2020–24, with Wasatch Choice centers and 2023 RTP projects. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>${menuOpen ? `<div class="menu tmenu" role="menu"><div><h3>Census tracts, 2020–24</h3>${Object.entries(TRACT).map(([k, [l]]) => `<button type="button" role="menuitem" data-tract="${k}" aria-current="${S.tract === k}">${esc(l)}</button>`).join("")}</div></div>` : ""}`;
-  else if (S.view === "commute") h = `<h2>${S.dir === "to" ? `Where ${esc(a.name)} residents work` : S.dir === "from" ? `Where people who work in ${esc(a.name)} live` : `Commutes to and from ${esc(a.name)}`}</h2><p>The eight largest flows${S.dir === "both" ? " each way" : ""}, 2023. Color and width show workers; arrows point to the job. LEHD LODES origin–destination. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
+  else if (S.view === "commute") h = `<h2>${S.dir === "to" ? `Where ${esc(a.name)} residents work` : S.dir === "from" ? `Where people who work in ${esc(a.name)} live` : `Commutes to and from ${esc(a.name)}`}</h2><p>The ${S.routes || 25} largest flows${S.dir === "both" ? " each way" : ""}, 2023. Color and width show workers; arrows point to the job. LEHD LODES origin–destination. <button type="button" class="xbtn" data-mexport aria-label="Export this map">${DLI}</button></p>`;
   else if (S.view === "grow") h = `<h2>From 2010 to 2050</h2><p>Circles sized by residents, shaded by growth since 2010. Census estimates to 2024; after that each place follows its WFRC projected rate.</p>`;
   else h = `<h2>${esc(X[S.y].label)} against ${esc(X[S.x].label.toLowerCase())}</h2><p>Each circle is a place, sized by residents. Dashed lines mark the WFRC region.</p>`;
   $("#mtitle").innerHTML = h;
@@ -544,7 +545,7 @@ function renderFoot() {
   }
   if (S.view === "commute") {
     const c = a.commute;
-    f.innerHTML = c ? `<div class="foot-row"><div class="chips" role="group" aria-label="Direction"><button type="button" class="chip" data-dir="both" aria-pressed="${S.dir === "both"}">Both</button><button type="button" class="chip" data-dir="to" aria-pressed="${S.dir === "to"}">Where residents work</button><button type="button" class="chip" data-dir="from" aria-pressed="${S.dir === "from"}">Where workers live</button></div>
+    f.innerHTML = c ? `<div class="foot-row"><div class="chips" role="group" aria-label="Direction"><button type="button" class="chip" data-dir="both" aria-pressed="${S.dir === "both"}">Both</button><button type="button" class="chip" data-dir="to" aria-pressed="${S.dir === "to"}">Where residents work</button><button type="button" class="chip" data-dir="from" aria-pressed="${S.dir === "from"}">Where workers live</button></div><div class="chips" role="group" aria-label="Routes">${[10, 25, 50].map(n => `<button type="button" class="chip" data-routes="${n}" aria-pressed="${(S.routes || 25) === n}">Top ${n}</button>`).join("")}</div>
       <div class="kv"><div><b>${fInt(c.live)}</b><span>live and work here</span></div><div><b>${fInt(c.inC)}</b><span>commute in</span></div><div><b>${fInt(c.outC)}</b><span>commute out</span></div></div></div>
       <div class="stack" aria-hidden="true"><div style="flex:${c.inC};background:var(--seq-4)"></div><div style="flex:${c.live};background:var(--accent)"></div><div style="flex:${c.outC};background:var(--seq-6)"></div></div>
       <p class="foot-note">Jobs here are commute in plus live and work here; working residents are live and work here plus commute out. Primary jobs, 2023.</p>` : `<p class="foot-note">No commute flows are published for ${esc(a.name)}.</p>`;
@@ -1551,26 +1552,33 @@ const csvText = (d, foot) => { const q = v => `"${String(v ?? "").replace(/"/g, 
 
 let XT = null; /* what the open panel exports: {kind:"chart", key, title} or {kind:"map"} */
 function xPreview() { const o = XT.kind === "map" ? mapExport(XS) : chartExport(XT.key, XT.title, XS); return o; }
+const XICO = {
+  png: `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.4"/><path d="M3.5 14l4-3.5 3 2.5 2.5-2 3.5 3"/></svg>`,
+  svg: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 15.5 9 4.5l3 6.5 4-3.5"/><circle cx="4" cy="15.5" r="1.6"/><circle cx="9" cy="4.5" r="1.6"/><circle cx="16" cy="7.5" r="1.6"/></svg>`,
+  csv: `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 8h14M3 12h14M8 4v12"/></svg>`,
+  pdf: `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M12 2.5V6h3.5"/><path d="M7.5 11h5M7.5 14h5"/></svg>`,
+  zip: `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="11" height="9" rx="1.5"/><rect x="6" y="8" width="11" height="9" rx="1.5"/></svg>`
+};
 function xRender() {
   const d = $("#xdlg"); if (!d || !XT) return;
   const isCsv = XS.fmt === "csv", o = isCsv ? null : xPreview(), a = A(S.place);
   const rows = isCsv ? (XT.kind === "map" ? mapRows() : chartRows(XT.key, a)) : null;
-  const seg = (name, opts, cur) => `<div class="xseg" role="radiogroup" aria-label="${name}">${opts.map(([v, l, n]) => `<button type="button" role="radio" data-xopt="${name}|${v}" aria-checked="${cur === v}">${l}${n ? `<small>${n}</small>` : ""}</button>`).join("")}</div>`;
+  const fmts = [["png", "PNG", "Picture"], ["svg", "SVG", "Editable"], ["csv", "CSV", "Data"]];
+  const size = isCsv ? (rows ? `${rows.rows.length} rows, ${rows.head.length} columns` : "") : o ? (XS.fmt === "png" ? `${Math.round(o.w * PX).toLocaleString("en-US")} × ${Math.round(o.h * PX).toLocaleString("en-US")} px at ${DPI} dpi` : "Vector, sharp at any size") : "";
   d.querySelector(".xbody").innerHTML = `
-    <div class="xprev">${isCsv ? (rows ? `<div class="xcsv">${tbl(rows.head, rows.rows.slice(0, 6).map(r => r.map(v => String(v))))}${rows.rows.length > 6 ? `<p>and ${rows.rows.length - 6} more rows</p>` : ""}</div>` : `<p class="empty">No table for this chart.</p>`) : o ? `<img alt="Preview of the export" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(o.svg)}">` : `<p class="empty">Nothing to draw for this place.</p>`}</div>
-    <div class="xopts">
-      <div><span class="xl">Format</span>${seg("fmt", [["png", "PNG", "picture"], ["svg", "SVG", "editable"], ["csv", "CSV", "data"]], XS.fmt)}</div>
-      ${!isCsv && XT.kind !== "map" ? `<div><span class="xl">Colors</span>${seg("theme", [["light", "Light", "for print"], ["shown", "As shown", ""]], XS.theme)}</div>` : ""}
-      ${!isCsv ? `<label class="xchk"><input type="checkbox" id="xframe" ${XS.frame ? "checked" : ""}> Title, place and source</label>` : `<p class="xnote">Includes the source and the place in the last lines.</p>`}
-    </div>`;
-  d.querySelector("#xsave").textContent = `Save ${XS.fmt.toUpperCase()}`;
+    <div class="xprev${isCsv ? " is-csv" : ""}">${isCsv ? (rows ? `<div class="xcsv">${tbl(rows.head, rows.rows.slice(0, 6).map(r => r.map(v => String(v))))}</div>` : `<p class="empty">No table for this chart.</p>`) : o ? `<img alt="Preview of the export" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(o.svg)}">` : `<p class="empty">Nothing to draw for this place.</p>`}</div>
+    <p class="xsize">${esc(size)}</p>
+    <div class="xfmt" role="radiogroup" aria-label="Format">${fmts.map(([v, l, n]) => `<button type="button" role="radio" data-xopt="fmt|${v}" aria-checked="${XS.fmt === v}">${XICO[v]}<b>${l}</b><small>${n}</small></button>`).join("")}</div>
+    ${!isCsv ? `<div class="xopt-row">${XT.kind !== "map" ? `<div class="xseg sm" role="radiogroup" aria-label="Colors"><button type="button" role="radio" data-xopt="theme|light" aria-checked="${XS.theme === "light"}">Light</button><button type="button" role="radio" data-xopt="theme|shown" aria-checked="${XS.theme === "shown"}">As shown</button></div>` : ""}
+      <label class="minisw"><input type="checkbox" role="switch" id="xframe" ${XS.frame ? "checked" : ""}><span class="ms-track" aria-hidden="true"></span>Title and source</label></div>` : `<p class="xnote">The last lines name the source and the place.</p>`}`;
+  d.querySelector("#xsave").innerHTML = `Save ${XS.fmt.toUpperCase()}`;
   // The preview's size is known only once it loads: place the panel again then, so Save stays on screen.
   const im = d.querySelector(".xprev img"); if (im && XT.btn) im.onload = () => { if (XT && XT.btn) placeDlg(XT.btn); };
 }
 function openExport(target, anchor) {
   closeExport(); XT = target;
-  const d = document.createElement("div"); d.id = "xdlg"; d.className = "xdlg"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Export");
-  d.innerHTML = `<header><b>Export</b><span>${esc(target.kind === "map" ? "this map" : target.title)}</span><button type="button" class="ss-x" id="xclose" aria-label="Close export">×</button></header><div class="xbody"></div><footer><button type="button" class="btn primary" id="xsave">Save</button><span class="xmsg" id="xmsg" role="status"></span></footer>`;
+  const d = document.createElement("div"); d.id = "xdlg"; d.className = "xdlg"; d.setAttribute("role", "dialog"); d.setAttribute("aria-labelledby", "xdlg-h");
+  d.innerHTML = `<header class="xh"><div><b id="xdlg-h">${target.kind === "map" ? "Export map" : "Export chart"}</b><span>${esc(target.kind === "map" ? ($("#mtitle h2, #mtitle .mbtn") || {}).textContent || "This map" : target.title)}</span></div><button type="button" class="xclose" id="xclose" aria-label="Close export"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></header><div class="xbody"></div><footer><button type="button" class="btn primary xgo" id="xsave">Save</button><span class="xmsg" id="xmsg" role="status"></span></footer>`;
   anchor.appendChild(d); xRender(); $("#xsave").focus(); XT.returnTo = target.btn;
 }
 function placeDlg(btn) {
@@ -1598,17 +1606,19 @@ let pdfAbort = null;
 function pdfSeg(name, opts) { return `<div class="xseg" role="radiogroup" aria-label="${name}">${opts.map(([v, l]) => `<button type="button" role="radio" data-pdfopt="${name}|${v}" aria-checked="${PDF[name] === v}">${l}</button>`).join("")}</div>`; }
 function pageExportMenu(btn) {
   document.querySelectorAll(".pxmenu").forEach(m => m.remove());
-  const a = A(S.place), m = document.createElement("div"); m.className = "xmenu pxmenu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-label", "Export");
+  const a = A(S.place), m = document.createElement("div"); m.className = "xmenu pxmenu"; m.setAttribute("role", "dialog"); m.setAttribute("aria-labelledby", "px-h");
   const t = TOPICS.find(x => x[0] === S.topic)[1], cmp = S.peers[0] ? A(S.peers[0]).name : null;
-  m.innerHTML = `<p class="pxh">PDF profile of ${esc(a.name)}${cmp ? ` with ${esc(cmp)}` : ""}</p>
-    <div class="pxpdf">${pdfSeg("format", [["document", "Document"], ["poster", "Poster"]])}${pdfSeg("orientation", [["portrait", "Portrait"], ["landscape", "Landscape"]])}
-    <button type="button" class="btn primary" data-pexp="pdf">Download PDF</button><div class="pxbar" hidden><i></i></div></div>
-    <p class="pxh">This page, ${esc(t)}</p>
-    <button type="button" role="menuitem" data-pexp="zip">Every chart on this page<small>PNG pictures in one ZIP, light colors</small></button>
-    <button type="button" role="menuitem" data-pexp="csv">Every figure for this place<small>One CSV with tables and calculations</small></button>
+  m.innerHTML = `<header class="xh"><div><b id="px-h">Export</b><span>${esc(a.name)}${cmp ? ` with ${esc(cmp)}` : ""}</span></div></header>
+    <section class="pxpdf"><div class="pxt">${XICO.pdf}<div><b>PDF profile</b><small>The full community profile, every topic</small></div></div>
+      <div class="xseg sm" role="radiogroup" aria-label="Format">${[["document", "Document"], ["poster", "Poster"]].map(([v, l]) => `<button type="button" role="radio" data-pdfopt="format|${v}" aria-checked="${PDF.format === v}">${l}</button>`).join("")}</div>
+      <div class="xseg sm" role="radiogroup" aria-label="Orientation">${[["portrait", "Portrait"], ["landscape", "Landscape"]].map(([v, l]) => `<button type="button" role="radio" data-pdfopt="orientation|${v}" aria-checked="${PDF.orientation === v}">${l}</button>`).join("")}</div>
+      <button type="button" class="btn primary xgo" data-pexp="pdf">Download PDF</button><div class="pxbar" hidden><i></i></div></section>
+    <p class="pxh">This page: ${esc(t)}</p>
+    <button type="button" class="pxitem" data-pexp="zip">${XICO.zip}<span><b>Every chart</b><small>PNG pictures at 300 dpi, in one ZIP</small></span></button>
+    <button type="button" class="pxitem" data-pexp="csv">${XICO.csv}<span><b>Every figure</b><small>One CSV with tables and calculations</small></span></button>
     <span class="xmsg" role="status"></span>`;
   document.body.appendChild(m);
-  const r = btn.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
+  const r = btn.getBoundingClientRect(), w = Math.min(340, innerWidth - 24);
   m.style.width = w + "px"; m.style.left = clamp(r.right - w, 12, innerWidth - w - 12) + "px"; m.style.top = (r.bottom + 6) + "px";
   m._btn = btn; m.querySelector("[data-pexp]").focus();
 }
@@ -1714,6 +1724,7 @@ document.addEventListener("click", e => {
   const tc = t.closest("[data-tract]"); if (tc) { S.tract = tc.dataset.tract; menuOpen = false; draw("inside"); const mb = $("#mbtn"); if (mb) mb.focus(); return; }
   const tg = t.closest("[data-tog]"); if (tg) { S[tg.dataset.tog] = !S[tg.dataset.tog]; draw("inside"); return; }
   const dr = t.closest("[data-dir]"); if (dr) { S.dir = dr.dataset.dir; draw("commute"); return; }
+  const rt = t.closest("[data-routes]"); if (rt) { S.routes = +rt.dataset.routes; draw("commute"); return; }
   if (t.closest("#play")) { togglePlay(); return; }
   if (t.closest("#tplay")) { toggleTPlay(); return; }
   if (t.closest("#tlatest")) { stopTPlay(); YR = null; drawCompare("compare"); renderHead(); renderFoot(); applyFilter(); return; }

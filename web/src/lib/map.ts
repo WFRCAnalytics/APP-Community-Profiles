@@ -11,6 +11,7 @@ export const STYLES = { light: "https://tiles.openfreemap.org/styles/positron", 
 import { makeTooltip, type TipData } from "./charts";
 import { change, median, type TipVisual } from "./tipcharts";
 import type { Method } from "./format";
+import { CENTER_TYPES } from "./centers";
 import { BIVARIATE, COMPARED, NO_DATA, RAMPS, SELECTED, biColour, colourFor, quantileBreaks, type Mode } from "./classes";
 export { BIVARIATE, COMPARED, SELECTED, RAMPS, colourFor, quantileBreaks };
 export type { Mode };
@@ -163,16 +164,22 @@ export class MapController {
     const lastShape = layers.reduce((n, l, i) => (l.type === "symbol" ? n : i), -1);
     const before = layers.slice(lastShape + 1).find((l) => l.type === "symbol")?.id;
     for (const id of ["areas", "tracts", "focus"]) map.addSource(id, { type: "geojson", data: EMPTY, promoteId: "id" });
+    map.addSource("centers", { type: "geojson", data: this.centers ?? EMPTY });
     if (mode === "dark") {
       // A scrim over the dark basemap keeps its roads and labels quiet so the data reads first.
       map.addLayer({ id: "scrim", type: "background", paint: { "background-color": "#0A1F2E", "background-opacity": 0.38 } }, before);
     }
     const add = (layer: maplibregl.LayerSpecification) => map.addLayer(layer, before);
     const line = mode === "dark" ? "#0A1F2E" : "#FFFFFF";
-    add({ id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": NO_DATA[mode], "fill-opacity": 0.88, "fill-color-transition": { duration: 600, delay: 0 } } });
+    add({ id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": NO_DATA[mode], "fill-opacity": this.centers ? 0.45 : 0.88, "fill-color-transition": { duration: 600, delay: 0 } } });
     add({ id: "areas-line", type: "line", source: "areas", paint: { "line-color": line, "line-width": 0.8, "line-opacity": 0.9 } });
-    add({ id: "tracts-fill", type: "fill", source: "tracts", paint: { "fill-color": NO_DATA[mode], "fill-opacity": 0.88, "fill-color-transition": { duration: 600, delay: 0 } } });
+    add({ id: "tracts-fill", type: "fill", source: "tracts", paint: { "fill-color": NO_DATA[mode], "fill-opacity": this.centers ? 0.45 : 0.88, "fill-color-transition": { duration: 600, delay: 0 } } });
     add({ id: "tracts-line", type: "line", source: "tracts", paint: { "line-color": line, "line-width": 0.4, "line-opacity": 0.8 } });
+    // Wasatch Choice centers and districts over the shading, in WFRC's colours by type.
+    const vis = this.centers ? "visible" : "none";
+    const byType: any = ["match", ["get", "type"], ...CENTER_TYPES.flatMap((t) => [t.type, t.color]), "#b2b2b2"];
+    add({ id: "centers-fill", type: "fill", source: "centers", layout: { visibility: vis }, paint: { "fill-color": byType, "fill-opacity": 0.92 } });
+    add({ id: "centers-line", type: "line", source: "centers", layout: { visibility: vis }, paint: { "line-color": mode === "dark" ? "#0A1F2E" : "#3a3a3a", "line-width": 0.6, "line-opacity": 0.7 } });
     // Selected: a surface-coloured casing under an accent-coloured line. Compared: a dashed brick line.
     add({ id: "focus-casing", type: "line", source: "focus", paint: { "line-color": line, "line-width": 8, "line-opacity": 1 }, layout: { "line-join": "round" } });
     add({ id: "focus-cmp", type: "line", source: "focus", filter: ["==", ["get", "role"], "cmp"], paint: { "line-color": COMPARED[mode], "line-width": 3, "line-dasharray": [2, 1.2] }, layout: { "line-join": "round" } });
@@ -191,10 +198,21 @@ export class MapController {
     if (this.handlersBound) return;
     this.handlersBound = true;
     const map = this.map;
+    // A center under the pointer takes the tooltip from the area it sits in.
+    const centerAt = (point: maplibregl.PointLike) => (this.centers ? map.queryRenderedFeatures(point, { layers: ["centers-fill"] })[0] : undefined);
+    map.on("mousemove", "centers-fill", (e) => {
+      const f = e.features?.[0];
+      if (!f) return;
+      const p = f.properties as { name: string; type: string; city: string };
+      const color = CENTER_TYPES.find((t) => t.type === p.type)?.color;
+      this.tooltip.showTip(e.originalEvent, { title: p.name || p.type, rows: [{ label: p.type, value: "", color }], foot: p.city || undefined });
+    });
+    map.on("mouseleave", "centers-fill", () => this.tooltip.hideTip());
     for (const layer of ["areas", "tracts"] as const) {
       map.on("mousemove", `${layer}-fill`, (e) => {
         const f = e.features?.[0];
         if (!f || !this.view || this.view.layer !== layer) return;
+        if (centerAt(e.point)) return;
         map.getCanvas().style.cursor = layer === "areas" && this.view.onSelect ? "pointer" : "";
         const id = String(f.properties.id);
         this.tooltip.showTip(e.originalEvent, this.tip(id, layer));
@@ -271,6 +289,19 @@ export class MapController {
       this.typicalOf = { src: history, line };
     }
     return this.typicalOf.line;
+  }
+
+  // Wasatch Choice centers drawn over the map, or none.
+  private centers: GeoJSON.FeatureCollection | null = null;
+  setCenters(fc: GeoJSON.FeatureCollection | null) {
+    this.centers = fc;
+    const map = this.map;
+    if (!map.getSource("centers")) return; // installed with the next style
+    (map.getSource("centers") as maplibregl.GeoJSONSource).setData(fc ?? EMPTY);
+    for (const id of ["centers-fill", "centers-line"]) map.setLayoutProperty(id, "visibility", fc ? "visible" : "none");
+    // The shading steps back while centers are shown, so both can be read.
+    for (const id of ["areas-fill", "tracts-fill"]) map.setPaintProperty(id, "fill-opacity", fc ? 0.45 : 0.88);
+    if (!fc) this.tooltip.hideTip();
   }
 
   update(view: MapView) {

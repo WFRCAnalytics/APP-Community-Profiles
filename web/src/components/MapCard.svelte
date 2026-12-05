@@ -11,6 +11,7 @@
   import { MapController, type Legend, type MapView } from "../lib/map";
   import { theme } from "../lib/theme.svelte";
   import Dropdown from "./Dropdown.svelte";
+  import { CENTER_TYPES, centers } from "../lib/centers";
 
   const STATE: [[number, number], [number, number]] = [[-114.1, 36.95], [-108.95, 42.05]];
 
@@ -24,6 +25,8 @@
   let marks = $state.raw<{ sel: [number | null, number | null]; cmp: [number | null, number | null] }>({ sel: [null, null], cmp: [null, null] });
   let idY = $state("");
   let layer = $state<"areas" | "tracts">("areas");
+  let showCenters = $state(false);
+  let centersFailed = $state(false);
   const indX = $derived(BY_ID[idX]);
   const indY = $derived(idY ? BY_ID[idY] : null);
   const mapInds = INDICATORS.filter((i) => i.map);
@@ -44,6 +47,12 @@
     return () => c.destroy();
   });
   $effect(() => { controller?.setMode(mode); });
+  $effect(() => {
+    const c = controller, on = showCenters;
+    if (!c) return;
+    if (!on) { c.setCenters(null); return; }
+    centers().then((fc) => { if (showCenters) c.setCenters(fc); centersFailed = false; }).catch(() => (centersFailed = true));
+  });
 
   // A trend line's history does not depend on the year, so it is fetched once per indicator and area type, and never holds up the map.
   const histories = new Map<string, Promise<Map<string, { x: number; y: number }[]> | null>>();
@@ -140,6 +149,10 @@
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
       Show census tracts
     </button>
+    <button class="pill btn sw" role="switch" aria-checked={showCenters} onclick={() => (showCenters = !showCenters)}>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+      Wasatch Choice centers
+    </button>
   </div>
 
   <div class="maplegend" aria-live="polite">
@@ -150,7 +163,7 @@
     {#if legend}
       {#if legend.bi}
         <div class="bi">
-          <div class="grid">
+          <div class="grid" style:opacity={showCenters ? 0.55 : 1}>
             {#each legend.bi.rows as row, r}{#each row as colour, c}
               <i style="background:{colour}" class:sel={selCell?.[0] === r && selCell?.[1] === c} class:cmp={cmpCell?.[0] === r && cmpCell?.[1] === c}></i>
             {/each}{/each}
@@ -163,8 +176,19 @@
         <div class="scale">
           {#if pos(marks.sel[0]) != null}<span class="mk sel" style="left:{pos(marks.sel[0])}%"></span>{/if}
           {#if pos(marks.cmp[0]) != null}<span class="mk cmp" style="left:{pos(marks.cmp[0])}%"></span>{/if}
-          <div class="bar">{#each legend.colors as c}<i style="background:{c}"></i>{/each}</div>
+          <div class="bar" style:opacity={showCenters ? 0.55 : 1}>{#each legend.colors as c}<i style="background:{c}"></i>{/each}</div>
           <div class="ends"><span>{tick(legend.edges[0], indX.format, span)}</span><span>{tick(legend.edges[legend.edges.length - 1], indX.format, span)}</span></div>
+        </div>
+      {/if}
+      {#if showCenters}
+        <div class="wc">
+          {#if centersFailed}<span>Could not load the centers.</span>{:else}
+            {#each ["Centers", "Districts"] as g}
+              <div class="wc-g">{g}</div>
+              {#each CENTER_TYPES.filter((t) => t.group === g) as t}<div class="wc-i"><i style="background:{t.color}"></i>{t.type.replace(/ (Center|District)$/, "")}</div>{/each}
+            {/each}
+            <div class="wc-src">Source: WFRC, <a href="https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/WCV_Centers_and_Regional_Land_Uses/FeatureServer/0" target="_blank" rel="noopener">Wasatch Choice Vision centers and regional land uses</a></div>
+          {/if}
         </div>
       {/if}
       {#if layer === "areas" && app.selected}
@@ -204,6 +228,12 @@
   .read div { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .read span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .read b { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; padding-left: 6px; }
+  .wc { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+  .wc-g { grid-column: 1 / -1; font-weight: 600; color: var(--text); font-size: 0.7rem; margin-top: 2px; }
+  .wc-i { display: flex; align-items: center; gap: 5px; font-size: 0.7rem; white-space: nowrap; }
+  .wc-i i { width: 10px; height: 10px; border-radius: 2px; flex: none; border: 1px solid rgb(0 0 0 / 0.15); }
+  .wc-src { grid-column: 1 / -1; font-size: 0.64rem; margin-top: 3px; }
+  .wc-src a { color: inherit; }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
   .dot.sel { background: var(--sel); }
   .dot.cmp { background: var(--cmp); }

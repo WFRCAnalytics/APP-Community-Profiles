@@ -11,19 +11,19 @@ from .paths import ROOT
 def main(argv: list[str] | None = None) -> int:
     load_dotenv(ROOT / ".env")
     parser = argparse.ArgumentParser(prog="profiles", description="WFRC community profiles data pipeline")
-    parser.add_argument("command", choices=["boundaries", "audit", "validate", "acs", "geographies", "crosswalk", "aggregate", "pep", "lodes", "qcew", "wfrc", "progress", "projections", "qa", "export", "all"],
+    parser.add_argument("command", choices=["boundaries", "audit", "validate", "acs", "geographies", "crosswalk", "aggregate", "pep", "lodes", "qcew", "wfrc", "progress", "projections", "centers", "qa", "export", "all"],
                         help="boundaries: snapshot ArcGIS boundaries; audit: compare with counties; "
                              "validate: check ACS tables; acs: pull ACS tables; geographies: build the "
                              "geography registry; crosswalk: Decennial block weights and block group shares; "
                              "aggregate: ACS tables for WFRC areas; pep: annual population estimates; lodes: jobs, workers and commute flows; "
                              "qcew: county employment and wages by industry; wfrc: download WFRC open data; progress: Wasatch Choice progress measures; "
-                             "projections: WFRC travel-model residents, households and jobs to 2050 (after export); "
+                             "projections: WFRC travel-model residents, households and jobs to 2050 (after export); centers: Wasatch Choice centers for the map; "
                              "qa: crosswalk checks; export: web-ready map geometry; all: everything")
     parser.add_argument("--refresh", action="store_true", help="ignore cached raw downloads and fetch again")
     args = parser.parse_args(argv)
 
     # Imported here so `--help` stays fast and a missing key only matters for stages that need it.
-    from . import acs, aggregate, audit, boundaries, crosswalk, export, geographies, lodes, pep, progress, projections, qa, qcew, wfrc
+    from . import acs, aggregate, audit, boundaries, centers, crosswalk, export, geographies, lodes, pep, progress, projections, qa, qcew, wfrc
 
     con = None
     if args.command in ("boundaries", "all"):
@@ -52,6 +52,8 @@ def main(argv: list[str] | None = None) -> int:
         progress.run(args.refresh)
     if args.command in ("export", "all"):
         export.run(args.refresh)
+    if args.command in ("centers", "all"):
+        centers.run(args.refresh)
     if args.command in ("projections", "all"):
         projections.run(args.refresh)
     if args.command in ("qa", "all"):

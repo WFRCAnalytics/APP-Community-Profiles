@@ -601,6 +601,21 @@
       "bytes": 1044156
     }
   },
+  "wfrc_centers": {
+    "features": 622,
+    "source": "WFRC WCV_Centers_and_Regional_Land_Uses, layer 0",
+    "types": {
+      "City Center": 118,
+      "Education District": 21,
+      "Employment District": 61,
+      "Industrial District": 61,
+      "Metropolitan Center": 6,
+      "Neighborhood Center": 222,
+      "Retail District": 62,
+      "Special District": 15,
+      "Urban Center": 56
+    }
+  },
   "wfrc_progress": {
     "areas": 97,
     "rows": 22199,

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Overview with source tags</title>
+<title>Overview: sources on demand</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,69 +12,142 @@
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300..800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;font-family:Overpass,"Segoe UI",system-ui,sans-serif;color:#14232e}
+a{color:#1e5b8a}a:hover{color:#10313f}
 .num{font-variant-numeric:tabular-nums}
-.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1;text-decoration:none;padding:5px 0;border-radius:6px}
-.tag:hover .tid,.tag:focus-visible .tid{text-decoration:underline;text-underline-offset:3px}
-.tag:focus-visible{outline:2px solid #8ec5ea;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #8ec5ea;outline-offset:2px}
+.ib{border:0;background:transparent;padding:0;width:28px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover{background:rgba(127,160,175,0.18)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1;border:0;background:transparent;padding:4px 0}
+.tag:hover .tid{text-decoration:underline;text-underline-offset:3px}
 </style>
 </helmet>
-<div style="width:1200px;box-sizing:border-box;background:#ffffff;display:flex;flex-direction:column">
+<div style="width:1200px;height:740px;box-sizing:border-box;background:#ffffff;position:relative;overflow:hidden;display:flex;flex-direction:column">
 
-  <div style="background:#10313f;color:#ffffff;padding:26px 40px 24px;display:flex;flex-direction:column;gap:20px">
-    <div style="display:flex;align-items:baseline;gap:14px"><h1 style="margin:0;font-size:30px;font-weight:650">Layton city</h1><span style="font-size:15px;color:#c3d2d9">Davis County, 2020–2024</span></div>
+  <div style="background:#0b2531;color:#ffffff;height:56px;flex:none;padding:0 40px;display:flex;align-items:center;justify-content:space-between">
+    <span style="font-size:15px;font-weight:650">Community Profiles</span>
+    <button onClick="{{toggle}}" aria-pressed="{{modeAria}}" style="{{modeBtn}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>Show sources<span style="{{knob}}"><span style="{{knobDot}}"></span></span></button>
+  </div>
+
+  <div style="background:#10313f;color:#ffffff;padding:22px 40px 22px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;align-items:baseline;gap:14px"><h1 style="margin:0;font-size:28px;font-weight:650">Layton city</h1><span style="font-size:15px;color:#c3d2d9">Davis County, 2020–2024</span></div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px">
       <sc-for list="{{figs}}" as="f" hint-placeholder-count="4">
-        <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #2c4c5a;padding-top:12px">
-          <span style="font-size:14px;font-weight:600">{{f.label}}</span>
-          <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:34px;font-weight:700;line-height:1.05">{{f.value}}</span><span class="num" style="font-size:13.5px;color:#c3d2d9">± {{f.moe}}</span></div>
-          <a class="tag" href="Main.dc.html" aria-label="{{f.aria}}" style="color:#a9bcc5"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg><b class="tid num" style="color:#ffffff;font-weight:600">{{f.id}}</b><span>{{f.ds}}</span></a>
+        <div style="{{f.box}}">
+          <div style="display:flex;align-items:center;gap:4px;position:relative">
+            <span style="font-size:14px;font-weight:600">{{f.label}}</span>
+            <button class="ib" onClick="{{f.open}}" onMouseEnter="{{f.enter}}" onMouseLeave="{{leave}}" aria-label="{{f.aria}}" style="color:#a9bcc5"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+            <sc-if value="{{f.hover}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:0;top:32px;z-index:5;background:#14232e;color:#ffffff;font-size:12.5px;padding:7px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 8px 20px rgba(8,25,33,0.3)"><b style="font-weight:650">{{f.id}}</b> {{f.ds}}</span></sc-if>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:32px;font-weight:700;line-height:1.05">{{f.value}}</span><span class="num" style="font-size:13.5px;color:#c3d2d9">± {{f.moe}}</span></div>
+          <sc-if value="{{mode}}" hint-placeholder-val="{{false}}"><button class="tag" onClick="{{f.open}}" style="color:#a9bcc5"><b class="tid num" style="color:#ffffff;font-weight:600">{{f.id}}</b><span>{{f.ds}}</span></button></sc-if>
         </div>
       </sc-for>
     </div>
   </div>
 
-  <div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px;padding:30px 40px 34px">
-    <section style="display:flex;flex-direction:column;gap:14px">
-      <h2 style="margin:0;font-size:18px;font-weight:650">Housing costs</h2>
-      <div style="height:250px;background:#f4f7f6;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#56656e;font-size:13.5px">Chart, as today</div>
-      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
-        <a class="tag" href="Main.dc.html" style="color:#56656e"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg><b class="tid num" style="color:#1e5b8a;font-weight:600">B25070, B25091</b><span>ACS 5-year 2020–2024</span></a>
-        <span style="font-size:12px;color:#56656e">About this chart</span>
-      </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:44px;padding:26px 40px 30px;flex:1;min-height:0">
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:4px"><h2 style="margin:0;font-size:18px;font-weight:650">Housing costs</h2><button class="ib" onClick="{{panel.open}}" aria-label="Sources for Housing costs" style="color:#56656e"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button></div>
+      <div style="flex:1;min-height:150px;background:#f4f7f6;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#56656e;font-size:13.5px">Chart, as today</div>
+      <sc-if value="{{mode}}" hint-placeholder-val="{{false}}"><button class="tag" onClick="{{panel.open}}" style="color:#56656e;align-self:flex-start"><b class="tid num" style="color:#1e5b8a;font-weight:600">B25070, B25091</b><span>ACS 5-year 2020–2024</span></button></sc-if>
     </section>
-
-    <section style="display:flex;flex-direction:column;gap:6px">
-      <h2 style="margin:0 0 8px;font-size:18px;font-weight:650">Wasatch Choice measures</h2>
+    <section style="display:flex;flex-direction:column">
+      <h2 style="margin:0 0 6px;font-size:18px;font-weight:650">Wasatch Choice measures</h2>
       <sc-for list="{{wc}}" as="m" hint-placeholder-count="5">
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:0;padding:9px 0 6px;border-bottom:1px solid #e9eeed">
-          <span style="font-size:14px">{{m.label}}</span>
+        <div style="{{m.box}}">
+          <span style="font-size:14px;display:flex;align-items:center;gap:2px">{{m.label}}<button class="ib" onClick="{{m.open}}" aria-label="{{m.aria}}" style="color:#56656e;width:24px;height:24px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button></span>
           <span class="num" style="font-size:15px;font-weight:650;text-align:right">{{m.value}}</span>
-          <a class="tag" href="Main.dc.html" style="color:#56656e;grid-column:1 / -1;justify-self:start"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg><b class="tid num" style="color:#1e5b8a;font-weight:600">{{m.id}}</b><span>{{m.ds}}</span></a>
+          <sc-if value="{{mode}}" hint-placeholder-val="{{false}}"><button class="tag" onClick="{{m.open}}" style="color:#56656e;grid-column:1 / -1;justify-self:start"><b class="tid num" style="color:#1e5b8a;font-weight:600">{{m.id}}</b><span>{{m.ds}}</span></button></sc-if>
         </div>
       </sc-for>
     </section>
   </div>
+
+  <sc-if value="{{hasOpen}}" hint-placeholder-val="{{false}}">
+    <aside aria-label="Source" style="position:absolute;top:56px;right:0;bottom:0;width:420px;background:#ffffff;box-shadow:-14px 0 34px rgba(8,25,33,0.22);display:flex;flex-direction:column;z-index:10">
+      <div style="padding:20px 24px 16px;border-bottom:1px solid #dbe2e1;display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:12.5px;color:#56656e">Source</span>
+          <h2 style="margin:0;font-size:19px;font-weight:650;line-height:1.25">{{o.label}}</h2>
+          <span class="num" style="font-size:14px;color:#3c4b54">{{o.valueLine}}</span>
+        </div>
+        <button class="ib" onClick="{{close}}" aria-label="Close" style="color:#56656e;width:36px;height:36px;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div style="padding:6px 24px;display:flex;flex-direction:column;overflow:auto;flex:1">
+        <sc-for list="{{o.rows}}" as="r" hint-placeholder-count="5">
+          <div style="display:grid;grid-template-columns:86px minmax(0,1fr);column-gap:14px;padding:11px 0;border-bottom:1px solid #e9eeed">
+            <span style="font-size:12.5px;color:#56656e;padding-top:1px">{{r.k}}</span>
+            <span style="font-size:13.5px;line-height:1.45"><b class="num" style="font-weight:650">{{r.b}}</b> {{r.v}}</span>
+          </div>
+        </sc-for>
+        <div style="display:flex;flex-direction:column;gap:10px;padding:16px 0 20px">
+          <a href="Main.dc.html" style="font-size:14px;font-weight:600">Open the full sheet: every variable and the arithmetic</a>
+          <a href="{{o.url}}" target="_blank" rel="noopener" style="font-size:14px">{{o.urlText}}</a>
+          <button onClick="{{copy}}" style="align-self:flex-start;margin-top:4px;min-height:40px;padding:0 14px;border:0;background:#1e5b8a;color:#ffffff;border-radius:10px;font-size:14px;font-weight:600">{{copyText}}</button>
+        </div>
+      </div>
+    </aside>
+  </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":640}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":740}}'>
 class Component extends DCLogic {
   renderVals() {
-    const acs = 'ACS 5-year 2020–2024';
-    const figs = [
-      { label: 'Population', value: '83,286', moe: '57', id: 'B01001', ds: acs },
-      { label: 'Median household income', value: '$102,480', moe: '$4,649', id: 'B19013', ds: acs },
-      { label: 'Median home value', value: '$477,700', moe: '$10,695', id: 'B25077', ds: acs },
-      { label: 'Owners paying 30%+ of income', value: '15.2%', moe: '2.3', id: 'B25091', ds: acs }
-    ].map((f) => Object.assign(f, { aria: 'Source: table ' + f.id + ', ' + f.ds + '. Open the source sheet' }));
-    const wfrc = 'WFRC progress measures';
-    const wc = [
-      { label: 'Housing and transportation cost, share of income', value: '42%', id: 'HPLUST_2024', ds: wfrc },
-      { label: 'Housing cost a month', value: '$3,001', id: 'HCOST_2024', ds: wfrc },
-      { label: 'Transportation cost a month', value: '$610', id: 'TCOST_2024', ds: wfrc },
-      { label: 'Jobs reachable by car, 2023', value: '224,492', id: 'weighted_ato_jobauto_CY', ds: wfrc },
-      { label: 'Residents in 2050', value: '116,813', id: 'pop_proj_2050', ds: wfrc }
+    const s = this.state || {};
+    const mode = !!s.mode;
+    const acs = 'ACS 5-year 2020–2024', wfrc = 'WFRC progress measures';
+    const place = 'Published for exactly Layton city (Census place 4943660)';
+    const tbl = (t) => 'https://data.census.gov/table/ACSDT5Y2024.' + t + '?g=160XX00US4943660';
+    const acsRows = (t, concept, vars, formula) => [
+      { k: 'Survey', b: 'American Community Survey', v: '5-year estimates, 2020–2024' },
+      { k: 'Table', b: t, v: concept },
+      { k: 'Variables', b: vars[0], v: vars[1] },
+      { k: 'Formula', b: '', v: formula },
+      { k: 'Area', b: '', v: place }
     ];
-    return { figs, wc };
+    const items = {
+      pop: { label: 'Population', value: '83,286', moe: '57', id: 'B01001', ds: acs, rows: acsRows('B01001', 'Sex by Age', ['B01001_001', 'Total'], 'The count as published'), url: tbl('B01001') },
+      inc: { label: 'Median household income', value: '$102,480', moe: '$4,649', id: 'B19013', ds: acs, rows: acsRows('B19013', 'Median household income in the past 12 months (in 2024 inflation-adjusted dollars)', ['B19013_001', 'Median household income'], 'The median as published, in 2024 dollars'), url: tbl('B19013') },
+      val: { label: 'Median home value', value: '$477,700', moe: '$10,695', id: 'B25077', ds: acs, rows: acsRows('B25077', 'Median value (dollars)', ['B25077_001', 'Median value (dollars)'], 'The median as published'), url: tbl('B25077') },
+      burden: { label: 'Owners paying 30%+ of income', value: '15.2%', moe: '2.3', id: 'B25091', ds: acs, rows: acsRows('B25091', 'Mortgage status by selected monthly owner costs as a percentage of household income', ['11 of 23', '8 counted (_008 to _011, _019 to _022), 2 not computed (_012, _023), 1 total (_001)'], '3,054 ÷ (20,152 − 89) = 15.2%'), url: tbl('B25091') },
+      panel: { label: 'Housing costs', value: '', moe: '', id: 'B25070, B25091', ds: acs, rows: [{ k: 'Survey', b: 'American Community Survey', v: '5-year estimates, 2020–2024' }, { k: 'Renters', b: 'B25070', v: 'Gross rent as a percentage of household income' }, { k: 'Owners', b: 'B25091', v: 'Mortgage status by selected monthly owner costs as a percentage of household income' }, { k: 'Formula', b: '', v: 'Each a share: paying 30% or more ÷ (total − not computed)' }, { k: 'Area', b: '', v: place }], url: tbl('B25070') }
+    };
+    const wcRow = (label, value, id, note) => ({ label, value, id, ds: wfrc, rows: [{ k: 'Dataset', b: 'WFRC Wasatch Choice progress measures', v: 'ArcGIS item a7274c, layer 0' }, { k: 'Field', b: id, v: '' }, { k: 'Definition', b: '', v: note }, { k: 'Area', b: '', v: 'WFRC’s value for Layton city' }], url: 'https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services' });
+    Object.assign(items, {
+      ht: wcRow('Housing and transportation cost', '42%', 'HPLUST_2024', 'Housing plus transportation cost as a share of income, 2019 to 2024.'),
+      hc: wcRow('Housing cost a month', '$3,001', 'HCOST_2024', 'Typical monthly housing cost, 2019 to 2024.'),
+      tc: wcRow('Transportation cost a month', '$610', 'TCOST_2024', 'Typical monthly transportation cost, 2019 to 2024.'),
+      ja: wcRow('Jobs reachable by car', '224,492', 'weighted_ato_jobauto_CY', 'Jobs within a typical commute by car, nearer jobs weighted more; 2023 and the RTP phase years 2032, 2042 and 2050.'),
+      p50: wcRow('Residents in 2050', '116,813', 'pop_proj_2050', 'Projected residents from WFRC’s travel demand model, 2019 to 2050.')
+    });
+    const bind = (key) => Object.assign({}, items[key], {
+      open: () => this.setState({ open: key, copied: false, hover: null }),
+      enter: () => this.setState({ hover: key }),
+      hover: s.hover === key,
+      aria: 'Source for ' + items[key].label,
+      box: 'display:flex;flex-direction:column;gap:6px;border-top:1px solid ' + (s.open === key ? '#ffffff' : '#2c4c5a') + ';padding-top:10px'
+    });
+    const figs = ['pop', 'inc', 'val', 'burden'].map(bind);
+    const wc = ['ht', 'hc', 'tc', 'ja', 'p50'].map((k) => Object.assign(bind(k), { box: 'display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;padding:5px 0;border-bottom:1px solid #e9eeed;' + (s.open === k ? 'background:#eef4f9' : '') }));
+    const o0 = s.open ? items[s.open] : items.burden;
+    const o = Object.assign({}, o0, {
+      valueLine: o0.value ? o0.value + (o0.moe ? ' ± ' + o0.moe : '') + ', ' + o0.id + ' ' + o0.ds : o0.id + ' ' + o0.ds,
+      urlText: o0.ds === wfrc ? 'WFRC’s ArcGIS services' : 'Table ' + o0.id.split(',')[0] + ' on data.census.gov'
+    });
+    const cite = o0.ds === wfrc ? 'Wasatch Front Regional Council, Wasatch Choice progress measures, field ' + o0.id + '.' : 'U.S. Census Bureau, American Community Survey 5-year estimates, 2020–2024, table ' + o0.id + '.';
+    return {
+      mode, figs, wc, panel: bind('panel'), o, hasOpen: !!s.open,
+      modeAria: mode ? 'true' : 'false',
+      modeBtn: 'display:flex;align-items:center;gap:9px;border:1px solid ' + (mode ? '#8ec5ea' : 'rgba(255,255,255,0.25)') + ';background:' + (mode ? 'rgba(142,197,234,0.14)' : 'transparent') + ';color:#ffffff;border-radius:10px;min-height:36px;padding:0 10px 0 12px;font-size:13.5px',
+      knob: 'width:30px;height:18px;border-radius:9px;display:inline-flex;align-items:center;padding:2px;box-sizing:border-box;background:' + (mode ? '#8ec5ea' : 'rgba(255,255,255,0.25)') + ';justify-content:' + (mode ? 'flex-end' : 'flex-start'),
+      knobDot: 'width:14px;height:14px;border-radius:7px;background:' + (mode ? '#0b2531' : '#ffffff'),
+      toggle: () => this.setState({ mode: !mode }),
+      leave: () => this.setState({ hover: null }),
+      close: () => this.setState({ open: null }),
+      copyText: s.copied ? 'Copied' : 'Copy citation',
+      copy: () => { try { navigator.clipboard.writeText(cite); } catch (e) {} this.setState({ copied: true }); }
+    };
   }
 }
 </script>

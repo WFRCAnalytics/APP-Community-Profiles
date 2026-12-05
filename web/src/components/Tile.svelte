@@ -28,14 +28,19 @@
 </script>
 
 <div class="tile" role="group" aria-label={label}>
-  <div class="tile-label" title={hint ?? label}>{label}</div>
+  <!-- How the figure was made floats in the top-right corner: only the label's first line makes room for it, so the rows below stay in
+       line with the other figures. -->
+  <div class="tile-label" title={hint ?? label}>
+    {#if method || badge}<span class="tags">
+      {#if method}<Chip {method} />{/if}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      {#if badge}<span class="chip chip-wc" tabindex="0" data-tip={hint} role="note">{badge}</span>{/if}
+    </span>{/if}{label}
+  </div>
   <div class="v"><span class="tile-number">{value}</span>{#if moe}<span class="moe">{moe}</span>{/if}</div>
   <div class="chg">
     {#if change}<b>{change.text}</b> {change.since}{:else if meta}{meta}{/if}
     {#if caution}<span class="warn" title="The margin of error is more than 30 percent of the estimate">Use with caution</span>{/if}
-    {#if method}<Chip {method} />{/if}
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    {#if badge}<span class="chip chip-wc" tabindex="0" data-tip={hint} role="note">{badge}</span>{/if}
   </div>
   {#if strip}
     <button class="strip" onclick={onspread} disabled={!onspread} aria-label="{label}: where {compare ? "the two areas sit" : "this area sits"} among {strip.n} {strip.noun}. Open the full view." title="Among {strip.n} {strip.noun}, lowest to highest">
@@ -50,8 +55,11 @@
 </div>
 
 <style>
-  .tile { padding: 14px 18px 6px; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: var(--salt); }
-  .tile-label { font-size: 14px; color: var(--salt-2); line-height: 1.3; min-height: 2.6em; }
+  /* Each figure's five rows (label, value, change, strip, compared value) sit on the row of figures' shared grid, so a label that
+     wraps to more lines moves the whole row down together and every value, change and strip stays in line. */
+  .tile { padding: 14px 18px 6px; min-width: 0; display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 2px; align-content: start; color: var(--salt); }
+  .tags { float: right; display: flex; gap: 4px; margin: 0 0 2px 8px; line-height: 1; }
+  .tile-label { font-size: 14px; color: var(--salt-2); line-height: 1.3; }
   .v { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .tile-number { font: 800 clamp(24px, 2.1vw, 32px)/1.05 var(--f-display); letter-spacing: -0.02em; color: var(--salt); white-space: nowrap; }
   .moe { font-size: 13px; color: var(--salt-2); }
@@ -69,6 +77,6 @@
   .tile-compare { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--salt-2); min-width: 0; padding-bottom: 6px; }
   .tile-compare span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile-compare b { margin-left: auto; color: var(--brine-on-frame); font-weight: 700; white-space: nowrap; }
-  .tile :global(.chip) { font-size: 12px; background: transparent; color: var(--salt-2); border-color: var(--salt-3); }
+  .tile :global(.chip) { font-size: 11.5px; line-height: 1.5; background: transparent; color: var(--salt-2); border-color: var(--salt-3); }
   @media (prefers-reduced-motion: reduce) { .strip .ps, .strip .pc { transition: none; } }
 </style>

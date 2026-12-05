@@ -1,5 +1,4 @@
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/overpass";
 import { mount } from "svelte";
 import App from "./App.svelte";
 import "./app.css";

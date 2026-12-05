@@ -8,11 +8,9 @@
   import { fmtCompact, fmtInt } from "../lib/format";
   import { BY_ID } from "../lib/indicators";
   import { LODES, fromIndicator } from "../lib/sources";
-  import { site } from "../lib/site";
   import { spreadable } from "../lib/spread";
   import { trendTable } from "../lib/tables";
   import ChartCard from "./ChartCard.svelte";
-  import Icon from "./Icon.svelte";
 
   type Measure = "pop" | "hh" | "jobs";
   let { measure, title, style = "" }: { measure: Measure; title: string; style?: string } = $props();
@@ -40,8 +38,8 @@
     for (const r of refs) {
       const h = hist.filter((p) => p.id === r.id);
       const p = proj.filter((q) => q.id === r.id);
-      if (h.length) series.push({ id: r.id, label: one ? (id ? "ACS estimates" : "LODES jobs") : r.label, color: "", points: h.map(({ id: _, ...pt }) => pt) });
-      if (p.length) series.push({ id: r.id, label: one ? "WFRC projection" : `${r.label}, projected`, color: "", dash: true, points: p.map((q) => ({ x: q.year, y: q.value, note: "WFRC travel-model projection" })) });
+      if (h.length) series.push({ id: r.id, label: one ? (id ? "ACS estimates" : "LODES jobs") : r.label, color: "", mass: r.id === refs[0].id, points: h.map(({ id: _, ...pt }) => pt) });
+      if (p.length) series.push({ id: r.id, label: one ? "WFRC projection" : `${r.label}, projected`, name: one ? "WFRC projection" : r.label, color: "", dash: true, points: p.map((q) => ({ x: q.year, y: q.value, note: "WFRC travel-model projection" })) });
     }
     return { series, projected: proj.length > 0 };
   }
@@ -60,14 +58,7 @@
   note={`Solid: ${HISTORY[measure]}. Dashed: WFRC travel-model projection of ${PROJECTED[measure]}, 2023 Regional Transportation Plan.${measure === "jobs" ? " The two count jobs differently, so they do not meet." : measure === "pop" ? " The projection leaves out group quarters, so it can sit below the estimates." : ""}`}
   {load}
   isEmpty={(d) => !d.series.length}
-  draw={(d, width, height, pal) => lines({ series: colored(d.series, pal), pal, format: fmtInt, tickFormat: fmtCompact, width, height, highlight })}
+  draw={(d, width, height, pal) => lines({ series: colored(d.series, pal), pal, format: fmtInt, tickFormat: fmtCompact, zero: true, width, height, highlight })}
   table={(d) => trendTable(d.series, fmtInt, String)}
->
-  {#snippet headerExtra()}
-    {#if spreadId && spreadable({ kind: "acs", id: spreadId }, app.selected?.type)}<button class="mini-btn spread-mini" onclick={() => (app.spread = { kind: "acs", id: spreadId })} title="See {BY_ID[spreadId].label.toLowerCase()} across the {site.peers.label}"><Icon name="scatter" size={12} />Across the region</button>{/if}
-  {/snippet}
-</ChartCard>
-
-<style>
-  .spread-mini { display: inline-flex; align-items: center; gap: 4px; }
-</style>
+  spread={spreadId && spreadable({ kind: "acs", id: spreadId }, app.selected?.type) ? () => (app.spread = { kind: "acs", id: spreadId! }) : null}
+/>

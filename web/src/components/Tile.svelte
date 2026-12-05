@@ -1,56 +1,74 @@
+<script lang="ts" module>
+  // A peer strip: every comparable area as a tick, lowest to highest (0 to 100), the selected area and the compared one marked.
+  export interface Strip { ticks: number[]; sel: number | null; cmp: number | null; n: number; noun: string }
+</script>
+
 <script lang="ts">
+  // One key figure on the area plate: its label, the value with its margin, the change since the last non-overlapping 5-year period,
+  // where the area sits among its peers (click for "Across the region"), and the compared area's value. A chip appears only when
+  // the value is not a published Census figure, or its margin is large.
   import type { Method } from "../lib/format";
   import Chip from "./Chip.svelte";
-  import Icon from "./Icon.svelte";
-  import { site } from "../lib/site";
 
   interface Props {
     label: string;
     value: string;
+    moe?: string;
+    change?: { text: string; since: string };
     meta?: string;
+    caution?: boolean;
     method?: Method | null;
     compare?: { label: string; value: string } | null;
     hint?: string;
-    spark?: { x: number; y: number }[];
     badge?: string;
+    strip?: Strip | null;
     onspread?: () => void;
   }
-  const W = 64, H = 26;
-  const path = $derived.by(() => {
-    if (spark.length < 2) return null;
-    const xs = spark.map((p) => p.x), ys = spark.map((p) => p.y);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const px = (x: number) => 2 + ((x - x0) / (x1 - x0 || 1)) * (W - 4);
-    const py = (y: number) => H - 3 - ((y - y0) / (y1 - y0 || 1)) * (H - 6);
-    return { d: spark.map((p, i) => `${i ? "L" : "M"}${px(p.x).toFixed(1)},${py(p.y).toFixed(1)}`).join(""), cx: px(xs.at(-1)!), cy: py(ys.at(-1)!) };
-  });
-  let { label, value, meta = "", method = null, compare = null, hint, spark = [], badge, onspread }: Props = $props();
+  let { label, value, moe, change, meta, caution = false, method = null, compare = null, hint, badge, strip = null, onspread }: Props = $props();
 </script>
 
 <div class="tile" role="group" aria-label={label}>
-  <div class="tile-top">
-    <div class="tile-label" title={hint ?? label}>{label}</div>
-    {#if onspread}<button class="spread-btn" onclick={onspread} aria-label="{label} across the {site.peers.label}" title="See across the {site.peers.label}"><Icon name="scatter" size={13} /></button>{/if}
+  <div class="tile-label" title={hint ?? label}>{label}</div>
+  <div class="v"><span class="tile-number">{value}</span>{#if moe}<span class="moe">{moe}</span>{/if}</div>
+  <div class="chg">
+    {#if change}<b>{change.text}</b> {change.since}{:else if meta}{meta}{/if}
+    {#if caution}<span class="warn" title="The margin of error is more than 30 percent of the estimate">Use with caution</span>{/if}
+    {#if method}<Chip {method} />{/if}
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    {#if badge}<span class="chip chip-wc" tabindex="0" data-tip={hint} role="note">{badge}</span>{/if}
   </div>
-  <div class="tile-row">
-    <div class="tile-number">{value}</div>
-    {#if path}
-      <svg class="spark" viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label="Trend {badge ? spark[0].x : spark[0].x - 4} to {spark.at(-1)!.x}">
-        <path d={path.d} fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        <circle cx={path.cx} cy={path.cy} r="2.4" fill="var(--accent)" />
-      </svg>
-    {/if}
-  </div>
-  <div class="tile-meta">{#if meta}<span>{meta}</span>{/if}{#if method}<Chip {method} />{/if}{#if badge}<!-- svelte-ignore a11y_no_noninteractive_tabindex --><span class="chip chip-wc" tabindex="0" data-tip={hint} role="note">{badge}</span>{/if}</div>
-  <div class="tile-compare">
-    {#if compare}<i class="dot cmp"></i><span>{compare.label}</span> <b>{compare.value}</b>{/if}
-  </div>
+  {#if strip}
+    <button class="strip" onclick={onspread} disabled={!onspread} aria-label="{label}: where {compare ? "the two areas sit" : "this area sits"} among {strip.n} {strip.noun}. Open the full view." title="Among {strip.n} {strip.noun}, lowest to highest">
+      {#each strip.ticks as t}<i style="left:{t}%"></i>{/each}
+      {#if strip.cmp != null}<span class="pc" style="left:{strip.cmp}%"></span>{/if}
+      {#if strip.sel != null}<span class="ps" style="left:{strip.sel}%"></span>{/if}
+    </button>
+  {:else}
+    <div class="strip-none"></div>
+  {/if}
+  {#if compare}<div class="tile-compare"><i class="dot cmp"></i><span>{compare.label}</span><b>{compare.value}</b></div>{/if}
 </div>
 
 <style>
-  .tile-top { display: flex; align-items: flex-start; gap: 4px; }
-  .tile-top .tile-label { flex: 1; min-width: 0; }
-  .spread-btn { flex: none; border: 0; background: transparent; color: var(--muted); border-radius: 6px; padding: 3px; margin: -3px -4px 0 0; display: grid; place-items: center; cursor: pointer; opacity: 0.7; }
-  .spread-btn:hover { opacity: 1; color: var(--text); background: var(--surface-2); }
-  .spread-btn:focus-visible { opacity: 1; outline: 2px solid var(--focus); outline-offset: 1px; }
+  .tile { padding: 14px 18px 6px; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: var(--salt); }
+  .tile-label { font-size: 14px; color: var(--salt-2); line-height: 1.3; min-height: 2.6em; }
+  .v { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .tile-number { font: 800 clamp(24px, 2.1vw, 32px)/1.05 var(--f-display); letter-spacing: -0.02em; color: var(--salt); white-space: nowrap; }
+  .moe { font-size: 13px; color: var(--salt-2); }
+  .chg { font-size: 14px; color: var(--salt-2); display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 22px; }
+  .chg b { color: var(--salt); font-weight: 700; }
+  .warn { font-size: 13px; font-weight: 600; color: #ffd9a0; border: 1px solid rgb(255 217 160 / 45%); border-radius: 99px; padding: 0 8px; }
+  .strip { position: relative; display: block; width: 100%; height: 26px; margin: 8px 0 2px; border: 0; background: transparent; padding: 0; cursor: pointer; }
+  .strip:disabled { cursor: default; }
+  .strip i { position: absolute; top: 8px; width: 1.5px; height: 10px; background: var(--salt-3); transform: translateX(-50%); }
+  .strip:hover:not(:disabled) i { background: var(--salt-2); }
+  .strip .ps, .strip .pc { position: absolute; top: 5px; width: 16px; height: 16px; border-radius: 50%; transform: translateX(-50%); transition: left 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .strip .ps { background: #fff; box-shadow: 0 0 0 3px var(--frame); }
+  .strip .pc { border: 3px solid var(--brine-on-frame); background: var(--frame); }
+  .strip-none { height: 8px; }
+  .tile-compare { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--salt-2); min-width: 0; padding-bottom: 6px; }
+  .tile-compare span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile-compare b { margin-left: auto; color: var(--brine-on-frame); font-weight: 700; white-space: nowrap; }
+  .tile :global(.chip) { font-size: 12px; background: transparent; color: var(--salt-2); border-color: var(--salt-3); }
+  @media (prefers-reduced-motion: reduce) { .strip .ps, .strip .pc { transition: none; } }
 </style>

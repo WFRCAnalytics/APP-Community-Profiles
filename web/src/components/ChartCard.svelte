@@ -23,9 +23,10 @@
     emptyText?: string;
     controls?: Snippet;
     headerExtra?: Snippet;
+    spread?: (() => void) | null; // adds "Across the region" to the panel's menu
     style?: string;
   }
-  let { title, note, source, load, draw, table, isEmpty = (d) => d == null || (Array.isArray(d) && d.length === 0), emptyText = "Not published for this area or year.", controls, headerExtra, style = "" }: Props = $props();
+  let { title, note, source, load, draw, table, isEmpty = (d) => d == null || (Array.isArray(d) && d.length === 0), emptyText = "Not published for this area or year.", controls, headerExtra, spread = null, style = "" }: Props = $props();
   const sw = cardSwitch();
 
   const promise = $derived(load());
@@ -59,6 +60,24 @@
   });
   let view = $state<"chart" | "table">("chart");
 
+  // The one source line under the chart: the dataset, its period and the table IDs it draws on. The method notes sit behind
+  // "About this chart", and the variables and formula in the source sheet.
+  let tables = $state<string[]>([]);
+  $effect(() => {
+    const parts = source?.parts;
+    let live = true;
+    const ids = (ps: import("../lib/sources").Part[]) => [...new Set(ps.flatMap((x) => [...x.num, ...(x.den ?? []), ...(x.minus ?? [])]).map((v) => v.split("_")[0]))];
+    if (!parts) tables = [];
+    else if (typeof parts === "function") parts().then((ps) => { if (live) tables = ids(ps); }).catch(() => {});
+    else tables = ids(parts);
+    return () => { live = false; };
+  });
+  const srcLine = $derived.by(() => {
+    if (!source) return "";
+    const base = source.kind === "lodes" ? "LEHD LODES8" : source.kind === "qcew" ? "BLS Quarterly Census of Employment and Wages" : `ACS 5-year estimates ${app.v - 4}–${app.v}${tables.length ? `, ${tables.join(", ")}` : ""}`;
+    return source.projection ? `${base}; WFRC travel demand model, 2023 RTP` : base;
+  });
+
   // Downloads: the numbers as CSV, or the card as drawn (title, chart, source line, area) as SVG or a 300 dpi PNG.
   let card: HTMLElement | undefined = $state();
   let menu = $state(false);
@@ -90,27 +109,30 @@
 <section class="pn" aria-label={title} {style} bind:this={card}>
   <div class="pn-head">
     <h3>{title}</h3>
-    {#if sw && sw.items.length > 1}
-      <div class="card-switch" role="tablist" aria-label="Show">
-        {#each sw.items as it}<button role="tab" aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
-      </div>
-    {/if}
-    {#if shown && table && !isEmpty(shown.data)}
-      <div class="pn-actions">
-        {#if headerExtra && view === "chart"}{@render headerExtra()}{/if}
-        <button class="mini-btn" aria-pressed={view === "table"} onclick={() => (view = view === "table" ? "chart" : "table")}>{view === "table" ? "Chart" : "Table"}</button>
+    <div class="pn-tools">
+      {#if sw && sw.items.length > 1}
+        <div class="seg card-switch" role="tablist" aria-label="Show">
+          {#each sw.items as it}<button role="tab" aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
+        </div>
+      {/if}
+      {#if shown && !isEmpty(shown.data) && headerExtra && view === "chart"}{@render headerExtra()}{/if}
+      {#if shown && table && !isEmpty(shown.data)}
         <div class="dl">
-          <button class="mini-btn dl-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="Download {title}" title="Download" disabled={busy} onclick={() => (menu = !menu)}><Icon name="download" size={13} /></button>
+          <button class="more-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="More for {title}" title="Table, downloads and sources" disabled={busy} onclick={() => (menu = !menu)}><Icon name="more" size={20} /></button>
           {#if menu}
             <div class="dl-menu" role="menu">
-              <button role="menuitem" onclick={() => download("png")}>PNG <span>image, 300 dpi</span></button>
-              <button role="menuitem" onclick={() => download("svg")}>SVG <span>editable vector</span></button>
-              <button role="menuitem" onclick={() => download("csv")}>CSV <span>the numbers</span></button>
+              <button role="menuitem" onclick={() => { menu = false; view = view === "table" ? "chart" : "table"; }}>{view === "table" ? "Show the chart" : "Show as a table"}</button>
+              {#if spread}<button role="menuitem" onclick={() => { menu = false; spread?.(); }}>Across the region</button>{/if}
+              <hr />
+              <button role="menuitem" onclick={() => download("png")}>Download PNG <span>300 dpi</span></button>
+              <button role="menuitem" onclick={() => download("svg")}>Download SVG <span>editable</span></button>
+              <button role="menuitem" onclick={() => download("csv")}>Download CSV <span>the numbers</span></button>
+              {#if source}<hr /><button role="menuitem" onclick={() => { menu = false; app.source = source; }}>Tables and formula</button>{/if}
             </div>
           {/if}
         </div>
-      </div>
-    {/if}
+      {/if}
+    </div>
   </div>
   {#if controls}{@render controls()}{/if}
   {#if failed}
@@ -129,6 +151,13 @@
         <Chart label={title} draw={(w, h, pal) => draw(data, w, h, pal)} />
       {/if}
     </div>
-    {#if (note || source) && !isEmpty(data)}<p class="src">{note}{#if source}{" "}<button class="src-link" onclick={() => (app.source = source)}>Tables and formula</button>{/if}</p>{/if}
+    {#if (note || source) && !isEmpty(data)}
+      <div class="src">
+        {#if srcLine}<span>{srcLine}</span>{/if}
+        {#if source}<button class="src-link" onclick={() => (app.source = source)}>Tables and formula</button>{/if}
+        {#if note}<details class="about" data-export-skip><summary><Icon name="info" size={15} />About this chart</summary><p>{note}</p></details>
+          <span class="export-only">{note}</span>{/if}
+      </div>
+    {/if}
   {/if}
 </section>

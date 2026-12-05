@@ -25,7 +25,7 @@ test("loads the overview for the default area with no errors", async ({ page }) 
   await page.goto("/");
   await ready(page);
   await expect(page.getByRole("heading", { level: 2 })).toContainText("WFRC region");
-  await expect(page.getByText("Population over time")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Residents to 2050" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -61,6 +61,7 @@ test("search picks an area and the compare picker suggests areas of the same kin
 test("a panel with a history can switch from the chosen year to every year", async ({ page }) => {
   await page.goto("/#type=county&id=49035&tab=people&sub=race");
   await ready(page);
+  await page.getByRole("region", { name: "Race and Hispanic origin" }).getByRole("tab", { name: "Race", exact: true }).click();
   const race = page.getByRole("region", { name: "Race", exact: true });
   await race.getByRole("button", { name: "Trend" }).click();
   await expect(page.getByRole("region", { name: "Race over time" })).toBeVisible();
@@ -71,8 +72,9 @@ test("a panel with a history can switch from the chosen year to every year", asy
 test("every chart has a table view, and the indicators table downloads as CSV", async ({ page }) => {
   await page.goto("/#type=county&id=49035&tab=people&sub=race");
   await ready(page);
-  const card = page.getByRole("region", { name: "Race", exact: true });
-  await card.getByRole("button", { name: "Table" }).click();
+  const card = page.getByRole("region", { name: "Race and Hispanic origin" });
+  await card.getByRole("button", { name: "More for Race and Hispanic origin" }).click();
+  await card.getByRole("menuitem", { name: "Show as a table" }).click();
   await expect(card.getByRole("table")).toBeVisible();
   await page.getByRole("tab", { name: "Indicators" }).click();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download CSV" }).click()]);
@@ -85,11 +87,12 @@ test("the documentation page renders in the app", async ({ page }) => {
 });
 
 test("a method chip explains itself on hover", async ({ page }) => {
-  await page.goto("/#type=county&id=49035");
+  // Chips mark only the figures that are not published by the Census Bureau as they are: the WFRC region's are sums of blocks.
+  await page.goto("/");
   await ready(page);
   const chip = page.locator(".chip").first();
   await chip.focus();
-  await expect(chip).toHaveAttribute("data-tip", /Census Bureau/);
+  await expect(chip).toHaveAttribute("data-tip", /Census/);
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -109,14 +112,17 @@ for (const scheme of ["light", "dark"] as const) {
   }
 }
 
-test("every tab fits one screen at 1440 by 900", async ({ page }) => {
+// The area plate sits above the sheet and the page scrolls; the panels below it keep about one screen of height, so no chart is squeezed.
+test("every tab's panels keep a full screen of height at 1440 by 900, without sideways overflow", async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const tab of ["overview", "people", "households", "housing", "income", "education", "jobs", "commute", "indicators"]) {
+  for (const tab of ["overview", "people", "households", "housing", "income", "education", "jobs", "commute", "indicators", "map"]) {
     await page.goto(`/#type=county&id=49035&cmp=49&tab=${tab}`);
     await ready(page).catch(() => page.waitForSelector(".screen"));
     await page.waitForFunction(() => !document.querySelector(".loading"));
-    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), tab).toBe(true);
+    const h = await page.evaluate(() => (document.querySelector(".tab > .g, .tab > .pn, .screen > .pn") as HTMLElement).getBoundingClientRect().height);
+    expect(h, tab).toBeGreaterThanOrEqual(620);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tab).toBe(true);
   }
 });
 
@@ -241,7 +247,7 @@ test("tour: Skip only closes it for the visit, Don't show this again is remember
   await expect(pop).toBeVisible({ timeout: 10_000 });
   await expect(pop).toContainText("Pick an area");
   await pop.getByRole("button", { name: "Next" }).click();
-  await expect(pop).toContainText("The overview map");
+  await expect(pop).toContainText("Categories");
   await pop.getByRole("button", { name: "Skip tour" }).click();
   await expect(pop).toHaveCount(0);
   // Skip does not opt out: it comes back on the next visit.
@@ -249,7 +255,7 @@ test("tour: Skip only closes it for the visit, Don't show this again is remember
   await ready(page);
   await expect(pop).toBeVisible({ timeout: 10_000 });
   // Walk to the topic tabs (this opens People), then on to the end; the tour returns to the overview.
-  for (let i = 0; i < 6; i++) await pop.getByRole("button", { name: "Next" }).click();
+  for (let i = 0; i < 3; i++) await pop.getByRole("button", { name: "Next" }).click();
   await expect(pop).toContainText("Topics within a category");
   await expect(page.getByRole("tab", { name: "People" })).toHaveAttribute("aria-selected", "true");
   await pop.getByRole("button", { name: "Don't show this again" }).click();
@@ -259,8 +265,9 @@ test("tour: Skip only closes it for the visit, Don't show this again is remember
   await ready(page);
   await page.waitForTimeout(2000);
   await expect(pop).toHaveCount(0);
-  // The navbar button clears the choice and starts it again.
-  await page.getByRole("button", { name: "Tour" }).click();
+  // Help, Take the tour clears the choice and starts it again.
+  await page.getByRole("button", { name: "Help" }).click();
+  await page.getByRole("menuitem", { name: "Take the tour" }).click();
   await expect(pop).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("wfrc-profiles-tour-off"))).toBeNull();
   await page.keyboard.press("Escape");

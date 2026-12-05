@@ -5,7 +5,7 @@
   import { GROUPS, MEASURES, SOURCE, STAND_IN, at, progressData, seriesFor, type Point } from "../lib/progress";
   import Icon from "./Icon.svelte";
 
-  const X0 = 2019, X1 = 2050, W = 112, H = 22;
+  const X0 = 2019, X1 = 2050, W = 140, H = 28;
   const data = $derived(app.db ? progressData(app.db) : null);
   const sx = (x: number) => 3 + ((x - X0) / (X1 - X0)) * (W - 6);
   function spark(s: Point[], year: number) {
@@ -23,7 +23,7 @@
 </script>
 
 <section class="pn" aria-label="Wasatch Choice progress measures" style="grid-row:1 / span 2">
-  <div class="pn-head"><h3>Wasatch Choice progress measures</h3></div>
+  <div class="pn-head"><h3>Wasatch Choice progress</h3></div>
   <div class="pn-body">
     {#await data then all}
       {#if all && app.selected}
@@ -74,26 +74,27 @@
 </section>
 
 <style>
-  .ps { font-size: 0.82rem; }
-  .hd, .row { display: grid; grid-template-columns: minmax(0, 1fr) 116px 92px 76px; align-items: center; column-gap: 10px; }
-  .hd { font-size: 0.72rem; color: var(--muted); padding-bottom: 2px; }
-  .row { padding: 2px 0; border-top: 1px solid var(--border); }
+  .ps { font-size: 15px; }
+  .hd, .row { display: grid; grid-template-columns: minmax(0, 1fr) 144px 96px 88px; align-items: center; column-gap: 14px; }
+  .hd { font-size: 13px; color: var(--muted); padding-bottom: 4px; }
+  .row { padding: 7px 0; border-top: 1px solid var(--grid); }
   .lab { color: var(--text); cursor: help; }
   .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .n b { font-weight: 600; color: var(--text); }
-  .n small { color: var(--muted); font-size: 0.7rem; }
-  .n .c { display: block; font-size: 0.72rem; color: var(--muted); }
-  .n .c .dot { margin-right: 4px; }
-  .gh { padding: 8px 0 2px; }
+  .n b { font-weight: 800; font-size: 17px; color: var(--text); letter-spacing: -0.01em; }
+  .n small { color: var(--muted); font-size: 13px; font-weight: 400; }
+  .n .c { display: block; font-size: 14px; font-weight: 600; color: var(--cmp-text); }
+  .n .c .dot { display: none; }
+  .gh { padding: 16px 0 4px; }
   .gh:first-of-type { padding-top: 4px; }
-  .gh button, .gh span { font: 600 0.9rem/1.2 var(--f-display); color: var(--text); }
+  .gh button, .gh span { font: 800 17px/1.2 var(--f-display); color: var(--text); letter-spacing: -0.01em; }
   .gh button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 2px 6px 2px 0; border-radius: 6px; cursor: pointer; }
   .gh button :global(svg) { transform: rotate(-90deg); color: var(--muted); }
   .gh button:hover { color: var(--accent); }
   .gh button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  svg path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  svg circle { fill: var(--accent); }
+  svg path { fill: none; stroke: var(--sel); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  svg circle { fill: var(--sel); }
   svg .axis { stroke: var(--border); stroke-width: 1; }
   svg .now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
-  .empty { color: var(--muted); font-size: 0.85rem; max-width: 46ch; }
+  .empty { color: var(--muted); font-size: 15px; max-width: 46ch; }
+  @media (max-width: 600px) { .hd, .row { grid-template-columns: minmax(0, 1fr) 84px 76px; } .t { display: none; } }
 </style>

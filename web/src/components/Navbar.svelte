@@ -1,7 +1,8 @@
 <script lang="ts">
+  // The top of the frame: the WFRC logo and name, the area search, the PDF report as the one filled button, a Help menu (tour and
+  // documentation), the theme and the source code.
   import { app } from "../lib/app.svelte";
   import { theme } from "../lib/theme.svelte";
-  import logoColor from "../assets/wfrc-color.png";
   import logoWhite from "../assets/wfrc-white.png";
   import Icon from "./Icon.svelte";
   import ReportButton from "./ReportButton.svelte";
@@ -9,22 +10,40 @@
 
   const themeName = $derived(theme.pref === "system" ? "Auto" : theme.pref === "light" ? "Light" : "Dark");
   const themeIcon = $derived(theme.pref === "system" ? "monitor" : theme.pref === "light" ? "sun" : "moon");
+  let help = $state(false);
+  let box: HTMLDivElement | undefined = $state();
+  const pick = (f: () => void) => { help = false; f(); };
 </script>
 
+<svelte:window onpointerdown={(e) => { if (help && box && !box.contains(e.target as Node)) help = false; }} onkeydown={(e) => { if (help && e.key === "Escape") help = false; }} />
+
 <header class="nav">
-  <img class="wfrc-logo" src={theme.resolved === "dark" ? logoWhite : logoColor} alt="Wasatch Front Regional Council" width="53" height="30" />
+  <img class="wfrc-logo" src={logoWhite} alt="Wasatch Front Regional Council" width="53" height="30" />
   <h1 class="brand">Community profiles</h1>
-  <span class="draft" title="Not every number has been checked yet" aria-label="Draft: not every number has been checked yet">DRAFT</span>
+  <span class="draft" title="Not every number has been checked yet" aria-label="Draft: not every number has been checked yet">Draft</span>
   <button class="field-btn" id="area-field" data-tour="search" aria-haspopup="dialog" aria-expanded={app.picker === "area"} onclick={() => (app.picker = app.picker === "area" ? null : "area")}>
-    <Icon name="search" size={15} />
-    {#if app.selected}<span class="chip-area"><i class="dot sel"></i>{app.selected.label}</span>{/if}
+    <Icon name="search" size={18} />
     <span class="grow">Search or browse areas</span>
-    <Icon name="chevron" size={15} />
   </button>
-  <div class="spacer"></div>
   <ReportButton />
-  <button class="btn-ghost" onclick={replayTour} title="Take a quick tour of the profiles"><Icon name="help" size={15} /><span>Tour</span></button>
-  <button class="btn-ghost" onclick={() => (app.page = app.page === "methods" ? "" : "methods")}><Icon name="info" size={15} /><span>{app.page === "methods" ? "Back to the data" : "Documentation"}</span></button>
-  <button class="btn-ghost" onclick={() => theme.cycle()} aria-label="Theme: {themeName}" title="Theme: {themeName} (click to change)"><Icon name={themeIcon} size={15} /></button>
-  <a class="btn-ghost" href="https://github.com/WFRCAnalytics/APP-Community-Profiles" target="_blank" rel="noopener" aria-label="Source code and data on GitHub" title="Source code and data on GitHub"><Icon name="github" size={15} /></a>
+  <div class="help" bind:this={box}>
+    <button class="btn-ghost" aria-haspopup="menu" aria-expanded={help} onclick={() => (help = !help)}><Icon name="help" size={18} /><span>Help</span></button>
+    {#if help}
+      <div class="menu" role="menu">
+        <button role="menuitem" onclick={() => pick(replayTour)}><Icon name="help" size={16} />Take the tour</button>
+        <button role="menuitem" onclick={() => pick(() => (app.page = app.page === "methods" ? "" : "methods"))}><Icon name="info" size={16} />{app.page === "methods" ? "Back to the data" : "Documentation"}</button>
+      </div>
+    {/if}
+  </div>
+  <button class="btn-ghost icon-btn" onclick={() => theme.cycle()} aria-label="Theme: {themeName}" title="Theme: {themeName} (click to change)"><Icon name={themeIcon} size={18} /></button>
+  <a class="btn-ghost icon-btn gh" href="https://github.com/WFRCAnalytics/APP-Community-Profiles" target="_blank" rel="noopener" aria-label="Source code and data on GitHub" title="Source code and data on GitHub"><Icon name="github" size={18} /></a>
 </header>
+
+<style>
+  .help { position: relative; flex: none; }
+  .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 220px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .menu button { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0 10px; min-height: 42px; border-radius: 8px; text-align: left; font-size: 15px; color: var(--text); }
+  .menu button:hover, .menu button:focus-visible { background: var(--surface-2); outline: none; }
+  .menu :global(svg) { color: var(--muted); }
+  @media (max-width: 1000px) { .gh { display: none; } }
+</style>

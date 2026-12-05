@@ -9,7 +9,7 @@ Decided with the maintainer after reviewing layout prototypes (canvas "Community
 - **Map workspace** (left, about 390px, balanced: neither a thumbnail nor the whole page): a map of any variable, an optional second variable for a **bivariate map** (3 by 3 palette), a legend, the area pickers (kind, area, compare) and a short key to the method labels. This replaces the list of counties.
 - **Content** (right): an area header with the compare switch and a **period slider with Play**, then the tab's screen.
 - **Every tab is one screen**: no page scroll at 1440 by 900; panels are fixed grids that scale. Narrow screens stack and may scroll.
-- Rounded panels (14 to 16px), Lucide icons, Bricolage Grotesque headings, Instrument Sans body, blue-tinted neutral chrome (education-explorer's "Atlas" tokens). Colour is for the data.
+- A regional atlas plate (redesign, December 2026; see docs/planning/UI-POLISH-2026-12.md): one deep basin-coloured frame (`#10313f`) holds the top bar, a labelled rail and the area plate (the name, the area's boundary with contour rings, the year timeline and the key figures); the data sits on one white sheet, panels divided by fine rules rather than boxed. Overpass for every word (800 for names and figures), Lucide icons. Colour is for the data.
 
 ## Choosing areas
 
@@ -22,7 +22,7 @@ Decided with the maintainer after reviewing layout prototypes (canvas "Community
 ## The map
 
 - The map is not a permanent column. It is its own tab, large enough to use, with any variable, an optional second variable (bivariate), counties, cities or tracts, and a Wasatch Front or all-of-Utah extent. The Overview carries a smaller locator map.
-- Real basemap (OpenFreeMap), county and place names, selected outline in the accent, compared outline dashed orange, legend overlaid with markers for the selected and compared areas.
+- Real basemap (OpenFreeMap), county and place names, selected outline in the accent, compared outline dashed brine red, legend overlaid with markers for the selected and compared areas.
 
 ## Years and sources
 
@@ -35,7 +35,7 @@ Published, Aggregate and Estimate are colour-tinted chips (green, blue, amber; s
 
 ## Colour grammar
 
-- Selected area in the interface accent (`--accent`: navy `#1B2A47`, pale blue-grey `#C9D6F2` in dark mode), compared area orange-brown (`#BD4B00`), everywhere on screen including the map outlines and tile compare lines. (The PDF report keeps its own blue.) Okabe-Ito chart palette; separate light and dark steps.
+- Selected area lake blue (`--sel`: `#1E5B8A`, `#8EC5EA` in dark mode), compared area brine red (`--cmp`: `#C2453D`, `#F08B7E` in dark mode), every other area sage, everywhere on screen including the map outlines and the figures on the plate. Categories are not coloured: dot plots on one axis, and parts of a whole as one 100% bar per area in tones of the area's colour. Exceptions: the age pyramid (men and women) and trend views with many category lines (Okabe-Ito). (The PDF report keeps its own blue.) Separate light and dark steps.
 - **Population pyramid uses the industry convention:** males blue on the left, females pink (`#CC79A7`) on the right. A compared area is a dashed outline.
 - Map data ramp is yellow to green (ColorBrewer YlGn) and a standard 3 by 3 bivariate palette, never the accent or orange used for selection.
 

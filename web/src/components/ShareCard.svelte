@@ -4,7 +4,7 @@
   // by default and a longer one as bars; a switch in the header changes it. Where the history says something (history is true),
   // a second switch turns the panel into one line per category over the years. A compared area is a second ring or a second bar.
   import { app } from "../lib/app.svelte";
-  import { CATEGORY_COLORS, bars, donut, lines, stacked100, type LineSeries } from "../lib/charts";
+  import { CATEGORY_COLORS, dots, lines, stacked100, type LineSeries } from "../lib/charts";
   import { fmtCompact, fmtInt, fmtPct, fmtPctTick } from "../lib/format";
   import { distribution, distributionOverTime, sortByFirst, type Category, type Spec } from "../lib/specs";
   import { shareTable, trendTable } from "../lib/tables";
@@ -34,9 +34,10 @@
   const n = typeof spec === "function" ? 99 : spec.categories.length;
   // svelte-ignore state_referenced_locally
   const canTrend = history && typeof spec !== "function";
+  // Parts of a whole with up to three parts (occupied and vacant, owners and renters) are one 100% bar per area, in tones of the area's
+  // colour; anything longer is a dot plot on one axis. `view: "bars"` forces the dot plot.
   // svelte-ignore state_referenced_locally
-  const initial = view ?? (n >= 2 && n <= 5 && !sort ? "donut" : "bars");
-  let mode = $state<string>(initial);
+  const mode = view === "bars" || n > 3 || sort ? "dots" : "stack";
   let when = $state<"snapshot" | "trend">("snapshot");
   let scope = $state("all"); // "rest" leaves out the largest category so the smaller ones can be read
   const trend = $derived(canTrend && when === "trend");
@@ -79,12 +80,10 @@
   draw={(d, width, height, pal) => d.kind === "time"
     ? lines({ series: d.lines, pal, format: pct1, tickFormat: pct0, zero: true, width, height, highlight: app.v, tipX: (x) => `${x - 4}–${x}` })
     : numbers
-    ? bars({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: fmtInt, tickFormat: (v) => fmtCompact(v), labels: d.series.length === 1, width, height, colorBy: "category" })
-    : mode === "donut"
-    ? donut({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, width, height })
+    ? dots({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: fmtInt, tickFormat: (v) => fmtCompact(v), width, height })
     : mode === "stack"
     ? stacked100({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, width, height })
-    : bars({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, tickFormat: pct0, labels: d.series.length === 1, width, height, colorBy: "category" })}
+    : dots({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, tickFormat: pct0, width, height })}
   table={(d) => (d.kind === "time" ? trendTable(d.lines, pct1, (x) => `${x - 4}–${x}`) : numbers ? shareTable(d.rows, d.series, fmtInt, false) : shareTable(d.rows, d.series, pct1))}
 >
   {#snippet headerExtra()}
@@ -93,7 +92,6 @@
       {#if sort}<ModeToggle label="Categories" bind:value={scope} options={[{ id: "all", label: "All" }, { id: "rest", label: "Smaller groups" }]} />{/if}
     {:else}
       {#if counts}<ModeToggle label="Measure" bind:value={measure} options={[{ id: "share", label: "Share" }, { id: "number", label: "Number" }]} />{/if}
-      {#if !numbers}<ModeToggle bind:value={mode} options={[...(n >= 2 && n <= 5 && !sort ? [{ id: "donut", label: "Donut" }] : []), { id: "bars", label: "Bars" }, { id: "stack", label: "100%" }]} />{/if}
     {/if}
     {#if canTrend}<ViewSwitch bind:value={when} />{/if}
   {/snippet}

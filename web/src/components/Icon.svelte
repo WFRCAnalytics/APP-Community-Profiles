@@ -45,13 +45,16 @@
   import ChartColumn from "@lucide/svelte/icons/chart-column";
   import ChartLine from "@lucide/svelte/icons/chart-line";
   import X from "@lucide/svelte/icons/x";
+  import FileText from "@lucide/svelte/icons/file-text";
+  import Ellipsis from "@lucide/svelte/icons/ellipsis";
+  import Grid from "@lucide/svelte/icons/layout-grid";
 
   let { name, size = 18 }: { name: string; size?: number } = $props();
   const ICONS: Record<string, Component<{ size?: number; "aria-hidden"?: boolean | "true" | "false"; style?: string }>> = {
     search: Search, sun: Sun, moon: Moon, monitor: Monitor, layout: LayoutDashboard, users: Users, house: House,
     wallet: Wallet, cap: GraduationCap, briefcase: Briefcase, route: Route, table: Table, play: Play, pause: Pause,
     maximize: Maximize, minimize: Minimize, info: Info, help: CircleHelp, download: Download, chevron: ChevronDown, x: X, plus: Plus, "chart-bars": ChartColumn, "chart-line": ChartLine, trend: TrendingUp, sliders: Sliders,
-    cake: Cake, globe: Globe, languages: Languages, accessibility: Accessibility, car: Car, key: KeyRound, percent: Percent, school: School, book: BookOpen, banknote: Banknote, coins: HandCoins, factory: Factory, people: UsersRound, bus: Bus, pin: MapPin, wifi: Wifi, map: MapIcon, scatter: ChartScatter,
+    cake: Cake, globe: Globe, languages: Languages, accessibility: Accessibility, car: Car, key: KeyRound, percent: Percent, school: School, book: BookOpen, banknote: Banknote, coins: HandCoins, factory: Factory, people: UsersRound, bus: Bus, pin: MapPin, wifi: Wifi, map: MapIcon, scatter: ChartScatter, file: FileText, more: Ellipsis, grid: Grid,
   };
   const Glyph = $derived(ICONS[name] ?? Info);
   // Households: the Lucide house outline with a person inside (no single Lucide icon is both).

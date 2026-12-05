@@ -18,7 +18,7 @@ export const areaColors = (pal: Palette, n = 2) => (n > 1 ? [pal.selected, pal.c
 const LEGEND_H = 24;
 
 const base = (pal: Palette, opts: any): any => ({
-  style: { fontFamily: "var(--f-body)", fontSize: "12px", background: "transparent", color: pal.ink2, overflow: "visible" },
+  style: { fontFamily: "var(--f-body)", fontSize: "13px", background: "transparent", color: pal.ink2, overflow: "visible" },
   ...opts,
 });
 
@@ -148,6 +148,46 @@ export function bars({ rows, order, seriesOrder, pal, colors, format, tickFormat
     return tipOverMarks(wrapC, chart, tipFor);
   }
   return tipOverMarks(withLegend(series.map((s) => ({ label: s, color: color[s] })), chart, "rect"), chart, tipFor);
+}
+
+// ---- dot plot -------------------------------------------------------------------------------------------
+
+// Categories on one shared axis: the selected area a filled dot, the compared area a ring, joined by a line, and both values in
+// columns on the right in the areas' colours. Colour means which area, never which category.
+export function dots({ rows, order, seriesOrder, pal, format, tickFormat = format, width, height }: {
+  rows: BarRow[]; order?: string[]; seriesOrder?: string[]; pal: Palette; format: Fmt; tickFormat?: Fmt; width: number; height?: number;
+}) {
+  const cats = order ?? [...new Set(rows.map((r) => r.category))];
+  const series = seriesOrder ?? [...new Set(rows.map((r) => r.series))];
+  const colors = areaColors(pal, series.length);
+  const of = (s: string) => rows.filter((r) => r.series === s && cats.includes(r.category));
+  const a = of(series[0]), b = series[1] ? of(series[1]) : [];
+  const pairs = cats.map((c) => ({ c, a: a.find((r) => r.category === c)?.value, b: b.find((r) => r.category === c)?.value }));
+  const narrow = width < 420;
+  const colW = narrow ? 50 : 62, marginRight = 10 + colW * series.length;
+  const marginLeft = labelMargin(cats, width);
+  const chars = Math.floor((marginLeft - 8) / 6.6);
+  const rowH = Math.max(26, Math.min(58, ((height ?? 9999) - 34) / Math.max(1, cats.length)));
+  const max = Math.max(0.0001, ...rows.map((r) => r.value ?? 0)) * 1.06;
+  const ink = (i: number) => (i ? "var(--cmp-text)" : series.length > 1 ? "var(--sel-text)" : pal.ink);
+  const marks: any[] = [
+    Plot.ruleY(cats, { stroke: pal.grid }),
+    Plot.link(pairs.filter((d) => d.a != null && d.b != null), { x1: "a", x2: "b", y1: "c", y2: "c", stroke: pal.ink2, strokeOpacity: 0.35, strokeWidth: 2 }),
+    b.length ? Plot.dot(b, { x: "value", y: "category", r: 6, fill: pal.surface, stroke: colors[1], strokeWidth: 2.6, ariaLabel: tipLabel("c") }) : null,
+    Plot.dot(a, { x: "value", y: "category", r: 6.5, fill: colors[0], stroke: pal.surface, strokeWidth: 1.5, ariaLabel: tipLabel("s") }),
+    ...series.map((_, i) => Plot.text(pairs, { y: "c", text: (d: any) => format(i ? d.b : d.a), frameAnchor: "right", textAnchor: "end", dx: colW * (i + 1) - 2, fill: ink(i), fontWeight: 700, fontSize: narrow ? 12 : 13 })),
+  ].filter(Boolean);
+  const chart = Plot.plot(base(pal, {
+    width, height: cats.length * rowH + 34, marginLeft, marginRight, marginTop: 26, marginBottom: 8,
+    x: { domain: [0, max], grid: true, axis: "top", tickFormat: tickFormat as any, label: null, ticks: width < 480 ? 2 : 5, tickSize: 0 },
+    y: { domain: cats, label: null, tickSize: 0, tickFormat: (d: string) => wrapLabel(d, chars) },
+    marks,
+  }));
+  const tipFor = (_: string, i: number): TipData => {
+    const c = (_ === "c" ? b : a)[i]?.category;
+    return { title: c, rows: series.map((s, k) => { const r = rows.find((x) => x.series === s && x.category === c); return { label: series.length > 1 ? s : undefined, value: format(r?.value), sub: r?.note, method: r?.method, color: colors[k] }; }) };
+  };
+  return tipOverMarks(wrapPlain(chart) as HTMLElement, chart, tipFor);
 }
 
 // ---- diverging bars -----------------------------------------------------------------------------------------
@@ -298,7 +338,8 @@ export function pyramid({ rows, compare, ages, pal, format, tickFormat = format,
 
 export interface Point { x: number; y: number; lo?: number | null; hi?: number | null; note?: string; method?: Method }
 // A dashed series (a projection) is drawn without dots and is not marked at the chosen year; its last value is labelled instead.
-export interface LineSeries { label: string; color: string; points: Point[]; id?: string; dash?: boolean }
+// `name` is the label at the line's end (defaults to `label`); `mass` fills the area under the line, for a count that grows.
+export interface LineSeries { label: string; color: string; points: Point[]; id?: string; dash?: boolean; name?: string; mass?: boolean }
 
 // Keep as many tick values as fit (at least `gap` px apart), always including the last one so the latest period is labelled.
 export function thinTicks(values: number[], width: number, gap = 52): number[] {
@@ -316,6 +357,9 @@ export function thinTicks(values: number[], width: number, gap = 52): number[] {
 export function lines({ series, pal, format, tickFormat = format, xFormat = String, tipX = xFormat, zero = false, width, height, highlight, xTicks }: {
   series: LineSeries[]; pal: Palette; format: Fmt; tickFormat?: Fmt; xFormat?: (d: number) => string; tipX?: (d: number) => string; zero?: boolean; width: number; height?: number; highlight?: number; xTicks?: number[];
 }) {
+  // Up to four lines are named at their ends instead of in a legend; more keep the legend.
+  const named = series.length <= 4;
+  const lastX = Math.max(...series.flatMap((s) => s.points.map((p) => p.x)));
   const flat = series.flatMap((s) => s.points.map((p) => ({ ...p, series: s.label })));
   const dashed = new Set(series.filter((s) => s.dash).map((s) => s.label));
   const solid = flat.filter((p) => !dashed.has(p.series));
@@ -337,29 +381,31 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   const faded = highlight != null;
   const marks: any[] = [
     Plot.ruleY(zero ? [0] : [], { stroke: pal.ink2, strokeOpacity: 0.5 }),
-    Plot.areaY(bands, { x: "x", y1: "lo", y2: "hi", fill: (d: any) => color[d.series], fillOpacity: 0.14, z: "series" }),
+    ...series.filter((s) => s.mass && s.points.length > 1).map((s) => Plot.areaY(s.points, { x: "x", y: "y", fill: s.color, fillOpacity: 0.13, curve: "monotone-x" })),
+    Plot.areaY(bands.filter((p) => !series.find((s) => s.label === p.series)?.mass), { x: "x", y1: "lo", y2: "hi", fill: (d: any) => color[d.series], fillOpacity: 0.14, z: "series" }),
     guideX != null ? Plot.ruleX([guideX], { stroke: pal.ink2, strokeDasharray: "2 3", strokeOpacity: 0.8 }) : null,
     Plot.lineY(solid, { x: "x", y: "y", stroke: (d: any) => color[d.series], z: "series", strokeWidth: 2, curve: "monotone-x" }),
     proj.length ? Plot.lineY(proj, { x: "x", y: "y", stroke: (d: any) => color[d.series], z: "series", strokeWidth: 2, strokeDasharray: "5 4", curve: "monotone-x" }) : null,
     proj.length ? Plot.dot(ends, { x: "x", y: "y", r: 3, fill: (d: any) => color[d.series] }) : null,
-    proj.length ? Plot.text(ends, { x: "x", y: "y", text: (d: any) => format(d.y), dy: -11, textAnchor: "end", fill: pal.ink, fontWeight: 600, fontSize: 11, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }) : null,
+    proj.length && !named ? Plot.text(ends, { x: "x", y: "y", text: (d: any) => format(d.y), dy: -11, textAnchor: "end", fill: pal.ink, fontWeight: 600, fontSize: 11, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }) : null,
     Plot.dot(solid, { x: "x", y: "y", fill: (d: any) => color[d.series], fillOpacity: faded ? 0.5 : 1, stroke: pal.surface, strokeWidth: faded ? 0 : 2, r: faded ? 2.4 : 3.5 }),
     Plot.dot(marked, { x: "x", y: "y", r: 7, fill: pal.surface, stroke: (d: any) => color[d.series], strokeWidth: 2.5 }),
     Plot.dot(marked, { x: "x", y: "y", r: 3, fill: (d: any) => color[d.series] }),
-    Plot.text(marked.filter(aboveLabel), { x: "x", y: "y", text: (d: any) => format(d.y), dy: -13, fill: pal.ink, fontWeight: 700, fontSize: 12, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }),
-    Plot.text(marked.filter((d: any) => !aboveLabel(d)), { x: "x", y: "y", text: (d: any) => format(d.y), dy: 17, fill: pal.ink, fontWeight: 700, fontSize: 12, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }),
+    named ? null : Plot.text(marked.filter(aboveLabel), { x: "x", y: "y", text: (d: any) => format(d.y), dy: -13, fill: pal.ink, fontWeight: 700, fontSize: 12, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }),
+    named ? null : Plot.text(marked.filter((d: any) => !aboveLabel(d)), { x: "x", y: "y", text: (d: any) => format(d.y), dy: 17, fill: pal.ink, fontWeight: 700, fontSize: 12, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }),
     Plot.ruleX(flat, Plot.pointerX({ x: "x", py: "y", stroke: pal.ink2, strokeOpacity: 0.4 })),
   ].filter(Boolean);
   const ticks = thinTicks(xTicks ?? flat.map((p) => p.x), width - 90);
   const chart = Plot.plot(base(pal, {
-    width, height: innerHeight(height, series.length, 230), marginRight: 46, marginLeft: 52, marginTop: 22, marginBottom: 26,
+    width, height: innerHeight(height, named ? 1 : series.length, 230), marginRight: named ? (width < 460 ? 92 : 128) : 46, marginLeft: 52, marginTop: 22, marginBottom: 26,
     x: { label: null, tickFormat: xFormat as any, ticks, type: "linear", nice: false, tickSize: 3 },
     y: { grid: true, label: null, tickFormat: tickFormat as any, zero, nice: true, tickSize: 0, insetBottom: 24 },
     marks,
   }));
   // Hovering shows the year with every line's value there; the area names only appear when two are compared.
   const xs = [...new Set(flat.map((p) => p.x))].sort((a, b) => a - b);
-  const out = withLegend(series.map((s) => ({ label: s.label, color: s.color, dash: s.dash })), chart, "line");
+  if (named) nameEnds(chart, series, lastX, format, pal);
+  const out = named ? wrapPlain(chart) : withLegend(series.map((s) => ({ label: s.label, color: s.color, dash: s.dash })), chart, "line");
   const { tip, showTip, hideTip } = makeTooltip(out);
   out.style.position = "relative";
   out.append(tip);
@@ -383,6 +429,37 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   });
   chart.addEventListener("pointerleave", hideTip);
   return out;
+}
+
+// Each line that reaches the right edge is named there: its name in its colour and its last value under it, nudged apart so two
+// lines that end close together keep readable labels.
+function nameEnds(chart: Element, series: LineSeries[], lastX: number, format: Fmt, pal: Palette) {
+  const sx = (chart as any).scale("x"), sy = (chart as any).scale("y");
+  const svg = chart.tagName.toLowerCase() === "svg" ? chart : chart.querySelector("svg");
+  if (!svg || !sx || !sy) return;
+  const [top, bottom] = [Math.min(...sy.range), Math.max(...sy.range)];
+  const labs = series.filter((s) => s.points.length && s.points.at(-1)!.x === lastX)
+    .map((s) => { const p = s.points.at(-1)!; return { s, x: sx.apply(p.x), y0: sy.apply(p.y), y: sy.apply(p.y), v: p.y }; })
+    .sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 34) labs[i].y = labs[i - 1].y + 34;
+  const over = labs.length ? labs.at(-1)!.y + 16 - bottom : 0;
+  if (over > 0) labs.forEach((l) => (l.y -= over));
+  if (labs.length && labs[0].y - 14 < top - 10) { const d = top - 10 - (labs[0].y - 14); labs.forEach((l) => (l.y += d)); }
+  const NS = "http://www.w3.org/2000/svg";
+  for (const l of labs) {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("font-family", "var(--f-body)");
+    g.setAttribute("text-anchor", "start");
+    const name = document.createElementNS(NS, "text"), val = document.createElementNS(NS, "text");
+    name.setAttribute("x", String(l.x + 10)); name.setAttribute("y", String(l.y - 3));
+    name.setAttribute("fill", l.s.color); name.setAttribute("font-weight", "700"); name.setAttribute("font-size", "13");
+    name.textContent = l.s.name ?? l.s.label;
+    val.setAttribute("x", String(l.x + 10)); val.setAttribute("y", String(l.y + 14));
+    val.setAttribute("fill", pal.ink); val.setAttribute("font-weight", "800"); val.setAttribute("font-size", "15");
+    val.textContent = format(l.v);
+    g.append(name, val);
+    svg.append(g);
+  }
 }
 
 // One tooltip for every chart and map: a title, then one row per value. A row has an optional label and swatch (only needed when
@@ -484,8 +561,12 @@ export function stacked100({ rows, order, seriesOrder, pal, format, width, heigh
   const cats = order ?? [...new Set(rows.map((r) => r.category))];
   const series = seriesOrder ?? [...new Set(rows.map((r) => r.series))];
   const value = (c: string, s: string) => rows.find((r) => r.category === c && r.series === s)?.value ?? 0;
-  const colour = (i: number) => colors?.[i] ?? CATEGORY_COLORS[i % CATEGORY_COLORS.length];
   const areaColor = areaColors(pal, series.length);
+  // Without pinned colours a bar's parts are tones of its area's colour: the first part full strength, the next lighter.
+  const TONES = [100, 42, 22, 12];
+  const tone = (si: number, i: number) => `color-mix(in srgb, ${areaColor[si]} ${TONES[Math.min(i, TONES.length - 1)]}%, ${pal.surface})`;
+  const colour = (i: number, si = 0) => colors?.[i] ?? (cats.length <= TONES.length ? tone(si, i) : CATEGORY_COLORS[i % CATEGORY_COLORS.length]);
+  const onDark = (i: number) => (colors ? i === 0 || colors[i] === pal.male : i === 0);
   const wrap = document.createElement("div");
   wrap.style.cssText = `position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;`;
   const { tip, showTip, hideTip } = makeTooltip(wrap);
@@ -494,17 +575,18 @@ export function stacked100({ rows, order, seriesOrder, pal, format, width, heigh
   series.forEach((s, si) => {
     const row = document.createElement("div");
     const head = document.createElement("div");
-    head.style.cssText = "display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text);margin-bottom:5px;";
+    head.style.cssText = "display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;";
     head.innerHTML = `<i style="width:9px;height:9px;border-radius:50%;background:${areaColor[si]};display:inline-block"></i>`;
     head.append(document.createTextNode(s));
     const bar = document.createElement("div");
-    bar.style.cssText = `display:flex;height:${barH}px;gap:2px;border-radius:9px;overflow:hidden;background:var(--grid);`;
+    bar.style.cssText = `display:flex;height:${barH}px;gap:3px;`;
     cats.forEach((c, i) => {
       const v = value(c, s);
       if (!(v > 0)) return;
       const seg = document.createElement("div");
-      seg.style.cssText = `width:${v * 100}%;background:${colour(i)};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:${i === 0 || colour(i) === pal.male ? "#fff" : "#131A27"};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;`;
-      if (v * width > 46) seg.textContent = format(v);
+      seg.style.cssText = `width:${v * 100}%;background:${colour(i, si)};display:flex;align-items:center;justify-content:flex-start;padding:0 10px;font-size:14px;font-weight:700;color:${onDark(i) ? pal.surface : pal.ink};white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums;border-radius:4px;`;
+      if (v * width > 150) seg.innerHTML = `${c.replace(/[&<>]/g, "")}<span style="font-weight:400;margin-left:6px">${format(v)}</span>`;
+      else if (v * width > 46) seg.textContent = format(v);
       const src = rows.find((r) => r.category === c && r.series === s), note = src?.note;
       seg.addEventListener("pointermove", (e) => showTip(e, { title: c, rows: [{ label: series.length > 1 ? s : undefined, value: format(v), color: series.length > 1 ? areaColor[Math.min(series.indexOf(s), areaColor.length - 1)] : colour(i), sub: note, method: src?.method }] }));
       seg.addEventListener("pointerleave", hideTip);
@@ -514,11 +596,11 @@ export function stacked100({ rows, order, seriesOrder, pal, format, width, heigh
     wrap.append(row);
   });
   const legendEl = document.createElement("div");
-  legendEl.style.cssText = "display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text);";
+  legendEl.style.cssText = "display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--muted);";
   cats.forEach((c, i) => {
     const item = document.createElement("span");
     item.style.cssText = "display:inline-flex;align-items:center;gap:6px;";
-    item.innerHTML = `<i style="width:10px;height:10px;border-radius:3px;background:${colour(i)};display:inline-block"></i>`;
+    item.innerHTML = (colors ? [0] : series.map((_, si) => si)).map((si) => `<i style="width:12px;height:12px;border-radius:3px;background:${colour(i, si)};display:inline-block"></i>`).join("");
     item.append(document.createTextNode(c));
     legendEl.append(item);
   });
@@ -547,8 +629,12 @@ export function donut({ rows, order, seriesOrder, pal, format, width, height, co
   const cats = order ?? [...new Set(rows.map((r) => r.category))];
   const series = seriesOrder ?? [...new Set(rows.map((r) => r.series))];
   const value = (c: string, s: string) => rows.find((r) => r.category === c && r.series === s)?.value ?? 0;
-  const colour = (i: number) => colors?.[i] ?? CATEGORY_COLORS[i % CATEGORY_COLORS.length];
   const areaColor = areaColors(pal, series.length);
+  // Without pinned colours a bar's parts are tones of its area's colour: the first part full strength, the next lighter.
+  const TONES = [100, 42, 22, 12];
+  const tone = (si: number, i: number) => `color-mix(in srgb, ${areaColor[si]} ${TONES[Math.min(i, TONES.length - 1)]}%, ${pal.surface})`;
+  const colour = (i: number, si = 0) => colors?.[i] ?? (cats.length <= TONES.length ? tone(si, i) : CATEGORY_COLORS[i % CATEGORY_COLORS.length]);
+  const onDark = (i: number) => (colors ? i === 0 || colors[i] === pal.male : i === 0);
   const h = Math.max(120, height ?? 200);
   const size = Math.max(100, Math.min(h - 4, width * 0.46));
   const cx = size / 2, cy = size / 2;

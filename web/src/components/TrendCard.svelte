@@ -10,8 +10,6 @@
   import { colorize } from "../lib/series";
   import { trendTable } from "../lib/tables";
   import ChartCard from "./ChartCard.svelte";
-  import Icon from "./Icon.svelte";
-  import { site } from "../lib/site";
   import { spreadable } from "../lib/spread";
 
   let { title, id, zero = false, style = "" }: { title: string; id: string; zero?: boolean; style?: string } = $props();
@@ -47,12 +45,5 @@
   isEmpty={(s) => !s.length}
   draw={(s, width, height, pal) => lines({ series: colorize(s, app.selected?.id, pal), pal, format: fmt, tickFormat: tickFmt, zero, width, height, highlight: app.v, tipX: (v) => `${v - 4}–${v}` })}
   table={(s) => trendTable(s, fmt, (x) => `${x}`)}
->
-  {#snippet headerExtra()}
-    {#if spreadable({ kind: "acs", id }, app.selected?.type)}<button class="mini-btn spread-mini" onclick={() => (app.spread = { kind: "acs", id })} title="See {ind.label.toLowerCase()} across the {site.peers.label}"><Icon name="scatter" size={12} />Across the region</button>{/if}
-  {/snippet}
-</ChartCard>
-
-<style>
-  .spread-mini { display: inline-flex; align-items: center; gap: 4px; }
-</style>
+  spread={spreadable({ kind: "acs", id }, app.selected?.type) ? () => (app.spread = { kind: "acs", id }) : null}
+/>

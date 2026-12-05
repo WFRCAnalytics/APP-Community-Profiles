@@ -25,10 +25,12 @@
 </div>
 
 <style>
-  .subtabs { width: fit-content; max-width: 100%; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: none; padding: 1px; }
-  button { border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: 600 0.95rem/1 var(--f-display); padding: 10px 18px; border-radius: 10px; white-space: nowrap; cursor: pointer; transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease; }
-  button:hover { color: var(--text); background: var(--surface-2); }
-  button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* Underlined tabs at the top of the sheet: navigation, quieter than the panel titles. */
+  .subtabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; flex: none; padding: 0 28px; border-bottom: 1px solid var(--border); }
+  button { border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: transparent; color: var(--muted); font: 600 16px/1 var(--f-body); padding: 16px 2px 13px; white-space: nowrap; cursor: pointer; transition: color 0.12s ease, border-color 0.12s ease; }
+  button:hover { color: var(--text); }
+  button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
+  @media (max-width: 1000px) { .subtabs { padding: 0 16px; gap: 18px; } }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 </style>

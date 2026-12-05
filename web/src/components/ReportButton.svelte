@@ -78,8 +78,8 @@
 </script>
 
 <div class="report" bind:this={root}>
-  <button class="btn-ghost" data-tour="report" aria-haspopup="dialog" aria-expanded={open} {disabled} onclick={() => (open = !open)} title="Download a PDF profile of this area">
-    <Icon name="download" size={15} /><span>PDF report</span>
+  <button class="btn-solid" data-tour="report" aria-haspopup="dialog" aria-expanded={open} {disabled} onclick={() => (open = !open)} title="Download a PDF profile of this area">
+    <Icon name="file" size={18} /><span>PDF report</span>
   </button>
   {#if open}
     <div class="pop" role="dialog" tabindex="-1" aria-label="Download a PDF report" onkeydown={(e) => { if (e.key === "Escape" && !busy) open = false; }}>

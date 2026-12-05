@@ -29,7 +29,7 @@ export:
 
 # What the web app shows. Written to data/meta/app.json by the export step; the app has no state or organisation
 # names of its own. defaults: the area opened for each geography type; benchmarks: larger areas offered first
-# when comparing; region_ids: geo_ids shown as the region label.
+# when comparing; region_ids: geo_ids shown as the region label; peers: the counties whose places make up the region's spread.
 app:
   title: WFRC Community Profiles
   organization: WFRC
@@ -38,6 +38,8 @@ app:
   benchmarks: ["49", aog-wfrc, mpo-wfrc]
   region_labels: { aog-wfrc: WFRC region }
   custom_types: [aog, mpo, rpo, fws]   # areas built from block groups: ACS history starts at the first block-group vintage
+  # The places a city or town is shown among in the "across the region" view: those inside these counties.
+  peers: { counties: ["49003", "49011", "49029", "49035", "49045", "49057"], label: WFRC region }
 
 # The area the QA checks reconcile against its member counties (a geo_id from the arcgis layers).
 qa:

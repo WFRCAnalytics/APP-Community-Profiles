@@ -39,6 +39,7 @@
   import Bus from "@lucide/svelte/icons/bus";
   import MapPin from "@lucide/svelte/icons/map-pin";
   import MapIcon from "@lucide/svelte/icons/map";
+  import ChartScatter from "@lucide/svelte/icons/chart-scatter";
   import Wifi from "@lucide/svelte/icons/wifi";
   import TrendingUp from "@lucide/svelte/icons/trending-up";
   import ChartColumn from "@lucide/svelte/icons/chart-column";
@@ -50,7 +51,7 @@
     search: Search, sun: Sun, moon: Moon, monitor: Monitor, layout: LayoutDashboard, users: Users, house: House,
     wallet: Wallet, cap: GraduationCap, briefcase: Briefcase, route: Route, table: Table, play: Play, pause: Pause,
     maximize: Maximize, minimize: Minimize, info: Info, help: CircleHelp, download: Download, chevron: ChevronDown, x: X, plus: Plus, "chart-bars": ChartColumn, "chart-line": ChartLine, trend: TrendingUp, sliders: Sliders,
-    cake: Cake, globe: Globe, languages: Languages, accessibility: Accessibility, car: Car, key: KeyRound, percent: Percent, school: School, book: BookOpen, banknote: Banknote, coins: HandCoins, factory: Factory, people: UsersRound, bus: Bus, pin: MapPin, wifi: Wifi, map: MapIcon,
+    cake: Cake, globe: Globe, languages: Languages, accessibility: Accessibility, car: Car, key: KeyRound, percent: Percent, school: School, book: BookOpen, banknote: Banknote, coins: HandCoins, factory: Factory, people: UsersRound, bus: Bus, pin: MapPin, wifi: Wifi, map: MapIcon, scatter: ChartScatter,
   };
   const Glyph = $derived(ICONS[name] ?? Info);
   // Households: the Lucide house outline with a person inside (no single Lucide icon is both).

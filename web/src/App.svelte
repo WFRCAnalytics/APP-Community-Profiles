@@ -8,6 +8,7 @@
   import Navbar from "./components/Navbar.svelte";
   import RailNav from "./components/RailNav.svelte";
   import Splash from "./components/Splash.svelte";
+  import SpreadDialog from "./components/SpreadDialog.svelte";
   import { app } from "./lib/app.svelte";
   import { autoStartTour } from "./lib/tour";
   import Commute from "./tabs/Commute.svelte";
@@ -61,6 +62,7 @@
         <Footer />
       </main>
       <AreaPicker />
+      <SpreadDialog />
       {#if app.page === "methods"}<Methods />{/if}
     </div>
   {/if}

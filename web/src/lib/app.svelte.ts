@@ -36,6 +36,8 @@ class App {
   sub = $state(""); // the sub-tab inside the current tab; empty means its first
   page = $state("");
   picker = $state<null | "area" | "compare">(null);
+  // The "across the region" pop-up: one ACS indicator or Wasatch Choice measure, or closed.
+  spread = $state<null | { kind: "acs" | "wc"; id: string }>(null);
 
   byId = $derived(new Map(this.geos.map((g) => [g.geo_id, g])));
   selectedGeo = $derived(this.byId.get(this.id));

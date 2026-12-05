@@ -1,0 +1,171 @@
+<script lang="ts">
+  // "Across the region": one measure for every comparable area as a dot strip, the chosen area and the compared one marked and named,
+  // the county, region and state as reference lines. No ranks: the distribution shows where an area sits. Hover a dot for its name.
+  import { app, displayName } from "../lib/app.svelte";
+  import { indicatorValues, type Ref } from "../lib/data";
+  import { FORMATS } from "../lib/format";
+  import { BY_ID } from "../lib/indicators";
+  import { MEASURES, SOURCE, at, progressData, seriesFor } from "../lib/progress";
+  import { isCount, peersOf, referencesFor, swarm, viridis } from "../lib/spread";
+  import Icon from "./Icon.svelte";
+
+  let dlg: HTMLDialogElement | undefined = $state();
+  let width = $state(760);
+  let hover = $state<{ x: number; y: number; name: string; value: string } | null>(null);
+  const R = 5, PAD = 28, AXIS = 26;
+
+  $effect(() => {
+    if (!dlg) return;
+    if (app.spread && !dlg.open) dlg.showModal();
+    if (!app.spread && dlg.open) dlg.close();
+  });
+
+  const meta = $derived.by(() => {
+    const s = app.spread;
+    if (!s) return null;
+    if (s.kind === "acs") { const ind = BY_ID[s.id]; return { label: ind.label, fmt: FORMATS[ind.format], source: `${app.acs} 5-year estimates` }; }
+    const m = MEASURES[s.id];
+    return { label: m.label, fmt: m.fmt, source: `${SOURCE}, ${m.fields}` };
+  });
+
+  const name = (id: string) => { const g = app.byId.get(id); return g ? displayName(g) : id; };
+
+  const data = $derived.by(async () => {
+    const s = app.spread, sel = app.selected, db = app.db, v = app.v;
+    if (!s || !sel || !db) return null;
+    const peers = await peersOf(db, sel.type, app.selectedGeo?.kind === "CDP", (id) => app.byId.get(id)?.kind);
+    const refIds = referencesFor(peers, sel.id, isCount(s));
+    const marked = [sel, app.compare].filter((r): r is NonNullable<typeof r> => !!r);
+    const extra: Ref[] = [...refIds.map((id) => ({ id, type: app.byId.get(id)?.geo_type ?? "county" })), ...marked.filter((r) => r.type !== peers.type)];
+    const vals = new Map<string, number>();
+    if (s.kind === "acs") {
+      const ind = BY_ID[s.id];
+      const [all, more] = await Promise.all([indicatorValues(db, ind, null, v, peers.type), extra.length ? indicatorValues(db, ind, extra, v) : new Map()]);
+      for (const [id, x] of [...all, ...more]) if (x?.value != null) vals.set(id, x.value);
+    } else {
+      const all = await progressData(db);
+      for (const id of [...peers.ids, ...extra.map((r) => r.id)]) { const sr = seriesFor(all, id, s.id); if (sr) vals.set(id, at(sr, v).y); }
+    }
+    const dots = peers.ids.filter((id) => vals.has(id)).map((id) => ({ id, v: vals.get(id)! }));
+    const refs = refIds.filter((id) => vals.has(id)).map((id) => ({ id, v: vals.get(id)! }));
+    const marks = marked.filter((r) => vals.has(r.id) && (!isCount(s) || r.type === sel.type)).map((r, i) => ({ id: r.id, v: vals.get(r.id)!, cls: i ? "cmp" : "sel", inStrip: peers.ids.includes(r.id) }));
+    return { noun: peers.noun, dots, refs, marks };
+  });
+
+  function ticks(lo: number, hi: number, n = 5) {
+    const span = hi - lo || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0)), err = step0 / mag;
+    const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+    const out: number[] = [];
+    for (let t = Math.ceil(lo / step) * step; t <= hi + step * 1e-9; t += step) out.push(+t.toFixed(10));
+    return out;
+  }
+
+  function layout(d: NonNullable<Awaited<typeof data>>) {
+    const all = [...d.dots, ...d.refs, ...d.marks].map((x) => x.v);
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (lo === hi) { lo -= 1; hi += 1; }
+    const tk = ticks(lo, hi);
+    lo = Math.min(lo, tk[0]); hi = Math.max(hi, tk.at(-1)!);
+    const sx = (v: number) => PAD + ((v - lo) / (hi - lo)) * (width - 2 * PAD);
+    const sw = swarm(d.dots.map((p) => ({ ...p, x: sx(p.v) })), R);
+    const spread = Math.max(R * 2, ...sw.map((p) => Math.abs(p.dy) + R));
+    const top = 54, mid = top + spread, h = mid + spread + AXIS + 8;
+    const dv = d.dots.map((p) => p.v), vlo = Math.min(...dv), vhi = Math.max(...dv);
+    const col = (v: number) => viridis(vhi > vlo ? (v - vlo) / (vhi - vlo) : 0.5);
+    return { sx, sw, tk, mid, h, top, col };
+  }
+  const close = () => (app.spread = null);
+</script>
+
+<dialog bind:this={dlg} class="spread" onclose={close} onclick={(e) => { if (e.target === dlg) close(); }} aria-labelledby="spread-title">
+  {#if meta}
+    <div class="head">
+      <div>
+        <h2 id="spread-title">{meta.label}</h2>
+        {#await data then d}{#if d}<p class="sub">{app.selected?.label} among {d.dots.length} {d.noun}, {app.v}</p>{/if}{/await}
+      </div>
+      <button class="x" onclick={close} aria-label="Close"><Icon name="x" size={16} /></button>
+    </div>
+    <div class="body" bind:clientWidth={width}>
+      {#await data}
+        <div class="loading" style="height:180px" aria-busy="true"></div>
+      {:then d}
+        {#if d && d.dots.length}
+          {@const L = layout(d)}
+          <svg width={width} height={L.h} role="img" aria-label="{meta.label} for {d.dots.length} {d.noun}">
+            {#each L.tk as t}
+              <line class="grid" x1={L.sx(t)} x2={L.sx(t)} y1={L.top - 40} y2={L.h - AXIS} />
+              <text class="tick" x={L.sx(t)} y={L.h - 8} text-anchor="middle">{meta.fmt(t)}</text>
+            {/each}
+            {#each d.refs as r, i}
+              <line class="ref" x1={L.sx(r.v)} x2={L.sx(r.v)} y1={L.top - 40 + i * 13} y2={L.h - AXIS} />
+              {@const right = L.sx(r.v) > width - 150}
+              <text class="reflab" x={L.sx(r.v) + (right ? -4 : 4)} y={L.top - 32 + i * 13} text-anchor={right ? "end" : "start"}>{name(r.id)} {meta.fmt(r.v)}</text>
+            {/each}
+            {#each L.sw as p (p.id)}
+              {@const m = d.marks.find((k) => k.id === p.id)}
+              {#if !m}
+                <circle class="dot" cx={p.x} cy={L.mid + p.dy} r={R} fill={L.col(p.v)} role="presentation"
+                  onpointerenter={() => (hover = { x: p.x, y: L.mid + p.dy, name: name(p.id), value: meta.fmt(p.v) })} onpointerleave={() => (hover = null)} />
+              {/if}
+            {/each}
+            {#each d.marks as m}
+              {@const p = L.sw.find((q) => q.id === m.id)}
+              {@const cx = L.sx(m.v)}
+              {@const cy = p ? L.mid + p.dy : L.mid}
+              <line class="lead {m.cls}" x1={cx} x2={cx} y1={cy} y2={L.h - AXIS} />
+              <circle class="mark" {cx} {cy} r={R + 1} fill={p ? L.col(m.v) : "var(--surface)"} />
+              <circle class="ring {m.cls}" {cx} {cy} r={R + 4} />
+            {/each}
+            {#if hover}
+              <g class="hov" transform="translate({hover.x},{hover.y - 12})"><text text-anchor={hover.x < 130 ? "start" : hover.x > width - 130 ? "end" : "middle"} x={hover.x < 130 ? -6 : hover.x > width - 130 ? 6 : 0}>{hover.name}: {hover.value}</text></g>
+            {/if}
+          </svg>
+          <ul class="keys">
+            {#each d.marks as m}<li><i class="dot {m.cls}"></i><b>{name(m.id)}</b> {meta.fmt(m.v)}</li>{/each}
+            <li><i class="dot peer"></i>Other {d.noun}, low to high; hover a dot for its name</li>
+          </ul>
+        {:else}
+          <p class="empty">Not published for these areas in {app.v}.</p>
+        {/if}
+      {:catch e}
+        <p class="error" role="alert">Could not load the areas: {e instanceof Error ? e.message : e}</p>
+      {/await}
+    </div>
+    <p class="src">Source: {meta.source}.{#await data then d}{#if d?.refs.length}{" "}Dashed lines are the county, region and state.{/if}{/await}</p>
+  {/if}
+</dialog>
+
+<style>
+  .spread { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); padding: 18px 20px 14px; }
+  .spread::backdrop { background: color-mix(in srgb, var(--text) 35%, transparent); }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+  h2 { font: 700 1.15rem/1.2 var(--f-display); }
+  .sub { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+  .x { border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 6px; display: grid; place-items: center; cursor: pointer; }
+  .x:hover { background: var(--surface-2); color: var(--text); }
+  .x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  svg { display: block; overflow: visible; }
+  .grid { stroke: var(--border); }
+  .tick { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .ref { stroke: var(--muted); stroke-dasharray: 3 3; }
+  .reflab { font-size: 11px; fill: var(--muted); }
+  .dot { stroke: var(--surface); stroke-width: 1; cursor: default; }
+  .dot:hover { stroke: var(--text); stroke-width: 2; }
+  .mark { stroke: var(--surface); stroke-width: 1.5; }
+  .ring { fill: none; stroke-width: 2.5; }
+  .ring.sel { stroke: var(--text); }
+  .ring.cmp { stroke: var(--cmp); }
+  .lead { stroke-width: 1.5; }
+  .lead.sel { stroke: var(--text); }
+  .lead.cmp { stroke: var(--cmp); }
+  .hov text { font: 600 12px var(--f-body); fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+  .keys { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--muted); }
+  .keys li { display: inline-flex; align-items: center; gap: 6px; }
+  .keys b { color: var(--text); font-weight: 600; }
+  .keys .dot.sel { background: transparent; box-shadow: inset 0 0 0 2.5px var(--text); }
+  .keys .dot.cmp { background: transparent; box-shadow: inset 0 0 0 2.5px var(--cmp); }
+  .keys .dot.peer { width: 48px; border-radius: 99px; background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725); }
+  .src { margin: 10px 0 0; font-size: 0.72rem; color: var(--muted); }
+  .empty { color: var(--muted); }
+</style>

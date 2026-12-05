@@ -4,13 +4,14 @@
   import { indicatorSeries, indicatorValues, lodesValues } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, lowReliability, type Method } from "../lib/format";
   import { BY_ID } from "../lib/indicators";
+  import { spreadable } from "../lib/spread";
   import { MEASURES, SOURCE, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
   import Tile from "./Tile.svelte";
 
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area.
   let { ids, wc = [], jobs = false, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; cols?: number; style?: string } = $props();
 
-  interface T { label: string; value: string; meta: string; spark?: { x: number; y: number }[]; method: Method | null; compare: { label: string; value: string } | null; badge?: string; hint?: string }
+  interface T { label: string; value: string; meta: string; spark?: { x: number; y: number }[]; method: Method | null; compare: { label: string; value: string } | null; badge?: string; hint?: string; spread?: { kind: "acs" | "wc"; id: string } }
 
   const tiles = $derived.by(async (): Promise<T[]> => {
     const refs = app.refs, v = app.v, db = app.db!, sel = app.selected, cmp = app.compare, year = Math.min(v, app.lodesLatest);
@@ -28,7 +29,7 @@
       const m = MEASURES[id], s = seriesFor(prog, sel.id, id);
       if (!s) continue;
       const f = figure(m, s, v), c = cmp ? seriesFor(prog, cmp.id, id) : null;
-      lead.push({ label: m.label, value: f.value, meta: f.meta, method: null, spark: s, badge: "Wasatch Choice",
+      lead.push({ label: m.label, value: f.value, meta: f.meta, method: null, spark: s, badge: "Wasatch Choice", spread: { kind: "wc", id },
         hint: `${m.note}${STAND_IN[sel.id] ? " " + STAND_IN[sel.id].note : ""} Source: ${SOURCE}, ${m.fields}.`,
         compare: cmp ? { label: cmp.label, value: c ? figure(m, c, v).value : "–" } : null });
     }
@@ -40,6 +41,7 @@
         meta: a?.moe != null ? `±${f(a.moe)}${lowReliability(a.value, a.moe) ? " · use with caution" : ""}` : String(v), method: a?.value == null ? null : a.method,
         spark: hist[i].filter((p) => years.has(p.vintage) && p.vintage <= v).map((p) => ({ x: p.vintage, y: p.value! })),
         compare: cmp ? { label: cmp.label, value: fmtFlagged(f, b?.value, b?.flag) } : null,
+        spread: { kind: "acs", id },
       };
     });
     if (wac) out.push({
@@ -71,6 +73,6 @@
   {:else if !list}
     {#each Array(n) as _}<div class="tile"><div class="loading" style="height:72px"></div></div>{/each}
   {:else}
-    {#each list as t (t.label)}<Tile label={t.label} value={t.value} meta={t.meta} method={t.method} compare={t.compare} spark={t.spark} badge={t.badge} hint={t.hint} />{/each}
+    {#each list as t (t.label)}<Tile label={t.label} value={t.value} meta={t.meta} method={t.method} compare={t.compare} spark={t.spark} badge={t.badge} hint={t.hint} onspread={t.spread && spreadable(t.spread, app.selected?.type) ? () => (app.spread = t.spread!) : undefined} />{/each}
   {/if}
 </div>

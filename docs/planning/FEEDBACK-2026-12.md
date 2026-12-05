@@ -107,7 +107,8 @@ The measures come from WFRC's published progress-measure layer (ArcGIS item `a72
 
 **Proposed:**
 
-- The context bar shrinks to one line: area name, compare control, the compact year (D5). Its silhouette and subtitle go.
+- The context bar shrinks to one line: area name, compare control, the compact year (D5).
+- **Kept (Pukar):** the small map of the area within Utah and the area-type line under the name. The review did not ask to remove them; the first layout commit (`a4a748d`) dropped them by mistake. They come back in the one-line bar: the map at the left, the area type as small text after the name.
 - Population and other basic figures appear on Overview and on the tab they belong to (People), not across every view.
 - Sub-tabs move above the tiles, directly under the context bar, at a larger size (roughly the rail labels' size), so the tiles change with the sub-tab below them.
 
@@ -129,7 +130,7 @@ Version 2's interface code (`web/src/atlas/legacy.js`) does not transfer as-is; 
 
 | Piece | Where it goes in version 1 | Source on `design/atlas` |
 |---|---|---|
-| Exact table IDs and a source sheet for every figure | every card's source line opens a sheet with table ID, variables and formula | prototype `srcOpen`, `openSource` |
+| **Kept (Pukar):** exact table IDs and a source sheet for every figure | every card's source line opens a sheet with table ID, variables and formula | prototype `srcOpen`, `openSource` |
 | PNG, SVG and CSV export from each chart, sized to the chart, 300 dpi | a download button on every card | `276f672`, `3f31b61` |
 | Population, households and jobs: ACS history plus WFRC travel-model projections to 2050 | People and Households trends; Map tab "growth to 2050" (D4) | `pipeline/wfrc.py`, `pipeline/atlas.py`, `c644b0f` |
 | Wasatch Choice centers in WFRC's official colours | a map layer in the Map tab | `3b6f9ce` |
@@ -144,11 +145,13 @@ Version 2's interface code (`web/src/atlas/legacy.js`) does not transfer as-is; 
 
 ## Proposed order of work
 
-1. **Layout** (D4, D7, D5): Map as the last button, Overview without a map, one-line context bar, larger sub-tabs above the tiles, compact year control.
-2. **Progress measures** (D2): pipeline for the `a7274c` layer into version 1's data, then Overview summary and the lead tiles per tab.
-3. **Wasatch Front pop-up** (D3).
+1. **Layout** (D4, D7, D5): Map as the last button, Overview without a map, one-line context bar, larger sub-tabs above the tiles, compact year control. *Done, `a4a748d`; the area map and type line still to restore (D7).*
+2. **Progress measures** (D2): pipeline for the `a7274c` layer into version 1's data, then Overview summary and the lead tiles per tab. *Done, `4274f33`, with the defaults in D2's open questions: every modelled field, parks/trails/centers on the Overview only, Census copies left out.*
+3. **Wasatch Front pop-up** (D3). *Built: an "Across the region" button on trend cards and a small icon on each key-figure tile (Census and Wasatch Choice) open a dot strip, one measure at a time, no ranks. Dots use the viridis ramp (liked in review). Cities and towns sit among the cities, towns and metro townships of the WFRC counties (CDPs among CDPs); counties among Utah's counties; workshop areas among each other; the AOG, MPO and state among the counties. Counts (residents, households, housing units) show only areas of the same kind and no county, region or state lines, so the AOG, MPO and state get no count pop-up.*
 4. **Container review** (D6), tab by tab.
 5. **Pieces from version 2** (D9), one at a time, starting with sources and exports.
+
+The two kept items (the area map in D7, the source sheet in D9) go in whenever the step that touches them comes up.
 
 Each step is a separate commit on `dev` with screenshots for review.
 

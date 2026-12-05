@@ -21,6 +21,17 @@
  },
  "organization": "WFRC",
  "outside_id": "other-ut",
+ "peers": {
+  "counties": [
+   "49003",
+   "49011",
+   "49029",
+   "49035",
+   "49045",
+   "49057"
+  ],
+  "label": "WFRC region"
+ },
  "region_labels": {
   "aog-wfrc": "WFRC region"
  },

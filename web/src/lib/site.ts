@@ -13,11 +13,12 @@ export interface Site {
   custom_since: number;
   outside_id: string;
   state: { abbr: string; fips: string; name: string };
+  peers: { counties: string[]; label: string };
 }
 
 export const site: Site = {
   title: "Community Profiles", organization: "", default_type: "state", defaults: {}, benchmarks: [], region_labels: {},
-  custom_types: [], custom_since: 0, outside_id: "other", state: { abbr: "", fips: "", name: "" },
+  custom_types: [], custom_since: 0, outside_id: "other", state: { abbr: "", fips: "", name: "" }, peers: { counties: [], label: "" },
 };
 
 export async function loadSite(): Promise<void> {

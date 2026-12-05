@@ -1,0 +1,215 @@
+[
+  {
+    "id": "acs",
+    "title": "American Community Survey 5-year estimates (detailed and subject tables)",
+    "publisher": "U.S. Census Bureau",
+    "urls": [
+      "https://api.census.gov/data/{year}/acs/acs5",
+      "https://api.census.gov/data/{year}/acs/acs5/subject"
+    ],
+    "page": "https://www.census.gov/programs-surveys/acs",
+    "local": "raw/acs/",
+    "outputs": [
+      "data/acs/"
+    ],
+    "step": "acs",
+    "role": "people, households, housing, income, education and commuting for every area; the fallback wherever GPI or WFRC publish nothing",
+    "local_present": true
+  },
+  {
+    "id": "decennial",
+    "title": "Decennial Census block counts (2010 SF1, 2020 PL 94-171)",
+    "publisher": "U.S. Census Bureau",
+    "urls": [
+      "https://api.census.gov/data/2010/dec/sf1",
+      "https://api.census.gov/data/2020/dec/pl"
+    ],
+    "page": "https://www.census.gov/programs-surveys/decennial-census.html",
+    "local": "raw/decennial/",
+    "outputs": [
+      "data/crosswalk/"
+    ],
+    "step": "crosswalk",
+    "role": "block weights that split block groups for WFRC areas",
+    "local_present": true
+  },
+  {
+    "id": "tiger",
+    "title": "TIGER/Line and cartographic boundary files",
+    "publisher": "U.S. Census Bureau (through pygris)",
+    "urls": [
+      "https://www2.census.gov/geo/tiger/"
+    ],
+    "page": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html",
+    "local": "raw/tiger/",
+    "outputs": [
+      "data/boundaries/",
+      "data/web/"
+    ],
+    "step": "boundaries",
+    "role": "county, place, tract and block geometry",
+    "local_present": true
+  },
+  {
+    "id": "wfrc-boundaries",
+    "title": "WFRC administrative and planning area boundaries",
+    "publisher": "Wasatch Front Regional Council",
+    "urls": [
+      "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/WFRC_Administrative_and_Planning_Area_Boundaries/FeatureServer"
+    ],
+    "local": "raw/arcgis/",
+    "outputs": [
+      "data/boundaries/",
+      "data/web/"
+    ],
+    "step": "boundaries",
+    "role": "the AOG, MPO, RPO and workshop areas",
+    "local_present": true
+  },
+  {
+    "id": "pep",
+    "title": "Population Estimates Program, county and city totals",
+    "publisher": "U.S. Census Bureau",
+    "urls": [
+      "https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/",
+      "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/"
+    ],
+    "page": "https://www.census.gov/programs-surveys/popest.html",
+    "local": "raw/pep/",
+    "outputs": [
+      "data/pep/"
+    ],
+    "step": "pep",
+    "role": "annual population before 2020, and later years where GPI publishes nothing",
+    "local_present": true
+  },
+  {
+    "id": "gpi-estimates",
+    "title": "Utah Population Committee subcounty population estimates, 2020-2025",
+    "publisher": "Kem C. Gardner Policy Institute",
+    "urls": [
+      "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/05/2025-UPC-subcounty-table-May-2026.xlsx"
+    ],
+    "page": "https://gardner.utah.edu/demographics/population-estimates/subcounty",
+    "local": "data/source/gpi/2025-UPC-subcounty-table-May-2026.xlsx",
+    "outputs": [
+      "data/gpi/estimates.parquet",
+      "data/pep/"
+    ],
+    "step": "gpi",
+    "role": "annual population of the state, counties and cities from 2020 (preferred to the Census)",
+    "local_present": true
+  },
+  {
+    "id": "gpi-projections",
+    "title": "State and County Projections 2025-2065, and Projection Scenarios 2030-2065",
+    "publisher": "Kem C. Gardner Policy Institute",
+    "urls": [
+      "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx",
+      "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx"
+    ],
+    "page": "https://gardner.utah.edu/demographics/population-projections",
+    "local": "data/source/gpi/",
+    "outputs": [
+      "data/gpi/projections.parquet"
+    ],
+    "step": "gpi",
+    "role": "population, age groups, households and jobs to 2065 for the state and counties",
+    "local_present": true
+  },
+  {
+    "id": "wfrc-projections",
+    "title": "Travel demand model city-area projections, 2023 RTP (population, households, all jobs)",
+    "publisher": "Wasatch Front Regional Council",
+    "urls": [
+      "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Population_Projections_City_Area_RTP_2023/FeatureServer/0",
+      "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Household_Projections_City_Area_RTP_2023/FeatureServer/0",
+      "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/All_Jobs_Projections_City_Area_RTP_2023/FeatureServer/0"
+    ],
+    "local": "raw/wfrc/tdm_*.geojson",
+    "outputs": [
+      "data/wfrc/projections.parquet"
+    ],
+    "step": "wfrc",
+    "role": "residents, households and jobs to 2050 for cities and WFRC areas",
+    "local_present": true
+  },
+  {
+    "id": "wfrc-progress",
+    "title": "Wasatch Choice progress measures",
+    "publisher": "Wasatch Front Regional Council",
+    "urls": [
+      "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/a7274c/FeatureServer/0"
+    ],
+    "local": "raw/wfrc/progress.json",
+    "outputs": [
+      "data/wfrc/progress.parquet"
+    ],
+    "step": "wfrc",
+    "role": "the Wasatch Choice measures on Overview",
+    "local_present": true
+  },
+  {
+    "id": "wfrc-centers",
+    "title": "Wasatch Choice Vision centers and regional land uses",
+    "publisher": "Wasatch Front Regional Council",
+    "urls": [
+      "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/WCV_Centers_and_Regional_Land_Uses/FeatureServer/0"
+    ],
+    "local": "raw/wfrc/centers.geojson",
+    "outputs": [
+      "data/wfrc/centers.geojson"
+    ],
+    "step": "wfrc",
+    "role": "centers on the map",
+    "local_present": true
+  },
+  {
+    "id": "wfrc-hui",
+    "title": "Housing Unit Inventory, parcel points",
+    "publisher": "Wasatch Front Regional Council",
+    "urls": [
+      "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/hui_for_web2_gdb/FeatureServer/1"
+    ],
+    "page": "https://www.arcgis.com/home/item.html?id=a518a7248bc64ad1a231ef82fcb1e0d9",
+    "local": "data/source/wfrc/hui_points.parquet",
+    "outputs": [
+      "data/wfrc/housing_units.parquet"
+    ],
+    "step": "hui",
+    "role": "housing units by type and decade built where WFRC's inventory covers (preferred to the ACS there)",
+    "local_present": true
+  },
+  {
+    "id": "lodes",
+    "title": "LEHD Origin-Destination Employment Statistics, version 8",
+    "publisher": "U.S. Census Bureau",
+    "urls": [
+      "https://lehd.ces.census.gov/data/lodes/LODES8/"
+    ],
+    "page": "https://lehd.ces.census.gov/data/#lodes",
+    "local": "raw/lodes/",
+    "outputs": [
+      "data/lodes/"
+    ],
+    "step": "lodes",
+    "role": "jobs, resident workers and commute flows",
+    "local_present": true
+  },
+  {
+    "id": "qcew",
+    "title": "Quarterly Census of Employment and Wages",
+    "publisher": "U.S. Bureau of Labor Statistics",
+    "urls": [
+      "https://data.bls.gov/cew/data/api/"
+    ],
+    "page": "https://www.bls.gov/cew/",
+    "local": "raw/qcew/",
+    "outputs": [
+      "data/qcew/"
+    ],
+    "step": "qcew",
+    "role": "county jobs and wages by industry",
+    "local_present": true
+  }
+]

@@ -11,20 +11,20 @@ from .paths import ROOT
 def main(argv: list[str] | None = None) -> int:
     load_dotenv(ROOT / ".env")
     parser = argparse.ArgumentParser(prog="profiles", description="WFRC community profiles data pipeline")
-    parser.add_argument("command", choices=["boundaries", "audit", "validate", "acs", "geographies", "crosswalk", "aggregate", "pep", "lodes", "qcew", "wfrc", "progress", "projections", "centers", "county-measures", "qa", "export", "all"],
+    parser.add_argument("command", choices=["boundaries", "audit", "validate", "acs", "geographies", "crosswalk", "aggregate", "gpi", "pep", "hui", "lodes", "qcew", "wfrc", "progress", "projections", "centers", "county-measures", "qa", "export", "sources", "all"],
                         help="boundaries: snapshot ArcGIS boundaries; audit: compare with counties; "
                              "validate: check ACS tables; acs: pull ACS tables; geographies: build the "
                              "geography registry; crosswalk: Decennial block weights and block group shares; "
-                             "aggregate: ACS tables for WFRC areas; pep: annual population estimates; lodes: jobs, workers and commute flows; "
+                             "aggregate: ACS tables for WFRC areas; gpi: Gardner Policy Institute estimates and projections from the workbooks in data/gpi; pep: annual population estimates (GPI first, Census for the rest); hui: WFRC housing unit inventory by area (after export); lodes: jobs, workers and commute flows; "
                              "qcew: county employment and wages by industry; wfrc: download WFRC open data; progress: Wasatch Choice progress measures; "
                              "projections: WFRC travel-model residents, households and jobs to 2050 (after export); centers: Wasatch Choice centers for the map; "
                              "county-measures: ACS labor force 20-64, part-time work and Gini for counties; "
-                             "qa: crosswalk checks; export: web-ready map geometry; all: everything")
+                             "qa: crosswalk checks; export: web-ready map geometry; sources: check local copies against config/sources.yml; all: everything")
     parser.add_argument("--refresh", action="store_true", help="ignore cached raw downloads and fetch again")
     args = parser.parse_args(argv)
 
     # Imported here so `--help` stays fast and a missing key only matters for stages that need it.
-    from . import acs, aggregate, audit, boundaries, centers, county_measures, crosswalk, export, geographies, lodes, pep, progress, projections, qa, qcew, wfrc
+    from . import acs, aggregate, audit, boundaries, centers, county_measures, crosswalk, export, geographies, gpi, hui, lodes, pep, progress, projections, qa, qcew, sources, wfrc
 
     con = None
     if args.command in ("boundaries", "all"):
@@ -41,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
         crosswalk.run(args.refresh)
     if args.command in ("aggregate", "all"):
         aggregate.run(args.refresh)
+    if args.command in ("gpi", "all"):
+        gpi.run(args.refresh)
     if args.command in ("pep", "all"):
         pep.run(args.refresh)
     if args.command in ("lodes", "all"):
@@ -57,10 +59,14 @@ def main(argv: list[str] | None = None) -> int:
         county_measures.run(args.refresh)
     if args.command in ("centers", "all"):
         centers.run(args.refresh)
+    if args.command in ("hui", "all"):
+        hui.run(args.refresh)
     if args.command in ("projections", "all"):
         projections.run(args.refresh)
     if args.command in ("qa", "all"):
         qa.run(args.refresh)
+    if args.command in ("sources", "all"):
+        sources.run(args.refresh)
     return 0
 
 

@@ -1,7 +1,9 @@
 """Annual population estimates (Population Estimates Program) for the state, counties and places.
 
 Written to data/pep/{state,county,place}.parquet with columns geo_id, geo_type, year, vintage, estimate,
-method. WFRC areas that are exactly a union of whole counties (the AOG, Morgan RPO) are summed from
+method, source. The Kem C. Gardner Policy Institute's Utah Population Committee estimates (data/gpi/estimates.parquet, from
+gpi.py) are used wherever they give a figure (source = "gpi"); the Census Bureau's fill in the other years and areas
+(source = "census"). WFRC areas that are exactly a union of whole counties (the AOG, Morgan RPO) are summed from
 the county estimates (method = aggregated); areas that cut through counties get no PEP series, since the
 program does not publish estimates below the place level.
 """
@@ -37,8 +39,20 @@ def melt_estimates(df: pd.DataFrame, geo_ids: pd.Series, geo_type: str, vintage:
     out = df.assign(geo_id=geo_ids)[["geo_id", *cols]].melt("geo_id", var_name="col", value_name="estimate")
     out["year"] = out["col"].map(cols)
     out["estimate"] = pd.to_numeric(out["estimate"])
-    out["geo_type"], out["vintage"], out["method"] = geo_type, vintage, "direct"
-    return out[["geo_id", "geo_type", "year", "vintage", "estimate", "method"]]
+    out["geo_type"], out["vintage"], out["method"], out["source"] = geo_type, vintage, "direct", "census"
+    return out[["geo_id", "geo_type", "year", "vintage", "estimate", "method", "source"]]
+
+
+def prefer_gpi(census: pd.DataFrame) -> pd.DataFrame:
+    """GPI's estimate for every area and year it covers, the Census Bureau's for the rest."""
+    path = DATA / "gpi" / "estimates.parquet"
+    if not path.exists():
+        return census
+    gpi = pd.read_parquet(path).assign(vintage=lambda d: int(d["year"].max()), method="direct", source="gpi")
+    key = ["geo_id", "year"]
+    kept = census.merge(gpi[key], on=key, how="left", indicator=True)
+    kept = kept[kept["_merge"] == "left_only"].drop(columns="_merge")
+    return pd.concat([kept, gpi[census.columns]], ignore_index=True)
 
 
 def parse(cfg: dict, state: str, refresh: bool = False) -> pd.DataFrame:
@@ -58,7 +72,7 @@ def parse(cfg: dict, state: str, refresh: bool = False) -> pd.DataFrame:
 
 def run(refresh: bool = False) -> None:
     cfg = load_config()
-    long = parse(cfg["pep"], cfg["state"]["fips"], refresh)
+    long = prefer_gpi(parse(cfg["pep"], cfg["state"]["fips"], refresh))
     con = connect()
     con.register("pep_df", long)
     manifest = {}
@@ -66,13 +80,14 @@ def run(refresh: bool = False) -> None:
         dest = DATA / "pep" / f"{geo_type}.parquet"
         write_parquet(con, f"SELECT * FROM pep_df WHERE geo_type = '{geo_type}'", dest, "year, geo_id")
         manifest[geo_type] = int((long["geo_type"] == geo_type).sum())
+        manifest[f"{geo_type}_gpi"] = int(((long["geo_type"] == geo_type) & (long["source"] == "gpi")).sum())
     # areas that are a union of whole counties: sum the county estimates
     areas = META / "area_counties.parquet"
     if areas.exists():
         con.execute(f"""
             CREATE OR REPLACE TEMP TABLE area_pep AS
             SELECT a.geo_id, split_part(a.geo_id, '-', 1) AS geo_type, p.year, p.vintage,
-                   sum(p.estimate) AS estimate, 'aggregated' AS method
+                   sum(p.estimate) AS estimate, 'aggregated' AS method, min(p.source) AS source
             FROM read_parquet('{areas.as_posix()}') a
             JOIN pep_df p ON p.geo_type = 'county' AND p.geo_id = a.county
             GROUP BY a.geo_id, p.year, p.vintage

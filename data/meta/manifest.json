@@ -522,6 +522,106 @@
       2024
     ]
   },
+  "gpi": {
+    "estimates": {
+      "places": 255,
+      "places_unmatched": [],
+      "rows": 1710,
+      "years": [
+        2020,
+        2025
+      ]
+    },
+    "files": {
+      "estimates": {
+        "file": "2025-UPC-subcounty-table-May-2026.xlsx",
+        "md5": "db65c1e1a38b10414e32b7d1cbb99636",
+        "published": "2026-05-05",
+        "title": "Utah Population Committee subcounty population estimates, 2020-2025",
+        "url": "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/05/2025-UPC-subcounty-table-May-2026.xlsx"
+      },
+      "projections": {
+        "file": "Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx",
+        "md5": "e088357b1460c7f1e25c6599254e671b",
+        "published": "2026-08-17",
+        "title": "Kem C. Gardner Policy Institute State and County Projections 2025-2065",
+        "url": "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx"
+      },
+      "scenarios": {
+        "file": "Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx",
+        "md5": "3dcd909c29718ea8fc9264b04d19d3e1",
+        "published": "2026-08-06",
+        "title": "Kem C. Gardner Policy Institute State and County Projection Scenarios 2030-2065",
+        "url": "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx"
+      }
+    },
+    "projections": {
+      "rows": 23968,
+      "scenarios": [
+        "baseline",
+        "high",
+        "low"
+      ],
+      "years": [
+        2025,
+        2065
+      ]
+    }
+  },
+  "hui": {
+    "counties": {
+      "Box Elder (MPO Area)": {
+        "units": 10755,
+        "vintage": 2020
+      },
+      "Davis": {
+        "units": 125389,
+        "vintage": 2024
+      },
+      "Morgan": {
+        "units": 4195,
+        "vintage": 2024
+      },
+      "Salt Lake": {
+        "units": 464083,
+        "vintage": 2024
+      },
+      "Summit": {
+        "units": 830,
+        "vintage": null
+      },
+      "Tooele": {
+        "units": 25453,
+        "vintage": 2024
+      },
+      "Utah": {
+        "units": 231597,
+        "vintage": 2024
+      },
+      "Wasatch": {
+        "units": 260,
+        "vintage": null
+      },
+      "Washington": {
+        "units": 84913,
+        "vintage": 2022
+      },
+      "Weber": {
+        "units": 100861,
+        "vintage": 2024
+      }
+    },
+    "parcels": 696367,
+    "rows": 18988,
+    "source": {
+      "item": "https://www.arcgis.com/home/item.html?id=a518a7248bc64ad1a231ef82fcb1e0d9",
+      "layer_last_edit": "2026-08-17",
+      "query": "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/hui_for_web2_gdb/FeatureServer/1/query",
+      "retrieved": "2026-12-05",
+      "title": "WFRC Housing Unit Inventory (hui_for_web2_gdb), parcel points"
+    },
+    "units": 1048336
+  },
   "lodes": {
     "files": {
       "od/aog": {
@@ -597,10 +697,13 @@
     ]
   },
   "pep": {
-    "areas": 30,
-    "county": 435,
-    "place": 3805,
-    "state": 15
+    "areas": 32,
+    "county": 464,
+    "county_gpi": 174,
+    "place": 4060,
+    "place_gpi": 1530,
+    "state": 16,
+    "state_gpi": 6
   },
   "qcew": {
     "areas": {

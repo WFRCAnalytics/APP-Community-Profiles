@@ -154,6 +154,32 @@ pep:
     - { vintage: 2019, years: [2010, 2019], counties: 2010-2019/counties/totals/co-est2019-alldata.csv, places: "2010-2019/cities/totals/sub-est2019_{fips}.csv" }
     - { vintage: 2024, years: [2020, 2024], counties: 2020-2024/counties/totals/co-est2024-alldata.csv, places: "2020-2024/cities/totals/sub-est2024_{fips}.csv" }
 
+# Kem C. Gardner Policy Institute. GPI publishes only Excel workbooks, and its site turns away automated downloads, so each
+# workbook is downloaded by hand into data/source/gpi/ and kept there. The pipeline checks every file against this record before using it:
+# url is the exact address it came from, md5 its checksum (equal to the file host's ETag), published the host's Last-Modified date.
+# GPI is preferred over the Census Bureau wherever it publishes a figure; the Census series fill in the rest.
+gpi:
+  dir: data/source/gpi
+  files:
+    estimates:
+      file: 2025-UPC-subcounty-table-May-2026.xlsx
+      url: https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/05/2025-UPC-subcounty-table-May-2026.xlsx
+      md5: db65c1e1a38b10414e32b7d1cbb99636
+      published: 2026-05-05
+      title: Utah Population Committee subcounty population estimates, 2020-2025
+    projections:
+      file: Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx
+      url: https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx
+      md5: e088357b1460c7f1e25c6599254e671b
+      published: 2026-08-17
+      title: Kem C. Gardner Policy Institute State and County Projections 2025-2065
+    scenarios:
+      file: Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx
+      url: https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx
+      md5: 3dcd909c29718ea8fc9264b04d19d3e1
+      published: 2026-08-06
+      title: Kem C. Gardner Policy Institute State and County Projection Scenarios 2030-2065
+
 # LEHD Origin-Destination Employment Statistics. LODES8 is tabulated on 2020 blocks for every year, so one
 # crosswalk (the 2020 era) serves the whole series. WAC counts jobs by workplace block, RAC workers by
 # residence block, OD jobs by residence-workplace pair. S000/JT00 is all workers and all job types.

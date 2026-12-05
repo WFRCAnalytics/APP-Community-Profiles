@@ -169,6 +169,13 @@ button.cmp-pill:hover { background: var(--surface-2); }
 .mini-btn { border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
 .mini-btn:hover { color: var(--text); background: var(--surface-2); }
 .mini-btn[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.dl { position: relative; display: flex; }
+.dl-btn { display: inline-flex; align-items: center; padding: 2px 6px; }
+.dl-btn:disabled { opacity: 0.5; cursor: progress; }
+.dl-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; min-width: 168px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+.dl-menu button { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; background: transparent; color: var(--text); font: 600 0.78rem var(--f-body); padding: 6px 8px; border-radius: 6px; cursor: pointer; text-align: left; }
+.dl-menu button span { font-weight: 400; font-size: 0.72rem; color: var(--muted); }
+.dl-menu button:hover, .dl-menu button:focus-visible { background: var(--surface-2); outline: none; }
 .pn-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .pn-body > .chart { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; }
 .src { margin: 6px 0 0; font-size: 0.7rem; color: var(--muted); flex: none; }

@@ -9,6 +9,8 @@
   import type { Palette } from "../lib/theme.svelte";
   import { slug, toCsv } from "../lib/format";
   import { easeInOut, lerp } from "../lib/tween";
+  import { cardSvg, save, svgToPng } from "../lib/export";
+  import Icon from "./Icon.svelte";
 
   interface Props {
     title: string;
@@ -57,17 +59,35 @@
   });
   let view = $state<"chart" | "table">("chart");
 
-  function download(t: { columns: Column[]; rows: Row[] }) {
-    const url = URL.createObjectURL(new Blob([toCsv(t.rows, t.columns.map((c) => c.key), t.columns.map((c) => c.label))], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slug(title)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+  // Downloads: the numbers as CSV, or the card as drawn (title, chart, source line, area) as SVG or a 300 dpi PNG.
+  let card: HTMLElement | undefined = $state();
+  let menu = $state(false);
+  let busy = $state(false);
+  const fileName = () => slug(`${title} ${app.refs.map((r) => r.label).join(" ")}`);
+  async function download(kind: "png" | "svg" | "csv") {
+    menu = false;
+    if (kind === "csv") {
+      const t = table!(shown!.data);
+      save(new Blob([toCsv(t.rows, t.columns.map((c) => c.key), t.columns.map((c) => c.label))], { type: "text/csv;charset=utf-8" }), `${fileName()}.csv`);
+      return;
+    }
+    busy = true;
+    try {
+      const foot = `${app.refs.map((r) => r.label).join(" compared with ")}. WFRC Community Profiles.`;
+      const { svg, width, height } = await cardSvg(card!, foot);
+      save(kind === "svg" ? new Blob([svg], { type: "image/svg+xml" }) : await svgToPng(svg, width, height), `${fileName()}.${kind}`);
+    } catch (e) {
+      console.error(e);
+      alert(`Could not make the ${kind.toUpperCase()}: ${e instanceof Error ? e.message : e}`);
+    } finally {
+      busy = false;
+    }
   }
 </script>
 
-<section class="pn" aria-label={title} {style}>
+<svelte:window onclick={(e) => { if (menu && !(e.target as Element).closest?.(".dl")) menu = false; }} onkeydown={(e) => { if (menu && e.key === "Escape") menu = false; }} />
+
+<section class="pn" aria-label={title} {style} bind:this={card}>
   <div class="pn-head">
     <h3>{title}</h3>
     {#if sw && sw.items.length > 1}
@@ -79,7 +99,16 @@
       <div class="pn-actions">
         {#if headerExtra && view === "chart"}{@render headerExtra()}{/if}
         <button class="mini-btn" aria-pressed={view === "table"} onclick={() => (view = view === "table" ? "chart" : "table")}>{view === "table" ? "Chart" : "Table"}</button>
-        {#if view === "table"}<button class="mini-btn" onclick={() => download(table(shown!.data))}>CSV</button>{/if}
+        <div class="dl">
+          <button class="mini-btn dl-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="Download {title}" title="Download" disabled={busy} onclick={() => (menu = !menu)}><Icon name="download" size={13} /></button>
+          {#if menu}
+            <div class="dl-menu" role="menu">
+              <button role="menuitem" onclick={() => download("png")}>PNG <span>image, 300 dpi</span></button>
+              <button role="menuitem" onclick={() => download("svg")}>SVG <span>editable vector</span></button>
+              <button role="menuitem" onclick={() => download("csv")}>CSV <span>the numbers</span></button>
+            </div>
+          {/if}
+        </div>
       </div>
     {/if}
   </div>

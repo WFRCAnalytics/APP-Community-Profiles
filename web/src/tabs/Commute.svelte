@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CardSwitch from "../components/CardSwitch.svelte";
   import { site } from "../lib/site";
   import ChartCard from "../components/ChartCard.svelte";
   import FlowMap from "../components/FlowMap.svelte";
@@ -74,13 +75,17 @@
     <Tiles ids={["mean_travel", "long_commute"]} jobs />
   {/if}
   {#if sub === "travel"}
-    <div class="g c3r2">
+    <div class="g lead">
       <ShareCard title="How workers get to work" spec={SPECS.commuteMode} basis={MODE} note={BASIS_NOTE} />
       <ShareCard title="Travel time to work" spec={SPECS.travelTime} basis={TIME} note={BASIS_NOTE} />
-      <TrendCard title="Average commute (minutes)" id="mean_travel" />
-      <TrendCard title="Workers who work from home" id="wfh" />
-      <TrendCard title="Workers who take transit" id="transit" />
-      <TrendCard title="Workers commuting 45 minutes or more" id="long_commute" />
+      <CardSwitch items={[{ id: "mean", label: "Average commute" }, { id: "wfh", label: "From home" }, { id: "transit", label: "Transit" }, { id: "long", label: "45 minutes or more" }]}>
+        {#snippet children(k)}
+          {#if k === "mean"}<TrendCard title="Average commute (minutes)" id="mean_travel" />
+          {:else if k === "wfh"}<TrendCard title="Workers who work from home" id="wfh" />
+          {:else if k === "transit"}<TrendCard title="Workers who take transit" id="transit" />
+          {:else}<TrendCard title="Workers commuting 45 minutes or more" id="long_commute" />{/if}
+        {/snippet}
+      </CardSwitch>
     </div>
   {:else}
     <div class="g" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">

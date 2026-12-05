@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CardSwitch from "../components/CardSwitch.svelte";
   import LodesCard from "../components/LodesCard.svelte";
   import QcewCard from "../components/QcewCard.svelte";
   import SeriesCard from "../components/SeriesCard.svelte";
@@ -16,21 +17,31 @@
   <SubTabs items={SUBS} bind:active={sub} />
   <Tiles wc={["jobs_auto", "jobs_transit"]} ids={["unemployment", "labor_force"]} jobs />
   {#if sub === "jobs"}
-    <div class="g c3r2">
-      <SeriesCard kind="jobs" title="Jobs over time" />
-      <SeriesCard kind="workers" title="Workers who live here over time" />
-      <ShareCard title="Employment status (16 and over)" spec={SPECS.employment} note="Published from 2011." />
+    <div class="g lead">
+      <CardSwitch items={[{ id: "jobs", label: "Jobs located here" }, { id: "workers", label: "Workers who live here" }]}>
+        {#snippet children(k)}
+          {#if k === "jobs"}<SeriesCard kind="jobs" title="Jobs over time" />
+          {:else}<SeriesCard kind="workers" title="Workers who live here over time" />{/if}
+        {/snippet}
+      </CardSwitch>
       <LodesCard id="a" initial="age" />
-      <LodesCard id="b" initial="earnings" pick={false} />
-      <TrendCard title="Unemployment rate" id="unemployment" />
+      <CardSwitch items={[{ id: "status", label: "Employment status" }, { id: "unemp", label: "Unemployment rate" }]}>
+        {#snippet children(k)}
+          {#if k === "status"}<ShareCard title="Employment status (16 and over)" spec={SPECS.employment} note="Published from 2011." />
+          {:else}<TrendCard title="Unemployment rate" id="unemployment" />{/if}
+        {/snippet}
+      </CardSwitch>
     </div>
   {:else}
-    <div class="g" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
-      <LodesCard id="c" initial="industry" pick={false} style="grid-row:1 / span 2" />
+    <div class="g lead">
+      <CardSwitch items={[{ id: "here", label: "Jobs located here" }, { id: "res", label: "Employed residents" }]}>
+        {#snippet children(k)}
+          {#if k === "here"}<LodesCard id="c" initial="industry" pick={false} />
+          {:else}<ShareCard title="Industry of employed residents" spec={SPECS.residentIndustry} sort note="Where residents work, wherever the job is." />{/if}
+        {/snippet}
+      </CardSwitch>
       <QcewCard variable="employment" />
       <QcewCard variable="avg_annual_pay" />
-      <LodesCard id="d" initial="race" pick={false} />
-      <LodesCard id="e" initial="education" pick={false} />
     </div>
   {/if}
 </div>

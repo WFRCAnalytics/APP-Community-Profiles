@@ -121,8 +121,17 @@ button { cursor: pointer; }
 
 /* ---------- context bar ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
-.ctx { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; min-height: 48px; flex: none; flex-wrap: wrap; }
-.ctx-name { font: 700 1.15rem/1.1 var(--f-display); }
+.ctx { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 14px; min-height: 48px; flex: none; flex-wrap: wrap; }
+.ctx-name { font: 700 1.15rem/1.1 var(--f-display); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ctx-kind { font: 400 0.75rem/1.2 var(--f-body); color: var(--muted); }
+.mark { width: 34px; height: 44px; flex: none; margin: -4px 0; }
+.mark .state { fill: var(--raised); stroke: var(--border); stroke-width: 1; }
+.mark .shape { fill: var(--sel); }
+.mark .other { fill: var(--cmp); fill-opacity: 0.85; }
+.mark .ring { fill: none; stroke: var(--sel); stroke-width: 1.6; }
+/* one area on its own takes the theme accent, like the charts; with a comparison it takes the selected colour and the other brick */
+.mark.solo .shape { fill: var(--accent); }
+.mark.solo .ring { stroke: var(--accent); }
 .cmp-pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); padding: 5px 6px 5px 12px; font-size: 0.8125rem; }
 button.cmp-pill { padding: 5px 14px 5px 10px; cursor: pointer; }
 button.cmp-pill:hover { background: var(--surface-2); }
@@ -147,6 +156,12 @@ button.cmp-pill:hover { background: var(--surface-2); }
 .pn { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-panel); padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
 .pn-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .pn h3 { font-size: 0.95rem; }
+/* the switch between related charts that share one card (CardSwitch) */
+.card-switch { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.card-switch button { border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.75rem; font-weight: 500; line-height: 1; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
+.card-switch button:hover { color: var(--text); background: var(--surface-2); }
+.card-switch button[aria-selected="true"] { color: var(--text); border-color: var(--text); font-weight: 600; }
+.card-switch button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pn-actions { display: flex; gap: 4px; flex: 0 1 auto; flex-wrap: wrap; margin-left: auto; }
 .mini-btn { border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 0.72rem; padding: 2px 8px; border-radius: 8px; white-space: nowrap; }
 .mini-btn:hover { color: var(--text); background: var(--surface-2); }
@@ -298,6 +313,9 @@ button.cmp-pill:hover { background: var(--surface-2); }
 
 
 /* Standard panel grids: three columns by two rows. */
+/* one lead chart on the left at full height, two cards stacked on the right (D6) */
+.g.lead { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.g.lead > :first-child { grid-row: 1 / span 2; }
 .g.c3r2 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 
 /* Rich map tooltips (lib/tipcharts.ts): a hero figure, then sections under hairlines, each a muted label, a key figure and one quiet graphic. */

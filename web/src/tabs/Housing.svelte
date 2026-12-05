@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CardSwitch from "../components/CardSwitch.svelte";
   import RateCard from "../components/RateCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
   import SubTabs from "../components/SubTabs.svelte";
@@ -26,30 +27,53 @@
     <Tiles wc={["ht_share"]} ids={["rent_burden", "owner_burden", "renters"]} />
   {/if}
   {#if sub === "stock"}
-    <div class="g c3r2">
-      <ShareCard title="Units in structure" spec={SPECS.structure} />
-      <ShareCard title="When homes were built" spec={builtSpec} note="Categories follow the Census definitions for this year." />
-      <ShareCard title="Occupied and vacant" spec={SPECS.occupancy} />
-      <ShareCard title="Why homes are vacant" spec={SPECS.vacancyStatus} note="Vacant units only." />
-      <ShareCard title="People per room" spec={SPECS.crowding} note="Occupied homes; more than 1.0 is usually called crowded." />
+    <div class="g lead">
+      <CardSwitch items={[{ id: "structure", label: "Type of building" }, { id: "built", label: "Year built" }]}>
+        {#snippet children(k)}
+          {#if k === "structure"}<ShareCard title="Units in structure" spec={SPECS.structure} />
+          {:else}<ShareCard title="When homes were built" spec={builtSpec} note="Categories follow the Census definitions for this year." />{/if}
+        {/snippet}
+      </CardSwitch>
+      <CardSwitch items={[{ id: "occ", label: "Occupied and vacant" }, { id: "vac", label: "Why vacant" }, { id: "crowd", label: "People per room" }]}>
+        {#snippet children(k)}
+          {#if k === "occ"}<ShareCard title="Occupied and vacant" spec={SPECS.occupancy} />
+          {:else if k === "vac"}<ShareCard title="Why homes are vacant" spec={SPECS.vacancyStatus} note="Vacant units only." />
+          {:else}<ShareCard title="People per room" spec={SPECS.crowding} note="Occupied homes; more than 1.0 is usually called crowded." />{/if}
+        {/snippet}
+      </CardSwitch>
       <TrendCard title="Housing units" id="housing_units" />
     </div>
   {:else if sub === "prices"}
-    <div class="g c3r2">
-      <ShareCard title="Monthly gross rent" spec={SPECS.rentBands} note="Renter households paying cash rent. Published from 2015, when the top rent bands were split." />
-      <ShareCard title="Home value" spec={SPECS.valueBands} note="Owner-occupied homes, as the owner estimates it." />
+    <div class="g lead">
+      <CardSwitch items={[{ id: "rent", label: "Rent" }, { id: "value", label: "Home value" }]}>
+        {#snippet children(k)}
+          {#if k === "rent"}<ShareCard title="Monthly gross rent" spec={SPECS.rentBands} note="Renter households paying cash rent. Published from 2015, when the top rent bands were split." />
+          {:else}<ShareCard title="Home value" spec={SPECS.valueBands} note="Owner-occupied homes, as the owner estimates it." />{/if}
+        {/snippet}
+      </CardSwitch>
+      <CardSwitch items={[{ id: "rent", label: "Median rent" }, { id: "value", label: "Median home value" }]}>
+        {#snippet children(k)}
+          {#if k === "rent"}<TrendCard title="Median gross rent" id="median_rent" />
+          {:else}<TrendCard title="Median home value" id="median_value" />{/if}
+        {/snippet}
+      </CardSwitch>
       <TrendCard title="Median household income" id="median_income" />
-      <TrendCard title="Median gross rent" id="median_rent" />
-      <TrendCard title="Median home value" id="median_value" />
-      <TrendCard title="Renters paying 30 percent or more" id="rent_burden" />
     </div>
   {:else}
-    <div class="g" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
-      <RateCard title="Households paying 30 percent or more of income" spec="costBurden" note="Share of households in each group." style="grid-row:1 / span 2" />
-      <ShareCard title="Renters by share of income paid" spec={SPECS.rentBurden} />
-      <ShareCard title="Owners by share of income paid" spec={SPECS.ownerBurden} note="Owner costs include the mortgage, taxes, insurance and utilities." />
-      <TrendCard title="Renters paying 30 percent or more" id="rent_burden" />
-      <TrendCard title="Owners paying 30 percent or more" id="owner_burden" />
+    <div class="g lead">
+      <RateCard title="Households paying 30 percent or more of income" spec="costBurden" note="Share of households in each group." />
+      <CardSwitch items={[{ id: "rent", label: "Renters" }, { id: "own", label: "Owners" }]}>
+        {#snippet children(k)}
+          {#if k === "rent"}<ShareCard title="Renters by share of income paid" spec={SPECS.rentBurden} />
+          {:else}<ShareCard title="Owners by share of income paid" spec={SPECS.ownerBurden} note="Owner costs include the mortgage, taxes, insurance and utilities." />{/if}
+        {/snippet}
+      </CardSwitch>
+      <CardSwitch items={[{ id: "rent", label: "Renters" }, { id: "own", label: "Owners" }]}>
+        {#snippet children(k)}
+          {#if k === "rent"}<TrendCard title="Renters paying 30 percent or more" id="rent_burden" />
+          {:else}<TrendCard title="Owners paying 30 percent or more" id="owner_burden" />{/if}
+        {/snippet}
+      </CardSwitch>
     </div>
   {/if}
 </div>

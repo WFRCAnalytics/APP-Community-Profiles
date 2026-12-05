@@ -3,6 +3,7 @@
   // again whenever the app state it reads changes (area, comparison, year).
   import type { Snippet } from "svelte";
   import Chart from "./Chart.svelte";
+  import { cardSwitch } from "./CardSwitch.svelte";
   import DataTable, { type Column, type Row } from "./DataTable.svelte";
   import type { Palette } from "../lib/theme.svelte";
   import { slug, toCsv } from "../lib/format";
@@ -21,6 +22,7 @@
     style?: string;
   }
   let { title, note, load, draw, table, isEmpty = (d) => d == null || (Array.isArray(d) && d.length === 0), emptyText = "Not published for this area or year.", controls, headerExtra, style = "" }: Props = $props();
+  const sw = cardSwitch();
 
   const promise = $derived(load());
 
@@ -66,6 +68,11 @@
 <section class="pn" aria-label={title} {style}>
   <div class="pn-head">
     <h3>{title}</h3>
+    {#if sw && sw.items.length > 1}
+      <div class="card-switch" role="tablist" aria-label="Show">
+        {#each sw.items as it}<button role="tab" aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
+      </div>
+    {/if}
     {#if shown && table && !isEmpty(shown.data)}
       <div class="pn-actions">
         {#if headerExtra && view === "chart"}{@render headerExtra()}{/if}

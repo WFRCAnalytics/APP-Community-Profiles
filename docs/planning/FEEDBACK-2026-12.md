@@ -145,10 +145,10 @@ Version 2's interface code (`web/src/atlas/legacy.js`) does not transfer as-is; 
 
 ## Proposed order of work
 
-1. **Layout** (D4, D7, D5): Map as the last button, Overview without a map, one-line context bar, larger sub-tabs above the tiles, compact year control. *Done, `a4a748d`; the area map and type line still to restore (D7).*
+1. **Layout** (D4, D7, D5): Map as the last button, Overview without a map, one-line context bar, larger sub-tabs above the tiles, compact year control. *Done, `a4a748d`; the area map and type line restored with the container review.*
 2. **Progress measures** (D2): pipeline for the `a7274c` layer into version 1's data, then Overview summary and the lead tiles per tab. *Done, `4274f33`, with the defaults in D2's open questions: every modelled field, parks/trails/centers on the Overview only, Census copies left out.*
 3. **Wasatch Front pop-up** (D3). *Built: an "Across the region" button on trend cards and a small icon on each key-figure tile (Census and Wasatch Choice) open a dot strip, one measure at a time, no ranks. Dots use the viridis ramp (liked in review). Cities and towns sit among the cities, towns and metro townships of the WFRC counties (CDPs among CDPs); counties among Utah's counties; workshop areas among each other; the AOG, MPO and state among the counties. Counts (residents, households, housing units) show only areas of the same kind and no county, region or state lines, so the AOG, MPO and state get no count pop-up.*
-4. **Container review** (D6), tab by tab.
+4. **Container review** (D6), tab by tab. *Built: every sub-tab is one lead chart at full height on the left and two cards stacked on the right. Related charts share one card with a small switch in its header (CardSwitch): for example age groups, sex and marital status; or the four commute trends. Charts that were dropped from view: none; the LODES earnings, race and education cards are in the workforce card's "Break down by" picker, and the industry of employed residents moved from Poverty and work to Jobs and economy, Industries.*
 5. **Pieces from version 2** (D9), one at a time, starting with sources and exports.
 
 The two kept items (the area map in D7, the source sheet in D9) go in whenever the step that touches them comes up.

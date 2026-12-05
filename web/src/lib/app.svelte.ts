@@ -1,5 +1,5 @@
 // Application state: the chosen area, comparison and year, the lookups loaded once, and the URL hash that mirrors them.
-import { lodesYears, qcewYears, registry, acsVintages, type Geography } from "./data";
+import { geojson, lodesYears, qcewYears, registry, acsVintages, type Geography } from "./data";
 import { openDb, type Db } from "./db";
 import { formatHash, parseHash } from "./hash";
 import { GEO_TYPES, type GeoType } from "./indicators";
@@ -78,6 +78,7 @@ class App {
       this.qcewYears = qy;
       this.readHash();
       window.addEventListener("hashchange", () => this.readHash());
+      geojson("state"); // warm the cache for the area map in the context bar
     } catch (e) {
       this.error = e instanceof Error ? e.message : String(e);
     }

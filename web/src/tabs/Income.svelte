@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CardSwitch from "../components/CardSwitch.svelte";
   import RateCard from "../components/RateCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
   import SubTabs from "../components/SubTabs.svelte";
@@ -22,18 +23,21 @@
     <Tiles ids={["poverty", "unemployment", "labor_force", "snap"]} />
   {/if}
   {#if sub === "income"}
-    <div class="g" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
-      <ShareCard title="Household income" spec={SPECS.income} note="Dollars of each year, not adjusted for inflation." style="grid-row:1 / span 2" />
+    <div class="g lead">
+      <ShareCard title="Household income" spec={SPECS.income} note="Dollars of each year, not adjusted for inflation." />
       <TrendCard title="Median household income" id="median_income" />
-      <TrendCard title="Households on SNAP or public assistance" id="snap" />
-      <TrendCard title="Households under $25,000" id="low_income" />
-      <TrendCard title="Households at $100,000 or more" id="high_income" />
+      <CardSwitch items={[{ id: "low", label: "Under $25,000" }, { id: "high", label: "$100,000 or more" }, { id: "snap", label: "SNAP or assistance" }]}>
+        {#snippet children(k)}
+          {#if k === "low"}<TrendCard title="Households under $25,000" id="low_income" />
+          {:else if k === "high"}<TrendCard title="Households at $100,000 or more" id="high_income" />
+          {:else}<TrendCard title="Households on SNAP or public assistance" id="snap" />{/if}
+        {/snippet}
+      </CardSwitch>
     </div>
   {:else}
-    <div class="g" style="grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
+    <div class="g lead">
+      <RateCard title="Poverty by age" spec="povertyByAge" note="Share of each age group below the poverty level. {planning}" />
       <ShareCard title="Poverty status" spec={SPECS.poverty} note={planning} />
-      <RateCard title="Poverty by age" spec="povertyByAge" note="Share of each age group below the poverty level. {planning}" style="grid-row:1 / span 2" />
-      <ShareCard title="Industry of employed residents" spec={SPECS.residentIndustry} sort note="Where residents work, wherever the job is." style="grid-row:1 / span 2" />
       <TrendCard title="People below the poverty level" id="poverty" />
     </div>
   {/if}

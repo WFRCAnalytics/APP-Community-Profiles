@@ -1,9 +1,21 @@
 <script lang="ts">
-  // One line above every tab: the area shown, the area it is compared with, and a compact year control. The year is a button that
-  // opens the slider, with Play beside it, so time stays at hand without taking the page's attention.
+  // One line above every tab: a small map of the area within the state, its name and kind, the area it is compared with, and a
+  // compact year control. The year is a button that opens the slider, with Play beside it, so time stays at hand without taking the
+  // page's attention.
   import { onDestroy } from "svelte";
   import { app } from "../lib/app.svelte";
+  import { geojson } from "../lib/data";
+  import { TYPE_LABEL } from "../lib/indicators";
+  import { silhouette } from "../lib/place";
   import Icon from "./Icon.svelte";
+
+  const mark = $derived.by(async () => {
+    const sel = app.selected, cmp = app.compare;
+    if (!sel) return null;
+    const [state, shapes, others] = await Promise.all([geojson("state"), geojson(sel.type), cmp ? geojson(cmp.type) : null]);
+    const one = (fc: any, id: string) => fc?.features.find((f: any) => f.properties.id === id) ?? null;
+    return silhouette({ state: state.features[0], shape: one(shapes, sel.id), other: cmp && cmp.type !== "state" ? one(others, cmp.id) : null, width: 34, height: 44 });
+  });
 
   const first = $derived(app.years[0] ?? 2009);
   const last = $derived(app.years.at(-1) ?? 2024);
@@ -27,7 +39,17 @@
 <svelte:window onpointerdown={outside} onkeydown={esc} />
 
 <div class="card ctx">
-  <h2 class="ctx-name">{app.selected?.label}</h2>
+  {#await mark then m}
+    {#if m}
+      <svg class="mark" class:solo={!app.compare} viewBox="0 0 {m.width} {m.height}" aria-hidden="true" focusable="false">
+        <path class="state" d={m.state} />
+        {#if m.other}<path class="other" d={m.other} />{/if}
+        {#if m.shape}<path class="shape" d={m.shape} />{/if}
+        {#if m.ring}<circle class="ring" cx={m.ring.cx} cy={m.ring.cy} r="5" />{/if}
+      </svg>
+    {/if}
+  {/await}
+  <h2 class="ctx-name">{app.selected?.label}{#if app.selectedGeo}<span class="ctx-kind">{TYPE_LABEL[app.selectedGeo.geo_type]}{#if app.selectedGeo.organization}, {app.selectedGeo.organization}{/if}</span>{/if}</h2>
   {#if app.compare}
     <span class="cmp-pill" data-tour="compare"><i class="dot cmp"></i>Compared with <b>{app.compare.label}</b>
       <button onclick={() => (app.picker = "compare")} aria-label="Change the area to compare with"><Icon name="chevron" size={14} /></button>

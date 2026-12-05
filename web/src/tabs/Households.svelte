@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CardSwitch from "../components/CardSwitch.svelte";
   import ChartCard from "../components/ChartCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
   import SubTabs from "../components/SubTabs.svelte";
@@ -27,16 +28,24 @@
     <Tiles ids={["households", "no_vehicle", "no_internet"]} />
   {/if}
   {#if sub === "types"}
-    <div class="g c3r2">
-      <ShareCard title="Household types" spec={SPECS.householdType} note="Published from 2019; earlier years used a different table layout." />
-      <ShareCard title="Households in more detail" spec={SPECS.householdDetail} note="Published from 2019; earlier years used a different table layout." />
+    <div class="g lead">
+      <CardSwitch items={[{ id: "types", label: "Types" }, { id: "detail", label: "In more detail" }]}>
+        {#snippet children(k)}
+          {#if k === "types"}<ShareCard title="Household types" spec={SPECS.householdType} note="Published from 2019; earlier years used a different table layout." />
+          {:else}<ShareCard title="Households in more detail" spec={SPECS.householdDetail} note="Published from 2019; earlier years used a different table layout." />{/if}
+        {/snippet}
+      </CardSwitch>
       <ShareCard title="Own or rent" spec={SPECS.tenure} />
-      <TrendCard title="Households" id="households" />
-      <TrendCard title="Average household size" id="avg_hh_size" />
-      <TrendCard title="One-person households" id="living_alone" />
+      <CardSwitch items={[{ id: "households", label: "Households" }, { id: "avg_hh_size", label: "Household size" }, { id: "living_alone", label: "One-person" }]}>
+        {#snippet children(k)}
+          {#if k === "households"}<TrendCard title="Households" id="households" />
+          {:else if k === "avg_hh_size"}<TrendCard title="Average household size" id="avg_hh_size" />
+          {:else}<TrendCard title="One-person households" id="living_alone" />{/if}
+        {/snippet}
+      </CardSwitch>
     </div>
   {:else}
-    <div class="g" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
+    <div class="g lead">
       <ChartCard
         title="Vehicles available"
         note="Share of all households, by tenure. Source: {app.acs}."
@@ -60,10 +69,18 @@
           }))),
         })}
       />
-        <ShareCard title="Internet access" spec={SPECS.internet} note="Published from 2017." />
-      <ShareCard title="Type of internet subscription" spec={SPECS.internetType} note="Published from 2017." />
-      <TrendCard title="Households with no vehicle" id="no_vehicle" />
-      <TrendCard title="Households with no internet access" id="no_internet" />
+      <CardSwitch items={[{ id: "access", label: "Access" }, { id: "type", label: "Subscription type" }]}>
+        {#snippet children(k)}
+          {#if k === "access"}<ShareCard title="Internet access" spec={SPECS.internet} note="Published from 2017." />
+          {:else}<ShareCard title="Type of internet subscription" spec={SPECS.internetType} note="Published from 2017." />{/if}
+        {/snippet}
+      </CardSwitch>
+      <CardSwitch items={[{ id: "veh", label: "No vehicle" }, { id: "net", label: "No internet" }]}>
+        {#snippet children(k)}
+          {#if k === "veh"}<TrendCard title="Households with no vehicle" id="no_vehicle" />
+          {:else}<TrendCard title="Households with no internet access" id="no_internet" />{/if}
+        {/snippet}
+      </CardSwitch>
     </div>
   {/if}
 </div>

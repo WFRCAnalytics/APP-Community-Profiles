@@ -16,7 +16,7 @@
 <div class="tab">
   <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "age"}
-    <Tiles ids={["pop", "median_age", "under18", "age65", "female"]} />
+    <Tiles wc={["pop"]} ids={["pop", "median_age", "under18", "age65", "female"]} />
   {:else if sub === "race"}
     <Tiles ids={["hispanic", "nh_white", "race_asian", "foreign_born", "movers"]} />
   {:else}

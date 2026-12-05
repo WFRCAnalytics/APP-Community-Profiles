@@ -21,9 +21,9 @@
   {#if sub === "stock"}
     <Tiles ids={["housing_units", "vacant", "single_family", "multifamily", "crowded"]} />
   {:else if sub === "prices"}
-    <Tiles ids={["median_rent", "median_value", "median_income"]} />
+    <Tiles wc={["h_cost", "t_cost"]} ids={["median_rent", "median_value", "median_income"]} />
   {:else}
-    <Tiles ids={["rent_burden", "owner_burden", "renters"]} />
+    <Tiles wc={["ht_share"]} ids={["rent_burden", "owner_burden", "renters"]} />
   {/if}
   {#if sub === "stock"}
     <div class="g c3r2">

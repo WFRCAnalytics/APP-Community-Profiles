@@ -600,5 +600,34 @@
     "tract": {
       "bytes": 1044156
     }
+  },
+  "wfrc_progress": {
+    "areas": 97,
+    "rows": 22199,
+    "source": "WFRC progress measures, ArcGIS item a7274c layer 0",
+    "unmatched": [
+      "City: Box Elder County North",
+      "City: Box Elder County South",
+      "City: Deer Ridge",
+      "City: Eastside Mountains",
+      "City: Hafb",
+      "City: Mosida",
+      "City: North Goshen Valley",
+      "City: Sl County East Cyns - Bcc",
+      "City: Sl County East Cyns - Lcc",
+      "City: Sl County East Cyns - Mcc",
+      "City: Sl County East Cyns - Parleys",
+      "City: Sl County West",
+      "City: Weber County",
+      "City: Weber County East Mountains",
+      "City: West Mountain Town",
+      "City: Westside Mountains",
+      "County: Box Elder",
+      "Region: Mountainland Association Of Governments Region",
+      "Region: Wasatch Front Region",
+      "Small Area: Utah County - Central",
+      "Small Area: Utah County - Northern",
+      "Small Area: Utah County - Southern"
+    ]
   }
 }

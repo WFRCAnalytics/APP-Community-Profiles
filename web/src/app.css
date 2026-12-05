@@ -190,6 +190,8 @@ button.cmp-pill:hover { background: var(--surface-2); }
 .chip { position: relative; display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 600; line-height: 1.55; border: 1px solid var(--chip-line); color: var(--chip-ink); background: var(--chip-bg); white-space: nowrap; cursor: help; }
 .chip-direct { --chip-bg: #e4f3e9; --chip-ink: #1d6b3b; --chip-line: #a8d8b9; }
 .chip-aggregated { --chip-bg: #e3eff9; --chip-ink: #1b5e8a; --chip-line: #a9cbe3; }
+.chip-wc { --chip-bg: #e2f2f1; --chip-ink: #116466; --chip-line: #9fd3cf; }
+:root[data-theme="dark"] .chip-wc { --chip-bg: #113a39; --chip-ink: #8fd8d3; --chip-line: #2a6b68; }
 .chip-allocated, .chip-derived { --chip-bg: #fff0d3; --chip-ink: #85560a; --chip-line: #efce86; }
 :root[data-theme="dark"] .chip-direct { --chip-bg: #16382a; --chip-ink: #8fd9ab; --chip-line: #2c6a49; }
 :root[data-theme="dark"] .chip-aggregated { --chip-bg: #12354d; --chip-ink: #8fcbe6; --chip-line: #2a6286; }

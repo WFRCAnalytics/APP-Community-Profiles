@@ -14,7 +14,7 @@
 
 <div class="tab">
   <SubTabs items={SUBS} bind:active={sub} />
-  <Tiles ids={["unemployment", "labor_force"]} jobs />
+  <Tiles wc={["jobs_auto", "jobs_transit"]} ids={["unemployment", "labor_force"]} jobs />
   {#if sub === "jobs"}
     <div class="g c3r2">
       <SeriesCard kind="jobs" title="Jobs over time" />

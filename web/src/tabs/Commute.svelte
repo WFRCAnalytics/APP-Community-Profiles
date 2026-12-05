@@ -69,7 +69,7 @@
 <div class="tab">
   <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "travel"}
-    <Tiles ids={["drive_alone", "transit", "wfh", "walk_bike", "long_commute", "mean_travel"]} />
+    <Tiles wc={["walk_transit"]} ids={["drive_alone", "transit", "wfh", "walk_bike", "long_commute", "mean_travel"]} />
   {:else}
     <Tiles ids={["mean_travel", "long_commute"]} jobs />
   {/if}

@@ -10,6 +10,7 @@
     compare?: { label: string; value: string } | null;
     hint?: string;
     spark?: { x: number; y: number }[];
+    badge?: string;
   }
   const W = 64, H = 26;
   const path = $derived.by(() => {
@@ -20,7 +21,7 @@
     const py = (y: number) => H - 3 - ((y - y0) / (y1 - y0 || 1)) * (H - 6);
     return { d: spark.map((p, i) => `${i ? "L" : "M"}${px(p.x).toFixed(1)},${py(p.y).toFixed(1)}`).join(""), cx: px(xs.at(-1)!), cy: py(ys.at(-1)!) };
   });
-  let { label, value, meta = "", method = null, compare = null, hint, spark = [] }: Props = $props();
+  let { label, value, meta = "", method = null, compare = null, hint, spark = [], badge }: Props = $props();
 </script>
 
 <div class="tile" role="group" aria-label={label}>
@@ -28,13 +29,13 @@
   <div class="tile-row">
     <div class="tile-number">{value}</div>
     {#if path}
-      <svg class="spark" viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label="Trend {spark[0].x - 4} to {spark.at(-1)!.x}">
+      <svg class="spark" viewBox="0 0 {W} {H}" width={W} height={H} role="img" aria-label="Trend {badge ? spark[0].x : spark[0].x - 4} to {spark.at(-1)!.x}">
         <path d={path.d} fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
         <circle cx={path.cx} cy={path.cy} r="2.4" fill="var(--accent)" />
       </svg>
     {/if}
   </div>
-  <div class="tile-meta">{#if meta}<span>{meta}</span>{/if}{#if method}<Chip {method} />{/if}</div>
+  <div class="tile-meta">{#if meta}<span>{meta}</span>{/if}{#if method}<Chip {method} />{/if}{#if badge}<!-- svelte-ignore a11y_no_noninteractive_tabindex --><span class="chip chip-wc" tabindex="0" data-tip={hint} role="note">{badge}</span>{/if}</div>
   <div class="tile-compare">
     {#if compare}<i class="dot cmp"></i><span>{compare.label}</span> <b>{compare.value}</b>{/if}
   </div>

@@ -46,6 +46,7 @@ export function palette() {
     accent: get("--accent", "#1B2A47"),
     selected: get("--sel", "#0072B2"),
     compare: get("--cmp", "#BD4B00"),
+    sage: get("--sage", "#a4aea7"),
     male: get("--male", "#0072B2"),
     female: get("--female", "#CC79A7"),
     c3: get("--c3", "#00735A"),

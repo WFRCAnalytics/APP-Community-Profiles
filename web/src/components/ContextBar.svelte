@@ -4,7 +4,8 @@
   // the tab's key figures (Tiles moves them here).
   import { onDestroy } from "svelte";
   import { app } from "../lib/app.svelte";
-  import { geojson } from "../lib/data";
+  import { areaCounties, geojson } from "../lib/data";
+  import { peersOf } from "../lib/spread";
   import { TYPE_LABEL } from "../lib/indicators";
   import { plate, type Plate } from "../lib/plate";
   import Icon from "./Icon.svelte";
@@ -45,7 +46,36 @@
     app.v = Math.max(first, Math.min(last, app.v + d));
     document.getElementById(`yr-${app.v}`)?.focus();
   }
-  const kind = $derived(app.selectedGeo ? `${TYPE_LABEL[app.selectedGeo.geo_type]}${app.selectedGeo.organization ? `, ${app.selectedGeo.organization}` : ""}` : "");
+  // The subtitle: the kind of area, then where it sits. A city or town names its county; an area made of whole counties names them.
+  // The organization is added only when the name and kind do not already say it.
+  let where = $state("");
+  $effect(() => {
+    const g = app.selectedGeo, db = app.db;
+    let live = true;
+    where = "";
+    if (!g || !db) return;
+    const name = (id: string) => app.byId.get(id)?.geo_name?.replace(/ County$/, "") ?? null;
+    const list = (xs: string[]) => (xs.length < 3 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+    if (g.geo_type === "place") {
+      peersOf(db, "place", g.kind === "CDP", (id) => app.byId.get(id)?.kind).then((p) => {
+        const c = p.countyOf.get(g.geo_id);
+        if (live && c && name(c)) where = `${name(c)} County`;
+      }).catch(() => {});
+    } else if (g.geo_type !== "county" && g.geo_type !== "state") {
+      areaCounties(db, g.geo_id).then((ids) => {
+        const ns = ids.map(name).filter((x): x is string => !!x);
+        if (live && ns.length) where = `${list(ns)} ${ns.length > 1 ? "counties" : "County"}`;
+      }).catch(() => {});
+    }
+    return () => { live = false; };
+  });
+  const kind = $derived.by(() => {
+    const g = app.selectedGeo;
+    if (!g) return "";
+    const label = TYPE_LABEL[g.geo_type].replace(/^WFRC region \((.*)\)$/, "$1");
+    const org = g.organization && !`${g.geo_name} ${label}`.includes(g.organization) ? g.organization : "";
+    return [label, where, org].filter(Boolean).join(", ");
+  });
 </script>
 
 <section class="ctx" aria-label="Area">

@@ -10,7 +10,8 @@
   import { colorize } from "../lib/series";
   import { trendTable } from "../lib/tables";
   import ChartCard from "./ChartCard.svelte";
-  import { spreadable } from "../lib/spread";
+  import { isCount, peersOf, referencesFor, spreadable } from "../lib/spread";
+  import { displayName } from "../lib/app.svelte";
 
   let { title, id, zero = false, style = "" }: { title: string; id: string; zero?: boolean; style?: string } = $props();
   const ind = $derived(BY_ID[id]);
@@ -24,10 +25,21 @@
   );
 
   async function load(): Promise<LineSeries[]> {
-    const refs = app.refs;
-    const data = await indicatorSeries(app.db!, ind, refs);
-    return refs.map((r) => ({
-      id: r.id, label: r.label, color: "",
+    const own = app.refs, db = app.db!, sel = app.selectedGeo;
+    // Up to two reference areas, drawn in sage: the county a city sits in and the region (or the state, for the region itself).
+    // Counts are not compared across areas of different size, so they get none.
+    let more: typeof own = [];
+    if (sel && !isCount({ kind: "acs", id })) {
+      const peers = await peersOf(db, sel.geo_type, sel.kind === "CDP", (x) => app.byId.get(x)?.kind).catch(() => null);
+      const ids = (peers ? referencesFor(peers, sel.geo_id, false) : []).sort((a, b) => +(app.byId.get(a)?.geo_type === "state") - +(app.byId.get(b)?.geo_type === "state"));
+      more = ids.filter((x) => !own.some((r) => r.id === x)).slice(0, Math.min(2, 4 - own.length))
+        .map((x) => app.byId.get(x)).filter((g): g is NonNullable<typeof g> => !!g)
+        .map((g) => ({ id: g.geo_id, type: g.geo_type, label: displayName(g) }));
+    }
+    const refs = [...own, ...more];
+    const data = await indicatorSeries(db, ind, refs);
+    return refs.map((r, i) => ({
+      id: r.id, label: r.label, color: "", ref: i >= own.length,
       points: data.filter((d) => d.id === r.id).map((d) => ({
         x: d.vintage, y: d.value!, lo: d.moe == null ? null : d.value! - d.moe, hi: d.moe == null ? null : d.value! + d.moe,
         method: d.method,

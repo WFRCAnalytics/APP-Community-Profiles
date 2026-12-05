@@ -339,7 +339,7 @@ export function pyramid({ rows, compare, ages, pal, format, tickFormat = format,
 export interface Point { x: number; y: number; lo?: number | null; hi?: number | null; note?: string; method?: Method }
 // A dashed series (a projection) is drawn without dots and is not marked at the chosen year; its last value is labelled instead.
 // `name` is the label at the line's end (defaults to `label`); `mass` fills the area under the line, for a count that grows.
-export interface LineSeries { label: string; color: string; points: Point[]; id?: string; dash?: boolean; name?: string; mass?: boolean }
+export interface LineSeries { label: string; color: string; points: Point[]; id?: string; dash?: boolean; name?: string; mass?: boolean; ref?: boolean }
 
 // Keep as many tick values as fit (at least `gap` px apart), always including the last one so the latest period is labelled.
 export function thinTicks(values: number[], width: number, gap = 52): number[] {
@@ -362,13 +362,16 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   const lastX = Math.max(...series.flatMap((s) => s.points.map((p) => p.x)));
   const flat = series.flatMap((s) => s.points.map((p) => ({ ...p, series: s.label })));
   const dashed = new Set(series.filter((s) => s.dash).map((s) => s.label));
-  const solid = flat.filter((p) => !dashed.has(p.series));
+  // Reference areas (the county, the region) are thin sage lines with no points, band or highlight: context, not the subject.
+  const isRef = new Set(series.filter((s) => s.ref).map((s) => s.label));
+  const refs = flat.filter((p) => isRef.has(p.series));
+  const solid = flat.filter((p) => !dashed.has(p.series) && !isRef.has(p.series));
   const proj = flat.filter((p) => dashed.has(p.series));
   const ends = series.filter((s) => s.dash && s.points.length).map((s) => ({ ...s.points.at(-1)!, series: s.label }));
   const color = Object.fromEntries(series.map((s) => [s.label, s.color]));
-  const bands = flat.filter((p) => p.lo != null && p.hi != null);
+  const bands = flat.filter((p) => p.lo != null && p.hi != null && !isRef.has(p.series));
   // The point of each series at (or the latest before) the chosen year.
-  const marked = highlight == null ? [] : series.filter((s) => !s.dash)
+  const marked = highlight == null ? [] : series.filter((s) => !s.dash && !s.ref)
     .map((s) => ({ ...([...s.points].filter((p) => p.x <= highlight).pop() ?? s.points[0]), series: s.label }))
     .filter((p) => p.x != null);
   const topY = marked.length ? Math.max(...marked.map((p) => p.y)) : 0;
@@ -384,6 +387,7 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
     ...series.filter((s) => s.mass && s.points.length > 1).map((s) => Plot.areaY(s.points, { x: "x", y: "y", fill: s.color, fillOpacity: 0.13, curve: "monotone-x" })),
     Plot.areaY(bands.filter((p) => !series.find((s) => s.label === p.series)?.mass), { x: "x", y1: "lo", y2: "hi", fill: (d: any) => color[d.series], fillOpacity: 0.14, z: "series" }),
     guideX != null ? Plot.ruleX([guideX], { stroke: pal.ink2, strokeDasharray: "2 3", strokeOpacity: 0.8 }) : null,
+    refs.length ? Plot.lineY(refs, { x: "x", y: "y", stroke: (d: any) => color[d.series], z: "series", strokeWidth: 1.75, curve: "monotone-x" }) : null,
     Plot.lineY(solid, { x: "x", y: "y", stroke: (d: any) => color[d.series], z: "series", strokeWidth: 2, curve: "monotone-x" }),
     proj.length ? Plot.lineY(proj, { x: "x", y: "y", stroke: (d: any) => color[d.series], z: "series", strokeWidth: 2, strokeDasharray: "5 4", curve: "monotone-x" }) : null,
     proj.length ? Plot.dot(ends, { x: "x", y: "y", r: 3, fill: (d: any) => color[d.series] }) : null,
@@ -452,10 +456,10 @@ function nameEnds(chart: Element, series: LineSeries[], lastX: number, format: F
     g.setAttribute("text-anchor", "start");
     const name = document.createElementNS(NS, "text"), val = document.createElementNS(NS, "text");
     name.setAttribute("x", String(l.x + 10)); name.setAttribute("y", String(l.y - 3));
-    name.setAttribute("fill", l.s.color); name.setAttribute("font-weight", "700"); name.setAttribute("font-size", "13");
+    name.setAttribute("fill", l.s.ref ? pal.ink2 : l.s.color); name.setAttribute("font-weight", l.s.ref ? "600" : "700"); name.setAttribute("font-size", "13");
     name.textContent = l.s.name ?? l.s.label;
     val.setAttribute("x", String(l.x + 10)); val.setAttribute("y", String(l.y + 14));
-    val.setAttribute("fill", pal.ink); val.setAttribute("font-weight", "800"); val.setAttribute("font-size", "15");
+    val.setAttribute("fill", l.s.ref ? pal.ink2 : pal.ink); val.setAttribute("font-weight", l.s.ref ? "600" : "800"); val.setAttribute("font-size", l.s.ref ? "13" : "15");
     val.textContent = format(l.v);
     g.append(name, val);
     svg.append(g);

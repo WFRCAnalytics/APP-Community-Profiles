@@ -7,7 +7,14 @@ This replaces the first polish proposal (P1–P16), which stayed too close to to
 *Built (December 2026), with all three passes in one change on `dev`:*
 - **Done.** Frame, sheet and Overpass; labelled rail with a phone bottom bar; area plate with contour rings (traced from each area's real boundary with `lib/plate.ts`), compare pill and year timeline with Play. Figures on the plate with margin, change since the non-overlapping period and peer strip (clicking opens Across the region); chips only for non-published figures and large margins. One panel header with a ⋯ menu (table, Across the region, PNG, SVG, CSV, tables and formula). One source line with the table IDs, plus About this chart. Dot plots and toned 100% bars instead of coloured bars and donuts. Lines named at their ends, and growth drawn as a filled mass.
 - **Layout change.** The page now scrolls: the plate sits above the sheet, and each tab's panels keep about one screen of height. The "fits one screen" test is replaced by a check on panel height.
-- **Still to do.** County in the area's subtitle; sage reference lines (county, region) on the income trend; the PDF report's fonts and colours.
+- **Second round (December 2026).**
+  - Panel headers: the title and ⋯ menu on one line, with every switch on its own row underneath, left-aligned.
+  - Charts start at the top of their panel instead of floating in the middle.
+  - The subtitle names the county (for a city or town) or the counties an area is made of, and no longer repeats "WFRC".
+  - When every figure on the plate shares a method, its chip appears once ("All figures here").
+  - ACS trend charts draw the county and the region (the state, for the region) as thin sage reference lines named at their ends; counts get none.
+  - The loading screen is redone in the same look.
+- **Still to do.** The PDF report's fonts and colours.
 
 ## One-page summary
 

@@ -11,6 +11,6 @@ export function seriesFrom(refs: AreaRef[], rows: { id: string; x: number; y: nu
 
 // The series whose id is the selected area is blue; any other is the compared area. (Ids, not labels: two places can share a name.)
 export function colorize(series: LineSeries[], selectedId: string | undefined, pal: Palette): LineSeries[] {
-  if (series.length === 1) return [{ ...series[0], color: pal.accent }];
-  return series.map((s) => ({ ...s, color: s.id === selectedId ? pal.selected : pal.compare }));
+  const own = series.filter((s) => !s.ref);
+  return series.map((s) => ({ ...s, color: s.ref ? pal.sage : own.length === 1 ? pal.accent : s.id === selectedId ? pal.selected : pal.compare }));
 }

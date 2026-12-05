@@ -7,7 +7,7 @@
 // resolution written into the file so Word and PowerPoint place it at the size it had on screen.
 
 const NS = "http://www.w3.org/2000/svg";
-const SKIP = ".pn-actions, .pn-tools, .card-switch, .controls, .src-link, button, select, input, .dtip, .spread-btn, [data-export-skip], .maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left";
+const SKIP = ".pn-actions, .pn-tools, .pn-ctl, .card-switch, .controls, .src-link, button, select, input, .dtip, .spread-btn, [data-export-skip], .maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left";
 const DPI = 300;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

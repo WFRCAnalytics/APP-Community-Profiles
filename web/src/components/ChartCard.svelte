@@ -110,12 +110,6 @@
   <div class="pn-head">
     <h3>{title}</h3>
     <div class="pn-tools">
-      {#if sw && sw.items.length > 1}
-        <div class="seg card-switch" role="tablist" aria-label="Show">
-          {#each sw.items as it}<button role="tab" aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
-        </div>
-      {/if}
-      {#if shown && !isEmpty(shown.data) && headerExtra && view === "chart"}{@render headerExtra()}{/if}
       {#if shown && table && !isEmpty(shown.data)}
         <div class="dl">
           <button class="more-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="More for {title}" title="Table, downloads and sources" disabled={busy} onclick={() => (menu = !menu)}><Icon name="more" size={20} /></button>
@@ -134,7 +128,18 @@
       {/if}
     </div>
   </div>
-  {#if controls}{@render controls()}{/if}
+  {#if controls || (sw && sw.items.length > 1) || (shown && !isEmpty(shown.data) && headerExtra && view === "chart")}
+    <!-- The switches sit on their own row under the title, left-aligned, so every panel's header reads the same way. -->
+    <div class="pn-ctl">
+      {#if sw && sw.items.length > 1}
+        <div class="seg card-switch" role="tablist" aria-label="Show">
+          {#each sw.items as it}<button role="tab" aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
+        </div>
+      {/if}
+      {#if controls}{@render controls()}{/if}
+      {#if shown && !isEmpty(shown.data) && headerExtra && view === "chart"}{@render headerExtra()}{/if}
+    </div>
+  {/if}
   {#if failed}
     <div class="pn-body"><div class="empty error" role="alert">Could not load this chart: {failed}</div></div>
   {:else if !shown}

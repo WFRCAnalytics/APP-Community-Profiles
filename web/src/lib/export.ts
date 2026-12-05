@@ -29,6 +29,22 @@ function radius(v: string, w: number, h: number): number {
   return Math.min(v.endsWith("%") ? (n / 100) * Math.min(w, h) : n, w / 2, h / 2);
 }
 
+// A left-to-right or top-to-bottom linear gradient with evenly spaced colours (a legend ramp), as an SVG gradient; its id, or
+// null for any other background image.
+function gradient(bg: string, c: Ctx): string | null {
+  const m = bg.match(/^linear-gradient\((.*)\)$/);
+  if (!m) return null;
+  const parts = m[1].split(/,(?![^(]*\))/).map((p) => p.trim());
+  let dir = "to bottom";
+  if (/^to |deg$/.test(parts[0])) dir = parts.shift()!;
+  if (!["to right", "to bottom", "90deg", "180deg"].includes(dir) || parts.length < 2 || parts.some((p) => /\s-?[\d.]+(%|px)\s*$/.test(p))) return null;
+  const id = `g${c.out.length}`;
+  const across = dir === "to right" || dir === "90deg";
+  const stops = parts.map((col, i) => `<stop offset="${i / (parts.length - 1)}" stop-color="${col}"/>`).join("");
+  c.out.push(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="${across ? 1 : 0}" y2="${across ? 0 : 1}">${stops}</linearGradient></defs>`);
+  return id;
+}
+
 function box(el: HTMLElement, cs: CSSStyleDeclaration, c: Ctx, root: boolean) {
   if (root) return; // the card's own frame: the export draws its own background
   const r = el.getBoundingClientRect();
@@ -38,6 +54,11 @@ function box(el: HTMLElement, cs: CSSStyleDeclaration, c: Ctx, root: boolean) {
   if (!clear(cs.backgroundColor) || cs.borderStyle !== "none") c.bottom = Math.max(c.bottom, r.bottom - c.oy);
   const opacity = op < 1 ? ` opacity="${op}"` : "";
   if (!clear(cs.backgroundColor)) c.out.push(`<rect x="${x}" y="${y}" width="${r.width}" height="${r.height}" rx="${rx}" fill="${cs.backgroundColor}"${opacity}/>`);
+  const grad = gradient(cs.backgroundImage, c);
+  if (grad) {
+    c.out.push(`<rect x="${x}" y="${y}" width="${r.width}" height="${r.height}" rx="${rx}" fill="url(#${grad})"${opacity}/>`);
+    c.bottom = Math.max(c.bottom, r.bottom - c.oy);
+  }
   const sides = (["Top", "Right", "Bottom", "Left"] as const).map((s) => ({
     w: parseFloat(cs.getPropertyValue(`border-${s.toLowerCase()}-width`)) || 0,
     style: cs.getPropertyValue(`border-${s.toLowerCase()}-style`),
@@ -129,7 +150,11 @@ function inlineSvg(svg: SVGSVGElement, c: Ctx): string {
 }
 
 function walk(el: Element, c: Ctx, root = false) {
-  if (!root && el.matches(SKIP)) return;
+  if (!root && el.matches(SKIP)) {
+    // A control box can still hold a picture the caller rendered (deck.gl puts its canvas in MapLibre's top-left control box).
+    for (const k of el.querySelectorAll("canvas")) if (c.images?.has(k)) walk(k, c);
+    return;
+  }
   const cs = getComputedStyle(el);
   if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return;
   if (el instanceof SVGSVGElement) { c.out.push(inlineSvg(el, c)); return; }

@@ -15,6 +15,9 @@
   import Chip from "./Chip.svelte";
   import DataTable from "./DataTable.svelte";
   import Dropdown from "./Dropdown.svelte";
+  import Icon from "./Icon.svelte";
+  import { EXPORT_DPI, cardSvg, save, svgToPng } from "../lib/export";
+  import { slug } from "../lib/format";
 
   let { style = "" }: { style?: string } = $props();
 
@@ -147,9 +150,27 @@
   const unmappedText = (u: { id: string; work: number; live: number }) =>
     direction === "work" ? `${fmtInt(u.work)} out` : direction === "live" ? `${fmtInt(u.live)} in` : `${fmtInt(u.work)} out, ${fmtInt(u.live)} in`;
   const net = $derived(summary ? summary.net : 0);
+
+  // A PNG of the panel as shown (title, figures, map with its routes, legend, scale, attribution, source), the map drawn afresh at 300 dpi.
+  let panel: HTMLElement | undefined = $state();
+  let busy = $state(false);
+  async function download() {
+    if (!panel || !controller) return;
+    busy = true;
+    try {
+      const images = await controller.snapshot(EXPORT_DPI / 96);
+      const { svg, width, height } = await cardSvg(panel, `${sel?.label ?? ""}. WFRC Community Profiles.`, images);
+      save(await svgToPng(svg, width, height), `${slug(`commute flows ${sel?.label ?? ""} ${lodes}`)}.png`);
+    } catch (e) {
+      console.error(e);
+      alert(`Could not make the image: ${e instanceof Error ? e.message : e}`);
+    } finally {
+      busy = false;
+    }
+  }
 </script>
 
-<section class="pn fm-flow" aria-label="Commute flow map" {style}>
+<section class="pn fm-flow" aria-label="Commute flow map" {style} bind:this={panel}>
   <div class="pn-head">
     <h3>Commute flow map{supported ? `, ${lodes}` : ""} {#if supported}<Chip method="aggregated" />{/if}</h3>
     {#if supported && data}
@@ -162,6 +183,9 @@
         <div class="fm-min"><Dropdown bind:value={limit} options={ROUTE_LIMITS} label="How many routes to draw" up={false} /></div>
         {#if view === "map"}
           <button class="mini-btn" aria-pressed={animate} title={calm ? "Your device is set to reduce motion, so this is off until you turn it on. It moves dashes along the routes to show direction" : "Show moving dashes along the routes, which makes the direction easier to see"} onclick={() => (animate = !animate)}>Animate</button>
+        {/if}
+        {#if view === "map"}
+          <button class="mini-btn fm-dl" onclick={download} disabled={busy || alone} aria-label="Download the map as a PNG image" title={busy ? "Making the image…" : "Download as PNG (300 dpi)"}><Icon name="download" size={12} /></button>
         {/if}
         <button class="mini-btn" aria-pressed={view === "table"} onclick={() => (view = view === "table" ? "map" : "table")}>{view === "table" ? "Map" : "Table"}</button>
       </div>
@@ -228,7 +252,7 @@
       {/if}
     </div>
     <p class="src">
-      Source: LEHD LODES8 {lodes}, jobs counted where the worker lives and where the job is. Jobs outside {site.state.name} are not in this data. Click an area to select it.{beyond ? ` The map opens on the main routes; ${fmtInt(beyond.routes)} smaller ones (${fmtCompact(beyond.jobs)} jobs) reach beyond it, so zoom out to see them.` : ""}{data?.rest.features.length ? ` The dashed outline is the rest of ${site.state.name}, outside every area of this kind; the point is where lines to it end.` : ""}{app.compare ? " The map follows the main area, not the compared one." : ""}
+      Source: LEHD LODES8 {lodes}, jobs counted where the worker lives and where the job is. Jobs outside {site.state.name} are not in this data.<span data-export-skip>{" "}Click an area to select it.</span>{beyond ? ` The map opens on the main routes; ${fmtInt(beyond.routes)} smaller ones (${fmtCompact(beyond.jobs)} jobs) reach beyond it, so zoom out to see them.` : ""}{data?.rest.features.length ? ` The dashed outline is the rest of ${site.state.name}, outside every area of this kind; the point is where lines to it end.` : ""}{app.compare ? " The map follows the main area, not the compared one." : ""}
     </p>
   {/if}
 </section>
@@ -238,6 +262,7 @@
   .fm-dir { display: inline-flex; gap: 4px; flex-wrap: wrap; }
   .pn-actions { align-items: center; }
   .fm-min { min-width: 128px; }
+  .fm-dl { display: inline-flex; align-items: center; }
   .fm-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 10px; margin: 2px 0 8px; flex: none; }
   .fm-fig { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; min-width: 0; }
   .fm-fig + .fm-fig { border-left: 1px solid var(--border); }

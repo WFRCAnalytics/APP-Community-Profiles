@@ -6,7 +6,7 @@ import { makeTooltip, type TipData } from "./charts";
 import { FLOW_RAMPS, HIGHLIGHT, SELECTED, type Mode } from "./classes";
 import type { MapFlow } from "./flows";
 import { flowViewFrame } from "../report/geo";
-import { BLANK, STYLES, addViewControls, boundsOf } from "./map";
+import { BLANK, STYLES, addViewControls, boundsOf, snapshotMap } from "./map";
 
 export interface FlowPlace { id: string; name: string; lon: number; lat: number }
 export interface FlowTotals { incoming: number; outgoing: number; within: number }
@@ -171,6 +171,30 @@ export class FlowMapController {
       const p = this.view.places.find((q) => q.id === this.view!.selId);
       if (p) this.map.easeTo({ center: [p.lon, p.lat], zoom: 9, duration: 600 });
     }
+  }
+
+  // The basemap and the routes (deck.gl draws them on a canvas of its own) rendered afresh at `ratio` device pixels per CSS
+  // pixel, for a printable image. Each canvas is read right after it draws, then put back as it was.
+  async snapshot(ratio: number): Promise<Map<Element, string>> {
+    const out = new Map<Element, string>();
+    const base = await snapshotMap(this.map, ratio);
+    out.set(base.canvas, base.url);
+    const deck = this.overlay?._deck;
+    const canvas: HTMLCanvasElement | undefined = deck?.getCanvas?.() ?? deck?.canvas;
+    if (deck && canvas) {
+      const box = canvas.getBoundingClientRect();
+      const r = Math.min(ratio, 8000 / Math.max(1, box.width), 8000 / Math.max(1, box.height));
+      const prev = deck.props.useDevicePixels;
+      try {
+        deck.setProps({ useDevicePixels: r });
+        deck.redraw("snapshot");
+        out.set(canvas, canvas.toDataURL("image/png"));
+      } finally {
+        deck.setProps({ useDevicePixels: prev });
+        deck.redraw("snapshot done");
+      }
+    }
+    return out;
   }
 
   destroy() {

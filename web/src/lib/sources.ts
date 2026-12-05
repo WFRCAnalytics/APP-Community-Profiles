@@ -11,6 +11,7 @@ export interface Source {
   parts?: Part[] | (() => Promise<Part[]>);
   formula?: string;   // how the parts become the figure, in words
   note?: string;
+  projection?: "pop" | "hh" | "jobs"; // also drawn: WFRC's travel-model projection of this measure
 }
 
 export function fromIndicator(ind: Indicator, title = ind.label): Source {

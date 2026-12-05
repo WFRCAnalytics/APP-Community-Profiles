@@ -38,6 +38,12 @@
       : `U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages, ${qcewYear}`;
     return `${what}. Retrieved from ${site.title}, ${location.href}`;
   }
+  const PROJ_LAYER = {
+    pop: { name: "Population_Projections_City_Area_RTP_2023", field: "HHPOP", what: "residents of households, not counting group quarters" },
+    hh: { name: "Household_Projections_City_Area_RTP_2023", field: "TOTHH", what: "households" },
+    jobs: { name: "All_Jobs_Projections_City_Area_RTP_2023", field: "ALLEMP", what: "all jobs" },
+  };
+  const projCite = (layer: string) => `Wasatch Front Regional Council, travel demand model projections for the 2023 Regional Transportation Plan, ${layer}. Retrieved from ${site.title}, ${location.href}`;
   async function copy(text: string) {
     try { await navigator.clipboard.writeText(text); copied = true; } catch { copied = false; }
   }
@@ -111,6 +117,15 @@
           {#if s.note}<p>{s.note}</p>{/if}
         </section>
         <section class="cite"><h3>Cite</h3><p>{citation([], app.v)}</p><button class="mini-btn" onclick={() => copy(citation([], app.v))}>{copied ? "Copied" : "Copy citation"}</button></section>
+      {/if}
+      {#if s.projection}
+        {@const layer = PROJ_LAYER[s.projection]}
+        <section>
+          <h3>Projection (dashed line)</h3>
+          <p>Wasatch Front Regional Council travel demand model, 2023 Regional Transportation Plan: <a href="https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/{layer.name}/FeatureServer/0" target="_blank" rel="noopener">{layer.name}</a> (field SECategory = {layer.field}: {layer.what}), one value a year from 2019 to 2050.</p>
+          <p>The layer is by WFRC city area, which can take in land just outside the city limits. A city takes the city area of its name. Counties, the AOG and the state are the sums of the city areas inside them. For the MPO planning area, its counties and cities, residents and households are WFRC's own figures from the Wasatch Choice progress measures, which come from the same model. Workshop areas and tracts have no projection.</p>
+        </section>
+        <section class="cite"><h3>Cite the projection</h3><p>{projCite(layer.name)}</p><button class="mini-btn" onclick={() => copy(projCite(layer.name))}>{copied ? "Copied" : "Copy citation"}</button></section>
       {/if}
     </div>
   {/if}

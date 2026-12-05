@@ -1,5 +1,6 @@
 <script lang="ts">
   import CardSwitch from "../components/CardSwitch.svelte";
+  import GrowthCard from "../components/GrowthCard.svelte";
   import LanguagesCard from "../components/LanguagesCard.svelte";
   import PyramidCard from "../components/PyramidCard.svelte";
   import RateCard from "../components/RateCard.svelte";
@@ -33,7 +34,12 @@
           {:else}<ShareCard title="Marital status (15 and over)" spec={SPECS.marital} />{/if}
         {/snippet}
       </CardSwitch>
-      <TrendCard title="Median age" id="median_age" />
+      <CardSwitch items={[{ id: "growth", label: "Residents to 2050" }, { id: "age", label: "Median age" }]}>
+        {#snippet children(k)}
+          {#if k === "growth"}<GrowthCard measure="pop" title="Residents to 2050" />
+          {:else}<TrendCard title="Median age" id="median_age" />{/if}
+        {/snippet}
+      </CardSwitch>
     </div>
   {:else if sub === "race"}
     <div class="g lead">

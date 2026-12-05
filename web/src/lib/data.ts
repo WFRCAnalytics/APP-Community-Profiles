@@ -215,6 +215,16 @@ export async function pepSeries(h: Db, refs: Ref[]) {
   return out;
 }
 
+// ---- WFRC projections ------------------------------------------------------------------------------------
+
+// WFRC travel-model residents (household population), households or jobs, 2019-2050: [{id, year, value}] for the areas that have
+// them (places, counties, the AOG and MPO, the state; see pipeline/projections.py).
+export async function projectionSeries(h: Db, measure: "pop" | "hh" | "jobs", refs: Ref[]) {
+  if (!refs.length) return [];
+  return sql<{ id: string; year: number; value: number }>(h, `SELECT geo_id AS id, year::INTEGER AS year, value
+    FROM read_parquet('${dataUrl("wfrc/projections.parquet")}') WHERE measure = ${lit(measure)} AND geo_id IN (${list(refs.map((r) => r.id))}) ORDER BY year`);
+}
+
 // ---- LODES -----------------------------------------------------------------------------------------------
 
 export async function lodesYears(h: Db): Promise<number[]> {

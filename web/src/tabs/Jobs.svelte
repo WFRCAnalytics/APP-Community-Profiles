@@ -1,5 +1,6 @@
 <script lang="ts">
   import CardSwitch from "../components/CardSwitch.svelte";
+  import GrowthCard from "../components/GrowthCard.svelte";
   import LodesCard from "../components/LodesCard.svelte";
   import QcewCard from "../components/QcewCard.svelte";
   import SeriesCard from "../components/SeriesCard.svelte";
@@ -18,9 +19,10 @@
   <Tiles wc={["jobs_auto", "jobs_transit"]} ids={["unemployment", "labor_force"]} jobs />
   {#if sub === "jobs"}
     <div class="g lead">
-      <CardSwitch items={[{ id: "jobs", label: "Jobs located here" }, { id: "workers", label: "Workers who live here" }]}>
+      <CardSwitch items={[{ id: "jobs", label: "Jobs located here" }, { id: "proj", label: "Jobs to 2050" }, { id: "workers", label: "Workers who live here" }]}>
         {#snippet children(k)}
           {#if k === "jobs"}<SeriesCard kind="jobs" title="Jobs over time" />
+          {:else if k === "proj"}<GrowthCard measure="jobs" title="Jobs to 2050" />
           {:else}<SeriesCard kind="workers" title="Workers who live here over time" />{/if}
         {/snippet}
       </CardSwitch>

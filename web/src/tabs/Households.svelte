@@ -2,6 +2,7 @@
   import CardSwitch from "../components/CardSwitch.svelte";
   const B25044 = (...n: number[]) => n.map((i) => `B25044_${String(i).padStart(3, "0")}`);
   import ChartCard from "../components/ChartCard.svelte";
+  import GrowthCard from "../components/GrowthCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
   import SubTabs from "../components/SubTabs.svelte";
   import Tiles from "../components/Tiles.svelte";
@@ -39,7 +40,7 @@
       <ShareCard title="Own or rent" spec={SPECS.tenure} />
       <CardSwitch items={[{ id: "households", label: "Households" }, { id: "avg_hh_size", label: "Household size" }, { id: "living_alone", label: "One-person" }]}>
         {#snippet children(k)}
-          {#if k === "households"}<TrendCard title="Households" id="households" />
+          {#if k === "households"}<GrowthCard measure="hh" title="Households to 2050" />
           {:else if k === "avg_hh_size"}<TrendCard title="Average household size" id="avg_hh_size" />
           {:else}<TrendCard title="One-person households" id="living_alone" />{/if}
         {/snippet}

@@ -23,15 +23,17 @@ const base = (pal: Palette, opts: any): any => ({
 });
 
 // A legend row: one entry per series, a short key that mirrors the mark.
-export function legend(items: { label: string; color: string }[], shape: "rect" | "line" | "dash" = "rect"): HTMLElement {
+export function legend(items: { label: string; color: string; dash?: boolean }[], shape: "rect" | "line" | "dash" = "rect"): HTMLElement {
   const el = document.createElement("div");
   el.className = "legend";
   for (const { label, color } of items) {
     const item = document.createElement("span");
     item.className = "legend-item";
     const key = document.createElement("span");
-    key.className = `key key-${shape}`;
-    if (shape !== "dash") key.style.background = color;
+    const dashed = shape === "line" && items.find((i) => i.label === label)?.dash;
+    key.className = dashed ? "key key-dline" : `key key-${shape}`;
+    if (dashed) key.style.borderColor = color;
+    else if (shape !== "dash") key.style.background = color;
     item.append(key, document.createTextNode(label));
     el.append(item);
   }
@@ -43,7 +45,7 @@ const wrapPlain = (chart: Element) => {
   wrap.append(chart);
   return wrap;
 };
-const withLegend = (items: { label: string; color: string }[], chart: Element, shape: "rect" | "line" | "dash") => {
+const withLegend = (items: { label: string; color: string; dash?: boolean }[], chart: Element, shape: "rect" | "line" | "dash") => {
   const wrap = document.createElement("div");
   if (items.length > 1) wrap.append(legend(items, shape));
   wrap.append(chart);
@@ -295,7 +297,8 @@ export function pyramid({ rows, compare, ages, pal, format, tickFormat = format,
 // ---- lines -----------------------------------------------------------------------------------------------
 
 export interface Point { x: number; y: number; lo?: number | null; hi?: number | null; note?: string; method?: Method }
-export interface LineSeries { label: string; color: string; points: Point[]; id?: string }
+// A dashed series (a projection) is drawn without dots and is not marked at the chosen year; its last value is labelled instead.
+export interface LineSeries { label: string; color: string; points: Point[]; id?: string; dash?: boolean }
 
 // Keep as many tick values as fit (at least `gap` px apart), always including the last one so the latest period is labelled.
 export function thinTicks(values: number[], width: number, gap = 52): number[] {
@@ -314,10 +317,14 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   series: LineSeries[]; pal: Palette; format: Fmt; tickFormat?: Fmt; xFormat?: (d: number) => string; tipX?: (d: number) => string; zero?: boolean; width: number; height?: number; highlight?: number; xTicks?: number[];
 }) {
   const flat = series.flatMap((s) => s.points.map((p) => ({ ...p, series: s.label })));
+  const dashed = new Set(series.filter((s) => s.dash).map((s) => s.label));
+  const solid = flat.filter((p) => !dashed.has(p.series));
+  const proj = flat.filter((p) => dashed.has(p.series));
+  const ends = series.filter((s) => s.dash && s.points.length).map((s) => ({ ...s.points.at(-1)!, series: s.label }));
   const color = Object.fromEntries(series.map((s) => [s.label, s.color]));
   const bands = flat.filter((p) => p.lo != null && p.hi != null);
   // The point of each series at (or the latest before) the chosen year.
-  const marked = highlight == null ? [] : series
+  const marked = highlight == null ? [] : series.filter((s) => !s.dash)
     .map((s) => ({ ...([...s.points].filter((p) => p.x <= highlight).pop() ?? s.points[0]), series: s.label }))
     .filter((p) => p.x != null);
   const topY = marked.length ? Math.max(...marked.map((p) => p.y)) : 0;
@@ -332,8 +339,11 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
     Plot.ruleY(zero ? [0] : [], { stroke: pal.ink2, strokeOpacity: 0.5 }),
     Plot.areaY(bands, { x: "x", y1: "lo", y2: "hi", fill: (d: any) => color[d.series], fillOpacity: 0.14, z: "series" }),
     guideX != null ? Plot.ruleX([guideX], { stroke: pal.ink2, strokeDasharray: "2 3", strokeOpacity: 0.8 }) : null,
-    Plot.lineY(flat, { x: "x", y: "y", stroke: (d: any) => color[d.series], z: "series", strokeWidth: 2, curve: "monotone-x" }),
-    Plot.dot(flat, { x: "x", y: "y", fill: (d: any) => color[d.series], fillOpacity: faded ? 0.5 : 1, stroke: pal.surface, strokeWidth: faded ? 0 : 2, r: faded ? 2.4 : 3.5 }),
+    Plot.lineY(solid, { x: "x", y: "y", stroke: (d: any) => color[d.series], z: "series", strokeWidth: 2, curve: "monotone-x" }),
+    proj.length ? Plot.lineY(proj, { x: "x", y: "y", stroke: (d: any) => color[d.series], z: "series", strokeWidth: 2, strokeDasharray: "5 4", curve: "monotone-x" }) : null,
+    proj.length ? Plot.dot(ends, { x: "x", y: "y", r: 3, fill: (d: any) => color[d.series] }) : null,
+    proj.length ? Plot.text(ends, { x: "x", y: "y", text: (d: any) => format(d.y), dy: -11, textAnchor: "end", fill: pal.ink, fontWeight: 600, fontSize: 11, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }) : null,
+    Plot.dot(solid, { x: "x", y: "y", fill: (d: any) => color[d.series], fillOpacity: faded ? 0.5 : 1, stroke: pal.surface, strokeWidth: faded ? 0 : 2, r: faded ? 2.4 : 3.5 }),
     Plot.dot(marked, { x: "x", y: "y", r: 7, fill: pal.surface, stroke: (d: any) => color[d.series], strokeWidth: 2.5 }),
     Plot.dot(marked, { x: "x", y: "y", r: 3, fill: (d: any) => color[d.series] }),
     Plot.text(marked.filter(aboveLabel), { x: "x", y: "y", text: (d: any) => format(d.y), dy: -13, fill: pal.ink, fontWeight: 700, fontSize: 12, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }),
@@ -349,7 +359,7 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   }));
   // Hovering shows the year with every line's value there; the area names only appear when two are compared.
   const xs = [...new Set(flat.map((p) => p.x))].sort((a, b) => a - b);
-  const out = withLegend(series.map((s) => ({ label: s.label, color: s.color })), chart, "line");
+  const out = withLegend(series.map((s) => ({ label: s.label, color: s.color, dash: s.dash })), chart, "line");
   const { tip, showTip, hideTip } = makeTooltip(out);
   out.style.position = "relative";
   out.append(tip);

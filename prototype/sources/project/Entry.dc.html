@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where the sheet opens from</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300..800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Overpass,"Segoe UI",system-ui,sans-serif;color:#14232e}
+a{color:#1e5b8a}a:hover{color:#10313f}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width:1200px;box-sizing:border-box;background:#f4f7f6;padding:36px 40px 40px;display:flex;flex-direction:column;gap:26px">
+  <h1 style="margin:0;font-size:24px;font-weight:650">Where the sheet opens from</h1>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;align-items:start">
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="background:#10313f;color:#ffffff;border-radius:10px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:8px;height:206px;box-sizing:border-box">
+        <a href="#" style="color:#ffffff;font-size:14px;font-weight:600;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#a4aea7;text-underline-offset:4px;align-self:flex-start">Owners paying 30%+ of income</a>
+        <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:40px;font-weight:700;line-height:1.05">15.2%</span><span class="num" style="font-size:14px;color:#c3d2d9">± 2.3</span></div>
+        <svg viewBox="0 0 300 30" width="100%" height="30" aria-hidden="true" style="margin-top:auto"><line x1="0" y1="15" x2="300" y2="15" stroke="#3a5a68" stroke-width="2"/><circle cx="90" cy="15" r="4" fill="#a4aea7"/><circle cx="140" cy="15" r="4" fill="#a4aea7"/><circle cx="175" cy="15" r="4" fill="#a4aea7"/><circle cx="210" cy="15" r="4" fill="#a4aea7"/><circle cx="158" cy="15" r="7" fill="#ffffff"/></svg>
+      </div>
+      <h2 style="margin:0;font-size:16px;font-weight:650">Figures on the plate</h2>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#3c4b54">The figure’s label is the link. A dotted underline marks it; the hover hint still gives the one-line source.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="background:#ffffff;border-radius:10px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:12px;height:206px;box-sizing:border-box;border:1px solid #dbe2e1">
+        <span style="font-size:15px;font-weight:650">Cost burden, owners and renters</span>
+        <svg viewBox="0 0 300 80" width="100%" height="80" aria-hidden="true"><line x1="0" y1="70" x2="300" y2="70" stroke="#e9eeed"/><polyline points="0,52 60,48 120,50 180,44 240,40 300,38" fill="none" stroke="#1e5b8a" stroke-width="2.5"/><polyline points="0,30 60,28 120,26 180,24 240,22 300,18" fill="none" stroke="#a4aea7" stroke-width="2" stroke-dasharray="5 4"/></svg>
+        <p style="margin:auto 0 0;font-size:12.5px;color:#56656e;line-height:1.45">ACS 5-year estimates 2020–2024, <a href="#" style="font-weight:600">tables B25070, B25091</a>. About this chart</p>
+      </div>
+      <h2 style="margin:0;font-size:16px;font-weight:650">Chart panels</h2>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#3c4b54">The table IDs in the source line become the link, replacing the separate “Tables and formula” link. The ⋯ menu keeps its entry.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="background:#ffffff;border-radius:10px;padding:20px 22px 18px;display:flex;flex-direction:column;gap:10px;height:206px;box-sizing:border-box;border:1px solid #dbe2e1">
+        <span style="font-size:15px;font-weight:650">Map, Wasatch Choice, Across the region</span>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px">
+          <p style="margin:0;font-size:12.5px;color:#56656e;line-height:1.4">Map: <a href="#" style="font-weight:600">ACS 2020–2024, B25091</a>; centers from <a href="#" style="font-weight:600">Wasatch Choice Vision</a></p>
+          <p style="margin:0;font-size:12.5px;color:#56656e;line-height:1.4">Wasatch Choice: <a href="#" style="font-weight:600">WFRC progress measures</a>, HPLUST_2024</p>
+          <p style="margin:0;font-size:12.5px;color:#56656e;line-height:1.4">Commute flows: <a href="#" style="font-weight:600">LODES 8, 2023</a></p>
+        </div>
+      </div>
+      <h2 style="margin:0;font-size:16px;font-weight:650">Everything else</h2>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#3c4b54">The same line, written from one source list, opening the same sheet. Non-ACS sheets show the dataset, fields and release in place of the table rows.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

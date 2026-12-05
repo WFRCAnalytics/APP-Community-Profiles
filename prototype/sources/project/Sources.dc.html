@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sources</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300..800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Overpass,"Segoe UI",system-ui,sans-serif;color:#14232e}
+a{color:#1e5b8a}a:hover{color:#10313f}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1200px;box-sizing:border-box;background:#ffffff;display:flex;flex-direction:column">
+  <div style="background:#10313f;color:#ffffff;padding:34px 40px 30px;display:flex;justify-content:space-between;align-items:flex-end;gap:32px">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h1 style="margin:0;font-size:32px;font-weight:650">Sources</h1>
+      <p style="margin:0;font-size:15.5px;color:#c3d2d9;max-width:62ch;line-height:1.45">Every dataset behind the figures, maps and reports, with the years this app uses. Each figure’s own sheet lists its tables, variables and formula.</p>
+    </div>
+    <button style="min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,0.3);background:transparent;color:#ffffff;border-radius:10px;font-size:14px;display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>All sources as CSV</button>
+  </div>
+
+  <div style="padding:26px 40px 40px;display:flex;flex-direction:column">
+    <div style="display:grid;grid-template-columns:290px minmax(0,1fr) 120px 170px 96px;column-gap:20px;align-items:end;padding-bottom:8px;border-bottom:2px solid #10313f">
+      <span style="font-size:12.5px;color:#56656e">Dataset</span>
+      <div style="position:relative;height:18px">
+        <sc-for list="{{ticks}}" as="t" hint-placeholder-count="6"><span class="num" style="{{t.style}}">{{t.y}}</span></sc-for>
+      </div>
+      <span style="font-size:12.5px;color:#56656e">Smallest area</span>
+      <span style="font-size:12.5px;color:#56656e">Used in</span>
+      <span></span>
+    </div>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+      <h2 style="margin:22px 0 4px;font-size:15px;font-weight:650;color:#1e5b8a">{{g.name}}</h2>
+      <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
+        <div style="display:grid;grid-template-columns:290px minmax(0,1fr) 120px 170px 96px;column-gap:20px;align-items:center;padding:13px 0;border-bottom:1px solid #e9eeed">
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <a href="{{r.url}}" target="_blank" rel="noopener" style="font-size:15px;font-weight:600;text-decoration:none;color:#14232e">{{r.name}}</a>
+            <span style="font-size:12.5px;color:#56656e">{{r.by}}</span>
+          </div>
+          <div style="position:relative;height:30px">
+            <span style="position:absolute;left:0;right:0;top:14px;height:1px;background:#e9eeed"></span>
+            <sc-for list="{{r.marks}}" as="m" hint-placeholder-count="1"><span style="{{m.style}}"></span></sc-for>
+            <span class="num" style="{{r.labelStyle}}">{{r.years}}</span>
+          </div>
+          <span style="font-size:13.5px">{{r.finest}}</span>
+          <span style="font-size:13.5px;line-height:1.35">{{r.used}}</span>
+          <button style="justify-self:end;min-height:36px;padding:0 10px;border:1px solid #dbe2e1;background:#ffffff;border-radius:10px;font-size:13px;color:#14232e">Copy citation</button>
+        </div>
+      </sc-for>
+    </sc-for>
+    <p style="margin:18px 0 0;font-size:12.5px;color:#56656e;line-height:1.5;max-width:80ch">Bars run from the first to the last year in the app. ACS years are the end of each 5-year period. Dashed bars are projections; dots are single counts.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const x = (y) => ((y - 2000) / 50 * 100);
+    const ticks = [2000, 2010, 2020, 2030, 2040, 2050].map((y, i) => ({ y, style: 'position:absolute;bottom:0;font-size:12px;color:#56656e;left:' + x(y) + '%;transform:translateX(' + (i === 0 ? '0' : i === 5 ? '-100%' : '-50%') + ')' }));
+    const bar = (a, b, proj) => ({ style: 'position:absolute;top:10px;height:9px;border-radius:5px;left:' + x(a) + '%;width:' + (x(b) - x(a)) + '%;' + (proj ? 'background:repeating-linear-gradient(90deg,#1e5b8a 0 6px,transparent 6px 10px)' : 'background:#1e5b8a') });
+    const dot = (y) => ({ style: 'position:absolute;top:8px;width:13px;height:13px;border-radius:7px;background:#1e5b8a;border:2px solid #ffffff;box-sizing:border-box;left:calc(' + x(y) + '% - 6.5px)' });
+    const row = (name, by, url, marks, years, end, finest, used) => ({ name, by, url, marks, years, finest, used, labelStyle: 'position:absolute;top:-3px;font-size:12px;color:#56656e;white-space:nowrap;' + (end > 2040 ? 'right:' + (100 - x(Math.min(end, 2050))) + '%;top:19px' : 'left:calc(' + x(end) + '% + 8px);top:7px') });
+    const groups = [
+      { name: 'U.S. Census Bureau and Bureau of Labor Statistics', rows: [
+        row('American Community Survey, 5-year', 'U.S. Census Bureau', 'https://www.census.gov/programs-surveys/acs', [bar(2009, 2024)], '2005–09 to 2020–24', 2024, 'Block group', 'People, Housing, Economy, Getting around; figures on the plate'),
+        row('Decennial Census counts', 'U.S. Census Bureau', 'https://www.census.gov/programs-surveys/decennial-census.html', [dot(2010), dot(2020)], '2010, 2020', 2020, 'Block', 'Splitting block groups for WFRC areas'),
+        row('Population Estimates Program', 'U.S. Census Bureau', 'https://www.census.gov/programs-surveys/popest.html', [bar(2010, 2024)], '2010–2024', 2024, 'County, city', 'Growth: annual population'),
+        row('LEHD LODES, version 8', 'U.S. Census Bureau', 'https://lehd.ces.census.gov/data/', [bar(2002, 2023)], '2002–2023', 2023, 'Block', 'Economy: jobs and workers; commute flow map'),
+        row('Quarterly Census of Employment and Wages', 'U.S. Bureau of Labor Statistics', 'https://www.bls.gov/cew/', [bar(2014, 2025)], '2014–2025', 2025, 'County', 'Economy: jobs and wages by industry, counties only')
+      ] },
+      { name: 'Wasatch Front Regional Council', rows: [
+        row('Wasatch Choice progress measures', 'WFRC, ArcGIS item a7274c', 'https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services', [bar(2019, 2024), bar(2024, 2050, true)], '2019–2024, projections to 2050', 2050, 'City', 'Overview: Wasatch Choice measures'),
+        row('Travel demand model projections, 2023 RTP', 'WFRC, city area layers', 'https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Household_Projections_City_Area_RTP_2023/FeatureServer/0', [bar(2019, 2050, true)], '2019–2050', 2050, 'City area', 'Growth: dashed projection lines'),
+        row('Wasatch Choice Vision centers', 'WFRC, regional land uses', 'https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/WCV_Centers_and_Regional_Land_Uses/FeatureServer/0', [dot(2026)], 'Current', 2026, 'Center', 'Map: centers layer'),
+        row('Boundaries', 'Census TIGER/Line and WFRC planning areas', 'https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html', [dot(2026)], 'Current', 2026, 'Block', 'Every area and map')
+      ] }
+    ];
+    return { ticks, groups };
+  }
+}
+</script>
+</body>
+</html>

@@ -21,6 +21,10 @@
     const s = app.source, db = app.db;
     if (!s || !db || s.kind !== "acs" || !s.parts) return null;
     const parts: Part[] = typeof s.parts === "function" ? await s.parts() : s.parts;
+    if (s.fixed) {
+      const byVar = new Map(Object.entries(s.fixed.labels).map(([variable, label]) => [variable, { variable, label }]));
+      return { parts, byVar, tables: s.fixed.tables, vintage: app.v };
+    }
     const vars = [...new Set(parts.flatMap((p) => [...p.num, ...(p.den ?? []), ...(p.minus ?? [])]))];
     const info = await variableInfo(db, vars, app.v);
     const byVar = new Map(info.rows.map((r) => [r.variable, r]));
@@ -70,7 +74,7 @@
               <h3>Table{d.tables.length > 1 ? "s" : ""}</h3>
               <ul class="tables">
                 {#each d.tables as [table, concept]}
-                  <li><a href="https://data.census.gov/table/ACSDT5Y{d.vintage}.{table}" target="_blank" rel="noopener"><b>{table}</b></a> {sentence(concept ?? "")}</li>
+                  <li><a href="https://data.census.gov/table/{table.startsWith('S') ? 'ACSST5Y' : 'ACSDT5Y'}{d.vintage}.{table}" target="_blank" rel="noopener"><b>{table}</b></a> {sentence(concept ?? "")}</li>
                 {/each}
               </ul>
             </section>
@@ -113,7 +117,7 @@
       {:else}
         <section>
           <h3>Dataset</h3>
-          <p><a href="https://www.bls.gov/cew/" target="_blank" rel="noopener">Quarterly Census of Employment and Wages (QCEW)</a>, U.S. Bureau of Labor Statistics, {qcewYear}: private-sector annual averages by county and industry, from employers' unemployment insurance reports. Sectors BLS withholds to protect an employer's data are left out.</p>
+          <p><a href="https://www.bls.gov/cew/" target="_blank" rel="noopener">Quarterly Census of Employment and Wages (QCEW)</a>, U.S. Bureau of Labor Statistics, {qcewYear}: annual averages by county, ownership and industry, from employers' unemployment insurance reports. Sectors BLS withholds to protect an employer's data are left out.</p>
           {#if s.note}<p>{s.note}</p>{/if}
         </section>
         <section class="cite"><h3>Cite</h3><p>{citation([], app.v)}</p><button class="mini-btn" onclick={() => copy(citation([], app.v))}>{copied ? "Copied" : "Copy citation"}</button></section>

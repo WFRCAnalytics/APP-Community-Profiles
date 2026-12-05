@@ -12,6 +12,8 @@ export interface Source {
   formula?: string;   // how the parts become the figure, in words
   note?: string;
   projection?: "pop" | "hh" | "jobs"; // also drawn: WFRC's travel-model projection of this measure
+  // Variables the app's ACS metadata does not hold (subject tables): their labels and table titles, as published, given here.
+  fixed?: { labels: Record<string, string>; tables: [string, string][] };
 }
 
 export function fromIndicator(ind: Indicator, title = ind.label): Source {

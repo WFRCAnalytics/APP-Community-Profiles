@@ -358,6 +358,28 @@ export async function qcewSeries(h: Db, ref: Ref, variable: string) {
     WHERE geo_id = ${lit(ref.id)} AND ownership = '5' AND variable = ${lit(variable)} ORDER BY year`);
 }
 
+// All covered jobs (ownership 0, industry 10: private and government together) for each area over the years: [{id, year, value, flag}].
+export async function qcewTotals(h: Db, refs: Ref[], variable: string) {
+  const out: { id: string; year: number; value: number | null; flag: string | null }[] = [];
+  const byFile = new Map<string, string[]>();
+  for (const r of refs) if (QCEW_FILE[r.type]) byFile.set(QCEW_FILE[r.type], [...(byFile.get(QCEW_FILE[r.type]) ?? []), r.id]);
+  await Promise.all([...byFile].map(async ([file, ids]) => {
+    out.push(...await sql<(typeof out)[number]>(h, `SELECT geo_id AS id, year::INTEGER AS year, value::DOUBLE AS value, flag
+      FROM read_parquet('${dataUrl(`qcew/${file}.parquet`)}')
+      WHERE geo_id IN (${list(ids)}) AND ownership = '0' AND industry = '10' AND variable = ${lit(variable)} ORDER BY year`));
+  }));
+  return out;
+}
+
+// ACS county economic measures (labor force participation 20-64, part-time share, Gini) for counties and the state:
+// [{id, vintage, value, moe}]. See pipeline/county_measures.py.
+export async function countyMeasureSeries(h: Db, measure: string, refs: Ref[]) {
+  const ids = refs.filter((r) => r.type === "county" || r.type === "state").map((r) => r.id);
+  if (!ids.length) return [];
+  return sql<{ id: string; vintage: number; value: number; moe: number | null }>(h, `SELECT geo_id AS id, vintage::INTEGER AS vintage, value, moe
+    FROM read_parquet('${dataUrl("acs/county_measures.parquet")}') WHERE measure = ${lit(measure)} AND geo_id IN (${list(ids)}) ORDER BY vintage`);
+}
+
 export const qcewCodes = (h: Db) =>
   sql<{ kind: string; code: string; label: string }>(h, `SELECT kind, code, label FROM read_parquet('${dataUrl("meta/qcew_codes.parquet")}')`);
 

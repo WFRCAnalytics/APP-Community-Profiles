@@ -46,7 +46,7 @@
 <ChartCard
   title={when === "trend" ? `${what} by industry over time` : `${what} by industry, ${year}`}
   {style}
-  source={QCEW(`${what} by industry`, variable === "employment" ? "Average annual employment." : "Average annual pay per job (total wages divided by average employment).")}
+  source={QCEW(`${what} by industry`, variable === "employment" ? "Private sector, average annual employment." : "Private sector, average annual pay per job (total wages divided by average employment).")}
   note="Private-sector {variable === 'employment' ? 'average annual employment' : 'wages per job'}{when === 'trend' ? ', the eight largest sectors' : ''}. Sectors BLS withholds are left out{when === 'trend' ? ', as are years when an area sum is missing a withheld county' : '. * means at least this many: BLS withholds a county in that sector'}. Source: BLS QCEW."
   {load}
   isEmpty={(d) => (d.kind === "now" ? !d.rows.length : !d.lines.length)}

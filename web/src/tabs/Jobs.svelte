@@ -1,5 +1,6 @@
 <script lang="ts">
   import CardSwitch from "../components/CardSwitch.svelte";
+  import EconomyCard from "../components/EconomyCard.svelte";
   import GrowthCard from "../components/GrowthCard.svelte";
   import LodesCard from "../components/LodesCard.svelte";
   import QcewCard from "../components/QcewCard.svelte";
@@ -10,8 +11,14 @@
   import TrendCard from "../components/TrendCard.svelte";
   import { SPECS } from "../lib/specs";
 
-  const SUBS = [{ id: "jobs", label: "Workforce" }, { id: "industries", label: "Industries" }];
+  import { app } from "../lib/app.svelte";
+
+  // The economy sub-tab is for the areas BLS QCEW covers (counties, the state, the WFRC region, Morgan RPO).
+  const QCEW_TYPES = ["county", "state", "aog", "rpo"];
+  const SUBS = $derived([{ id: "jobs", label: "Workforce" }, { id: "industries", label: "Industries" },
+    ...(QCEW_TYPES.includes(app.selected?.type ?? "") ? [{ id: "economy", label: "Economy" }] : [])]);
   let sub = $state("jobs");
+  $effect(() => { if (!SUBS.some((s) => s.id === sub)) sub = "jobs"; });
 </script>
 
 <div class="tab">
@@ -33,6 +40,27 @@
           {:else}<TrendCard title="Unemployment rate" id="unemployment" />{/if}
         {/snippet}
       </CardSwitch>
+    </div>
+  {:else if sub === "economy"}
+    <!-- The ACS measures exist only for counties and the state; the region and the RPO get the QCEW chart alone. -->
+    {@const acs = app.selected?.type === "county" || app.selected?.type === "state"}
+    <div class={acs ? "g lead" : "g"} style={acs ? "" : "grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)"}>
+      <CardSwitch items={[{ id: "employment", label: "Jobs" }, { id: "estabs", label: "Establishments" }, { id: "avg_annual_pay", label: "Average pay" }]}>
+        {#snippet children(k)}
+          {#if k === "employment"}<EconomyCard measure="employment" title="Jobs covered by unemployment insurance" />
+          {:else if k === "estabs"}<EconomyCard measure="estabs" title="Establishments" />
+          {:else}<EconomyCard measure="avg_annual_pay" title="Average annual pay" />{/if}
+        {/snippet}
+      </CardSwitch>
+      {#if acs}
+      <CardSwitch items={[{ id: "lfpr", label: "Participation, 20 to 64" }, { id: "pt", label: "Part-time work" }]}>
+        {#snippet children(k)}
+          {#if k === "lfpr"}<EconomyCard measure="lfpr_2064" title="Labor force participation, ages 20 to 64" />
+          {:else}<EconomyCard measure="parttime" title="Workers who usually work part time" />{/if}
+        {/snippet}
+      </CardSwitch>
+      <EconomyCard measure="gini" title="Income inequality (Gini index)" />
+      {/if}
     </div>
   {:else}
     <div class="g lead">

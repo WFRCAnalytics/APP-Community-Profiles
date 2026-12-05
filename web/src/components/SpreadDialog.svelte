@@ -3,7 +3,8 @@
   // the county, region and state as reference lines. No ranks: the distribution shows where an area sits. Hover a dot for its name.
   import { app, displayName } from "../lib/app.svelte";
   import { indicatorValues, type Ref } from "../lib/data";
-  import { FORMATS } from "../lib/format";
+  import { FORMATS, slug, toCsv } from "../lib/format";
+  import { cardSvg, save, svgToPng } from "../lib/export";
   import { BY_ID } from "../lib/indicators";
   import { MEASURES, SOURCE, at, progressData, seriesFor } from "../lib/progress";
   import { isCount, peersOf, referencesFor, swarm, viridis } from "../lib/spread";
@@ -75,7 +76,41 @@
     return { sx, sw, tk, mid, h, top, col };
   }
   const close = () => (app.spread = null);
+
+  // Downloads, as on the chart cards: the pop-up as drawn (title, areas, strip, key, source) as SVG or a 300 dpi PNG, or every
+  // area's value as CSV.
+  let menu = $state(false);
+  let busy = $state(false);
+  const fileName = () => slug(`${meta?.label ?? ""} across the region ${app.selected?.label ?? ""} ${app.v}`);
+  async function download(kind: "png" | "svg" | "csv") {
+    menu = false;
+    const d = await data;
+    if (!dlg || !meta || !d) return;
+    if (kind === "csv") {
+      const role = (id: string) => d.marks.find((m) => m.id === id)?.cls === "sel" ? "Selected" : d.marks.find((m) => m.id === id) ? "Compared" : "";
+      const rows = [
+        ...[...d.dots].sort((a, b) => b.v - a.v).map((p) => ({ area: name(p.id), kind: d.noun, marked: role(p.id), value: meta.fmt(p.v) })),
+        ...d.marks.filter((m) => !m.inStrip).map((m) => ({ area: name(m.id), kind: "outside the strip", marked: role(m.id), value: meta.fmt(m.v) })),
+        ...d.refs.map((r) => ({ area: name(r.id), kind: "reference line", marked: "", value: meta.fmt(r.v) })),
+      ];
+      save(new Blob([toCsv(rows, ["area", "kind", "marked", "value"], ["Area", "Shown as", "Marked", `${meta.label}, ${app.v}`])], { type: "text/csv;charset=utf-8" }), `${fileName()}.csv`);
+      return;
+    }
+    busy = true;
+    try {
+      const foot = `${app.refs.map((r) => r.label).join(" compared with ")}. WFRC Community Profiles.`;
+      const { svg, width, height } = await cardSvg(dlg, foot);
+      save(kind === "svg" ? new Blob([svg], { type: "image/svg+xml" }) : await svgToPng(svg, width, height), `${fileName()}.${kind}`);
+    } catch (e) {
+      console.error(e);
+      alert(`Could not make the ${kind.toUpperCase()}: ${e instanceof Error ? e.message : e}`);
+    } finally {
+      busy = false;
+    }
+  }
 </script>
+
+<svelte:window onclick={(e) => { if (menu && !(e.target as Element).closest?.(".dl")) menu = false; }} />
 
 <dialog bind:this={dlg} class="spread" onclose={close} onclick={(e) => { if (e.target === dlg) close(); }} aria-labelledby="spread-title">
   {#if meta}
@@ -84,7 +119,19 @@
         <h2 id="spread-title">{meta.label}</h2>
         {#await data then d}{#if d}<p class="sub">{app.selected?.label} among {d.dots.length} {d.noun}, {app.v}</p>{/if}{/await}
       </div>
-      <button class="x" onclick={close} aria-label="Close"><Icon name="x" size={16} /></button>
+      <div class="acts">
+        <div class="dl">
+          <button class="mini-btn dl-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="Download {meta.label} across the region" title="Download" disabled={busy} onclick={() => (menu = !menu)}><Icon name="download" size={13} /></button>
+          {#if menu}
+            <div class="dl-menu" role="menu">
+              <button role="menuitem" onclick={() => download("png")}>PNG <span>image, 300 dpi</span></button>
+              <button role="menuitem" onclick={() => download("svg")}>SVG <span>editable vector</span></button>
+              <button role="menuitem" onclick={() => download("csv")}>CSV <span>the numbers</span></button>
+            </div>
+          {/if}
+        </div>
+        <button class="x" onclick={close} aria-label="Close"><Icon name="x" size={16} /></button>
+      </div>
     </div>
     <div class="body" bind:clientWidth={width}>
       {#await data}
@@ -123,7 +170,7 @@
           </svg>
           <ul class="keys">
             {#each d.marks as m}<li><i class="dot {m.cls}"></i><b>{name(m.id)}</b> {meta.fmt(m.v)}</li>{/each}
-            <li><i class="dot peer"></i>Other {d.noun}, low to high; hover a dot for its name</li>
+            <li><i class="dot peer"></i><span>Other {d.noun}, low to high<span data-export-skip>; hover a dot for its name</span></span></li>
           </ul>
         {:else}
           <p class="empty">Not published for these areas in {app.v}.</p>
@@ -163,8 +210,9 @@
   .keys { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--muted); }
   .keys li { display: inline-flex; align-items: center; gap: 6px; }
   .keys b { color: var(--text); font-weight: 600; }
-  .keys .dot.sel { background: transparent; box-shadow: inset 0 0 0 2.5px var(--text); }
-  .keys .dot.cmp { background: transparent; box-shadow: inset 0 0 0 2.5px var(--cmp); }
+  .keys .dot.sel { background: transparent; border: 2.5px solid var(--text); box-sizing: border-box; }
+  .keys .dot.cmp { background: transparent; border: 2.5px solid var(--cmp); box-sizing: border-box; }
+  .acts { display: flex; align-items: center; gap: 4px; }
   .keys .dot.peer { width: 48px; border-radius: 99px; background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725); }
   .src { margin: 10px 0 0; font-size: 0.72rem; color: var(--muted); }
   .empty { color: var(--muted); }

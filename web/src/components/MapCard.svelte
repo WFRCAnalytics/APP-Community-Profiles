@@ -5,8 +5,8 @@
   import { app } from "../lib/app.svelte";
   import { BIVARIATE } from "../lib/classes";
   import { frameOf } from "../lib/extent";
-  import { geojson, indicatorHistory, indicatorValues } from "../lib/data";
-  import { FORMATS, fmtCompact, fmtPct, tractName, type FormatId } from "../lib/format";
+  import { geojson, indicatorHistory, indicatorValues, projectionSeries, projectionsByType } from "../lib/data";
+  import { FORMATS, fmtCompact, fmtInt, fmtPct, tractName, type FormatId } from "../lib/format";
   import { BY_ID, INDICATORS } from "../lib/indicators";
   import { MapController, type Legend, type MapView } from "../lib/map";
   import { theme } from "../lib/theme.svelte";
@@ -16,7 +16,17 @@
   const STATE: [[number, number], [number, number]] = [[-114.1, 36.95], [-108.95, 42.05]];
 
   // idX and plural are bindable so the panel can title itself.
-  let { idX = $bindable("median_income"), plural = $bindable("") }: { idX?: string; plural?: string } = $props();
+  let { idX = $bindable("median_income"), plural = $bindable(""), heading = $bindable(""), growth = $bindable(false) }: { idX?: string; plural?: string; heading?: string; growth?: boolean } = $props();
+  // Growth to 2050: WFRC's travel-model projections (data/wfrc/projections.parquet), as the change from FROM to TO.
+  const FROM = 2024, TO = 2050;
+  const G_MEASURES = [{ id: "pop", label: "Residents" }, { id: "hh", label: "Households" }, { id: "jobs", label: "Jobs" }];
+  let gMeasure = $state<"pop" | "hh" | "jobs">("pop");
+  let gAs = $state<"pct" | "num">("pct");
+  const gNoun = $derived(gMeasure === "pop" ? "residents" : gMeasure === "hh" ? "households" : "jobs");
+  const signed = (v: number | null | undefined) => (v == null ? "no data" : gAs === "pct" ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtPct(Math.abs(v), 1)}` : `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtInt(Math.abs(v))}`);
+  const signedShort = (v: number) => (gAs === "pct" ? `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtPct(Math.abs(v), 0)}` : `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtCompact(Math.abs(v))}`);
+  $effect(() => { heading = growth ? `Projected change in ${gNoun}, ${FROM} to ${TO}` : indX.label; });
+  $effect(() => { if (growth && layer === "tracts") layer = "areas"; });
   let el: HTMLDivElement | undefined = $state();
   let controller = $state.raw<MapController>();
   let legend = $state.raw<Legend | null>(null);
@@ -67,9 +77,49 @@
     const c = controller;
     if (!c || !app.ready || !app.selected) return;
     const x = indX, y = indY, tracts = layer === "tracts", sel = app.selected, cmp = app.compare;
-    // Areas that are one or two polygons (the state, the region, the MPO, the RPOs) are shown against the counties.
-    const type = tracts ? "tract" : ["state", "aog", "mpo", "rpo"].includes(sel.type) ? "county" : sel.type, period = app.v, db = app.db!;
+    const g = growth ? { m: gMeasure, as: gAs } : null;
+    // Areas that are one or two polygons (the state, the region, the MPO, the RPOs) are shown against the counties. Projections exist
+    // for cities and counties only, so growth shows cities for a city and counties for anything else.
+    const type = g ? (sel.type === "place" ? "place" : "county") : tracts ? "tract" : ["state", "aog", "mpo", "rpo"].includes(sel.type) ? "county" : sel.type, period = app.v, db = app.db!;
     const mine = ++token;
+    if (g) {
+      (async () => {
+        const [hist, refRows, shapes, selShapes, cmpShapes] = await Promise.all([
+          projectionsByType(db, g.m, type), projectionSeries(db, g.m, app.refs), geojson(type), geojson(sel.type), cmp ? geojson(cmp.type) : null,
+        ]);
+        if (mine !== token) return;
+        const change = (pts: { x: number; y: number }[]) => {
+          const a = pts.find((p) => p.x === FROM)?.y, b = pts.find((p) => p.x === TO)?.y;
+          if (a == null || b == null) return null;
+          return g.as === "pct" ? (a ? b / a - 1 : null) : b - a;
+        };
+        const px = new Map<string, number | null>(shapes.features.map((f: any) => [f.properties.id, change(hist.get(f.properties.id) ?? [])]));
+        const refChange = (id: string) => change(refRows.filter((r) => r.id === id).map((r) => ({ x: r.year, y: r.value })));
+        valuesX = px;
+        valuesY = new Map();
+        marks = { sel: [refChange(sel.id), null], cmp: cmp ? [refChange(cmp.id), null] : [null, null] };
+        const focusFeatures = [selShapes, cmpShapes].flatMap((fc, i) => (fc ? fc.features.filter((f: any) => f.properties.id === (i === 0 ? sel.id : cmp?.id)) : []));
+        const pick = (fc: any, id: string, role: string) => {
+          const f = fc?.features.find((q: any) => q.properties.id === id);
+          return f ? [{ ...f, properties: { ...f.properties, role } }] : [];
+        };
+        c.update({
+          layer: "areas",
+          shapes: { ...shapes, features: shapes.features.map((f: any) => ({ ...f, properties: { ...f.properties, name: shortName(app.names.get(f.properties.id) ?? "") } })) },
+          focus: { type: "FeatureCollection", features: [...pick(selShapes, sel.id, "sel"), ...(cmp && cmp.type !== "state" ? pick(cmpShapes, cmp.id, "cmp") : [])] },
+          values: px, noun: PLURAL[type], short: signedShort, history: hist, periodLabel: String,
+          diff: (v: number, m: number) => {
+            if (g.as === "pct") { const d = (v - m) * 100; return Math.abs(d) < 0.05 ? "At the median" : `${Math.abs(d).toFixed(1)} pts ${d > 0 ? "above" : "below"} median`; }
+            return v === m ? "At the median" : `${fmtInt(Math.abs(v - m))} ${v > m ? "above" : "below"} median`;
+          },
+          names: app.names, format: signed, label: `${G_MEASURES.find((q) => q.id === g.m)!.label}, change ${FROM} to ${TO}`,
+          bounds: sel.type === "state" ? STATE : frameOf(focusFeatures, STATE),
+          fitKey: `${type}|${sel.id}|${cmp?.id ?? ""}`,
+          onSelect: (id, shift) => (shift && id !== app.id ? (app.cmp = id) : app.select(id)),
+        });
+      })().catch((e) => console.error(e));
+      return;
+    }
     (async () => {
       const [vx, vy, vmx, vmy, shapes, selShapes, cmpShapes] = await Promise.all([
         indicatorValues(db, x, null, period, type), y ? indicatorValues(db, y, null, period, type) : null,
@@ -137,7 +187,7 @@
   }
   const selCell = $derived(cell(marks.sel[0], marks.sel[1]));
   const cmpCell = $derived(cell(marks.cmp[0], marks.cmp[1]));
-  $effect(() => { plural = layer === "tracts" ? "tracts" : layerPlural; });
+  $effect(() => { plural = growth ? (app.selected?.type === "place" ? PLURAL.place : PLURAL.county) : layer === "tracts" ? "tracts" : layerPlural; });
   const span = $derived(legend ? legend.edges[legend.edges.length - 1] - legend.edges[0] : 0);
 </script>
 
@@ -145,7 +195,11 @@
   <div class="canvas" bind:this={el} role="application" aria-label="Map of {layerPlural}, shaded by {indX.label}{indY ? ` and ${indY.label}` : ''}. Use the search to pick an area with the keyboard."></div>
 
   <div class="top">
-    <button class="pill btn sw" data-tour="map-layer" role="switch" aria-checked={layer === "tracts"} onclick={() => (layer = layer === "tracts" ? "areas" : "tracts")}>
+    <button class="pill btn sw" role="switch" aria-checked={growth} onclick={() => (growth = !growth)}>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+      Growth to 2050
+    </button>
+    <button class="pill btn sw" data-tour="map-layer" role="switch" aria-checked={layer === "tracts"} disabled={growth} title={growth ? "Projections are for cities and counties, not tracts" : undefined} onclick={() => (layer = layer === "tracts" ? "areas" : "tracts")}>
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
       Show census tracts
     </button>
@@ -156,10 +210,17 @@
   </div>
 
   <div class="maplegend" aria-live="polite">
+    {#if growth}
+    <div class="vars">
+      <div class="vr"><span>Change in</span><Dropdown bind:value={gMeasure} options={G_MEASURES} label="Projected change in" /></div>
+      <div class="vr"><span>as</span><Dropdown bind:value={gAs} options={[{ id: "pct", label: "Percent" }, { id: "num", label: "Number" }]} label="Show the change as" /></div>
+    </div>
+    {:else}
     <div class="vars" data-tour="map-vars">
       <div class="vr"><span>Colour by</span><Dropdown bind:value={idX} options={mapInds.map((i) => ({ id: i.id, label: i.label }))} label="Colour the map by" /></div>
       <div class="vr"><span>and</span><Dropdown bind:value={idY} options={[{ id: "", label: "No second variable" }, ...mapInds.filter((i) => i.id !== idX).map((i) => ({ id: i.id, label: i.label }))]} label="Add a second variable for a bivariate map" /></div>
     </div>
+    {/if}
     {#if legend}
       {#if legend.bi}
         <div class="bi">
@@ -177,7 +238,7 @@
           {#if pos(marks.sel[0]) != null}<span class="mk sel" style="left:{pos(marks.sel[0])}%"></span>{/if}
           {#if pos(marks.cmp[0]) != null}<span class="mk cmp" style="left:{pos(marks.cmp[0])}%"></span>{/if}
           <div class="bar" style:opacity={showCenters ? 0.55 : 1}>{#each legend.colors as c}<i style="background:{c}"></i>{/each}</div>
-          <div class="ends"><span>{tick(legend.edges[0], indX.format, span)}</span><span>{tick(legend.edges[legend.edges.length - 1], indX.format, span)}</span></div>
+          <div class="ends"><span>{growth ? signedShort(legend.edges[0]) : tick(legend.edges[0], indX.format, span)}</span><span>{growth ? signedShort(legend.edges[legend.edges.length - 1]) : tick(legend.edges[legend.edges.length - 1], indX.format, span)}</span></div>
         </div>
       {/if}
       {#if showCenters}
@@ -193,8 +254,8 @@
       {/if}
       {#if layer === "areas" && app.selected}
         <div class="read">
-          <div><i class="dot sel"></i><span>{app.selected.label}</span><b>{fmtX(marks.sel[0])}</b></div>
-          {#if app.compare}<div><i class="dot cmp"></i><span>{app.compare.label}</span><b>{fmtX(marks.cmp[0])}</b></div>{/if}
+          <div><i class="dot sel"></i><span>{app.selected.label}</span><b>{growth ? signed(marks.sel[0]) : fmtX(marks.sel[0])}</b></div>
+          {#if app.compare}<div><i class="dot cmp"></i><span>{app.compare.label}</span><b>{growth ? signed(marks.cmp[0]) : fmtX(marks.cmp[0])}</b></div>{/if}
         </div>
       {/if}
     {/if}
@@ -215,6 +276,7 @@
   .knob { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.35); transition: transform 0.15s; }
   .sw[aria-checked="true"] .track { background: var(--accent); }
   .sw[aria-checked="true"] .knob { transform: translateX(12px); }
+  .sw:disabled { opacity: 0.5; cursor: not-allowed; }
   .maplegend { position: absolute; left: 10px; bottom: 36px; width: min(250px, calc(100% - 20px)); max-height: calc(100% - 90px); z-index: 3; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 12px; font-size: 0.75rem; color: var(--muted); }
   .title { font-weight: 600; color: var(--text); font-size: 0.78rem; margin-bottom: 6px; line-height: 1.25; }
   .scale { position: relative; padding-top: 9px; }

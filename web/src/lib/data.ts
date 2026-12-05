@@ -225,6 +225,15 @@ export async function projectionSeries(h: Db, measure: "pop" | "hh" | "jobs", re
     FROM read_parquet('${dataUrl("wfrc/projections.parquet")}') WHERE measure = ${lit(measure)} AND geo_id IN (${list(refs.map((r) => r.id))}) ORDER BY year`);
 }
 
+// Every area of one type with its projected values over the years, for the map: Map(id -> [{x: year, y: value}]).
+export async function projectionsByType(h: Db, measure: "pop" | "hh" | "jobs", type: string) {
+  const rows = await sql<{ id: string; year: number; value: number }>(h, `SELECT geo_id AS id, year::INTEGER AS year, value
+    FROM read_parquet('${dataUrl("wfrc/projections.parquet")}') WHERE measure = ${lit(measure)} AND geo_type = ${lit(type)} ORDER BY id, year`);
+  const out = new Map<string, { x: number; y: number }[]>();
+  for (const r of rows) (out.get(r.id) ?? out.set(r.id, []).get(r.id)!).push({ x: r.year, y: r.value });
+  return out;
+}
+
 // ---- LODES -----------------------------------------------------------------------------------------------
 
 export async function lodesYears(h: Db): Promise<number[]> {

@@ -39,6 +39,7 @@ export interface MapView {
   history?: Map<string, { x: number; y: number }[]>; // each area's value in every period, for the trend line in the hover tooltip
   details?: Map<string, { moe: number | null; method: Method }>; // margin of error and method of each area's value, for the hover tooltip
   period?: number; // the period the map shows, marked on that trend line
+  periodLabel?: (x: number) => string; // how a year reads in the tooltip; ACS periods ("2015–19") unless given
   noun?: string; // what the areas are called in the tooltip ("counties")
   short?: (v: number) => string; // compact figures for the tooltip axis ($48K)
   diff?: (v: number, median: number) => string; // "28% above median"
@@ -231,7 +232,7 @@ export class MapController {
     if (view.values2 && view.bi) return this.biTip(id, title);
     if (v == null) return { title, rows: [{ value: "No data", color: "var(--accent)" }] };
     const det = view.details?.get(id);
-    const row = { value: view.format(v), color: "var(--accent)", sub: [view.label, view.period ? `${view.period - 4}–${view.period}` : ""].filter(Boolean).join(", "), moe: det?.moe == null ? undefined : `±${view.format(det.moe)}`, method: det?.method };
+    const row = { value: view.format(v), color: "var(--accent)", sub: [view.label, view.period ? (view.periodLabel ?? ((x: number) => `${x - 4}–${x}`))(view.period) : ""].filter(Boolean).join(", "), moe: det?.moe == null ? undefined : `±${view.format(det.moe)}`, method: det?.method };
     const visuals: TipVisual[] = [];
     const all = this.distribution(), short = view.short ?? view.format;
     if (all.values.length >= 3) {
@@ -239,7 +240,7 @@ export class MapController {
     }
     const points = view.history?.get(id);
     if (points && points.length > 1) {
-      const typical = this.typical(), span = (x: number) => `${x - 4}–${String(x).slice(2)}`;
+      const typical = this.typical(), span = view.periodLabel ?? ((x: number) => `${x - 4}–${String(x).slice(2)}`);
       const mine = change(points, view.pctPoints), theirs = change(typical, view.pctPoints);
       visuals.push({ kind: "trend", head: [`Since ${span(points[0].x)}`, mine ?? undefined], points, typical, at: view.period, key: theirs ? `Median area ${theirs}` : undefined });
     }

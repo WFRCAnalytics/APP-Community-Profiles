@@ -264,23 +264,15 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
    above and below then centres the label. */
 .chip, .draft { text-box: trim-both cap alphabetic; }
 
-/* One tooltip style for the whole app: the chips' explanations (above the chip) and the hints on icon buttons (`data-hint`, below
-   the control; `data-hint-at="end"` lines it up with the control's right edge, for controls at the right of the screen). It fades
-   in after a short pause, like a native tooltip, and stands apart from the frame with a hairline. */
-.chip:hover::after, .chip:focus-visible::after,
-[data-hint]:hover::after, [data-hint]:focus-visible::after {
-  position: absolute; z-index: 80; pointer-events: none; white-space: normal; text-align: left;
-  background: #1b2a47; color: #fff; font: 500 0.75rem/1.35 var(--f-body); letter-spacing: 0; text-transform: none;
-  padding: 7px 10px; border-radius: 9px; box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), 0 6px 18px rgba(20, 28, 45, 0.25);
-  animation: tip-in 0.14s ease-out 0.25s both;
-}
-.chip:hover::after, .chip:focus-visible::after { content: attr(data-tip); left: 0; bottom: calc(100% + 7px); width: 230px; }
-[data-hint] { position: relative; }
-[data-hint]:hover::after, [data-hint]:focus-visible::after { content: attr(data-hint); top: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 240px; }
-[data-hint][data-hint-at="end"]:hover::after, [data-hint][data-hint-at="end"]:focus-visible::after { left: auto; right: 0; transform: none; }
-[data-hint=""]::after, [data-hint][aria-expanded="true"]::after { display: none; }
-@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .chip::after, [data-hint]::after { animation: none !important; } }
+/* The one tooltip of the app (lib/hints.ts): drawn on its own layer above everything, so nothing clips or covers it. It fades in
+   and stands apart from the frame with a hairline. */
+.hint { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; width: max-content; max-width: 240px; white-space: normal; text-align: left;
+  background: #1b2a47; color: #fff; font: 500 0.75rem/1.4 var(--f-body); letter-spacing: 0; padding: 7px 10px; border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), 0 6px 18px rgba(20, 28, 45, 0.25); opacity: 0; transition: opacity 0.14s ease-out; }
+.hint.wide { max-width: 300px; }
+.hint.on { opacity: 1; }
+.hint[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .hint { transition: none; } }
 .vs { overflow: visible; }
 
 /* ---------- tables, buttons ---------- */
@@ -344,7 +336,6 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
   .field-btn { margin: 0; flex: 1; width: auto; }
   .btn-ghost span, .btn-solid span { display: none; }
   .btn-ghost, .btn-solid { padding: 0 10px; }
-  .tip:hover::after { display: none; }
   .tiles, .cols6 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: none !important; }
   .cols6 > * { grid-column: auto !important; }
   .work { min-width: 0; }

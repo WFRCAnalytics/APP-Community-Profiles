@@ -91,8 +91,13 @@ test("a method chip explains itself on hover", async ({ page }) => {
   await page.goto("/");
   await ready(page);
   const chip = page.locator(".chip").first();
-  await chip.focus();
   await expect(chip).toHaveAttribute("data-tip", /Census/);
+  // The tooltip is drawn on its own layer above the page, so the plate cannot clip it.
+  await chip.hover();
+  await expect(page.locator("#app-hint")).toBeVisible();
+  await expect(page.locator("#app-hint")).toHaveText(/Census/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#app-hint")).toBeHidden();
 });
 
 for (const scheme of ["light", "dark"] as const) {

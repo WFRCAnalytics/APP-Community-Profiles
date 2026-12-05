@@ -27,6 +27,9 @@ The methods are written up in [METHODOLOGY.md](METHODOLOGY.md), which is also th
 
 ## Run the app
 
+On Windows, double-click `start-dev.bat` in the repository root to start the dev server in its own window and open
+http://localhost:5173 (it installs the packages the first time); `stop-dev.bat` stops it. By hand:
+
 ```
 cd web
 npm ci

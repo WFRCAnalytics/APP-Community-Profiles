@@ -14,3 +14,6 @@ node_modules/
 /web/playwright-report/
 /web/test-results/
 *.tsbuildinfo
+
+# UI polish prototype check screenshots
+prototype/ui-polish/shot-*.png

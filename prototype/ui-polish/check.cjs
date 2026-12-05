@@ -8,7 +8,7 @@ const { chromium } = require("D:/GitHub/APP-Community-Profiles/web/node_modules/
     p.on("pageerror", (e) => errs.push(name + ": " + e.message)); p.on("console", (m) => m.type() === "error" && errs.push(name + ": " + m.text()));
     await p.goto(url); if (theme) await p.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
     await p.waitForTimeout(1200); if (fn) await fn(p); await p.waitForTimeout(500);
-    await p.screenshot({ path: `shot-${name}.png` }); await p.close();
+    await p.screenshot({ path: require("path").join(__dirname, `shot-${name}.png`) }); await p.close();
   };
   await shot("overview", 1440, 900, "light");
   await shot("housing", 1440, 900, "light", async (p) => { await p.click('[data-tab="housing"]'); });

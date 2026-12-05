@@ -51,9 +51,9 @@ export function ChoroplethMap({ w, h, uid, tracts, values, cuts, area, tick, con
         {context.map((f) => { const d = path(f as any); return d ? <Path key={f.properties.id} d={d} fill={LAND} stroke={LAND_LINE} strokeWidth={0.4} /> : null; })}
         {tracts.map((t) => {
           const v = values.get(t.properties.id), d = path(t as any);
-          return d ? <Path key={t.properties.id} d={d} fill={v == null ? NO_DATA.light : colourFor(v, cuts, "light")} stroke={C.white} strokeWidth={0.18} /> : null;
+          return d ? <Path key={t.properties.id} d={d} fill={v == null ? NO_DATA.light : colourFor(v, cuts, "light")} stroke={C.white} strokeWidth={0.09} /> : null;
         })}
-        <Path d={path(area as any) ?? ""} fill="none" stroke={C.white} strokeWidth={outline + 1.4} strokeLinejoin="round" />
+        <Path d={path(area as any) ?? ""} fill="none" stroke={C.white} strokeWidth={outline + 0.7} strokeLinejoin="round" />
         <Path d={path(area as any) ?? ""} fill="none" stroke={C.sel} strokeWidth={outline} strokeLinejoin="round" />
       </G>
     );
@@ -68,7 +68,7 @@ export function ChoroplethMap({ w, h, uid, tracts, values, cuts, area, tick, con
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       <Defs><ClipPath id={`m${uid}`}><Rect x={0} y={0} width={w} height={mh} /></ClipPath></Defs>
       <Rect x={0} y={0} width={w} height={mh} fill={GROUND} rx={3} />
-      <G clipPath={`url(#m${uid})`}>{draw(main, 0.9)}</G>
+      <G clipPath={`url(#m${uid})`}>{draw(main, 0.45)}</G>
       {labels.length >= 2 && labels.map((l) => <Txt key={l.s} x={l.x} y={l.y} s={l.s} size={4.8} fill={LABEL} anchor="middle" weight={600} halo />)}
       {RAMPS.light.map((c, i) => <Rect key={c} x={n2(x0 + i * sw)} y={mh + 5} width={n2(sw - 1)} height={5} fill={c} />)}
       {cuts.map((v, i) => <Txt key={i} x={x0 + (i + 1) * sw - 0.5} y={mh + 18} s={tick(v)} size={5.4} fill={C.muted} anchor="middle" />)}

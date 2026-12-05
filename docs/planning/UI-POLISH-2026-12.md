@@ -11,7 +11,7 @@ This replaces the first polish proposal (P1–P16), which stayed too close to to
   - Panel headers: the title and ⋯ menu on one line, with every switch on its own row underneath, left-aligned.
   - Charts start at the top of their panel instead of floating in the middle.
   - The subtitle names the county (for a city or town) or the counties an area is made of, and no longer repeats "WFRC".
-  - When every figure on the plate shares a method, its chip appears once ("All figures here").
+  - Each figure carries its method chip in its top-right corner (a shared "All figures here" line was tried and dropped).
   - ACS trend charts draw the county and the region (the state, for the region) as thin sage reference lines named at their ends; counts get none.
   - The loading screen is redone in the same look.
 - **PDF report (December 2026).** Set in Overpass with the app's colours: the basin band at the head of each page, figures without boxes and with the change since the non-overlapping period, panels divided by rules, dot plots and toned 100% bars instead of rainbow bars and donuts, and sage reference lines on the trends. The cover is the area plate. The reader chooses the sections and their order, starting from a preset; the default is a two-page brief (cover with nine key figures across the topics, then At a glance), following the Impact Framework's call for concise, customizable community briefs.

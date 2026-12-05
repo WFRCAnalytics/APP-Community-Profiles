@@ -9,7 +9,6 @@
   import { isCount, peersOf, spreadable } from "../lib/spread";
   import { MEASURES, SOURCE, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
-  import Chip from "./Chip.svelte";
 
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area.
   let { ids, wc = [], jobs = false, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; cols?: number; style?: string } = $props();
@@ -89,12 +88,6 @@
     p.then((l) => { if (live) { list = l; failed = ""; } }).catch((e) => { if (live) failed = e instanceof Error ? e.message : String(e); });
     return () => { live = false; };
   });
-  // When every figure (apart from the Wasatch Choice ones) has the same method, the plate shows its chip once, not on each figure.
-  const shared = $derived.by((): Method | null => {
-    const own = (list ?? []).filter((t) => !t.badge);
-    const m = own[0]?.method ?? null;
-    return own.length > 1 && m && own.every((t) => t.method === m) ? m : null;
-  });
   const n = $derived(list ? list.length : ids.length + wc.length + (jobs ? 3 : 0));
   const across = $derived(cols ?? (n > 6 ? Math.ceil(n / 2) : n));
 </script>
@@ -105,15 +98,12 @@
   {:else if !list}
     {#each Array(n) as _}<div class="tile"><div class="sk"></div></div>{/each}
   {:else}
-    {#each list as t (t.label)}<Tile {...t} method={shared ? null : t.method} onspread={t.spread && spreadable(t.spread, app.selected?.type) ? () => (app.spread = t.spread!) : undefined} />{/each}
-    {#if shared}<p class="common">{list.some((t) => t.badge) ? "The other figures:" : "All figures here:"} <Chip method={shared} /></p>{/if}
+    {#each list as t (t.label)}<Tile {...t} onspread={t.spread && spreadable(t.spread, app.selected?.type) ? () => (app.spread = t.spread!) : undefined} />{/each}
   {/if}
 </div>
 
 <style>
   .sk { height: 120px; border-radius: 8px; background: var(--salt-4); margin: 14px 0 4px; }
-  .common { grid-column: 1 / -1; margin: 0; padding: 4px 18px 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--salt-2); }
-  .common :global(.chip) { font-size: 12px; background: transparent; color: var(--salt-2); border-color: var(--salt-3); }
   .error { color: var(--brine-on-frame); }
   @media (max-width: 1240px) and (min-width: 1001px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 </style>

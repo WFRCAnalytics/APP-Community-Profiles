@@ -3,12 +3,11 @@
 import { Document, Image, Link, Page, Text, View, type DocumentProps } from "@react-pdf/renderer";
 import type { ReactElement } from "react";
 import logoWhite from "../assets/wfrc-white.png";
-import { TYPE_LABEL } from "../lib/indicators";
-import { PanelView, Qr, TileView } from "./Doc";
+import { PanelView, Qr, TileView, kindOf } from "./Doc";
 import { CANVAS, GRID, SHEET, ZOOM, type PosterModel } from "./posterBuild";
 import { C, F } from "./theme";
 
-const M = 22, GAP = 9, TILE_H = 48, HEAD = 62, FOOT = 24;
+const M = 22, GAP = 9, TILE_H = 64, HEAD = 62, FOOT = 24;
 const body = (size: number, extra: object = {}) => ({ fontFamily: F.body, fontSize: size, color: C.ink, ...extra });
 const display = (size: number, extra: object = {}) => ({ fontFamily: F.display, fontSize: size, color: C.navy, fontWeight: 700 as const, ...extra });
 
@@ -27,7 +26,7 @@ function Poster({ m }: { m: PosterModel }): ReactElement {
   const cw = (bw - GAP * (cols - 1)) / cols, ch = (gridH - GAP * (rows - 1)) / rows;
   const tw = (bw - 7 * (perRow - 1)) / perRow;
   const url = m.ctx.url;
-  const type = TYPE_LABEL[sel.type] ?? sel.type;
+  const type = kindOf(sel.type);
   const name = `${sel.label}${cmp ? ` and ${cmp.label}` : ""}`;
   // Long names (two areas) shrink to stay on one line.
   const nameSize = Math.max(20, Math.min(30, (W - 2 * M - 60 - 230) / (name.length * 0.52)));
@@ -38,11 +37,11 @@ function Poster({ m }: { m: PosterModel }): ReactElement {
       <Image src={logoWhite} style={{ position: "absolute", left: M, top: (HEAD - 25) / 2, width: 44, height: 25 }} />
       <View style={{ position: "absolute", left: M + 60, top: 0, height: HEAD, justifyContent: "center", width: W - 2 * M - 60 - 230 }}>
         <Text style={display(nameSize, { color: "#ffffff", lineHeight: 1.05 })}>{name}</Text>
-        <Text style={body(8.2, { color: "#ffffff", opacity: 0.9, marginTop: 2 })}>Community profile · {type} · {m.ctx.v - 4}–{m.ctx.v} American Community Survey{cmp ? ` · ${cmp.label} in orange` : ""}</Text>
+        <Text style={body(8.2, { color: C.salt2, marginTop: 2 })}>Community profile of a {type.toLowerCase()}, {m.ctx.v - 4}–{m.ctx.v} American Community Survey{cmp ? `. ${sel.label} in blue, ${cmp.label} in red` : ""}</Text>
       </View>
       <View style={{ position: "absolute", right: M + qr + 8, top: 0, height: HEAD, width: 170, justifyContent: "center", alignItems: "flex-end" }}>
         <Text style={body(8.4, { color: "#ffffff", fontWeight: 600, textAlign: "right", lineHeight: 1.25 })}>Scan for the full, live profile</Text>
-        <Text style={body(6.6, { color: "#ffffff", opacity: 0.8, textAlign: "right", lineHeight: 1.25 })}>every indicator, any map, trends and comparisons</Text>
+        <Text style={body(6.6, { color: "#ffffff", opacity: 0.8, textAlign: "right", lineHeight: 1.25 })}>Every indicator, any map, trends and comparisons</Text>
       </View>
       <Link src={url} style={{ position: "absolute", right: M, top: 5, width: qr, height: qr }}><Qr url={url} size={qr} /></Link>
 
@@ -58,7 +57,7 @@ function Poster({ m }: { m: PosterModel }): ReactElement {
 
       <View style={{ position: "absolute", left: M, right: M, top: H - FOOT, height: FOOT, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderTopWidth: 0.75, borderTopColor: C.border }}>
         <Link src={url} style={body(6.8, { color: C.sel })}>{url}</Link>
-        <Text style={body(6.8, { color: C.muted })}>Wasatch Front Regional Council · {m.generated}</Text>
+        <Text style={body(6.8, { color: C.muted })}>Wasatch Front Regional Council, {m.generated}</Text>
       </View>
     </View>
   );

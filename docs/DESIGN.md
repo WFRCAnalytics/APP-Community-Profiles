@@ -35,7 +35,7 @@ Published, Aggregate and Estimate are colour-tinted chips (green, blue, amber; s
 
 ## Colour grammar
 
-- Selected area lake blue (`--sel`: `#1E5B8A`, `#8EC5EA` in dark mode), compared area brine red (`--cmp`: `#C2453D`, `#F08B7E` in dark mode), every other area sage, everywhere on screen including the map outlines and the figures on the plate. Categories are not coloured: dot plots on one axis, and parts of a whole as one 100% bar per area in tones of the area's colour. Exceptions: the age pyramid (men and women) and trend views with many category lines (Okabe-Ito). (The PDF report keeps its own blue.) Separate light and dark steps.
+- Selected area lake blue (`--sel`: `#1E5B8A`, `#8EC5EA` in dark mode), compared area brine red (`--cmp`: `#C2453D`, `#F08B7E` in dark mode), every other area sage, everywhere on screen including the map outlines and the figures on the plate. Categories are not coloured: dot plots on one axis, and parts of a whole as one 100% bar per area in tones of the area's colour. Exceptions: the age pyramid (men and women) and trend views with many category lines (Okabe-Ito). The PDF report follows the same grammar, set in Overpass, with the cover drawn as the area plate. Separate light and dark steps.
 - **Population pyramid uses the industry convention:** males blue on the left, females pink (`#CC79A7`) on the right. A compared area is a dashed outline.
 - Map data ramp is yellow to green (ColorBrewer YlGn) and a standard 3 by 3 bivariate palette, never the accent or orange used for selection.
 

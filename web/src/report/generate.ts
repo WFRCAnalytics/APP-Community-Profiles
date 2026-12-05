@@ -13,9 +13,10 @@ export type { Ctx, Orientation };
 /** The document is a multi-page report on US Letter; the poster is one page of 24 by 36 inches. */
 export type Format = "document" | "poster";
 
-export interface GenerateOptions { orientation: Orientation; format?: Format; progress?: (done: number, total: number, label: string) => void }
+/** `sections`: the report's sections in the reader's order (plan.ts SECTIONS); the document only. */
+export interface GenerateOptions { orientation: Orientation; format?: Format; sections?: string[]; progress?: (done: number, total: number, label: string) => void }
 
-export async function generateReport(ctx: Ctx, { orientation, format = "document", progress }: GenerateOptions): Promise<{ blob: Blob; filename: string; pages: number }> {
+export async function generateReport(ctx: Ctx, { orientation, format = "document", sections, progress }: GenerateOptions): Promise<{ blob: Blob; filename: string; pages: number }> {
   registerFonts();
   const names = [ctx.sel, ...(ctx.cmp ? [ctx.cmp] : [])].map((r) => slug(r.label)).join("-vs-");
   if (format === "poster") {
@@ -25,7 +26,7 @@ export async function generateReport(ctx: Ctx, { orientation, format = "document
     const blob = await pdf(PosterDocument({ m: poster })).toBlob();
     return { blob, filename: `WFRC-Community-Profile_${names}_${ctx.v}_poster_${orientation}.pdf`, pages: 1 };
   }
-  const model = await buildReport(ctx, { orientation, progress });
+  const model = await buildReport(ctx, { orientation, sections, progress });
   if (ctx.signal?.aborted) throw new DOMException("Report cancelled", "AbortError");
   progress?.(1, 1, "Laying out pages");
   const blob = await pdf(ReportDocument({ m: model })).toBlob();

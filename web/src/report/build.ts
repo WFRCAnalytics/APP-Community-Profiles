@@ -1,7 +1,8 @@
 // Assembles the report: runs the curated plan against a frozen view, and returns pages of plain data for Doc.tsx to lay out.
 import { geojson } from "../lib/data";
 import { INDICATORS } from "../lib/indicators";
-import { PAGES, SOURCES } from "./plan";
+import { PAGES, SOURCES, type GridPageDef } from "./plan";
+import { SECTIONS } from "./sections";
 import {
   EMPTY_TEXT, MAPS, empty, loadFlows, lodesTrend, loadIndicatorRows, loadMap, loadTiles, mapBases, tractYear,
   type Ctx, type IndicatorRow, type Orientation, type Panel, type Tile,
@@ -18,29 +19,33 @@ export interface ReportModel {
   orientation: Orientation;
   generated: string;
   coverTiles: Tile[];
-  locator: { state: Feature | null; area: Feature | null; cmp: Feature | null };
+  /** The cover's area plate: the area, its neighbours of the same kind, the compared area, and the state. */
+  locator: { state: Feature | null; area: Feature | null; cmp: Feature | null; neighbours: Feature[] };
+  /** The sections in the order chosen, for the cover's contents. */
+  sections: string[];
   pages: Page[];
   mapYear: number;
 }
 
-export interface BuildOptions { orientation: Orientation; progress?: (done: number, total: number, label: string) => void }
+/** `sections` are the ids of SECTIONS in the order the reader chose; all of them when omitted. */
+export interface BuildOptions { orientation: Orientation; sections?: string[]; progress?: (done: number, total: number, label: string) => void }
 
 const aborted = (ctx: Ctx) => { if (ctx.signal?.aborted) throw new DOMException("Report cancelled", "AbortError"); };
 const lost = (what: string, e: unknown) => { console.error(`report: ${what}`, e); return empty("Could not load this panel."); };
 
 /** Rows of the appendix table that fit on a page of the given height (header, footer and title block excluded). */
+export const COVER_TILES = ["pop", "median_income", "poverty", "renters", "rent_burden", "median_value", "bachelors", "unemployment", "mean_travel"];
+
 export const tableRowsPerPage = (orientation: Orientation) => (orientation === "portrait" ? 41 : 29);
 
-export async function buildReport(ctx: Ctx, { orientation, progress }: BuildOptions): Promise<ReportModel> {
-  const mapIds = MAPS.length;
-  const total = PAGES.length + 1 + Math.ceil(mapIds / 6) * ctx.refs.length + 2;
+export async function buildReport(ctx: Ctx, { orientation, sections, progress }: BuildOptions): Promise<ReportModel> {
+  const order = (sections ?? SECTIONS.map((x) => x.id)).filter((id) => SECTIONS.some((x) => x.id === id));
+  const total = order.length + 2;
   let done = 0;
   const tick = (label: string) => progress?.(Math.min(++done, total), total, label);
   const pages: Page[] = [];
 
-  // Grid pages from the curated plan.
-  for (const def of PAGES) {
-    aborted(ctx);
+  const grid = async (def: GridPageDef) => {
     const [tiles, panels] = await Promise.all([
       def.tiles ? loadTiles(ctx, def.tiles.ids, def.tiles.jobs).catch((e) => { console.error("report: tiles", e); return [] as Tile[]; }) : Promise.resolve([] as Tile[]),
       Promise.all(def.panels.map(async (first): Promise<Panel> => {
@@ -52,13 +57,12 @@ export async function buildReport(ctx: Ctx, { orientation, progress }: BuildOpti
       })),
     ]);
     pages.push({ type: "grid", id: def.id, section: def.section, kicker: def.kicker, title: def.title, tiles, panels });
-    tick(def.title);
-  }
+  };
 
   // Commute flows (areas with LODES origin-destination data).
-  aborted(ctx);
-  const flow = await loadFlows(ctx).catch((e) => { console.error("report: flows", e); return null; });
-  if (flow) {
+  const flows = async () => {
+    const flow = await loadFlows(ctx).catch((e) => { console.error("report: flows", e); return null; });
+    if (!flow) return;
     const summary = flow.map.kind === "flowsum";
     // A mapped area gets a big map; one too large to map gets the two-bar diagram in a single row, and the jobs and workers series fill the rest.
     const span: Panel["span"] = summary ? { portrait: [2, 1], landscape: [2, 1] } : { portrait: [2, 2], landscape: [2, 2] };
@@ -81,48 +85,61 @@ export async function buildReport(ctx: Ctx, { orientation, progress }: BuildOpti
         ...extra,
       ],
     });
-  }
-  tick("Commute flows");
+  };
 
   // Tract maps: one set per area shown, classed on shared breaks so two areas compare fairly.
-  aborted(ctx);
-  const bases = await mapBases(ctx).catch((e) => { console.error("report: map geometry", e); return []; });
-  const loaded = bases.length ? await Promise.all(MAPS.map((def) => loadMap(ctx, bases, def).catch((e) => { console.error("report: map", def.id, e); return bases.map((base) => ({ base, data: empty(EMPTY_TEXT) })); }))) : [];
   const my = tractYear(ctx);
-  const mapNote = `Census tracts, ${my - 4}–${my} ACS${my === ctx.v ? "" : " (newest tracts)"}. Same classes on every map.`;
-  bases.forEach((base, bi) => {
-    for (let i = 0; i < MAPS.length; i += 6) {
-      const slice = MAPS.slice(i, i + 6);
-      pages.push({
-        type: "grid", id: `maps-${bi}-${i / 6}`, section: "Maps", kicker: "Maps", title: `${base.label}: neighborhoods`, tiles: [],
-        panels: slice.map((def, j): Panel => {
-          const data = loaded[i + j]?.[bi]?.data ?? empty();
-          if (data.kind === "map") data.uid = `${bi}-${i + j}`;
-          return { title: def.title, note: mapNote, data };
-        }),
-      });
-      tick(`${base.label} maps`);
-    }
-  });
+  const maps = async () => {
+    const bases = await mapBases(ctx).catch((e) => { console.error("report: map geometry", e); return []; });
+    const loaded = bases.length ? await Promise.all(MAPS.map((def) => loadMap(ctx, bases, def).catch((e) => { console.error("report: map", def.id, e); return bases.map((base) => ({ base, data: empty(EMPTY_TEXT) })); }))) : [];
+    const mapNote = `Census tracts, ${my - 4}–${my} ACS${my === ctx.v ? "" : " (newest tracts)"}. Same classes on every map.`;
+    bases.forEach((base, bi) => {
+      for (let i = 0; i < MAPS.length; i += 6) {
+        const slice = MAPS.slice(i, i + 6);
+        pages.push({
+          type: "grid", id: `maps-${bi}-${i / 6}`, section: "Maps", kicker: "Maps", title: `${base.label}: neighborhoods`, tiles: [],
+          panels: slice.map((def, j): Panel => {
+            const data = loaded[i + j]?.[bi]?.data ?? empty();
+            if (data.kind === "map") data.uid = `${bi}-${i + j}`;
+            return { title: def.title, note: mapNote, data };
+          }),
+        });
+      }
+    });
+  };
 
   // Appendix: every indicator, as a table.
-  aborted(ctx);
-  const rows = await loadIndicatorRows(ctx, INDICATORS);
-  // Rows are dealt onto pages by hand (not left to wrap), so the contents page can name exact page numbers. A group heading is
-  // never the last row on a page, and a group that continues onto the next page repeats its heading.
-  const per = tableRowsPerPage(orientation);
-  const chunks: (IndicatorRow | { group: string })[][] = [[]];
-  let group = "";
-  for (const r of rows) {
-    let cur = chunks[chunks.length - 1];
-    const heading = r.group !== group;
-    if (cur.length + (heading ? 2 : 1) > per) { cur = []; chunks.push(cur); if (!heading) cur.push({ group: r.group }); }
-    if (heading) { group = r.group; cur.push({ group }); }
-    cur.push(r);
-  }
-  chunks.forEach((rowsOnPage, p) => pages.push({ type: "table", id: `indicators-${p}`, section: "Appendix", title: "Indicators", rows: rowsOnPage, part: p + 1, parts: chunks.length }));
-  tick("Indicators");
+  const table = async () => {
+    const rows = await loadIndicatorRows(ctx, INDICATORS);
+    // Rows are dealt onto pages by hand (not left to wrap), so the contents can name exact page numbers. A group heading is never
+    // the last row on a page, and a group that continues onto the next page repeats its heading.
+    const per = tableRowsPerPage(orientation);
+    const chunks: (IndicatorRow | { group: string })[][] = [[]];
+    let group = "";
+    for (const r of rows) {
+      let cur = chunks[chunks.length - 1];
+      const heading = r.group !== group;
+      if (cur.length + (heading ? 2 : 1) > per) { cur = []; chunks.push(cur); if (!heading) cur.push({ group: r.group }); }
+      if (heading) { group = r.group; cur.push({ group }); }
+      cur.push(r);
+    }
+    chunks.forEach((rowsOnPage, p) => pages.push({ type: "table", id: `indicators-${p}`, section: "Appendix", title: "Indicators", rows: rowsOnPage, part: p + 1, parts: chunks.length }));
+  };
 
+  // The cover's key figures: one across every topic (people, income, housing, education, work, travel), so the brief's two pages
+  // complement each other rather than repeat the overview's figures.
+  const coverTiles = loadTiles(ctx, COVER_TILES).catch((e) => { console.error("report: cover tiles", e); return [] as Tile[]; });
+
+  for (const id of order) {
+    aborted(ctx);
+    const def = PAGES.find((d) => d.id === id);
+    const label = SECTIONS.find((x) => x.id === id)!.label;
+    if (def) await grid(def);
+    else if (id === "commute-flows") await flows();
+    else if (id === "maps") await maps();
+    else if (id === "indicators") await table();
+    tick(label);
+  }
   tick("Finishing");
 
   // Cover pieces.
@@ -135,8 +152,13 @@ export async function buildReport(ctx: Ctx, { orientation, progress }: BuildOpti
 
   return {
     ctx, orientation, generated: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-    coverTiles: (pages[0] as GridPage).tiles,
-    locator: { state: state?.features?.[0] ?? null, area: pick(areas, ctx.sel.id), cmp: ctx.cmp ? pick(cmpAreas, ctx.cmp.id) : null },
+    coverTiles: await coverTiles,
+    locator: {
+      state: state?.features?.[0] ?? null, area: pick(areas, ctx.sel.id), cmp: ctx.cmp ? pick(cmpAreas, ctx.cmp.id) : null,
+      // As on the app's plate: neighbours of the same kind, without the catch-all "rest of" areas or anything too fine to read.
+      neighbours: ["place", "county", "fws", "center"].includes(ctx.sel.type) ? (areas?.features ?? []).filter((f: Feature) => f.properties.id !== ctx.sel.id && !String(f.properties.id).startsWith("other")) : [],
+    },
+    sections: order,
     pages, mapYear: my,
   };
 }

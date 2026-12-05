@@ -112,7 +112,7 @@
     <div class="pn-tools">
       {#if shown && table && !isEmpty(shown.data)}
         <div class="dl">
-          <button class="more-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="More for {title}" title="Table, downloads and sources" disabled={busy} onclick={() => (menu = !menu)}><Icon name="more" size={20} /></button>
+          <button class="more-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="More for {title}" data-hint="Table, downloads and sources" data-hint-at="end" disabled={busy} onclick={() => (menu = !menu)}><Icon name="more" size={20} /></button>
           {#if menu}
             <div class="dl-menu" role="menu">
               <button role="menuitem" onclick={() => { menu = false; view = view === "table" ? "chart" : "table"; }}>{view === "table" ? "Show the chart" : "Show as a table"}</button>

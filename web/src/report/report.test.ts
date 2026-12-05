@@ -5,6 +5,8 @@ import { placePanels } from "./layout";
 import { MAPS, empty, type Panel } from "./model";
 import { GRID, posterRects } from "./posterBuild";
 import { PAGES } from "./plan";
+import { PRESETS, SECTIONS, pageCount } from "./sections";
+import { COVER_TILES } from "./build";
 
 type F = GeoJSON.Feature<GeoJSON.Polygon, { id: string }>;
 const square = (id: string, w: number, s: number, e: number, n: number): F => ({
@@ -124,5 +126,21 @@ describe("flowViewFrame", () => {
   });
   it("is null with nothing to frame", () => {
     expect(flowViewFrame([], [], "me", null)).toBeNull();
+  });
+});
+
+describe("report sections", () => {
+  it("lists every page of the plan once, and every preset names real sections", () => {
+    const ids = SECTIONS.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of PAGES) expect(ids, p.id).toContain(p.id);
+    for (const pr of PRESETS) for (const id of pr.sections) expect(ids, `${pr.id}: ${id}`).toContain(id);
+  });
+  it("names real indicators on the cover", () => {
+    for (const id of COVER_TILES) expect(BY_ID[id], id).toBeDefined();
+  });
+  it("keeps the brief to two pages", () => {
+    expect(pageCount(PRESETS[0].sections, "portrait", 1)).toBe(2);
+    expect(pageCount(PRESETS[0].sections, "landscape", 2)).toBe(2);
   });
 });

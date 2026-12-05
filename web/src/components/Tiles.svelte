@@ -5,7 +5,7 @@
   import { app } from "../lib/app.svelte";
   import { indicatorSeries, indicatorValues, lodesValues } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, lowReliability, type Method } from "../lib/format";
-  import { BY_ID } from "../lib/indicators";
+  import { BY_ID, changeSince } from "../lib/indicators";
   import { isCount, peersOf, spreadable } from "../lib/spread";
   import { MEASURES, SOURCE, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
@@ -22,15 +22,7 @@
     return { destroy() { node.remove(); } };
   }
 
-  function change(id: string, now: number | null | undefined, then: number | null | undefined) {
-    const ind = BY_ID[id];
-    if (now == null || then == null) return undefined;
-    const d = now - then, sign = d >= 0 ? "+" : "−", since = `since ${app.v - 9}–${String(app.v - 5).slice(2)}`;
-    if (ind.format === "pct") return { text: `${sign}${Math.abs(d * 100).toFixed(1)} points`, since };
-    if (ind.format === "one") return { text: `${sign}${Math.abs(d).toFixed(1)}${id === "median_age" ? " years" : ""}`, since };
-    if (!then) return undefined;
-    return { text: `${sign}${Math.abs((d / then) * 100).toFixed(1)}%`, since };
-  }
+  const change = (id: string, now: number | null | undefined, then: number | null | undefined) => changeSince(id, now, then, app.v);
 
   const tiles = $derived.by(async (): Promise<T[]> => {
     const refs = app.refs, v = app.v, db = app.db!, sel = app.selected, cmp = app.compare, year = Math.min(v, app.lodesLatest);

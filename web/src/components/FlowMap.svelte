@@ -177,15 +177,15 @@
       <div class="pn-actions">
         <div class="fm-dir" role="group" aria-label="Direction of the lines">
           {#each DIRECTIONS as d}
-            <button class="mini-btn" aria-pressed={direction === d.id} title={d.note} onclick={() => (direction = d.id)}>{d.label}</button>
+            <button class="mini-btn" aria-pressed={direction === d.id} data-hint={d.note} onclick={() => (direction = d.id)}>{d.label}</button>
           {/each}
         </div>
         <div class="fm-min"><Dropdown bind:value={limit} options={ROUTE_LIMITS} label="How many routes to draw" up={false} /></div>
         {#if view === "map"}
-          <button class="mini-btn" aria-pressed={animate} title={calm ? "Your device is set to reduce motion, so this is off until you turn it on. It moves dashes along the routes to show direction" : "Show moving dashes along the routes, which makes the direction easier to see"} onclick={() => (animate = !animate)}>Animate</button>
+          <button class="mini-btn" aria-pressed={animate} data-hint={calm ? "Your device is set to reduce motion, so this is off until you turn it on. It moves dashes along the routes to show direction" : "Show moving dashes along the routes, which makes the direction easier to see"} onclick={() => (animate = !animate)}>Animate</button>
         {/if}
         {#if view === "map"}
-          <button class="mini-btn fm-dl" onclick={download} disabled={busy || alone} aria-label="Download the map as a PNG image" title={busy ? "Making the image…" : "Download as PNG (300 dpi)"}><Icon name="download" size={12} /></button>
+          <button class="mini-btn fm-dl" onclick={download} disabled={busy || alone} aria-label="Download the map as a PNG image" data-hint={busy ? "Making the image…" : "Download as PNG (300 dpi)"} data-hint-at="end"><Icon name="download" size={12} /></button>
         {/if}
         <button class="mini-btn" aria-pressed={view === "table"} onclick={() => (view = view === "table" ? "map" : "table")}>{view === "table" ? "Map" : "Table"}</button>
       </div>

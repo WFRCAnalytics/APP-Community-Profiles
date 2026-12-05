@@ -121,7 +121,7 @@
       </div>
       <div class="acts">
         <div class="dl">
-          <button class="mini-btn dl-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="Download {meta.label} across the region" title="Download" disabled={busy} onclick={() => (menu = !menu)}><Icon name="download" size={13} /></button>
+          <button class="mini-btn dl-btn" aria-haspopup="menu" aria-expanded={menu} aria-label="Download {meta.label} across the region" data-hint="Download" data-hint-at="end" disabled={busy} onclick={() => (menu = !menu)}><Icon name="download" size={13} /></button>
           {#if menu}
             <div class="dl-menu" role="menu">
               <button role="menuitem" onclick={() => download("png")}>PNG <span>image, 300 dpi</span></button>

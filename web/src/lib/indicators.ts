@@ -105,3 +105,15 @@ export const GEO_TYPES: { id: GeoType; label: string; plural: string; custom: bo
   { id: "state", label: "State", plural: "states", custom: false },
 ];
 export const TYPE_LABEL: Record<string, string> = Object.fromEntries(GEO_TYPES.map((t) => [t.id, t.label]));
+
+/** The change in an indicator since the last 5-year estimate that does not overlap the one shown (2015–19 for 2020–24), as the
+ * Census Bureau advises: points for a share, the difference for an average or median age, otherwise percent. */
+export function changeSince(id: string, now: number | null | undefined, then: number | null | undefined, v: number): { text: string; since: string } | undefined {
+  const ind = BY_ID[id];
+  if (!ind || now == null || then == null) return undefined;
+  const d = now - then, sign = d >= 0 ? "+" : "−", since = `since ${v - 9}–${String(v - 5).slice(2)}`;
+  if (ind.format === "pct") return { text: `${sign}${Math.abs(d * 100).toFixed(1)} points`, since };
+  if (ind.format === "one") return { text: `${sign}${Math.abs(d).toFixed(1)}${id === "median_age" ? " years" : ""}`, since };
+  if (!then) return undefined;
+  return { text: `${sign}${Math.abs((d / then) * 100).toFixed(1)}%`, since };
+}

@@ -17,10 +17,10 @@ Everything below is a change to `config/config.yml`, then `uv run python -m pipe
 
 ## Adding to the PDF report
 
-The report is a fixed document, so a chart reaches it by being listed, not by existing in the dashboard. Everything is in `web/src/report/`:
+The report is a curated document, so a chart reaches it by being listed, not by existing in the dashboard. The reader chooses which sections go in and in what order (the default is the two-page brief). Everything is in `web/src/report/`:
 
-- **A chart or tile on an existing page:** add it to that page in `plan.ts`. A chart is a loader from `model.ts` (`share` for a distribution in `specs.ts`, `rate`, `trend` for an indicator over the years, or one of the specific loaders) with one fixed type: `bars` (many categories or long labels), `columns` (a few short, ordered categories), `donut` (up to about six categories) or `stacked`. A page holds six cells (3 columns by 2 rows in landscape, 2 by 3 in portrait); a panel with `span: TALL` takes two. `report.test.ts` fails if a page's panels do not fit in both orientations.
-- **A new page:** add a page to `PAGES` in `plan.ts`. Its section name becomes a line of the contents on the cover.
+- **A chart or tile on an existing page:** add it to that page in `plan.ts`. A chart is a loader from `model.ts` (`share` for a distribution in `specs.ts`, `rate`, `trend` for an indicator over the years, or one of the specific loaders) with one fixed type: `bars` (drawn as a dot plot, as in the app), `columns` (a few short, ordered categories), `donut` (drawn as one 100% bar per area in tones of the area's colour when it has up to four parts, otherwise as a dot plot) or `stacked`. A page holds six cells (3 columns by 2 rows in landscape, 2 by 3 in portrait); a panel with `span: TALL` takes two. `report.test.ts` fails if a page's panels do not fit in both orientations.
+- **A new page:** add a page to `PAGES` in `plan.ts` and a section with the same id to `SECTIONS` in `sections.ts` (the panel lists it, and the cover's contents name it). Add it to any preset in `PRESETS` that should include it. `report.test.ts` fails if a page has no section.
 - **A map:** add the indicator to `MAPS` in `model.ts`. It needs `map: true` in `indicators.ts`; the report draws it for every tract of the area, on classes shared by the selected and compared area.
 - **A new kind of chart:** add a component to `charts.tsx` and a `kind` to `PanelData` in `model.ts`, then a case in `Chart` in `Doc.tsx`.
 

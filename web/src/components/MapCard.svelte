@@ -206,7 +206,7 @@
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
       Growth to 2050
     </button>
-    <button class="pill btn sw" data-tour="map-layer" role="switch" aria-checked={layer === "tracts"} disabled={growth} title={growth ? "Projections are for cities and counties, not tracts" : undefined} onclick={() => (layer = layer === "tracts" ? "areas" : "tracts")}>
+    <button class="pill btn sw" data-tour="map-layer" role="switch" aria-checked={layer === "tracts"} disabled={growth} data-hint={growth ? "Projections are for cities and counties, not tracts" : undefined} onclick={() => (layer = layer === "tracts" ? "areas" : "tracts")}>
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
       Show census tracts
     </button>

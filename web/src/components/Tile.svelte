@@ -30,12 +30,12 @@
 <div class="tile" role="group" aria-label={label}>
   <!-- How the figure was made floats in the top-right corner: only the label's first line makes room for it, so the rows below stay in
        line with the other figures. -->
-  <div class="tile-label" title={hint ?? label}>
+  <div class="tile-label">
     {#if method || badge}<span class="tags">
       {#if method}<Chip {method} />{/if}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       {#if badge}<span class="chip chip-wc" tabindex="0" data-tip={hint} role="note">{badge}</span>{/if}
-    </span>{/if}{label}
+    </span>{/if}<span title={hint ?? label}>{label}</span>
   </div>
   <div class="v"><span class="tile-number">{value}</span>{#if moe}<span class="moe">{moe}</span>{/if}</div>
   <div class="chg">
@@ -77,6 +77,8 @@
   .tile-compare { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--salt-2); min-width: 0; padding-bottom: 6px; }
   .tile-compare span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile-compare b { margin-left: auto; color: var(--brine-on-frame); font-weight: 700; white-space: nowrap; }
+  /* The chips sit in the top-right corner, so their tooltips open downward and leftward, inside the figure. */
+  .tile :global(.chip)::after { left: auto; right: 0; top: calc(100% + 7px); bottom: auto; width: 290px; }
   .tile :global(.chip) { font-size: 11.5px; line-height: 1.5; background: transparent; color: var(--salt-2); border-color: var(--salt-3); }
   @media (prefers-reduced-motion: reduce) { .strip .ps, .strip .pc { transition: none; } }
 </style>

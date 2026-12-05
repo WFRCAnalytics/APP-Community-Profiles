@@ -1,21 +1,21 @@
 // The report's charts, drawn straight with react-pdf's vector primitives (so they are crisp at any zoom and their text is real
-// text). Each takes the size of the cell it fills in points and draws inside it. Colour grammar as in the app: blue is the
-// selected area, orange-brown the compared one.
+// text). Each takes the size of the cell it fills in points and draws inside it. Colour grammar as in the app: lake blue is the
+// selected area, brine red the compared one, and the parts of a whole are tones of the area's own colour.
 import { Circle, G, Line, Path, Rect, Svg, Text } from "@react-pdf/renderer";
 import type { ReactElement } from "react";
-import { C, CATS, F } from "./theme";
+import { C, F, tones } from "./theme";
 
 export interface Row { category: string; series: string; value: number }
 export type Fmt = (v: number) => string;
 export interface LinePoint { x: number; y: number; lo?: number | null; hi?: number | null }
-export interface LineSeries { label: string; color: string; points: LinePoint[] }
+export interface LineSeries { label: string; color: string; points: LinePoint[]; ref?: boolean; dash?: boolean }
 
 const n2 = (n: number) => Math.round(n * 100) / 100;
-/** Rough text width in points for Instrument Sans (about half the font size per character). */
+/** Rough text width in points for Overpass (about half the font size per character). */
 const textW = (s: string, size: number) => s.length * size * 0.5;
-const labelW = (s: string, size: number) => s.length * size * 0.47;
+const labelW = (s: string, size: number) => s.length * size * 0.52;
 export function fit(s: string, width: number, size: number): string {
-  const max = Math.max(3, Math.floor(width / (size * 0.47)));
+  const max = Math.max(3, Math.floor(width / (size * 0.53)));
   return s.length <= max ? s : `${s.slice(0, Math.max(1, max - 1)).trimEnd()}…`;
 }
 
@@ -48,14 +48,18 @@ function legendLayout(items: { label: string }[], width: number): { x: number; r
 export const legendRows = (items: { label: string }[], width: number) => 1 + Math.max(0, ...legendLayout(items, width).map((p) => p.row));
 
 /** A row of colour keys, wrapped onto more rows when `width` is given and they do not fit. */
-export function Legend({ items, x = 0, y, width = Infinity }: { items: { label: string; color: string }[]; x?: number; y: number; width?: number }): ReactElement {
-  const where = legendLayout(items, width);
+/** A row of keys: a swatch for each area or part, a second swatch for the compared area's tone, or a short line for a reference line. */
+export function Legend({ items, x = 0, y, width = Infinity }: { items: { label: string; color: string; second?: string; line?: "solid" | "dash" }[]; x?: number; y: number; width?: number }): ReactElement {
+  const where = legendLayout(items.map((it) => ({ label: it.second ? `${it.label}  ` : it.label })), width);
   return (
     <G>
       {items.map((it, i) => (
         <G key={it.label}>
-          <Rect x={n2(x + where[i].x)} y={n2(y + where[i].row * 9 - 6)} width={6.5} height={6.5} rx={1.5} fill={it.color} />
-          <Txt x={x + where[i].x + 9.5} y={y + where[i].row * 9} s={it.label} size={6.6} fill={C.muted} />
+          {it.line
+            ? <Line x1={n2(x + where[i].x)} x2={n2(x + where[i].x + 7)} y1={n2(y + where[i].row * 9 - 2.5)} y2={n2(y + where[i].row * 9 - 2.5)} stroke={it.color} strokeWidth={1.4} strokeDasharray={it.line === "dash" ? "2.5 1.5" : undefined} />
+            : <Rect x={n2(x + where[i].x)} y={n2(y + where[i].row * 9 - 6)} width={6.5} height={6.5} rx={1.2} fill={it.color} />}
+          {it.second && <Rect x={n2(x + where[i].x + 7.5)} y={n2(y + where[i].row * 9 - 6)} width={6.5} height={6.5} rx={1.2} fill={it.second} />}
+          <Txt x={x + where[i].x + (it.second ? 17 : 9.5)} y={y + where[i].row * 9} s={it.label} size={6.6} fill={C.muted} />
         </G>
       ))}
     </G>
@@ -102,6 +106,44 @@ export function BarChart({ rows, order, series, w, h, fmt, max }: { rows: Row[];
                 </G>
               );
             })}
+          </G>
+        );
+      })}
+    </Svg>
+  );
+}
+
+/** A dot plot, the app's form for categories: one row per category on a shared axis from zero, the selected area as a filled dot and
+ * the compared area as a ring, joined by a line; the values in a column at the right in each area's colour. */
+export function DotChart({ rows, order, series, w, h, fmt, max }: { rows: Row[]; order: string[]; series: string[]; w: number; h: number; fmt: Fmt; max?: number }): ReactElement {
+  const cats = order.filter((c) => rows.some((r) => r.category === c));
+  const n = Math.max(1, cats.length), ns = series.length;
+  const top = ns > 1 ? LEGEND_H : 4;
+  const pitch = Math.min(22, (h - top - 10) / n);
+  const fs = Math.max(5.4, Math.min(6.8, pitch * 0.4 + 1.4));
+  const lw = Math.min(w * 0.42, Math.max(40, Math.max(0, ...cats.map((c) => labelW(c, fs))) + 10));
+  const valW = ns > 1 ? 58 : 30;
+  const x0 = lw, x1 = w - valW - 6;
+  const peak = max ?? Math.max(1e-9, ...rows.map((r) => r.value));
+  const X = (v: number) => x0 + (Math.max(0, v) / peak) * (x1 - x0);
+  const r = Math.max(2, Math.min(3.4, pitch * 0.22));
+  const val = (cat: string, s: string) => rows.find((x) => x.category === cat && x.series === s)?.value;
+  return (
+    <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+      {ns > 1 && <Legend y={8} items={series.map((s, i) => ({ label: s, color: seriesColors(2)[i] }))} />}
+      {[0, 0.5, 1].map((t) => <Line key={t} x1={n2(x0 + t * (x1 - x0))} x2={n2(x0 + t * (x1 - x0))} y1={top} y2={top + n * pitch} stroke={C.grid} strokeWidth={0.6} />)}
+      {cats.map((cat, i) => {
+        const y = top + i * pitch + pitch / 2;
+        const a = val(cat, series[0]), b = ns > 1 ? val(cat, series[1]) : undefined;
+        return (
+          <G key={cat}>
+            <Txt x={lw - 6} y={y + fs * 0.35} s={fit(cat, lw - 8, fs)} size={fs} fill={C.ink} anchor="end" />
+            <Line x1={x0} x2={x1} y1={n2(y)} y2={n2(y)} stroke={C.grid} strokeWidth={0.6} />
+            {a != null && b != null && <Line x1={n2(X(a))} x2={n2(X(b))} y1={n2(y)} y2={n2(y)} stroke={C.faint} strokeWidth={1} />}
+            {b != null && <Circle cx={n2(X(b))} cy={n2(y)} r={r} fill={C.white} stroke={C.cmp} strokeWidth={1.3} />}
+            {a != null && <Circle cx={n2(X(a))} cy={n2(y)} r={r} fill={C.sel} />}
+            {a != null && <Txt x={ns > 1 ? w - 30 : w} y={y + 2.2} s={fmt(a)} size={6.4} fill={C.sel} weight={700} anchor="end" />}
+            {b != null && <Txt x={w} y={y + 2.2} s={fmt(b)} size={6.4} fill={C.cmp} weight={700} anchor="end" />}
           </G>
         );
       })}
@@ -290,7 +332,7 @@ export function DonutChart({ rows, order, series, w, h, fmt }: { rows: Row[]; or
   const r = Math.max(10, Math.min((h - top) / 2 - 1, w * 0.22, 66));
   const cx = r + 1, cy = top + (h - top) / 2;
   const val = (cat: string, s: string) => rows.find((x) => x.category === cat && x.series === s)?.value ?? 0;
-  const colors = cats.map((_, i) => CATS[i % CATS.length]);
+  const colors = tones(C.sel, cats.length);
   const lx = 2 * r + 14;
   const colA = w, colB = w - 30;
   // A long label wraps onto a second line (the legend is taller, not cut short); with many labels it falls back to one line each.
@@ -343,29 +385,32 @@ export function StackedChart({ rows, order, series, w, h, fmt, plain = false }: 
   const cats = order.filter((c) => rows.some((r) => r.category === c));
   const lw = series.length > 1 ? Math.min(w * 0.34, Math.max(...series.map((s) => textW(s, 6.6))) + 8) : 0;
   const bw = w - lw;
-  const items = cats.map((c, i) => ({ label: c, color: CATS[i % CATS.length] }));
-  const top = legendRows(items, w) * 9 + 8;
-  const bh = Math.min(34, Math.max(10, (h - top) / series.length - 12));
-  const pitch = Math.min(bh + 20, (h - top) / series.length);
+  const two = series.length > 1 && !plain;
+  const barTones = series.map((_, j) => tones(two && j ? C.cmp : C.sel, cats.length));
+  const items = cats.map((c, i) => ({ label: c, color: barTones[0][i], second: two ? barTones[1][i] : undefined }));
+  const top = legendRows(items, w - (two ? 8 : 0)) * 9 + 8;
+  const bh = Math.min(30, Math.max(10, (h - top) / series.length - 12));
+  const pitch = Math.min(bh + 18, (h - top) / series.length);
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-      <Legend y={8} items={items} width={w} />
+      <Legend y={8} items={items} width={w - (two ? 8 : 0)} />
       {series.map((s, j) => {
         const y = top + j * pitch + (pitch - bh) / 2;
         const total = cats.reduce((a, c) => a + (rows.find((r) => r.category === c && r.series === s)?.value ?? 0), 0) || 1;
         let x = lw;
         return (
           <G key={s}>
-            {lw > 0 && <Txt x={0} y={y + bh / 2 + 2.3} s={fit(s, lw - 4, 6.6)} fill={plain ? C.ink : seriesColors(2)[j]} weight={600} />}
+            {lw > 0 && <Txt x={0} y={y + bh / 2 + 2.3} s={fit(s, lw - 4, 6.6)} fill={plain ? C.ink : seriesColors(2)[j]} weight={700} />}
             {cats.map((c, i) => {
               const v = rows.find((r) => r.category === c && r.series === s)?.value ?? 0;
               const sw = (v / total) * bw;
               const at = x;
               x += sw;
+              const dark = i === 0 || (cats.length > 4 && i < cats.length / 2);
               return (
                 <G key={c}>
-                  <Rect x={n2(at + 0.4)} y={n2(y)} width={n2(Math.max(0, sw - 0.8))} height={n2(bh)} rx={1.6} fill={CATS[i % CATS.length]} />
-                  {sw > 24 && <Txt x={at + sw / 2} y={y + bh / 2 + 2.2} s={fmt(v)} size={6.4} fill={C.white} anchor="middle" weight={600} />}
+                  <Rect x={n2(at + 0.5)} y={n2(y)} width={n2(Math.max(0, sw - 1))} height={n2(bh)} rx={1.2} fill={barTones[j][i]} />
+                  {sw > 24 && <Txt x={at + 5} y={y + bh / 2 + 2.2} s={fmt(v)} size={6.4} fill={dark ? C.white : C.ink} weight={700} />}
                 </G>
               );
             })}
@@ -398,7 +443,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
   const shown = years.filter((_, i) => i === years.length - 1 || i % Math.max(1, Math.ceil(years.length / want)) === 0).filter((x, _i, a) => x === a[a.length - 1] || a[a.length - 1] - x >= (x1 - x0) / (want * 1.6));
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-      {two && <Legend y={8} items={series.map((s) => ({ label: s.label, color: s.color }))} />}
+      {two && <Legend y={8} items={series.map((s) => ({ label: s.label, color: s.color, line: s.ref ? (s.dash ? ("dash" as const) : ("solid" as const)) : undefined }))} />}
       {ticks.map((t, i) => (
         <G key={i}>
           <Line x1={L} x2={w - R} y1={n2(Y(t))} y2={n2(Y(t))} stroke={C.grid} strokeWidth={0.6} />
@@ -411,6 +456,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
         const pts = [...s.points].sort((a, b) => a.x - b.x);
         if (!pts.length) return null;
         const d = pts.map((p, i) => `${i ? "L" : "M"}${n2(X(p.x))},${n2(Y(p.y))}`).join("");
+        if (s.ref) return pts.length > 1 ? <Path key={s.label} d={d} stroke={s.color} strokeWidth={1.1} strokeDasharray={s.dash ? "3 2" : undefined} fill="none" strokeLinejoin="round" /> : null;
         const banded = pts.every((p) => p.lo != null && p.hi != null) && pts.length > 1;
         const band = banded ? `${pts.map((p, i) => `${i ? "L" : "M"}${n2(X(p.x))},${n2(Y(p.hi!))}`).join("")}${[...pts].reverse().map((p) => `L${n2(X(p.x))},${n2(Y(p.lo!))}`).join("")}Z` : "";
         const last = pts[pts.length - 1];

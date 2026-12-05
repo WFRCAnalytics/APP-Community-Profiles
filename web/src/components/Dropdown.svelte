@@ -1,6 +1,7 @@
 <script lang="ts">
   // A listbox styled like the area picker, for choices inside a panel (the native select list cannot be styled). Opens upward
   // when it sits low in a panel.
+  import Icon from "./Icon.svelte";
   let { value = $bindable(), options, label, up = true }: { value: string; options: { id: string; label: string }[]; label: string; up?: boolean } = $props();
   let open = $state(false);
   let active = $state(0);
@@ -29,7 +30,7 @@
 <div class="dd" bind:this={root}>
   <button type="button" class="face" aria-haspopup="listbox" aria-expanded={open} aria-label="{label}: {current?.label ?? "Choose"}" onclick={toggle} onkeydown={key}>
     <span class="txt">{current?.label ?? "Choose"}</span>
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    <Icon name="chevron" size={14} />
   </button>
   {#if open}
     <ul class="list" class:down={!up} role="listbox" aria-label={label}>

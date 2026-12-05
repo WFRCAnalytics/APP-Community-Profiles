@@ -102,7 +102,7 @@
     {/if}
   </div>
   <div class="yr" data-tour="year">
-    <button class="yr-play" onclick={toggle} aria-label={playing ? "Pause" : "Play through the years"} title={playing ? "Pause" : "Play through the years"}><Icon name={playing ? "pause" : "play"} size={16} /></button>
+    <button class="yr-play" onclick={toggle} aria-label={playing ? "Pause" : "Play through the years"} data-hint={playing ? "Pause" : "Play through the years"}><Icon name={playing ? "pause" : "play"} size={16} /></button>
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div class="tl" role="group" aria-label="Year of the 5-year estimate" onkeydown={key}>
       {#each app.years as y}

@@ -1,12 +1,14 @@
 // Everything the report shows, loaded once from the same queries the dashboard uses and held as plain data. Nothing here reads
 // the app's live state: the caller freezes it in a `Ctx` first, so changing the area or year while a report builds cannot mix two
 // views in one document.
-import { areaCounties, centroids, geojson, hasPep, indicatorSeries, indicatorValues, lodesSeries, lodesValues, odCountyFlows, odFlowsBy, pepSeries, qcewCodes, qcewIndustries } from "../lib/data";
+import { areaCounties, centroids, registry, geojson, hasPep, indicatorSeries, indicatorValues, lodesSeries, lodesValues, odCountyFlows, odFlowsBy, pepSeries, qcewCodes, qcewIndustries } from "../lib/data";
 import type { Db } from "../lib/db";
+import { site } from "../lib/site";
+import { peersOf, referencesFor } from "../lib/spread";
 import { quantileBreaks } from "../lib/classes";
 import { COMMUTE_MIX, buildFlows, commuteSides, summarizeFlows, type OdRow, type Unmapped } from "../lib/flows";
 import { FORMATS, fmtCompact, fmtInt, fmtMoney, fmtOne, fmtPct, fmtPctTick, lowReliability, type Method } from "../lib/format";
-import { BY_ID, type Indicator } from "../lib/indicators";
+import { BY_ID, changeSince, type Indicator } from "../lib/indicators";
 import {
   AGES, RATES, SECTOR_BY_NAICS, distribution, lodesDistribution, pyramidRows, rateLabel, rates, sortByFirst, specFor, topLanguages, vehicles,
   type AreaRef, type Category, type ShareRow, type Spec,
@@ -35,11 +37,14 @@ export interface Ctx {
   state: { name: string };
   outsideId: string;
   url: string;             // the dashboard view this report describes
+  refAreas?: Promise<AreaRef[]>; // filled on first use: the reference areas drawn in sage on trend charts
   signal?: AbortSignal;
 }
 
 export interface Tile {
   label: string; value: string; meta: string; method: Method | null;
+  /** The change since the last non-overlapping 5-year estimate, when both are published. */
+  change?: { text: string; since: string };
   compare: { label: string; value: string } | null;
   spark: { x: number; y: number }[];
 }
@@ -120,14 +125,33 @@ export function rate(key: string, as: "bars" | "columns" = "bars"): Loader {
 export function trend(id: string, zero = false): Loader {
   return async (ctx) => {
     const ind = BY_ID[id];
-    const data = await indicatorSeries(ctx.db, ind, ctx.refs);
-    const series: LineSeries[] = ctx.refs.map((r, i) => ({
-      label: r.label, color: i === 0 ? C.sel : C.cmp,
+    // The county a city sits in and the region (the state, for the region) as thin sage lines, as in the app; counts get none.
+    const more = ind.type === "count" ? [] : (await referenceAreas(ctx)).slice(0, 4 - ctx.refs.length);
+    const all = [...ctx.refs, ...more];
+    const data = await indicatorSeries(ctx.db, ind, all);
+    const series: LineSeries[] = all.map((r, i) => ({
+      label: r.label, color: i >= ctx.refs.length ? C.sage : i === 0 ? C.sel : C.cmp, ref: i >= ctx.refs.length, dash: i > ctx.refs.length,
       points: data.filter((d) => d.id === r.id).map((d) => ({ x: d.vintage, y: d.value!, lo: d.moe == null ? null : d.value! - d.moe, hi: d.moe == null ? null : d.value! + d.moe })),
     })).filter((s) => s.points.length);
     if (!series.length) return empty();
     return { kind: "line", series, fmt: num(FORMATS[ind.format]), tick: tickFor(ind), highlight: ctx.v, zero };
   };
+}
+
+/** Up to two reference areas for the selected one: its county (a city or town) and the region, or the state for the region. */
+async function referenceAreas(ctx: Ctx): Promise<AreaRef[]> {
+  if (!ctx.refAreas) {
+    ctx.refAreas = (async () => {
+      const kinds = await registry(ctx.db).catch(() => []);
+      const kind = new Map(kinds.map((k) => [k.geo_id, k]));
+      const sel = kind.get(ctx.sel.id);
+      const peers = await peersOf(ctx.db, ctx.sel.type, sel?.kind === "CDP", (x) => kind.get(x)?.kind).catch(() => null);
+      const ids = (peers ? referencesFor(peers, ctx.sel.id, false) : []).filter((x) => !ctx.refs.some((r) => r.id === x))
+        .sort((a, b) => +(kind.get(a)?.geo_type === "state") - +(kind.get(b)?.geo_type === "state")).slice(0, 2);
+      return ids.flatMap((x) => { const g = kind.get(x); return g ? [{ id: x, type: g.geo_type, label: g.geo_type === "state" ? ctx.state.name : site.region_labels[x] ?? g.geo_name } as AreaRef] : []; });
+    })();
+  }
+  return ctx.refAreas;
 }
 
 /** Population over time: the annual estimates where they exist for every area shown, the ACS series otherwise. */
@@ -220,7 +244,8 @@ export async function loadTiles(ctx: Ctx, ids: string[], jobs = false): Promise<
     const a = maps[i].get(sel.id), b = cmp ? maps[i].get(cmp.id) : null;
     return {
       label: ind.label, value: a?.value == null ? "–" : f(a.value),
-      meta: a?.moe != null ? `±${f(a.moe)}${lowReliability(a.value, a.moe) ? " · use with caution" : ""}` : String(v),
+      meta: a?.moe != null ? `±${f(a.moe)}${lowReliability(a.value, a.moe) ? ", use with caution" : ""}` : String(v),
+      change: changeSince(id, a?.value, hist[i].find((p) => p.vintage === v - 5)?.value, v),
       method: a?.value == null ? null : a.method,
       spark: hist[i].filter((p) => years.has(p.vintage) && p.vintage <= v).map((p) => ({ x: p.vintage, y: p.value! })),
       compare: cmp ? { label: cmp.label, value: b?.value == null ? "–" : f(b.value) } : null,

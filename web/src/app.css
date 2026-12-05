@@ -260,7 +260,24 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 :root[data-theme="dark"] .chip-direct { --chip-bg: #16382a; --chip-ink: #8fd9ab; --chip-line: #2c6a49; }
 :root[data-theme="dark"] .chip-aggregated { --chip-bg: #12354d; --chip-ink: #8fcbe6; --chip-line: #2a6286; }
 :root[data-theme="dark"] .chip-allocated, :root[data-theme="dark"] .chip-derived { --chip-bg: #3d2f10; --chip-ink: #f0cf86; --chip-line: #7a6021; }
-.chip:hover::after, .chip:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 7px); width: 230px; white-space: normal; background: #1b2a47; color: #fff; font-size: 0.75rem; font-weight: 500; line-height: 1.35; padding: 7px 10px; border-radius: 9px; z-index: 60; pointer-events: none; box-shadow: 0 6px 18px rgba(20, 28, 45, 0.25); }
+/* One tooltip style for the whole app: the chips' explanations (above the chip) and the hints on icon buttons (`data-hint`, below
+   the control; `data-hint-at="end"` lines it up with the control's right edge, for controls at the right of the screen). It fades
+   in after a short pause, like a native tooltip, and stands apart from the frame with a hairline. */
+.chip:hover::after, .chip:focus-visible::after,
+[data-hint]:hover::after, [data-hint]:focus-visible::after {
+  position: absolute; z-index: 80; pointer-events: none; white-space: normal; text-align: left;
+  background: #1b2a47; color: #fff; font: 500 0.75rem/1.35 var(--f-body); letter-spacing: 0; text-transform: none;
+  padding: 7px 10px; border-radius: 9px; box-shadow: 0 0 0 1px rgb(255 255 255 / 10%), 0 6px 18px rgba(20, 28, 45, 0.25);
+  animation: tip-in 0.14s ease-out 0.25s both;
+}
+.chip:hover::after, .chip:focus-visible::after { content: attr(data-tip); left: 0; bottom: calc(100% + 7px); width: 230px; }
+[data-hint] { position: relative; }
+[data-hint]:hover::after, [data-hint]:focus-visible::after { content: attr(data-hint); top: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 240px; }
+[data-hint][data-hint-at="end"]:hover::after, [data-hint][data-hint-at="end"]:focus-visible::after { left: auto; right: 0; transform: none; }
+[data-hint=""]::after, [data-hint][aria-expanded="true"]::after { display: none; }
+@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .chip::after, [data-hint]::after { animation: none !important; } }
+.vs { overflow: visible; }
 
 /* ---------- tables, buttons ---------- */
 .table-scroll { max-height: 100%; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }

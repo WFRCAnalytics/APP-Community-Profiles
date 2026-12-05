@@ -5,7 +5,7 @@
 </script>
 
 <div class="vs" role="group" aria-label="View">
-  <button aria-pressed={value === "snapshot"} title="Snapshot: the chosen year" aria-label="Snapshot" onclick={() => (value = "snapshot")}><Icon name="chart-bars" size={14} /></button>
-  <button aria-pressed={value === "trend"} title="Trend: every year" aria-label="Trend" onclick={() => (value = "trend")}><Icon name="chart-line" size={14} /></button>
+  <button aria-pressed={value === "snapshot"} data-hint="Snapshot: the chosen year" aria-label="Snapshot" onclick={() => (value = "snapshot")}><Icon name="chart-bars" size={14} /></button>
+  <button aria-pressed={value === "trend"} data-hint="Trend: every year" aria-label="Trend" onclick={() => (value = "trend")}><Icon name="chart-line" size={14} /></button>
 </div>
 

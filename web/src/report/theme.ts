@@ -1,26 +1,30 @@
 // Colours and fonts for the PDF report. The PDF is drawn by react-pdf and cannot read CSS variables, so the app's light tokens
-// (app.css) are written out as literal hex. The report is always light, whatever theme the reader is using. Fonts are the
-// app's own faces as static .woff files bundled with the build, so a report renders the same offline.
+// (app.css) are written out as literal hex. The report is always light, whatever theme the reader is using. The face is the app's
+// Overpass, as static .woff files bundled with the build, so a report renders the same offline.
 import { Font } from "@react-pdf/renderer";
-import brRegular from "@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-400-normal.woff?url";
-import brSemibold from "@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-600-normal.woff?url";
-import brBold from "@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff?url";
-import isRegular from "@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff?url";
-import isItalic from "@fontsource/instrument-sans/files/instrument-sans-latin-400-italic.woff?url";
-import isMedium from "@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff?url";
-import isSemibold from "@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff?url";
-import isBold from "@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff?url";
+import ovRegular from "@fontsource/overpass/files/overpass-latin-400-normal.woff?url";
+import ovItalic from "@fontsource/overpass/files/overpass-latin-400-italic.woff?url";
+import ovMedium from "@fontsource/overpass/files/overpass-latin-500-normal.woff?url";
+import ovSemibold from "@fontsource/overpass/files/overpass-latin-600-normal.woff?url";
+import ovBold from "@fontsource/overpass/files/overpass-latin-700-normal.woff?url";
+import ovHeavy from "@fontsource/overpass/files/overpass-latin-800-normal.woff?url";
 
 export const C = {
-  ink: "#131a27",
-  muted: "#566074",
-  faint: "#8a93a5",
-  border: "#dde1e9",
-  grid: "#e3e7ee",
-  panel: "#f1f3f8",
-  navy: "#1b2a47",
-  sel: "#0072b2",
-  cmp: "#bd4b00",
+  ink: "#14232e",
+  muted: "#56656e",
+  faint: "#8b9a9f",
+  border: "#dbe2e1",
+  grid: "#e9eeed",
+  panel: "#f1f5f4",
+  // The basin frame of the app: the cover band and the headings.
+  navy: "#10313f",
+  frame: "#10313f",
+  salt2: "#c4d1d4",
+  brineOnFrame: "#ff9a8c",
+  // Lake for the selected area, brine for the compared one, sage for every other area and reference lines.
+  sel: "#1e5b8a",
+  cmp: "#c2453d",
+  sage: "#a4aea7",
   male: "#0072b2",
   female: "#cc79a7",
   white: "#ffffff",
@@ -30,16 +34,22 @@ export const C = {
   amberInk: "#85560a",
 } as const;
 
-// Categories in a share chart (the app's CATEGORY_COLORS) and the neutral teal ramp of the maps.
-export const CATS = ["#009E73", "#E69F00", "#56B4E9", "#CC79A7", "#8E6BB8", "#7A8497", "#B07A4B", "#4C7A6B", "#C9B21E", "#D1495B", "#3D5A80", "#98C1D9"];
+/** Tones of one area's colour for the parts of a whole, strongest first (the app's 100 / 42 / 22 / 12 percent mixes with white). */
+export function tones(hex: string, n: number): string[] {
+  const steps = n <= 4 ? [1, 0.42, 0.22, 0.12] : Array.from({ length: n }, (_, i) => 1 - (0.88 * i) / (n - 1));
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+  const mix = (c: number, t: number) => Math.round(255 + (c - 255) * t).toString(16).padStart(2, "0");
+  return steps.slice(0, n).map((t) => `#${mix(r, t)}${mix(g, t)}${mix(b, t)}`);
+}
+
 export const RAMP = ["#FFFFCC", "#C2E699", "#78C679", "#31A354", "#006837"];
 export const FLOW_RAMP = ["#78C679", "#31A354", "#006837", "#00441B"];
 
-export const F = { display: "Bricolage", body: "Instrument" } as const;
+export const F = { display: "Overpass", body: "Overpass" } as const;
 
 export const METHOD_STYLE: Record<string, { bg: string; ink: string; letter: string }> = {
-  direct: { bg: "#e0f1e7", ink: "#1d6b43", letter: "P" },
-  aggregated: { bg: "#e0ecf8", ink: "#1b5a92", letter: "A" },
+  direct: { bg: "#e6ecea", ink: "#3c4d4f", letter: "P" },
+  aggregated: { bg: "#e3edf5", ink: "#1e5b8a", letter: "A" },
   allocated: { bg: "#fbefd0", ink: "#85560a", letter: "E" },
   derived: { bg: "#fbefd0", ink: "#85560a", letter: "E" },
 };
@@ -48,12 +58,11 @@ let registered = false;
 export function registerFonts(): void {
   if (registered) return;
   registered = true;
-  Font.register({ family: F.display, fonts: [{ src: brRegular, fontWeight: 400 }, { src: brSemibold, fontWeight: 600 }, { src: brBold, fontWeight: 700 }] });
   Font.register({
     family: F.body,
     fonts: [
-      { src: isRegular, fontWeight: 400 }, { src: isItalic, fontWeight: 400, fontStyle: "italic" },
-      { src: isMedium, fontWeight: 500 }, { src: isSemibold, fontWeight: 600 }, { src: isBold, fontWeight: 700 },
+      { src: ovRegular, fontWeight: 400 }, { src: ovItalic, fontWeight: 400, fontStyle: "italic" }, { src: ovMedium, fontWeight: 500 },
+      { src: ovSemibold, fontWeight: 600 }, { src: ovBold, fontWeight: 700 }, { src: ovHeavy, fontWeight: 800 },
     ],
   });
   // Never split an area or category name across lines mid-word.

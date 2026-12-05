@@ -187,14 +187,16 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-// The PDF report: built in the browser from the same data, in both orientations, with a comparison.
-for (const [orientation, box] of [["portrait", "[0 0 612 792]"], ["landscape", "[0 0 792 612]"]] as const) {
-  test(`downloads a ${orientation} PDF report`, async ({ page }) => {
+// The PDF report: built in the browser from the same data, in both orientations, with a comparison. Portrait builds the full
+// profile (every section); landscape builds the default, the two-page brief.
+for (const [orientation, box, preset] of [["portrait", "[0 0 612 792]", "Full profile"], ["landscape", "[0 0 792 612]", "Two-page brief"]] as const) {
+  test(`downloads a ${orientation} PDF report: ${preset}`, async ({ page }) => {
     test.setTimeout(180_000);
     const errors = watchErrors(page);
     await page.goto("/#type=county&id=49035&cmp=49049&v=2024");
     await ready(page);
     await page.getByRole("button", { name: /PDF report/ }).click();
+    await page.getByRole("button", { name: new RegExp(`^${preset}`) }).click();
     await page.getByRole("button", { name: new RegExp(orientation, "i") }).click();
     const [download] = await Promise.all([page.waitForEvent("download", { timeout: 150_000 }), page.getByRole("button", { name: "Download PDF" }).click()]);
     expect(download.suggestedFilename()).toBe(`WFRC-Community-Profile_salt-lake-county-vs-utah-county_2024_${orientation}.pdf`);
@@ -202,10 +204,27 @@ for (const [orientation, box] of [["portrait", "[0 0 612 792]"], ["landscape", "
     const text = bytes.toString("latin1");
     expect(text.startsWith("%PDF")).toBe(true);
     expect(text).toContain(`/MediaBox ${box}`);
-    expect(bytes.length).toBeGreaterThan(200_000);
+    const pages = (text.match(/\/Type\s*\/Page(?!s)/g) ?? []).length;
+    if (preset === "Two-page brief") expect(pages).toBe(2);
+    else { expect(pages).toBeGreaterThan(15); expect(bytes.length).toBeGreaterThan(200_000); }
     expect(errors).toEqual([]);
   });
 }
+
+test("the report panel adds, removes and reorders sections", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("button", { name: /PDF report/ }).click();
+  await page.getByRole("button", { name: /^Two-page brief/ }).click();
+  const chosen = page.getByRole("list", { name: "Sections in the report" });
+  await page.locator("#sec-education").check();
+  await expect(chosen.getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("button", { name: "Move Education earlier" }).click();
+  await expect(chosen.getByRole("listitem").nth(1)).toContainText("Education");
+  await expect(page.getByRole("button", { name: /^Two-page brief/ })).toHaveAttribute("aria-pressed", "false");
+  await page.locator("#sec-education").uncheck();
+  await expect(page.getByRole("button", { name: /^Two-page brief/ })).toHaveAttribute("aria-pressed", "true");
+});
 
 for (const scheme of ["light", "dark"] as const) {
   test(`no axe violations on the PDF report panel in ${scheme} mode`, async ({ browser }) => {

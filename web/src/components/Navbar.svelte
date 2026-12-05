@@ -20,7 +20,8 @@
 <header class="nav">
   <img class="wfrc-logo" src={logoWhite} alt="Wasatch Front Regional Council" width="53" height="30" />
   <h1 class="brand">Community profiles</h1>
-  <span class="draft" title="Not every number has been checked yet" aria-label="Draft: not every number has been checked yet">Draft</span>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+  <span class="draft" tabindex="0" role="note" data-hint="Not every number has been checked yet" aria-label="Draft: not every number has been checked yet">Draft</span>
   <button class="field-btn" id="area-field" data-tour="search" aria-haspopup="dialog" aria-expanded={app.picker === "area"} onclick={() => (app.picker = app.picker === "area" ? null : "area")}>
     <Icon name="search" size={18} />
     <span class="grow">Search or browse areas</span>
@@ -35,8 +36,8 @@
       </div>
     {/if}
   </div>
-  <button class="btn-ghost icon-btn" onclick={() => theme.cycle()} aria-label="Theme: {themeName}" title="Theme: {themeName} (click to change)"><Icon name={themeIcon} size={18} /></button>
-  <a class="btn-ghost icon-btn gh" href="https://github.com/WFRCAnalytics/APP-Community-Profiles" target="_blank" rel="noopener" aria-label="Source code and data on GitHub" title="Source code and data on GitHub"><Icon name="github" size={18} /></a>
+  <button class="btn-ghost icon-btn" onclick={() => theme.cycle()} aria-label="Theme: {themeName}" data-hint="Theme: {themeName}. Click to change" data-hint-at="end"><Icon name={themeIcon} size={18} /></button>
+  <a class="btn-ghost icon-btn gh" href="https://github.com/WFRCAnalytics/APP-Community-Profiles" target="_blank" rel="noopener" aria-label="Source code and data on GitHub" data-hint="Source code and data on GitHub" data-hint-at="end"><Icon name="github" size={18} /></a>
 </header>
 
 <style>

@@ -38,7 +38,7 @@ out = {
     "state": [rnd(thin(st[0], max(1, len(st[0]) // 120)))],
     "sel": rnd(geom(places, "4943660")["coordinates"]), "selType": geom(places, "4943660")["type"],
     "cmp": rnd(geom(places, "4940360")["coordinates"]), "cmpType": geom(places, "4940360")["type"],
-    "places": [{"t": p["g"]["type"], "c": rnd(p["g"]["coordinates"])} for p in ui["loc"]["places"] if p["id"] not in ("4943660", "4940360")],
+    "places": [{"t": p["g"]["type"], "c": rnd(p["g"]["coordinates"]), "n": ui["names"].get(p["id"], "")} for p in ui["loc"]["places"] if p["id"] not in ("4943660", "4940360")],
     "rings": [rnd(r["coordinates"]) for r in ui["loc"]["rings"]],
     "county": rnd(ui["loc"]["county"]["coordinates"]),
 }

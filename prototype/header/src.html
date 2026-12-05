@@ -40,6 +40,8 @@ button{font:inherit;color:inherit}
 .search{margin:0 auto;width:min(560px,40%);height:42px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;border-radius:12px;background:var(--frame2);color:var(--salt2);font-size:15px}
 .search span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 kbd{font:600 12px/1 "Overpass";border:1px solid var(--salt3);border-radius:6px;padding:4px 7px;color:var(--salt2)}
+.tb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--salt);font-weight:700;cursor:pointer;flex:none}
+.tb:hover{background:var(--frame2)}
 .pdf{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 15px;border:0;border-radius:10px;background:var(--salt);color:#10313f;font-weight:700;white-space:nowrap;cursor:pointer}
 .body{display:grid;grid-template-columns:88px minmax(0,1fr)}
 .rail{position:sticky;top:64px;height:calc(min(880px,100vh - 110px) - 64px);min-height:496px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0 14px}
@@ -51,8 +53,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .col{min-width:0}
 
 /* the area header: full plate (Overview) and compact bar (other tabs, and pinned) */
-.plate{position:relative;isolation:isolate;padding:22px 24px 6px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;min-height:196px}
-.art{position:absolute;right:300px;top:-10px;width:min(520px,44%);height:230px;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 75%,transparent)}
+.plate{position:relative;padding:22px 24px 16px 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,44%);gap:8px 24px;min-height:226px}
+/* The map has its own area on the right of the plate: nothing sits over it, and it is fitted whole, fading out at its edge. */
+.artbox{position:relative;min-height:210px}
+.artbox svg{position:absolute;inset:-14px 0 -8px;width:100%;height:calc(100% + 22px);overflow:visible}
+.artbox svg{-webkit-mask-image:radial-gradient(farthest-side,#000 70%,transparent);mask-image:radial-gradient(farthest-side,#000 70%,transparent)}
+.artbox text{font:700 12px "Overpass";paint-order:stroke;stroke:var(--frame);stroke-width:4px;stroke-linejoin:round}
 .who{display:flex;gap:18px;align-items:center}
 .who h2{font:800 clamp(40px,5.4vw,72px)/.98 "Overpass";letter-spacing:-.03em;margin:0}
 .kind{color:var(--salt2);font-size:16px;margin-top:8px}
@@ -60,7 +66,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .pill i{width:9px;height:9px;border-radius:50%;background:var(--brine)}
 .pill b{font-weight:700}
 .pill .x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--salt2)}
-.yr{display:flex;align-items:center;gap:14px;align-self:start;justify-self:end;padding:8px 14px 8px 8px;border-radius:14px;background:color-mix(in srgb,var(--frame) 70%,transparent);backdrop-filter:blur(2px)}
+.yr{display:flex;align-items:center;gap:14px;margin-top:22px}
 .play{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--salt3);background:transparent;display:grid;place-items:center;flex:none;cursor:pointer}
 .tl{display:flex;align-items:flex-end;gap:0;height:34px}
 .tl button{position:relative;width:16px;height:34px;border:0;background:transparent;padding:0;cursor:pointer}
@@ -73,7 +79,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .bar h2{font:800 30px/1 "Overpass";letter-spacing:-.02em;margin:0;white-space:nowrap}
 .bar .kind{margin:3px 0 0;font-size:13px}
 .bar .pill{margin:0 0 0 6px;height:34px;font-size:14px}
-.bar .yr{margin-left:auto;padding:4px 0;background:none;backdrop-filter:none}
+.bar .yr{margin:0 0 0 auto}
 .bar .tl{height:30px}
 .bar .lab b{font-size:15px}
 .bar.flow{position:relative;top:auto}
@@ -125,8 +131,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   .rail button{width:auto;flex:1;font-size:11px}
   .rail .sep,.rail .util,.rail .extra{display:none}
   .plate{grid-template-columns:minmax(0,1fr);padding:16px 16px 4px;min-height:0}
-  .art{right:-40px;width:70%;top:0;height:170px}
-  .yr{justify-self:stretch;background:none;padding:6px 0 0}
+  .artbox{display:none}
+  .yr{margin-top:14px}
+  .tb{display:none}
   .bar{flex-wrap:wrap;padding:10px 16px;gap:8px 12px}
   .bar h2{font-size:22px}
   .bar .pill,.bar .kind{display:none}
@@ -143,12 +150,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="ctl">
   <h1>Header layout</h1>
   <div class="grp">Tab <div class="seg" id="c-tab"><button data-v="overview" aria-pressed="true">Overview</button><button data-v="people">People</button><button data-v="housing">Housing</button></div></div>
-  <div class="grp">Overview header <div class="seg" id="c-art"><button data-v="rings" aria-pressed="true">Outline and rings</button><button data-v="icon">Area icon</button></div></div>
+  <div class="grp">Overview map <div class="seg" id="c-art"><button data-v="rings" aria-pressed="true">Contour rings</button><button data-v="county">County map</button></div></div>
   <div class="grp">Pin on scroll <div class="seg" id="c-pin"><button data-v="on" aria-pressed="true">On</button><button data-v="off">Off</button></div></div>
   <div class="grp">Width <div class="seg" id="c-w"><button data-v="desk" aria-pressed="true">Desktop</button><button data-v="phone">Phone</button></div></div>
   <div class="grp">App theme <div class="seg" id="c-th"><button data-v="light" aria-pressed="true">Light</button><button data-v="dark">Dark</button></div></div>
 </div>
-<p class="note">Layton compared with Kaysville, 2020–2024 ACS. The figures are real; the charts in the panels are placeholders. Switch tabs to see the header change, and scroll inside the app to see the pinned bar. Press / in the app to focus the search hint.</p>
+<p class="note">Layton compared with Kaysville, 2020–2024 ACS. The figures are real; the charts in the panels are placeholders. Overview has the full plate with the map in its own area; other tabs have the compact bar, which also pins on scroll. Help, theme and GitHub stay at the top right.</p>
 <div class="stage"><div class="app" id="app"></div></div>
 
 <script>
@@ -208,15 +215,32 @@ function icon(w, h) {
     <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 0.45).toFixed(1)}" fill="#fff"/>
     <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.4"/></svg>`;
 }
-// The plate's art: Layton's outline with its contour rings and its Davis County neighbours, Kaysville outlined in brine.
-function art() {
-  const W = 520, H = 230, f = fitter(SEL, W, H, 0.62);
-  const op = (i) => Math.max(0.04, 0.2 - i * 0.011).toFixed(3);
-  return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    ${D.rings.map((r, i) => `<path d="${f.path([r])}" fill="none" stroke="#fff" stroke-opacity="${op(i)}" stroke-width="${i % 4 === 3 ? 1.4 : 0.8}"/>`).join("")}
-    ${D.places.map((p) => `<path d="${f.path(ringsOf(p.t, p.c))}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width=".8"/>`).join("")}
-    <path d="${f.path(CMP)}" fill="rgb(255 154 140/10%)" stroke="#ff9a8c" stroke-opacity=".85" stroke-width="1.5"/>
-    <path d="${f.path(SEL)}" fill="rgb(255 255 255/7%)" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-linejoin="round"/></svg>`;
+// The plate's map, fitted whole into its own box (no cropping), in one of two treatments:
+// - rings: Layton's outline with its contour rings 450 m apart and its Davis County neighbours, fading out at the edge;
+// - county: Davis County with its cities as quiet shapes, Layton solid, Kaysville in brine: a locator rather than a picture.
+// Kaysville is named where it sits, in brine, so the outline explains itself.
+function art(kindOf) {
+  const W = 560, H = 250;
+  // Kaysville's name sits just right of its outline, level with its middle.
+  const lab = (f) => { const pts = CMP.flat().map(f.P); const x = Math.max(...pts.map((p) => p[0])), y = pts.reduce((a, p) => a + p[1], 0) / pts.length; return `<text x="${(x + 8).toFixed(0)}" y="${(y + 4).toFixed(0)}" fill="var(--brine)">Kaysville</text>`; };
+  if (kindOf === "county") {
+    // Fitted to the cities, not the county: Davis County runs out into the Great Salt Lake, which would shrink the cities to a strip.
+    const f = fitter([...D.places.flatMap((p) => ringsOf(p.t, p.c)), ...SEL, ...CMP], W, H, 0.9);
+    return `<div class="artbox county"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path d="${f.path(D.county)}" fill="rgb(255 255 255/4%)" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+      ${D.places.map((p) => `<path d="${f.path(ringsOf(p.t, p.c))}" fill="rgb(255 255 255/7%)" stroke="#fff" stroke-opacity=".22" stroke-width=".8"/>`).join("")}
+      <path d="${f.path(CMP)}" fill="#ff9a8c" fill-opacity=".85"/>
+      <path d="${f.path(SEL)}" fill="#fff" fill-opacity=".92" stroke-linejoin="round"/>
+      ${lab(f)}</svg></div>`;
+  }
+  // Fitted to the middle rings; the outer ones run on and fade out at the edge of the box.
+  const f = fitter([D.rings[Math.min(6, D.rings.length - 1)]], W, H, 0.92);
+  const op = (i) => Math.max(0.05, 0.24 - i * 0.012).toFixed(3);
+  return `<div class="artbox rings"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    ${D.rings.map((r, i) => `<path d="${f.path([r])}" fill="none" stroke="#fff" stroke-opacity="${op(i)}" stroke-width="${i % 4 === 3 ? 1.3 : 0.75}"/>`).join("")}
+    ${D.places.map((p) => `<path d="${f.path(ringsOf(p.t, p.c))}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8"/>`).join("")}
+    <path d="${f.path(CMP)}" fill="rgb(255 154 140/12%)" stroke="#ff9a8c" stroke-opacity=".9" stroke-width="1.5"/>
+    <path d="${f.path(SEL)}" fill="rgb(255 255 255/8%)" stroke="#fff" stroke-opacity=".92" stroke-width="2" stroke-linejoin="round"/>${lab(f)}</svg></div>`;
 }
 
 // ---- figures (real values, Layton and Kaysville, 2020–2024 ACS) ----
@@ -266,16 +290,15 @@ function render() {
   app.classList.toggle("phone", S.w === "phone");
   const keep = app.scrollTop;
   const head = over
-    ? `${S.pin === "on" ? bar("ghost", false) : ""}<section class="plate">${S.art === "rings" ? art() : ""}
-        <div><div class="who">${S.art === "icon" ? `<span style="view-transition-name:ico">${icon(84, 104)}</span>` : ""}<div><h2 style="view-transition-name:name">Layton</h2><div class="kind">${kind}</div></div></div>${pill}</div>${years()}</section>`
+    ? `${S.pin === "on" ? bar("ghost", false) : ""}<section class="plate">
+        <div><div class="who"><div><h2 style="view-transition-name:name">Layton</h2><div class="kind">${kind}</div></div></div>${pill}${years()}</div>${art(S.art)}</section>`
     : bar(S.pin === "on" ? "" : "flow", true);
   app.innerHTML = `<div class="top"><img class="logo" src="${LOGO}" alt="WFRC"><span class="brand">Community profiles</span><span class="draft">Draft</span>
       <div class="search" id="srch">${ic("search", 18)}<span>Search or browse areas</span><kbd>/</kbd></div>
-      <button class="pdf">${ic("file", 18)}<span>PDF report</span></button></div>
+      <button class="pdf">${ic("file", 18)}<span>PDF report</span></button>
+      <button class="tb lbl">${ic("help", 18)}<span>Help</span></button><button class="tb">${ic(S.th === "dark" ? "moon" : "sun", 18)}</button><button class="tb">${ic("gh", 18)}</button></div>
     <div class="body"><nav class="rail" aria-label="Topics">${TABS.map(([id, label, i], k) => `<button class="${k > 3 ? "extra" : ""}" data-tab="${id}" ${id === S.tab || (id === "housing" && S.tab === "housing") ? 'aria-current="page"' : ""}>${ic(i)}<span>${label}</span></button>`).join("")}
-      <button class="util-more" style="display:none">${ic("more")}<span>More</span></button>
-      <span class="sep"></span>
-      <button class="util">${ic("help")}<span>Help</span></button><button class="util">${ic(S.th === "dark" ? "moon" : "sun")}<span>Theme</span></button><button class="util">${ic("gh")}<span>GitHub</span></button></nav>
+      <button class="util-more" style="display:none">${ic("more")}<span>More</span></button></nav>
       <div class="col">${head}${figs(S.tab)}${sheet(S.tab)}</div></div>`;
   if (S.w === "phone") { const m = $(".util-more", app); m.style.display = ""; }
   app.scrollTop = keep;

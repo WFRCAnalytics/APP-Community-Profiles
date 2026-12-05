@@ -9,7 +9,7 @@ Decided with the maintainer after reviewing layout prototypes (canvas "Community
 - **Map workspace** (left, about 390px, balanced: neither a thumbnail nor the whole page): a map of any variable, an optional second variable for a **bivariate map** (3 by 3 palette), a legend, the area pickers (kind, area, compare) and a short key to the method labels. This replaces the list of counties.
 - **Content** (right): an area header with the compare switch and a **period slider with Play**, then the tab's screen.
 - **Every tab is one screen**: no page scroll at 1440 by 900; panels are fixed grids that scale. Narrow screens stack and may scroll.
-- A regional atlas plate (redesign, December 2026; see docs/planning/UI-POLISH-2026-12.md): one deep basin-coloured frame (`#10313f`) holds the top bar, a labelled rail and the area plate (the name, the area's boundary with contour rings, the year timeline and the key figures); the data sits on one white sheet, panels divided by fine rules rather than boxed. Overpass for every word (800 for names and figures), Lucide icons. Colour is for the data.
+- A regional atlas plate (redesign, December 2026; see docs/planning/UI-POLISH-2026-12.md): one deep basin-coloured frame (`#10313f`) holds the top bar, a labelled rail and the area header: on Overview the full plate (the name, compared area and year on the left; the area's boundary with contour rings on the right, in its own space), on every other tab a compact bar held at the top of the window (a small map of Utah, the name, compared area and year), followed by the key figures; the data sits on one white sheet, panels divided by fine rules rather than boxed. Overpass for every word (800 for names and figures), Lucide icons. Colour is for the data.
 
 ## Choosing areas
 

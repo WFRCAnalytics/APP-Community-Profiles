@@ -144,10 +144,35 @@ button { cursor: pointer; }
 
 /* ---------- the area plate: name, compare, contour rings, the year, the key figures ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
-.ctx { position: relative; color: var(--salt); padding: 4px 28px 26px 8px; overflow: hidden; isolation: isolate; flex: none; }
-.ctx .who-row { position: relative; isolation: isolate; display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; min-height: 128px; padding-top: 6px; }
-.ctx .rings { position: absolute; right: -28px; top: -4px; width: min(52%, 640px); height: calc(100% + 96px); z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 38%); mask-image: linear-gradient(to right, transparent, #000 38%); }
-.ctx .rings path { fill: none; }
+.ctx { position: relative; color: var(--salt); padding: 0 28px 26px 8px; flex: none; }
+.ctx.full { padding-top: 4px; }
+/* Overview's plate: the name, compared area and year on the left; the map on the right in its own space, never under anything. */
+.plate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 44%); gap: 8px 24px; min-height: 232px; }
+.plate-who { padding-top: 6px; min-width: 0; }
+.plate-cmp { margin-top: 14px; }
+.plate-art { position: relative; min-height: 220px; pointer-events: none; }
+.plate-art svg { position: absolute; inset: -8px 0 -14px; width: 100%; height: calc(100% + 22px); overflow: visible; -webkit-mask-image: radial-gradient(farthest-side, #000 70%, transparent); mask-image: radial-gradient(farthest-side, #000 70%, transparent); }
+.plate-art path { fill: none; }
+.plate-art .cmp-name { font: 700 12px var(--f-body); fill: var(--brine-on-frame); paint-order: stroke; stroke: var(--frame); stroke-width: 4px; stroke-linejoin: round; }
+/* The compact bar: held at the top of the window. On Overview it is a copy that slides in once the plate has scrolled away. */
+.ctx-bar { position: sticky; top: 0; z-index: 25; height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 28px 0 8px; background: var(--frame); border-bottom: 1px solid var(--salt-4); color: var(--salt); }
+.ctx-bar.pin { margin-bottom: -66px; transform: translateY(-110%); opacity: 0; pointer-events: none; transition: transform 0.25s ease, opacity 0.2s ease; }
+.ctx-bar.pin.show { transform: none; opacity: 1; pointer-events: auto; }
+.ctx-bar-who { min-width: 0; }
+.ctx-bar-name { margin: 0; color: var(--salt); font: 800 30px/1 var(--f-display); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-bar-kind { display: block; margin-top: 3px; font-size: 13px; color: var(--salt-2); white-space: nowrap; }
+.ctx-bar .cmp-pill { margin: 0 0 0 6px; height: 34px; font-size: 14px; flex: none; }
+.ctx-bar .yr { margin: 0 0 0 auto; flex-wrap: nowrap; }
+.ctx-bar .tl, .ctx-bar .tl button { height: 38px; }
+.ctx-mark { flex: none; display: block; }
+.ctx-mark .state { fill: rgb(255 255 255 / 10%); stroke: rgb(255 255 255 / 75%); stroke-width: 1.1; stroke-linejoin: round; }
+.ctx-mark .shape, .ctx-mark .here { fill: #fff; }
+.ctx-mark .ring { fill: none; stroke: #fff; stroke-width: 1.3; }
+.ctx-mark .other { fill: var(--brine-on-frame); }
+/* Switching to or from Overview, the name, the mark and the year glide between the plate and the bar. */
+::view-transition-group(ctx-name), ::view-transition-group(ctx-year), ::view-transition-group(ctx-mark) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
+@media (prefers-reduced-motion: reduce) { .ctx-bar.pin { transition: none; } }
 .ctx-name { font: 800 clamp(40px, 5vw, 68px)/0.96 var(--f-display); letter-spacing: -0.03em; color: var(--salt); }
 .ctx-kind { display: block; margin-top: 8px; font: 400 16px/1.3 var(--f-body); color: var(--salt-2); }
 .cmp-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px; border: 0; border-radius: 99px; background: var(--frame-2); color: var(--salt); font-size: 15px; margin-bottom: 4px; }
@@ -318,9 +343,14 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
   .rail button { flex: 1; min-height: 54px; font-size: 12px; }
   .rail.short button.later { display: none; }
   .rail .more { display: flex; }
-  .ctx { padding: 4px 16px 22px; }
-  .ctx .who-row { min-height: 0; gap: 14px; }
-  .ctx .rings { width: 100%; right: -30%; opacity: 0.7; }
+  .ctx { padding: 0 16px 22px; }
+  .plate { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .plate-art { display: none; }
+  .ctx-bar { height: 104px; flex-wrap: wrap; align-content: center; gap: 6px 12px; padding: 0 16px; }
+  .ctx-bar.pin { margin-bottom: -104px; }
+  .ctx-bar-name { font-size: 22px; }
+  .ctx-bar-kind, .ctx-bar .cmp-pill { display: none; }
+  .ctx-bar .yr { margin: 0; flex-basis: 100%; }
   .yr { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
   .yr-lab { display: none; }
   .tl button { width: 20px; }

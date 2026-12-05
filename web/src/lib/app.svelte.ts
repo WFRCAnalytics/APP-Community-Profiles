@@ -1,4 +1,5 @@
 // Application state: the chosen area, comparison and year, the lookups loaded once, and the URL hash that mirrors them.
+import { tick } from "svelte";
 import { geojson, lodesYears, qcewYears, registry, acsVintages, type Geography } from "./data";
 import { openDb, type Db } from "./db";
 import { formatHash, parseHash } from "./hash";
@@ -107,8 +108,13 @@ class App {
   // Switch the main tab; each tab opens on its first sub-tab.
   go(tab: string) {
     if (tab === this.tab) return;
-    this.tab = tab;
-    this.sub = "";
+    const run = () => { this.tab = tab; this.sub = ""; };
+    // To or from Overview the header changes between the plate and the compact bar: a view transition lets the name, the mark
+    // and the year glide from one to the other.
+    const doc = typeof document !== "undefined" ? (document as Document & { startViewTransition?: (cb: () => Promise<void>) => unknown }) : null;
+    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (doc?.startViewTransition && !still && (tab === "overview") !== (this.tab === "overview")) doc.startViewTransition(async () => { run(); await tick(); });
+    else run();
   }
 
   select(id: string) {

@@ -86,6 +86,19 @@ test("the documentation page renders in the app", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: /documentation/i })).toBeVisible({ timeout: 60_000 });
 });
 
+test("Overview has the full plate; other tabs have the compact bar, and Overview pins it on scroll", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await expect(page.locator(".plate")).toBeVisible();
+  await expect(page.locator(".ctx-bar")).toHaveAttribute("inert", "");
+  await page.mouse.wheel(0, 900);
+  await expect(page.locator(".ctx-bar.show")).toBeVisible();
+  await expect(page.locator(".ctx-bar")).not.toHaveAttribute("inert", "");
+  await page.getByRole("tab", { name: "People" }).click();
+  await expect(page.locator(".plate")).toHaveCount(0);
+  await expect(page.locator(".ctx-bar h2")).toHaveText("WFRC region");
+});
+
 test("the / key opens the area search", async ({ page }) => {
   await page.goto("/");
   await ready(page);

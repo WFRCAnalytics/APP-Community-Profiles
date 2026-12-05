@@ -15,16 +15,23 @@
   const pick = (f: () => void) => { help = false; f(); };
 </script>
 
-<svelte:window onpointerdown={(e) => { if (help && box && !box.contains(e.target as Node)) help = false; }} onkeydown={(e) => { if (help && e.key === "Escape") help = false; }} />
+<svelte:window onpointerdown={(e) => { if (help && box && !box.contains(e.target as Node)) help = false; }} onkeydown={(e) => {
+  if (help && e.key === "Escape") help = false;
+  // "/" opens the area search, unless the reader is typing somewhere or a dialog is open.
+  const t = e.target as HTMLElement | null;
+  const typing = !!t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !typing && !document.querySelector("dialog[open]") && app.picker !== "area") { e.preventDefault(); app.picker = "area"; }
+}} />
 
 <header class="nav">
   <img class="wfrc-logo" src={logoWhite} alt="Wasatch Front Regional Council" width="53" height="30" />
   <h1 class="brand">Community profiles</h1>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <span class="draft" tabindex="0" role="note" data-hint="Not every number has been checked yet" aria-label="Draft: not every number has been checked yet">Draft</span>
-  <button class="field-btn" id="area-field" data-tour="search" aria-haspopup="dialog" aria-expanded={app.picker === "area"} onclick={() => (app.picker = app.picker === "area" ? null : "area")}>
+  <button class="field-btn" id="area-field" aria-keyshortcuts="/" data-tour="search" aria-haspopup="dialog" aria-expanded={app.picker === "area"} onclick={() => (app.picker = app.picker === "area" ? null : "area")}>
     <Icon name="search" size={18} />
     <span class="grow">Search or browse areas</span>
+    <kbd class="key" aria-hidden="true">/</kbd>
   </button>
   <ReportButton />
   <div class="help" bind:this={box}>
@@ -41,6 +48,8 @@
 </header>
 
 <style>
+  .key { flex: none; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--salt-3); color: var(--salt-2); font: 600 12px/1 var(--f-body); }
+  @media (max-width: 1000px) { .key { display: none; } }
   .help { position: relative; flex: none; }
   .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 220px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 6px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
   .menu button { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0 10px; min-height: 42px; border-radius: 8px; text-align: left; font-size: 15px; color: var(--text); }

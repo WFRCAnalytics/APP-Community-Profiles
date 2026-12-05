@@ -86,6 +86,13 @@ test("the documentation page renders in the app", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2, name: /documentation/i })).toBeVisible({ timeout: 60_000 });
 });
 
+test("the / key opens the area search", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.keyboard.press("/");
+  await expect(page.getByRole("dialog").locator('input[type="search"]')).toBeFocused();
+});
+
 test("a method chip explains itself on hover", async ({ page }) => {
   // Chips mark only the figures that are not published by the Census Bureau as they are: the WFRC region's are sums of blocks.
   await page.goto("/");

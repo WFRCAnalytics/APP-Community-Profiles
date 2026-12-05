@@ -30,14 +30,14 @@
     <div class="g lead">
       <CardSwitch items={[{ id: "structure", label: "Type of building" }, { id: "built", label: "Year built" }]}>
         {#snippet children(k)}
-          {#if k === "structure"}<ShareCard title="Units in structure" spec={SPECS.structure} />
-          {:else}<ShareCard title="When homes were built" spec={builtSpec} note="Categories follow the Census definitions for this year." />{/if}
+          {#if k === "structure"}<ShareCard title="Units in structure" spec={SPECS.structure} counts="homes" />
+          {:else}<ShareCard title="When homes were built" spec={builtSpec} counts="homes" note="Categories follow the Census definitions for this year." />{/if}
         {/snippet}
       </CardSwitch>
       <CardSwitch items={[{ id: "occ", label: "Occupied and vacant" }, { id: "vac", label: "Why vacant" }, { id: "crowd", label: "People per room" }]}>
         {#snippet children(k)}
-          {#if k === "occ"}<ShareCard title="Occupied and vacant" spec={SPECS.occupancy} />
-          {:else if k === "vac"}<ShareCard title="Why homes are vacant" spec={SPECS.vacancyStatus} note="Vacant units only." />
+          {#if k === "occ"}<ShareCard title="Occupied and vacant" spec={SPECS.occupancy} counts="homes" />
+          {:else if k === "vac"}<ShareCard title="Why homes are vacant" spec={SPECS.vacancyStatus} counts="vacant homes" note="Vacant units only." />
           {:else}<ShareCard title="People per room" spec={SPECS.crowding} note="Occupied homes; more than 1.0 is usually called crowded." />{/if}
         {/snippet}
       </CardSwitch>

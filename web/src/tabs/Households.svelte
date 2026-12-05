@@ -37,7 +37,7 @@
           {:else}<ShareCard title="Households in more detail" spec={SPECS.householdDetail} note="Published from 2019; earlier years used a different table layout." />{/if}
         {/snippet}
       </CardSwitch>
-      <ShareCard title="Own or rent" spec={SPECS.tenure} />
+      <ShareCard title="Own or rent" spec={SPECS.tenure} counts="households" />
       <CardSwitch items={[{ id: "households", label: "Households" }, { id: "avg_hh_size", label: "Household size" }, { id: "living_alone", label: "One-person" }]}>
         {#snippet children(k)}
           {#if k === "households"}<GrowthCard measure="hh" title="Households to 2050" />

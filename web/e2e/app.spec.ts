@@ -106,18 +106,20 @@ test("the / key opens the area search", async ({ page }) => {
   await expect(page.getByRole("dialog").locator('input[type="search"]')).toBeFocused();
 });
 
-test("a method chip explains itself on hover", async ({ page }) => {
-  // Chips mark only the figures that are not published by the Census Bureau as they are: the WFRC region's are sums of blocks.
+test("the Sources panel says how each key figure was made", async ({ page }) => {
+  // No chips on the figures: the panel lists each one with its source and method. The WFRC region's figures are sums of blocks.
   await page.goto("/");
   await ready(page);
-  const chip = page.locator(".chip").first();
-  await expect(chip).toHaveAttribute("data-tip", /Census/);
-  // The tooltip is drawn on its own layer above the page, so the plate cannot clip it.
-  await chip.hover();
-  await expect(page.locator("#app-hint")).toBeVisible();
-  await expect(page.locator("#app-hint")).toHaveText(/Census/);
+  await page.getByRole("button", { name: "Help" }).click();
+  await page.getByRole("menuitem", { name: "Sources for this page" }).click();
+  const panel = page.getByRole("complementary", { name: "Sources for this page" });
+  await expect(panel).toBeVisible();
+  const entry = panel.locator(".ent-btn").filter({ hasText: "Households" }).first();
+  await expect(entry).toContainText("WFRC aggregate");
+  await entry.click();
+  await expect(panel.locator(".how").first()).toContainText("sum of whole Census blocks");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#app-hint")).toBeHidden();
+  await expect(panel).toBeHidden();
 });
 
 for (const scheme of ["light", "dark"] as const) {

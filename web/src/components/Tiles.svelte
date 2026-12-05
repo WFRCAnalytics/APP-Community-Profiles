@@ -71,7 +71,7 @@
       }
       const cv = cmp ? (hasPep(cmp.type) ? annual.at(cmp.type, cmp.id, v) : maps[ids.indexOf("pop")].get(cmp.id)?.value) : null;
       return {
-        label: "Population", value: fmtInt(now), method: null, strip, source: PEP("Population"), fid: "pop",
+        label: "Population", value: fmtInt(now), method: "direct", strip, source: PEP("Population"), fid: "pop",
         change: pct == null ? undefined : { text: `${pct >= 0 ? "+" : "−"}${fmtPct(Math.abs(pct), 1)}`, since: `since July ${v - 5}` },
         meta: `July 1, ${v}`,
         compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null,
@@ -95,7 +95,7 @@
         label: ind.label, value: fmtFlagged(f, a?.value, a?.flag),
         moe: a?.moe != null ? `±${f(a.moe)}` : undefined, caution: lowReliability(a?.value, a?.moe),
         change: change(id, a?.value, then),
-        method: a?.value == null || a.method === "direct" ? null : a.method,
+        method: a?.value == null ? null : a.method, // shown in the Sources panel, not on the figure
         compare: cmp ? { label: cmp.label, value: fmtFlagged(f, b?.value, b?.flag) } : null,
         spread: { kind: "acs", id }, strip: strips[i], source: fromIndicator(ind), fid: id,
       };

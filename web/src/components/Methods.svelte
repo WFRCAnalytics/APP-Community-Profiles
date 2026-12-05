@@ -44,7 +44,7 @@
 
     <section aria-labelledby="m-made">
       <h3 id="m-made">How each number was made</h3>
-      <p class="sub">Every value carries one of three labels. Hover a label anywhere in the dashboard for the same explanation.</p>
+      <p class="sub">Every value is one of three kinds. The Sources panel (Help, or Sources in a chart's menu) says which for each figure.</p>
       <div class="three">
         <div class="card"><Chip method="direct" /><b>Straight from the Census</b><span>Exactly this area: a county, city or the state, or an area equal to a county.</span></div>
         <div class="card"><Chip method="aggregated" /><b>Exact sum</b><span>Whole block groups or blocks that lie inside the area, added together.</span></div>

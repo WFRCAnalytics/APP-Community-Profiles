@@ -9,6 +9,7 @@
   import { tablesOf, type Part, type Source } from "../lib/sources";
   import { site } from "../lib/site";
   import { STAND_IN } from "../lib/progress";
+  import { METHODS } from "../lib/format";
   import Icon from "./Icon.svelte";
 
   let exp = $state<number | null>(null);
@@ -75,6 +76,9 @@
     try { await navigator.clipboard.writeText(text); copied = true; } catch { copied = false; }
   }
 
+  // The method's note without its own lead-in ("A WFRC estimate: split from…" reads "Split from…" after the bold label).
+  const howNote = (m: keyof typeof METHODS) => { const t = METHODS[m].note.replace(/^an? WFRC estimate:\s*/i, ""); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const custom = $derived(!!app.selected && site.custom_types.includes(app.selected.type));
   const lit = (e: Entry, on: boolean) => e.el()?.classList.toggle("src-lit", on);
   const tabName = $derived(TABS.find((t) => t.id === app.tab)?.label ?? "");
 </script>
@@ -99,11 +103,13 @@
             <div class="ent" class:open data-entry={e.id}>
               <button class="ent-btn" aria-expanded={open} onclick={() => (exp = open ? null : e.id)} onmouseenter={() => lit(e, true)} onmouseleave={() => lit(e, false)} onfocus={() => lit(e, true)} onblur={() => lit(e, false)}>
                 <span class="t">{e.title}</span>
-                <span class="s">{short(e.source)}</span>
+                <span class="s">{short(e.source)}{e.method ? `, ${METHODS[e.method].label}` : ""}</span>
               </button>
               {#if open}
                 {@const s = e.source}
                 <div class="ent-body">
+                  {#if e.method}<p class="how"><b>{METHODS[e.method].label}.</b> {howNote(e.method)}</p>
+                  {:else if e.group === "chart" && e.source.kind === "acs" && custom}<p class="how"><b>Built by WFRC.</b> {app.selected?.label} is not a Census area, so its figures are summed from the block groups inside it or split from those that cross its edge; medians are interpolated from the bracket counts.</p>{/if}
                   {#if s.kind === "acs"}
                     <p><a href="https://www.census.gov/programs-surveys/acs" target="_blank" rel="noopener">American Community Survey</a> 5-year estimates, {acsYears}, U.S. Census Bureau.</p>
                     {#await detail(s)}
@@ -179,6 +185,7 @@
   li b { font-variant-numeric: tabular-nums; margin-right: 6px; }
   a { color: var(--accent); }
   .muted { color: var(--muted); font-size: 13.5px; }
+  .how { padding: 8px 10px; border-radius: 8px; background: var(--raised); font-size: 13.5px; }
   .pad { padding: 10px; }
   .acts { display: flex; flex-wrap: wrap; gap: 6px 16px; }
   .link { border: 0; background: transparent; padding: 4px 0; font: inherit; font-size: 14px; color: var(--accent); cursor: pointer; text-align: left; }

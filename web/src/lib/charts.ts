@@ -7,7 +7,7 @@
 // orange-brown, so the two can be told apart (`areaColors`). The population
 // pyramid keeps the industry convention instead: men blue on the left, women pink on the right.
 import * as Plot from "@observablehq/plot";
-import { METHODS, type Method } from "./format";
+import type { Method } from "./format";
 import type { Palette } from "./theme.svelte";
 import { renderVisual, type TipVisual } from "./tipcharts";
 
@@ -500,7 +500,6 @@ export function renderTip(tip: HTMLElement, d: string | TipData) {
     if (r.moe) row.append(el("span", "ts", r.moe));
     const below = !!(r.sub && solo && d.hero);
     if (r.sub && !below) row.append(el("span", "ts", r.sub));
-    if (r.method) row.append(el("span", `chip chip-${r.method} tb`, METHODS[r.method].letter));
     tip.append(row);
     if (below) tip.append(el("div", "ts", r.sub));
   }

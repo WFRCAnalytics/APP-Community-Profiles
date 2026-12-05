@@ -12,7 +12,6 @@
   import { fmtCompact, fmtInt, fmtPct } from "../lib/format";
   import { site } from "../lib/site";
   import { theme } from "../lib/theme.svelte";
-  import Chip from "./Chip.svelte";
   import DataTable from "./DataTable.svelte";
   import Dropdown from "./Dropdown.svelte";
   import Icon from "./Icon.svelte";
@@ -172,7 +171,7 @@
 
 <section class="pn fm-flow" aria-label="Commute flow map" {style} bind:this={panel}>
   <div class="pn-head">
-    <h3>Commute flow map{supported ? `, ${lodes}` : ""} {#if supported}<Chip method="aggregated" />{/if}</h3>
+    <h3>Commute flow map{supported ? `, ${lodes}` : ""}</h3>
     {#if supported && data}
       <div class="pn-actions">
         <div class="fm-dir" role="group" aria-label="Direction of the lines">

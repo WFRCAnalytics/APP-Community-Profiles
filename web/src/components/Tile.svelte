@@ -8,7 +8,6 @@
   // where the area sits among its peers (click for "Across the region"), and the compared area's value. A chip appears only when
   // the value is not a published Census figure, or its margin is large.
   import type { Method } from "../lib/format";
-  import Chip from "./Chip.svelte";
   import Icon from "./Icon.svelte";
   import { TARGETS, layer } from "../lib/layer.svelte";
   import type { Source } from "../lib/sources";
@@ -34,7 +33,7 @@
   let node: HTMLElement | undefined = $state();
   $effect(() => {
     if (!source) return;
-    const r = layer.add({ title: label, group: "figure", source, el: () => node });
+    const r = layer.add({ title: label, group: "figure", source, el: () => node, method });
     return r.remove;
   });
   // Where a click leads: the figure's own chart, on whichever tab and behind whichever switch it is (TARGETS), or else a chart on
@@ -47,14 +46,8 @@
 
 <div class="tile" class:goes={!!target} role="group" aria-label={label} bind:this={node}>
   {#if target}<button class="go" aria-label="{label}: go to the chart {target.title}" onclick={jump}><Icon name="arrow-up-right" size={16} /></button>{/if}
-  <!-- How the figure was made floats in the top-right corner: only the label's first line makes room for it, so the rows below stay in
-       line with the other figures. -->
-  <div class="tile-label">
-    {#if method}<span class="tags">
-      {#if method}<Chip {method} />{/if}
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    </span>{/if}<span title={hint ?? label}>{label}</span>
-  </div>
+  <!-- How the figure was made is in the Sources panel, not on the figure. -->
+  <div class="tile-label"><span title={hint ?? label}>{label}</span></div>
   <div class="v"><span class="tile-number">{value}</span>{#if moe}<span class="moe">{moe}</span>{/if}</div>
   <div class="chg">
     {#if change}<b>{change.text}</b> {change.since}{:else if meta}{meta}{/if}
@@ -85,14 +78,9 @@
   .tile.goes { transition: transform 0.12s; }
   .tile.goes:has(> .go:active) { transform: scale(0.98); }
   .goes > :not(.go) { position: relative; z-index: 1; pointer-events: none; }
-  .goes .tags, .goes .strip { pointer-events: auto; }
-  /* A method chip in the corner steps aside on hover to make room for the arrow. */
-  .goes .tags { transition: transform 0.2s; }
-  .goes:has(> .go:hover) .tags, .goes:has(> .go:focus-visible) .tags { transform: translateX(-22px); }
-  @media (prefers-reduced-motion: reduce) { .go, .go :global(svg), .tile.goes, .goes .tags { transition: none; } }
+  .goes .strip { pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) { .go, .go :global(svg), .tile.goes { transition: none; } }
   .tile { position: relative; padding: 14px 18px 6px; min-width: 0; display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 2px; align-content: start; color: var(--salt); }
-  /* Lifted so the chip's centre meets the centre of the label's capitals (measured: the chip otherwise sits 2px low). */
-  .tags { float: right; display: flex; gap: 4px; margin: -2px 0 2px 8px; line-height: 1; }
   .tile-label { font-size: 14px; color: var(--salt-2); line-height: 1.3; }
   .v { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .tile-number { font: 800 clamp(24px, 2.1vw, 32px)/1.05 var(--f-display); letter-spacing: -0.02em; color: var(--salt); white-space: nowrap; }

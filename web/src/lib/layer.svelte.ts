@@ -3,9 +3,11 @@
 import { tick, untrack } from "svelte";
 import { app } from "./app.svelte";
 import type { Source } from "./sources";
+import type { Method } from "./format";
 import { tablesOf } from "./sources";
 
-export interface Entry { id: number; title: string; group: "figure" | "chart"; source: Source; el: () => HTMLElement | undefined }
+// `method`: how a key figure was made (published, WFRC aggregate, WFRC estimate), shown in the panel instead of a chip on the figure.
+export interface Entry { id: number; title: string; group: "figure" | "chart"; source: Source; el: () => HTMLElement | undefined; method?: Method | null }
 
 const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 

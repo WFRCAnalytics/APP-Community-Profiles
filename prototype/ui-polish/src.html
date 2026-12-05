@@ -3,347 +3,348 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Community Profiles polish</title>
+<title>Community Profiles redesign</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE  work: the WFRC Community Profiles app itself, polished, not restyled
-   IDEA   the shipped product with its own tokens (navy = selected area, orange = compared area), plus a review layer that numbers each change
-   PICTURE the working app: area bar with the area's outline, key figures with peer strips, true chart forms from real ACS and WFRC data
-   COLOUR the app's own: cool grey ground, white panels, navy and orange for the two areas, nothing else carries colour
-   TYPE   the app's own: Bricolage Grotesque for headings, Instrument Sans for text, four sizes
-   LAYOUT laptop: top bar, labelled rail, area bar, key figures, two panel columns; phone: bottom bar, one column */
+/* VOICE  work: a regional planning instrument for WFRC staff, city planners, officials and the public
+   IDEA   a regional atlas plate: a deep basin-coloured frame (top bar, rail, area plate) holds a white sheet of data, the way an atlas
+          sets each place on its own plate; the type is Overpass, the open descendant of US highway signage, for a transportation council
+   PICTURE the area plate: the place's boundary with contour rings, its county's other cities, its key figures and where it sits among 78 cities
+   COLOUR basin #10313f frame, white sheet, lake blue = the selected area, brine red = the compared area, sage = every other area; nothing else
+   TYPE   Overpass 800 for names and figures, 400 and 600 for text; four sizes
+   LAYOUT unchanged from the app: rail, area, key figures, two columns of panels; phone: bottom bar, plate, two figures across, one column */
 :root{color-scheme:light dark;
---bg:light-dark(#f3f4f7,#0e131c);--surface:light-dark(#ffffff,#161d29);--surface-2:light-dark(#f1f3f8,#1d2634);--text:light-dark(#131a27,#e8ecf3);--muted:light-dark(#566074,#9aa4b8);--border:light-dark(#dde1e9,#2a3447);--grid:light-dark(#e8ebf1,#232c3a);
---sel:light-dark(#1b2a47,#c9d6f2);--on-sel:light-dark(#ffffff,#0e131c);--on-cmp:light-dark(#ffffff,#0e131c);--cmp:light-dark(#bd4b00,#f08a3c);--cmp-text:light-dark(#a14100,#f4a972);--focus:light-dark(#1b5cb8,#9cc2ff);
---warn-bg:light-dark(#fdf3dc,#3a2f14);--warn:light-dark(#7a5200,#f1c96b);--pin:light-dark(#d1146b,#ff6fae);
---f-d:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--f-b:"Instrument Sans","Segoe UI",system-ui,sans-serif}
+--frame:light-dark(#10313f,#08161c);--frame-2:light-dark(#18414f,#123039);--frame-3:light-dark(#215061,#1a3c47);
+--sheet:light-dark(#ffffff,#132229);--sheet-2:light-dark(#f3f6f5,#1a2c34);
+--ink:light-dark(#14232e,#e6ecef);--muted:light-dark(#56656e,#9badb5);--rule:light-dark(#dfe5e4,#23333b);--grid:light-dark(#edf1f0,#1b2a31);
+--lake:light-dark(#1e5b8a,#8ec5ea);--on-lake:light-dark(#ffffff,#0a1c24);--brine:light-dark(#c2453d,#f08b7e);--sage:light-dark(#a4aea7,#5d6c68);
+--salt:#ffffff;--salt-2:rgb(255 255 255 / 74%);--salt-3:rgb(255 255 255 / 34%);--salt-4:rgb(255 255 255 / 12%);--brine-on-frame:#ff9a8c;--lake-on-frame:#ffffff;
+--focus:light-dark(#1e5b8a,#8ec5ea);
+--f:"Overpass","Segoe UI",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:400 15px/1.5 var(--f-b);-webkit-font-smoothing:antialiased;overflow-x:clip}
-h1,h2,h3{font-family:var(--f-d);margin:0;font-weight:650;line-height:1.15}
+body{background:var(--frame);color:var(--ink);font:400 15px/1.5 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;font-weight:800;line-height:1.08;letter-spacing:-.015em}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
-svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.num{font-variant-numeric:tabular-nums}
-.review{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:7px max(16px,2vw);background:#131a27;color:#e8ecf3;font-size:13px}
-.review b{font-weight:600}
-.review .grow{flex:1}
-.seg{display:inline-flex;padding:2px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);gap:2px}
-.seg button{border:0;background:transparent;padding:4px 11px;border-radius:7px;font-size:13px;color:var(--muted);min-height:30px}
-.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--border)}
-.review .seg{background:#1f2838;border-color:#2e3a50}
-.review .seg button{color:#b9c2d3}
-.review .seg button[aria-pressed=true]{background:#e8ecf3;color:#131a27;box-shadow:none}
-.toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid #2e3a50;background:#1f2838;color:#e8ecf3;border-radius:9px;padding:5px 11px;min-height:34px;font-size:13px}
-.toggle i{width:26px;height:15px;border-radius:9px;background:#45516a;position:relative;flex:none}
-.toggle i::after{content:"";position:absolute;left:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:left .15s}
-.toggle[aria-pressed=true] i{background:var(--pin)}
-.toggle[aria-pressed=true] i::after{left:13px}
-.top{display:flex;align-items:center;gap:14px;height:58px;padding:0 max(16px,1.4vw);background:var(--surface);border-bottom:1px solid var(--border)}
-.brand{display:flex;align-items:center;gap:10px;flex:none}
-.brand img{height:28px;width:auto}
-.brand .lw{display:none}
-:root[data-theme=dark] .brand .lc{display:none}
-:root[data-theme=dark] .brand .lw{display:block}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brand .lc{display:none}:root:not([data-theme=light]) .brand .lw{display:block}}
-.brand b{font:650 17px var(--f-d)}
-.draft{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--warn-bg);color:var(--warn)}
-.search{flex:1;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--muted)}
-.search input{border:0;background:transparent;flex:1;outline:0;font-size:14px;color:var(--text)}
-.chip-a{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;white-space:nowrap}
-.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
-.dot.s{background:var(--sel)}
-.dot.c{background:var(--cmp)}
-.acts{display:flex;align-items:center;gap:6px;flex:none}
-.btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:9px;border:1px solid var(--border);background:var(--surface);font-size:14px;font-weight:500}
-.btn.pri{background:var(--sel);color:var(--on-sel);border-color:var(--sel)}
-.ib{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted)}
-.ib:hover,.btn:hover{background:var(--surface-2)}
-.btn.pri:hover{background:color-mix(in srgb,var(--sel) 88%,var(--bg))}
+:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px;border-radius:6px}
+.frame :focus-visible,.top :focus-visible,.plate :focus-visible{outline-color:#fff}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.top{display:flex;align-items:center;gap:16px;height:64px;padding:0 24px 0 18px;color:var(--salt)}
+.brand{display:flex;align-items:center;gap:12px;flex:none;text-decoration:none;color:inherit}
+.brand img{height:30px;width:auto}
+.brand b{font-weight:800;font-size:18px;letter-spacing:-.01em}
+.draft{font-size:13px;font-weight:600;color:var(--salt-2);border:1px solid var(--salt-3);border-radius:99px;padding:1px 9px}
+.search{flex:1;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;height:42px;padding:0 14px;border-radius:12px;background:var(--frame-2);color:var(--salt-2)}
+.search:focus-within{background:var(--frame-3)}
+.search input{border:0;background:transparent;flex:1;outline:0;font-size:15px;color:var(--salt)}
+.search input::placeholder{color:var(--salt-2)}
+.acts{display:flex;align-items:center;gap:4px;flex:none}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:10px;border:0;background:transparent;color:var(--salt);font-size:15px;font-weight:600}
+.btn:hover{background:var(--salt-4)}
+.btn.solid{background:var(--salt);color:#10313f}
+.btn.solid:hover{background:#e4ecef}
+.ib{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;border:0;background:transparent;color:var(--salt-2)}
+.ib:hover{background:var(--salt-4);color:var(--salt)}
 .menu-wrap{position:relative}
-.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgb(15 22 36 / 18%)}
-.menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;padding:9px 10px;border-radius:8px;text-align:left;font-size:14px;min-height:40px}
-.menu button:hover{background:var(--surface-2)}
-.menu small{color:var(--muted);margin-left:auto;font-size:12px}
-.menu hr{border:0;border-top:1px solid var(--border);margin:5px 4px}
-.shell{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:start}
-.rail{position:sticky;top:93px;display:flex;flex-direction:column;gap:2px;padding:10px 8px;height:calc(100vh - 93px);overflow-y:auto;border-right:1px solid var(--border);background:var(--surface)}
-.rail button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;border-radius:10px;padding:8px 2px 7px;color:var(--muted);font-size:11.5px;font-weight:500;line-height:1.15;min-height:52px}
-.rail button:hover{background:var(--surface-2);color:var(--text)}
-.rail button[aria-current=page]{background:var(--sel);color:var(--on-sel)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:230px;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgb(8 25 33 / 24%)}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;padding:9px 10px;border-radius:8px;text-align:left;font-size:15px;min-height:42px}
+.menu button:hover:not(:disabled){background:var(--sheet-2)}
+.menu button:disabled{color:var(--muted);cursor:default}
+.menu small{color:var(--muted);margin-left:auto;font-size:13px}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:5px 4px}
+
+.frame{display:grid;grid-template-columns:88px minmax(0,1fr)}
+.rail{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;gap:2px;padding:6px 8px 20px;max-height:100vh;overflow-y:auto}
+.rail button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;border-radius:12px;padding:9px 2px 8px;color:var(--salt-2);font-size:13px;font-weight:600;line-height:1.1;min-height:58px}
+.rail button:hover{background:var(--salt-4);color:var(--salt)}
+.rail button[aria-current=page]{background:var(--frame-3);color:var(--salt)}
+.rail button[aria-current=page] svg{color:#fff}
 .rail .more{display:none}
-main{padding:16px max(16px,1.4vw) 40px;display:flex;flex-direction:column;gap:14px}
-.area{background:var(--surface);border:1px solid var(--border);border-radius:14px}
-.area-row{display:flex;align-items:center;gap:16px;padding:12px 16px;flex-wrap:wrap}
-.loc{width:92px;height:62px;flex:none}
-.loc path{stroke-linejoin:round}
-.who{display:flex;flex-direction:column;gap:2px}
-.who h1{font-size:30px;letter-spacing:-.01em}
-.who span{color:var(--muted);font-size:14px}
-.cmpbtn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 12px;border:1px solid var(--border);border-radius:99px;background:var(--surface);font-size:14px}
-.cmpbtn b{font-weight:600}
-.cmpbtn .x{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;color:var(--muted)}
-.cmpbtn .x:hover{background:var(--surface-2)}
-.addc{padding:0 14px;color:var(--muted)}
-.years{margin-left:auto;display:flex;align-items:center;gap:8px}
-.years .ylab{font-size:13px;color:var(--muted);white-space:nowrap}
-.tl{display:flex;align-items:flex-end;gap:0;position:relative;padding-top:2px}
-.tl button{border:0;background:transparent;width:30px;height:40px;position:relative;font-size:11px;color:var(--muted);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
-.tl button::before{content:"";width:2px;height:10px;border-radius:2px;background:var(--border)}
-.tl button span{visibility:hidden;white-space:nowrap}
+.col{display:flex;flex-direction:column;min-height:calc(100vh - 64px)}
+
+.plate{position:relative;color:var(--salt);padding:10px 28px 26px 8px;overflow:hidden;isolation:isolate}
+.rings{position:absolute;right:-28px;top:-4px;width:min(52%,640px);height:calc(100% + 96px);z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 38%);mask-image:linear-gradient(to right,transparent,#000 38%)}
+.rings path{fill:none}
+.who-row{position:relative;isolation:isolate;display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;min-height:128px;padding-top:6px}
+.who h1{font-size:clamp(44px,5.2vw,72px);line-height:.95;letter-spacing:-.03em}
+.who p{margin:8px 0 0;color:var(--salt-2);font-size:16px}
+.cmp{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 6px 0 14px;border-radius:99px;background:var(--frame-2);font-size:15px;margin-bottom:4px}
+.cmp b{font-weight:700}
+.cmp .x{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:0;background:transparent;color:var(--salt-2)}
+.cmp .x:hover{background:var(--salt-4);color:var(--salt)}
+.cmp.add{padding:0 16px;border:0;color:var(--salt-2)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.dot.s{background:var(--lake)}
+.dot.c{background:var(--brine)}
+.plate .dot.s{background:#fff}
+.plate .dot.c{background:var(--brine-on-frame)}
+.years{display:flex;align-items:center;gap:14px;margin-top:22px}
+.ylab{font-size:13px;color:var(--salt-2);line-height:1.25;margin-left:6px}
+.ylab b{display:block;color:var(--salt);font-size:17px;font-weight:800}
+.tl{display:flex;align-items:flex-end;height:44px}
+.tl button{border:0;background:transparent;width:24px;height:44px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;color:var(--salt-2);font-size:13px}
+.tl button::before{content:"";width:2px;height:12px;border-radius:2px;background:var(--salt-3);transition:height .15s}
+.tl button span{visibility:hidden;white-space:nowrap;font-weight:600}
 .tl button.lab span{visibility:visible}
-.tl button[aria-pressed=true]{color:var(--text);font-weight:700}
-.tl button[aria-pressed=true] span{visibility:visible;background:var(--sel);color:var(--on-sel);border-radius:6px;padding:1px 6px}
-.tl button[aria-pressed=true]::before{background:var(--sel);height:14px}
-.tl button:hover::before{background:var(--muted)}
-.play{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center}
-.subs{display:flex;gap:4px;padding:0 12px;border-top:1px solid var(--border);overflow-x:auto}
-.subs button{border:0;background:transparent;padding:11px 10px 10px;font-size:14px;font-weight:500;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;min-height:44px}
-.subs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--sel);font-weight:600}
-.subs button:hover{color:var(--text)}
-.tiles{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px 10px;display:flex;flex-direction:column;gap:3px}
-.tile .lab{font-size:13px;color:var(--muted);line-height:1.3;min-height:2.6em}
-.tile .val{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
-.tile .val b{font:700 clamp(22px,1.9vw,28px)/1.1 var(--f-d);letter-spacing:-.01em}
-.tile .moe{font-size:12px;color:var(--muted)}
-.tile .chg{font-size:12.5px;color:var(--muted)}
-.tile .chg strong{color:var(--text);font-weight:600}
-.tile svg.spark{width:100%;height:34px;display:block;margin-top:2px;overflow:visible}
-.tile .cmpv{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.tile .cmpv b{margin-left:auto;color:var(--cmp-text);font-weight:600}
-.warn{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--warn-bg);color:var(--warn);align-self:center}
-.strip{position:relative;height:18px;margin:4px 0 2px;border:0;background:transparent;padding:0;width:100%;display:block}
-.strip::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:var(--grid);border-radius:2px}
-.strip i{position:absolute;top:4px;width:1.5px;height:10px;background:color-mix(in srgb,var(--muted) 45%,transparent);transform:translateX(-50%)}
-.strip .ps,.strip .pc{position:absolute;top:2px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%)}
-.strip .ps{background:var(--sel);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--sel)}
-.strip .pc{border:2.5px solid var(--cmp);background:var(--surface)}
-.strip:hover::before{background:var(--border)}
-.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
-.stack{display:flex;flex-direction:column;gap:14px}
-.pn{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
-.ph{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
-.ph .t{flex:1;min-width:180px}
-.ph h2{font-size:18px}
-.ph p{margin:2px 0 0;font-size:13px;color:var(--muted)}
-.ph .seg button{font-size:12.5px;padding:3px 10px;min-height:30px}
-.more-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--muted)}
-.keys{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.keys span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:18px;height:0;border-top:2.5px solid}
-.sw.d{border-top-style:dashed}
-.fig{position:relative;height:var(--h,260px)}
+.tl button[aria-pressed=true]::before{background:#fff;height:22px;width:3px}
+.tl button[aria-pressed=true] span{visibility:visible;color:var(--salt)}
+.tl button:hover::before{background:var(--salt-2)}
+.play{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--salt-3);background:transparent;color:var(--salt);display:grid;place-items:center}
+.play:hover{background:var(--salt-4)}
+.figs{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));margin-top:16px;border-top:1px solid var(--salt-3)}
+.fig-c{padding:14px 18px 2px 0;display:flex;flex-direction:column;gap:2px}
+.fig-c+.fig-c{padding-left:18px;border-left:1px solid var(--salt-4)}
+.fig-c .lab{font-size:14px;color:var(--salt-2);line-height:1.3;min-height:2.6em}
+.fig-c .v{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;column-gap:6px}
+.fig-c .v b{font-size:clamp(24px,2.1vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.fig-c .moe{font-size:13px;color:var(--salt-2)}
+.fig-c .chg{font-size:14px;color:var(--salt-2)}
+.fig-c .chg strong{color:var(--salt);font-weight:700}
+.caution{font-size:13px;font-weight:600;color:#ffd9a0;border:1px solid rgb(255 217 160 / 45%);border-radius:99px;padding:0 8px}
+.strip{position:relative;height:26px;margin:8px 0 2px;border:0;background:transparent;padding:0;width:100%;display:block;cursor:pointer}
+.strip i{position:absolute;top:8px;width:1.5px;height:10px;background:var(--salt-3);transform:translateX(-50%)}
+.strip .ps,.strip .pc{position:absolute;top:5px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%)}
+.strip .ps{background:#fff;box-shadow:0 0 0 3px var(--frame)}
+.strip .pc{border:3px solid var(--brine-on-frame);background:var(--frame)}
+.strip:hover i{background:var(--salt-2)}
+.fig-c .cv{font-size:14px;color:var(--salt-2);display:flex;align-items:center;gap:7px}
+.fig-c .cv b{color:var(--brine-on-frame);font-weight:700;margin-left:auto}
+
+.sheet{flex:1;background:var(--sheet);border-radius:22px 0 0 0;padding:8px clamp(18px,2.4vw,36px) 56px}
+.subs{display:flex;gap:6px;border-bottom:1px solid var(--rule);margin-bottom:28px;overflow-x:auto}
+.subs button{border:0;background:transparent;padding:16px 4px 13px;margin-right:18px;font-size:16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.subs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.subs button:hover{color:var(--ink)}
+.subs:empty{display:none}
+.sheet-top{height:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0}
+.cols>*:first-child{padding-right:clamp(20px,2.4vw,40px)}
+.cols>*+*{padding-left:clamp(20px,2.4vw,40px);border-left:1px solid var(--rule)}
+.stack>.pn+.pn{margin-top:30px;padding-top:28px;border-top:1px solid var(--rule)}
+.pn{display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.ph .t{flex:1;min-width:200px}
+.ph h2{font-size:24px}
+.ph p{margin:5px 0 0;font-size:15px;color:var(--muted)}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--sheet-2)}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgb(8 25 33 / 12%),0 0 0 1px var(--rule)}
+.more-btn{width:40px;height:40px;border-radius:10px;border:0;background:transparent;display:grid;place-items:center;color:var(--muted)}
+.more-btn:hover{background:var(--sheet-2);color:var(--ink)}
+.keys{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.keys span{display:inline-flex;align-items:center;gap:7px}
+.fig{position:relative;height:var(--h,280px)}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.fig text{font:12px var(--f-b);fill:var(--muted)}
-.fig .dl{font-weight:600;font-size:12.5px}
-.fig .tick line{stroke:var(--grid)}
-.tip{position:absolute;pointer-events:none;z-index:5;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:13px;box-shadow:0 8px 24px rgb(15 22 36 / 16%);white-space:nowrap}
-.tip b{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
-.tip div{display:flex;align-items:center;gap:7px}
-.tip div span:last-child{margin-left:auto;padding-left:14px;font-weight:600}
-.src{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:9px}
-.src a{color:inherit}
+.fig text{font:13px var(--f);fill:var(--muted)}
+.fig .en{font-weight:700;font-size:14px}
+.fig .ev{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.tip{position:absolute;pointer-events:none;z-index:5;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:9px 12px;font-size:14px;box-shadow:0 12px 30px rgb(8 25 33 / 18%);white-space:nowrap}
+.tip b{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:3px}
+.tip div{display:flex;align-items:center;gap:8px}
+.tip div span:last-child{margin-left:auto;padding-left:16px;font-weight:700}
+.sw{width:16px;height:0;border-top:3px solid}
+.sw.d{border-top-style:dashed}
+.src{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.src a{color:inherit;text-underline-offset:3px}
 .src details{margin-left:auto}
-.src summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:5px;min-height:30px}
+.src summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:32px}
 .src summary::-webkit-details-marker{display:none}
 .src details[open]{flex-basis:100%;margin-left:0}
-.src details p{margin:6px 0 0;line-height:1.45}
-.bars{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 12px;align-items:center}
-.bars .bl{font-size:13px;text-align:right;color:var(--text);white-space:nowrap}
-.bars .bg{display:flex;flex-direction:column;gap:3px}
-.bars .br{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
-.bars .br i{height:11px;border-radius:0 4px 4px 0;display:block;transition:width .4s ease;min-width:1px}
-.bars .br.s i{background:var(--sel)}
-.bars .br.c i{background:var(--cmp)}
-.bars .br.c{color:var(--cmp-text)}
-.stk{display:flex;flex-direction:column;gap:12px}
-.stk .row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
-.stk .nm{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
-.stk .bar{display:flex;height:34px;border-radius:7px;overflow:hidden;gap:2px}
-.stk .bar span{display:flex;align-items:center;padding:0 8px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;transition:flex-basis .4s ease}
-.stkkey{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.stkkey span{display:inline-flex;align-items:center;gap:6px}
-.stkkey i{display:inline-flex;gap:2px}
-.stkkey i u{width:10px;height:10px;border-radius:2px;display:block}
-.prog{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 78px 78px;gap:0 12px;align-items:center;font-size:14px}
-.prog .gh{grid-column:1/-1;font:650 14px var(--f-d);padding:12px 0 4px;border-bottom:1px solid var(--border)}
-.prog .gh:first-of-type{padding-top:2px}
-.prog .hd{font-size:12px;color:var(--muted);text-align:right;padding-bottom:2px}
+.src details p{margin:4px 0 0;line-height:1.5;max-width:70ch}
+
+.dp{display:grid;grid-template-columns:max-content minmax(0,1fr) 60px 60px;gap:0 14px;align-items:center}
+.dp .h{font-size:13px;color:var(--muted);padding-bottom:6px;display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.dp .h.ax{justify-content:space-between;padding-bottom:6px}
+.dp .l{font-size:15px;padding:7px 0;border-top:1px solid var(--grid)}
+.dp .tr{position:relative;height:38px;border-top:1px solid var(--grid)}
+.dp .tr i{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.dp .tr .cn{position:absolute;top:18px;height:2px;background:var(--rule)}
+.dp .tr .a,.dp .tr .b{position:absolute;top:12px;width:14px;height:14px;border-radius:50%;transform:translateX(-50%);transition:left .45s cubic-bezier(.2,.8,.2,1)}
+.dp .tr .a{background:var(--lake);box-shadow:0 0 0 2.5px var(--sheet)}
+.dp .tr .b{border:3px solid var(--brine);background:var(--sheet)}
+.dp .n{font-size:15px;font-weight:700;text-align:right;border-top:1px solid var(--grid);padding:7px 0}
+.dp .n.s{color:var(--lake)}
+.dp .n.c{color:var(--brine)}
+.stk{display:flex;flex-direction:column;gap:16px}
+.stk .row{display:flex;flex-direction:column;gap:6px}
+.stk .nm{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.stk .bar{display:flex;height:44px;gap:3px}
+.stk .bar span{display:flex;align-items:center;padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;border-radius:4px;transition:flex-basis .45s cubic-bezier(.2,.8,.2,1)}
+.stk .bar span small{font-weight:400;margin-left:6px;opacity:.85;font-size:14px}
+.prog{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(90px,1fr) 92px 92px;gap:0 16px;align-items:center}
+.prog .gh{grid-column:1/-1;font-size:17px;font-weight:800;padding:20px 0 6px;letter-spacing:-.01em}
+.prog .hd{font-size:13px;color:var(--muted);text-align:right}
 .prog .hd:first-child{text-align:left}
-.prog .cl{padding:7px 0;border-bottom:1px solid var(--grid);min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.prog .cl{padding:9px 0;border-top:1px solid var(--grid);min-height:52px;display:flex;flex-direction:column;justify-content:center;font-size:15px}
 .prog .v{text-align:right;align-items:flex-end}
-.prog .v b{font-weight:600}
-.prog .v small{color:var(--cmp-text);font-size:12px;display:flex;align-items:center;gap:4px}
-.prog .v small .dot{width:7px;height:7px}
-.prog .na{color:var(--muted)}
-.prog svg{width:100%;height:26px;overflow:visible}
-.ph-note{color:var(--muted);font-size:14px;padding:24px;text-align:center;border:1px dashed var(--border);border-radius:12px}
-table.tb{width:100%;border-collapse:collapse;font-size:13px}
-table.tb th,table.tb td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+.prog .v b{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.prog .v small{color:var(--brine);font-size:14px;font-weight:600}
+.prog .na{color:var(--muted);font-weight:400}
+.prog svg{width:100%;height:30px;overflow:visible}
+.ph-note{color:var(--muted);font-size:16px;padding:48px 24px;text-align:center;max-width:62ch;margin:0 auto;line-height:1.6}
+.ph-note b{color:var(--ink);display:block;font-size:20px;margin-bottom:6px}
+table.tb{width:100%;border-collapse:collapse;font-size:14px}
+table.tb th,table.tb td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
 table.tb th:first-child,table.tb td:first-child{text-align:left;white-space:normal}
-table.tb th{font-weight:600;color:var(--muted);font-size:12px}
+table.tb th{font-weight:600;color:var(--muted);font-size:13px}
 .scroll{overflow-x:auto}
-dialog{border:1px solid var(--border);border-radius:16px;background:var(--surface);color:var(--text);padding:18px 20px;width:min(860px,calc(100vw - 32px));box-shadow:0 20px 60px rgb(10 15 25 / 30%)}
-dialog::backdrop{background:rgb(10 15 25 / 45%)}
-.dlg-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+
+dialog{border:0;border-radius:20px;background:var(--sheet);color:var(--ink);padding:24px 26px;width:min(900px,calc(100vw - 32px));box-shadow:0 30px 80px rgb(5 20 28 / 40%)}
+dialog::backdrop{background:rgb(8 25 33 / 55%)}
+.dlg-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
 .dlg-h div{flex:1}
-.dlg-h p{margin:2px 0 0;color:var(--muted);font-size:13px}
-.swarm{position:relative;height:200px}
+.dlg-h h2{font-size:26px}
+.dlg-h p{margin:4px 0 0;color:var(--muted)}
+.dlg-h .more-btn{flex:none}
+.swarm{position:relative;height:230px}
 .swarm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-:where([data-pin]){position:relative}
-.pins [data-pin]{outline:2px dashed color-mix(in srgb,var(--pin) 55%,transparent);outline-offset:3px}
-.pins [data-pin]::after{content:attr(data-pin);position:absolute;z-index:20;top:-11px;left:-9px;min-width:24px;height:22px;padding:0 6px;border-radius:11px;background:var(--pin);color:#fff;font:700 11.5px/22px var(--f-b);text-align:center;box-shadow:0 2px 6px rgb(0 0 0 / 25%);pointer-events:none}
-.pins [data-pin].hl{outline:3px solid var(--pin);outline-offset:3px}
-.drawer{position:fixed;right:12px;top:104px;bottom:12px;width:min(340px,calc(100vw - 24px));z-index:35;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 48px rgb(10 15 25 / 22%);display:flex;flex-direction:column}
-.drawer[hidden]{display:none}
-.drawer header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border)}
-.drawer header h2{font-size:16px;flex:1}
-.drawer ol{list-style:none;margin:0;padding:6px;overflow-y:auto}
-.drawer li button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 8px;width:100%;border:0;background:transparent;text-align:left;padding:8px;border-radius:10px;font-size:13px}
-.drawer li button:hover{background:var(--surface-2)}
-.drawer li .n{grid-row:span 2;width:30px;height:22px;border-radius:11px;background:var(--pin);color:#fff;font-weight:700;font-size:11.5px;display:grid;place-items:center}
-.drawer li.off .n{background:var(--muted)}
-.drawer li b{font-weight:600;font-size:13.5px}
-.drawer li span{color:var(--muted)}
-.drawer li.off{opacity:.7}
-.doc{max-width:1040px;margin:0 auto;padding:clamp(24px,4vw,48px) max(16px,4vw) 64px}
+
+.goto{flex:none;color:var(--salt);font-weight:600;font-size:15px;text-underline-offset:4px;text-decoration-color:var(--salt-3)}.goto:hover{text-decoration-color:var(--salt)}
+
+.doc{background:var(--sheet);color:var(--ink);min-height:100vh}
 .doc[hidden],.app[hidden]{display:none}
-.doc h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em;line-height:1.05;text-wrap:balance;max-width:20ch}
-.doc .lede{font-size:17px;max-width:70ch;margin:14px 0 22px}
-.doc h2{font-size:24px;margin:40px 0 6px}
-.doc .in{color:var(--muted);margin:0 0 14px;max-width:70ch}
-.doc p,.doc li{max-width:72ch}
-.doc table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.doc th,.doc td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border)}
-.doc th{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--surface-2)}
-.doc td:first-child{white-space:nowrap}
-.doc .pn-n{display:inline-grid;place-items:center;min-width:30px;height:22px;border-radius:11px;background:var(--pin);color:#fff;font-weight:700;font-size:11.5px}
-.doc .see{border:0;background:transparent;color:var(--focus);text-decoration:underline;padding:0;font-size:13px}
-.wire{display:grid;grid-template-columns:60px minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px}
-.wire .wi{display:inline-flex;align-items:center;gap:6px;margin-right:10px;white-space:nowrap}
-.wire div{position:relative;border:1.5px solid var(--border);border-radius:8px;background:var(--surface-2);font-size:12.5px;color:var(--muted);padding:8px 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:40px}
-.wire .w-top{grid-column:1/-1}
-.wire .w-rail{grid-row:2/5;flex-direction:column;justify-content:flex-start;align-items:flex-start}
-.wire .w-rail .wi{white-space:normal;flex-direction:column;align-items:flex-start;margin:0}
-.wire .w-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;border:0;background:transparent;padding:0;min-height:150px}
-.wire .w-cols div{min-height:150px;align-items:flex-start}
-.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.checks li{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
-.checks li span{color:var(--muted)}
-.pass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.pass>div{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
-.pass h3{font-size:16px;margin-bottom:6px}
-.pass ul{margin:0;padding-left:18px;font-size:14px}
-@media (max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.years{margin-left:0;width:100%}}
-@media (max-width:960px){.cols{grid-template-columns:minmax(0,1fr)}}
+.doc-in{max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,64px) max(18px,4vw) 80px}
+.doc-top{display:flex;align-items:center;gap:12px;margin-bottom:clamp(28px,5vw,56px)}
+.doc-top a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+.doc h1{font-size:clamp(36px,5vw,60px);letter-spacing:-.03em;line-height:1;max-width:22ch;text-wrap:balance}
+.doc .lede{font-size:19px;line-height:1.55;max-width:62ch;margin:20px 0 36px;color:var(--ink)}
+.doc h2{font-size:30px;margin:64px 0 8px;letter-spacing:-.02em}
+.doc h3{font-size:19px;margin:0 0 4px}
+.doc .in{color:var(--muted);font-size:17px;margin:0 0 22px;max-width:64ch}
+.ba{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--rule);background:var(--sheet-2);aspect-ratio:1440/900;--x:50%}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.ba .after{clip-path:inset(0 0 0 var(--x))}
+.ba .handle{position:absolute;top:0;bottom:0;left:var(--x);width:3px;background:#fff;box-shadow:0 0 0 1px rgb(0 0 0 / 25%);transform:translateX(-50%);pointer-events:none}
+.ba .handle::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgb(0 0 0 / 30%)}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.ba .tag{position:absolute;top:14px;padding:3px 10px;border-radius:99px;background:rgb(20 35 46 / 78%);color:#fff;font-size:13px;font-weight:700;pointer-events:none}
+.ba .tag.b{left:14px}
+.ba .tag.a{right:14px}
+.ba-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ba-tabs button{border:1px solid var(--rule);background:var(--sheet);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:600;color:var(--muted);min-height:40px}
+.ba-tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+.ba.phone{aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px;border:0;background:transparent;max-width:760px}
+.ba.phone figure{margin:0;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--sheet-2)}
+.ba.phone img{position:static;height:auto;aspect-ratio:390/844}
+.ba.phone figcaption{font-size:14px;font-weight:700;padding:8px 12px}
+.chg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px}
+.chg-list>div{border-top:2px solid var(--ink);padding-top:12px}
+.chg-list p{margin:0;color:var(--muted);font-size:15.5px;line-height:1.55}
+.chg-list p+p{margin-top:6px;color:var(--ink)}
+.doc table{width:100%;border-collapse:collapse;font-size:15px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--rule)}
+.doc th{font-size:13px;color:var(--muted);font-weight:600}
+.doc td b{font-weight:700}
+.pass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.pass>div{border-top:2px solid var(--ink);padding-top:12px}
+.pass ul{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.55}
+.pass li+li{margin-top:5px}
+.pal{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0}
+.pal span{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.pal i{width:28px;height:28px;border-radius:8px;border:1px solid var(--rule)}
+
+@media (max-width:1240px){.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.fig-c:nth-child(3n+1){padding-left:0;border-left:0}.fig-c:nth-child(n+4){border-top:1px solid var(--salt-4)}}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}.cols>*:first-child{padding-right:0}.cols>*+*{padding-left:0;border-left:0;margin-top:34px;padding-top:30px;border-top:1px solid var(--rule)}.chg-list,.pass{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
-.shell{grid-template-columns:minmax(0,1fr)}
-.rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:30;flex-direction:row;justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--border)}
-.rail button{flex:1;font-size:11px;min-height:50px}
+.frame{grid-template-columns:minmax(0,1fr)}
+.rail{position:fixed;top:auto;bottom:0;left:0;right:0;max-height:none;z-index:30;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--frame);box-shadow:0 -1px 0 var(--salt-4)}
+.rail button{flex:1;min-height:54px;font-size:12px}
 .rail button.x5{display:none}
 .rail .more{display:flex}
-main{padding-bottom:90px}
-.top{gap:8px}
-.brand b,.draft,.acts .btn span,.acts .gh{display:none}
-.search{margin:0}
-.search .chip-a{display:none}
-.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.who h1{font-size:26px}
-.years{overflow-x:auto}
-.prog{grid-template-columns:minmax(0,1fr) 78px 78px}
-.prog .sp{display:none}
+.top{gap:8px;padding:0 12px}
+.brand b,.draft,.btn span,.acts .gh{display:none}
+.btn{padding:0 10px}
+.plate{padding:6px 16px 22px}
+.rings{width:100%;right:-30%;opacity:.7}
+.who-row{min-height:0;gap:14px}
+.figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fig-c,.fig-c+.fig-c{padding:12px 12px 4px 0;border-left:0}
+.fig-c:nth-child(even){padding-left:14px;border-left:1px solid var(--salt-4)}
+.fig-c:nth-child(n+3){border-top:1px solid var(--salt-4)}
+.tl button{width:20px}
 .tl button.lab span{visibility:hidden}
 .tl button.l4 span{visibility:visible}
-.tl button{width:22px}
-.years .ylab{display:none}
-.prog .hd.sp{display:none}
-.pass{grid-template-columns:minmax(0,1fr)}
-.drawer{top:auto;height:55vh;bottom:70px}
-.doc td:first-child{white-space:normal}
+.years{overflow-x:auto}
+.ylab{display:none}
+.sheet{border-radius:18px 18px 0 0;padding-bottom:96px}
+.prog{grid-template-columns:minmax(0,1fr) 80px 80px}
+.prog .sp{display:none}
+.dp{grid-template-columns:minmax(0,1fr) 52px 52px}
+.dp .tr,.dp .h.ax{grid-column:1/-1;order:0}
+.goto{display:none}
 }
-@media (max-width:420px){.review .lbl{display:none}.loc{width:72px;height:50px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="review" role="region" aria-label="About this prototype">
-  <span class="lbl"><b>UI polish prototype</b> · real data for Layton and Kaysville, 2010 to 2024</span>
-  <span class="grow"></span>
-  <div class="seg" role="group" aria-label="View"><button id="v-proto" aria-pressed="true">Prototype</button><button id="v-doc" aria-pressed="false">Proposal</button></div>
-  <button class="toggle" id="pinsBtn" aria-pressed="false"><i></i>Show changes</button>
-</div>
-
 <div class="app" id="app">
-  <header class="top" data-pin="2">
-    <div class="brand"><img class="lc" src="data:image/png;base64,__LOGO_C__" alt="Wasatch Front Regional Council"><img class="lw" src="data:image/png;base64,__LOGO_W__" alt="Wasatch Front Regional Council"><b>Community profiles</b><span class="draft">Draft</span></div>
-    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="chip-a"><span class="dot s"></span>Layton</span><input id="q" placeholder="Search cities, counties and tracts" aria-label="Search areas"></label>
+  <header class="top">
+    <a class="brand" href="#prototype" aria-label="Community profiles home"><img src="data:image/png;base64,__LOGO_W__" alt="Wasatch Front Regional Council"><b>Community profiles</b><span class="draft">Draft</span></a><a class="goto" href="#proposal">Read the proposal</a>
+    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg><input id="q" placeholder="Search a city, county or tract" aria-label="Search areas"></label>
     <div class="acts">
-      <button class="btn pri"><svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg><span>Report</span></button>
-      <div class="menu-wrap"><button class="btn" id="helpBtn" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span>Help</span></button>
+      <button class="btn solid"><svg class="i" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M9 13h6M9 17h6"/></svg><span>Report</span></button>
+      <div class="menu-wrap"><button class="btn" id="helpBtn" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a3 3 0 0 1 5.7 1c0 2-2.9 2.8-2.9 2.8M12 17h.01"/></svg><span>Help</span></button>
         <div class="menu" id="helpMenu" role="menu" hidden><button role="menuitem">Take the tour</button><button role="menuitem">Documentation</button><button role="menuitem">Sources for every figure</button></div></div>
       <button class="ib" id="themeBtn" aria-label="Switch between light and dark"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
       <a class="ib gh" href="https://github.com/" aria-label="Source code on GitHub"><svg class="i" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.1-1.3-.3-2.5-1-3.5.3-1.2.3-2.4 0-3.5 0 0-1 0-3 1.5-2.6-.5-5.4-.5-8 0C6 2 5 2 5 2c-.3 1.1-.3 2.3 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.4.5-.7 1-.9 1.7-.2.6-.2 1.2-.1 1.8v4"/><path d="M9 18c-4.5 2-5-2-7-2"/></svg></a>
     </div>
   </header>
-  <div class="shell">
-    <nav class="rail" id="rail" aria-label="Topics" data-pin="1"></nav>
-    <main id="main">
-      <section class="area" aria-label="Area" data-pin="3">
-        <div class="area-row">
-          <svg class="loc" id="loc" role="img" aria-label="Layton and Kaysville among the cities of Davis County"></svg>
-          <div class="who"><h1 id="nm">Layton</h1><span>City in Davis County</span></div>
+  <div class="frame">
+    <nav class="rail" id="rail" aria-label="Topics"></nav>
+    <div class="col">
+      <section class="plate" aria-label="Area">
+        <div class="who-row"><svg class="rings" id="rings" aria-hidden="true"></svg>
+          <div class="who"><h1 id="nm">Layton</h1><p>City in Davis County</p></div>
           <span id="cmpSlot"></span>
-          <div class="years"><span class="ylab">ACS 5-year</span><div class="tl" id="tl" role="group" aria-label="Year"></div><button class="play" id="play" aria-label="Play through the years"></button></div>
         </div>
-        <div class="subs" id="subs" role="tablist" aria-label="Sections" data-pin="4"></div>
+        <div class="years"><button class="play" id="play" aria-label="Play through the years"></button><div class="tl" id="tl" role="group" aria-label="Year of the 5-year estimate"></div><div class="ylab">5-year estimate<b id="yr"></b></div></div>
+        <div class="figs" id="figs"></div>
       </section>
-      <div class="tiles" id="tiles" data-pin="5"></div>
-      <div id="body"></div>
-    </main>
+      <main class="sheet" id="main">
+        <div class="subs" id="subs" role="tablist" aria-label="Sections"></div>
+        <div class="sheet-top" id="sheetTop"></div>
+        <div id="body"></div>
+      </main>
+    </div>
   </div>
-</div>
-
-<aside class="drawer" id="drawer" hidden aria-label="Changes on this screen">
-  <header><h2>Changes</h2><button class="ib" id="drawerX" aria-label="Hide changes"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
-  <ol id="chg"></ol>
-</aside>
+  </div>
 
 <dialog id="dlg" aria-labelledby="dlgT">
-  <div class="dlg-h"><div><h2 id="dlgT"></h2><p id="dlgS"></p></div><button class="ib" id="dlgX" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="dlg-h"><div><h2 id="dlgT"></h2><p id="dlgS"></p></div><button class="more-btn" id="dlgX" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="swarm" id="swarm"></div>
   <div class="keys" id="dlgK"></div>
 </dialog>
 
 <article class="doc" id="doc" hidden>
-  <h1>Polish Community Profiles without moving a panel</h1>
-  <p class="lede">The layout stays: rail, area bar, key figures, two columns of panels. Sixteen changes make it calmer and easier to read: words on the rail, the area's real outline, a year timeline, key figures that show change and position, one control style, colour that always means "which area", true chart forms, and a phone layout that works. Eight decisions are needed; each has a recommendation.</p>
-  <div class="wire" aria-label="Where each change sits in the app">
-    <div class="w-top"><span class="wi"><span class="pn-n">2</span>Top bar: Report, Help, theme</span></div>
-    <div class="w-rail"><span class="wi"><span class="pn-n">1</span>Rail with labels</span><span class="pn-n">15</span></div>
-    <div><span class="wi"><span class="pn-n">3</span>Area outline, compare chip, year timeline</span><span class="wi"><span class="pn-n">4</span>Underlined sub-tabs</span></div>
-    <div><span class="wi"><span class="pn-n">5</span>Key figures</span><span class="wi"><span class="pn-n">6</span>Peer strips</span><span class="wi"><span class="pn-n">7</span>Wrapping labels</span><span class="wi"><span class="pn-n">8</span>Chips for exceptions</span></div>
-    <div class="w-cols"><div><span class="wi"><span class="pn-n">9</span>Panel header and ⋯ menu</span><span class="wi"><span class="pn-n">10</span>One switch style</span><span class="wi"><span class="pn-n">11</span>Bars by area</span></div><div><span class="wi"><span class="pn-n">12</span>Stacked bars</span><span class="wi"><span class="pn-n">13</span>Line labels</span><span class="wi"><span class="pn-n">14</span>Source line</span><span class="wi"><span class="pn-n">16</span>Type, spacing, motion</span></div></div>
+  <div class="doc-in">
+    <div class="doc-top"><a href="#prototype">Open the prototype</a></div>
+    <h1>Community Profiles, redesigned on the same layout</h1>
+    <p class="lede">The rail, the area, the key figures and the two columns of panels stay where they are. What changes is everything you see: one basin-coloured frame around a white sheet of data, Overpass type, the area's own outline as its plate, figures that show change and where the area sits among 78 cities, and charts drawn in their true form with one colour for each area. Drag the slider to compare with today's app.</p>
+    <div class="ba-tabs" id="baTabs" role="group" aria-label="Screen to compare"></div>
+    <div id="baBox"></div>
+    <div id="docBody"></div>
   </div>
-  <div id="docBody"></div>
 </article>
 
 <script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="shots">__SHOTS__</script>
 <script>
 {
 const D = JSON.parse(document.getElementById("data").textContent);
+const SHOTS = JSON.parse(document.getElementById("shots").textContent);
 const SEL = D.ids.sel, CMP = D.ids.cmp, CTY = D.ids.county, REG = D.ids.region;
 const NM = (id) => D.names[id] || id;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const Y0 = 2010, Y1 = 2024, YEARS = []; for (let y = Y0; y <= Y1; y++) YEARS.push(y);
-const S = { tab: "overview", sub: { housing: "homes", income: "income" }, year: 2024, cmp: true, pins: false, view: "proto", sw: {}, table: {} };
+const S = { tab: "overview", sub: { housing: "homes", income: "income" }, year: 2024, cmp: true, sw: {}, table: {}, ba: "overview" };
 
 const nf = new Intl.NumberFormat("en-US");
 const F = {
@@ -351,11 +352,11 @@ const F = {
   money: (v) => v == null ? "–" : "$" + nf.format(Math.round(v)),
   pct: (v, d = 1) => v == null ? "–" : (v * 100).toFixed(d) + "%",
   one: (v) => v == null ? "–" : v.toFixed(1),
-  compact: (v) => v == null ? "–" : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 2).replace(/\.?0+$/, "") + "M" : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(v >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "K" : String(Math.round(v)),
+  compact: (v) => v == null ? "–" : Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2).replace(/\.?0+$/, "") + "M" : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(v >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "K" : String(Math.round(v)),
 };
 F.mcompact = (v) => v == null ? "–" : "$" + F.compact(v);
 
-// ACS values: [estimate, margin of error]. Sums take the root of summed squared margins; shares use the Census formula for a proportion.
+// ACS values are [estimate, margin of error]; sums take the root of summed squared margins, shares the Census formula for a proportion.
 const A = (id, v, y) => D.acs[id]?.[v]?.[y];
 const cnt = (v) => (id, y) => { const a = A(id, v, y); return a ? { v: a[0], m: a[1] } : null; };
 const codes = (t, a, b = a) => { const o = []; for (let i = a; i <= b; i++) o.push(`${t}_${String(i).padStart(3, "0")}`); return o; };
@@ -370,7 +371,7 @@ const P = (pid, v, y) => D.peerAcs[pid]?.[v]?.[y - Y0];
 const pcnt = (v) => (pid, y) => P(pid, v, y);
 const pshare = (nums, den) => (pid, y) => { const d = P(pid, den, y); if (!d) return null; let n = 0; for (const v of nums) { const x = P(pid, v, y); if (x == null) return null; n += x; } return n / d; };
 
-const ACS = (y) => `ACS 5-year ${y - 4}–${y}`;
+const ACS = (y) => `ACS 5-year estimates ${y - 4}–${y}`;
 const M = {
   pop: { label: "Population", get: cnt("B01001_001"), peer: pcnt("B01001_001"), fmt: F.int, kind: "count", table: "B01001" },
   hh: { label: "Households", get: cnt("B25003_001"), peer: pcnt("B25003_001"), fmt: F.int, kind: "count", table: "B25003" },
@@ -388,105 +389,101 @@ const M = {
 };
 
 const TABS = [
-  ["overview", "Overview", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>'],
-  ["people", "People", '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>'],
+  ["overview", "Overview", '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>'],
+  ["people", "People", '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.8.8 3 2.8 3 5.6"/>'],
   ["households", "Households", '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><circle cx="12" cy="13" r="2.2"/><path d="M8.5 21c0-2 1.6-3.6 3.5-3.6s3.5 1.6 3.5 3.6"/>'],
-  ["housing", "Homes", '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'],
-  ["income", "Income", '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'],
+  ["housing", "Homes", '<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11.5h13V9"/><path d="M10 20.5v-6h4v6"/>'],
+  ["income", "Income", '<rect x="2.5" y="6" width="19" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6 9.5v6M18 9.5v6"/>'],
   ["education", "Education", '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>'],
-  ["jobs", "Jobs", '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect x="2" y="6" width="20" height="14" rx="2"/>'],
-  ["commute", "Commute", '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>'],
-  ["indicators", "Indicators", '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 9h18M3 15h18"/>'],
-  ["map", "Map", '<path d="M14.1 5.6a2 2 0 0 0 1.8 0l3.7-1.9a1 1 0 0 1 1.4.9v12.8a1 1 0 0 1-.6.9l-4.5 2.3a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.7 1.8A1 1 0 0 1 3 19.4V6.6a1 1 0 0 1 .6-.9l4.5-2.3a2 2 0 0 1 1.8 0z"/><path d="M15 5.8v15M9 3.2v15"/>'],
+  ["jobs", "Jobs", '<rect x="2.5" y="7" width="19" height="13" rx="2"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M2.5 13h19"/>'],
+  ["commute", "Commute", '<circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><path d="M8.5 18.5h8a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7h8"/>'],
+  ["indicators", "Indicators", '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 15h17M9.5 3.5v17"/>'],
+  ["map", "Map", '<path d="m3.5 6.5 5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'],
 ];
 const SUBS = { overview: [], housing: [["homes", "Homes"], ["rents", "Rents and values"], ["burden", "Cost burden"]], income: [["income", "Income"], ["poverty", "Poverty and work"]] };
-const TILES = { overview: ["pop", "hh", "age", "inc", "rent", "val"], housing: ["units", "vac", "sf", "mf", "val"], income: ["inc", "low", "high", "snap"] };
+const FIGS = { overview: ["pop", "hh", "age", "inc", "rent", "val"], housing: ["units", "vac", "sf", "mf", "val"], income: ["inc", "low", "high", "snap"] };
 const icon = (p) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-const MORE = icon('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>');
+const MORE = icon('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>');
+const INFO = icon('<circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/>');
+const X = icon('<path d="M18 6 6 18M6 6l12 12"/>');
 
-// ---------- rail, sub-tabs, area bar ----------
+// ---------- chrome ----------
 function rail() {
   $("#rail").innerHTML = TABS.map(([id, label, p], i) => `<button data-tab="${id}" class="${i >= 4 ? "x5" : ""}" ${S.tab === id ? 'aria-current="page"' : ""}>${icon(p)}${label}</button>`).join("") + `<button class="more" data-tab="more">${MORE}More</button>`;
 }
 function subs() {
   const list = SUBS[S.tab] || [];
-  $("#subs").hidden = !list.length;
   $("#subs").innerHTML = list.map(([id, l]) => `<button role="tab" data-sub="${id}" aria-selected="${S.sub[S.tab] === id}">${l}</button>`).join("");
-}
-function locator() {
-  const L = D.loc, pts = [];
-  const rings = (g) => (g.type === "Polygon" ? [g.coordinates] : g.coordinates).flat();
-  for (const p of L.places) for (const r of rings(p.g)) pts.push(...r);
-  const lon0 = Math.min(...pts.map((p) => p[0])), lon1 = Math.max(...pts.map((p) => p[0])), lat0 = Math.min(...pts.map((p) => p[1])), lat1 = Math.max(...pts.map((p) => p[1]));
-  const k = Math.cos(((lat0 + lat1) / 2) * Math.PI / 180), W = 92, H = 62, s = Math.min((W - 4) / ((lon1 - lon0) * k), (H - 4) / (lat1 - lat0));
-  const ox = (W - (lon1 - lon0) * k * s) / 2, oy = (H - (lat1 - lat0) * s) / 2;
-  const path = (g) => rings(g).map((r) => "M" + r.map((p) => `${(ox + (p[0] - lon0) * k * s).toFixed(1)},${(oy + (lat1 - p[1]) * s).toFixed(1)}`).join("L") + "Z").join("");
-  const pl = (id) => L.places.find((p) => p.id === id);
-  const svg = $("#loc"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.innerHTML = L.places.map((p) => `<path d="${path(p.g)}" fill="var(--surface-2)" stroke="color-mix(in srgb,var(--muted) 45%,transparent)" stroke-width=".6"/>`).join("") +
-    (S.cmp && pl(CMP) ? `<path d="${path(pl(CMP).g)}" fill="color-mix(in srgb,var(--cmp) 30%,transparent)" stroke="var(--cmp)" stroke-width="1.2"/>` : "") +
-    (pl(SEL) ? `<path d="${path(pl(SEL).g)}" fill="var(--sel)" stroke="var(--sel)" stroke-width="1"/>` : "");
+  $("#sheetTop").hidden = !!list.length;
 }
 function cmpSlot() {
   $("#cmpSlot").innerHTML = S.cmp
-    ? `<span class="cmpbtn"><span class="dot c"></span>Compared with <b>${esc(NM(CMP))}</b><button class="x" id="cmpX" aria-label="Stop comparing">${icon('<path d="M18 6 6 18M6 6l12 12"/>')}</button></span>`
-    : `<button class="cmpbtn addc" id="cmpAdd">${icon('<path d="M5 12h14M12 5v14"/>')}Compare with another area</button>`;
+    ? `<span class="cmp"><span class="dot c"></span>Compared with <b>${esc(NM(CMP))}</b><button class="x" id="cmpX" aria-label="Stop comparing with ${esc(NM(CMP))}">${X}</button></span>`
+    : `<button class="cmp add" id="cmpAdd">${icon('<path d="M5 12h14M12 5v14"/>')}Compare with another area</button>`;
 }
+let playing = null;
 function timeline() {
-  $("#tl").innerHTML = YEARS.map((y) => `<button data-y="${y}" class="${y % 2 === 0 || y === Y1 ? "lab" : ""} ${(y - 2) % 4 === 0 || y === Y1 ? "l4" : ""}" aria-pressed="${y === S.year}" aria-label="${y - 4} to ${y}"><span>${y}</span></button>`).join("");
-  $("#play").innerHTML = playing ? icon('<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>') : icon('<path d="M7 4l13 8-13 8z"/>');
+  $("#tl").innerHTML = YEARS.map((y) => `<button data-y="${y}" class="${y % 2 === 0 ? "lab" : ""} ${(y - 2) % 4 === 0 ? "l4" : ""}" aria-pressed="${y === S.year}" aria-label="${y - 4} to ${y}"><span>${y === S.year ? "" : y}</span></button>`).join("");
+  $("#yr").textContent = `${S.year - 4}–${S.year}`;
+  $("#play").innerHTML = playing ? icon('<path d="M7 4.5h3v15H7zM14 4.5h3v15h-3z"/>') : icon('<path d="M7.5 4.5l12 7.5-12 7.5z"/>');
+  $("#play").setAttribute("aria-label", playing ? "Pause" : "Play through the years");
+}
+// The plate's picture: the selected area's boundary with contour rings 450 m apart, its county's other cities, and the compared area.
+function rings() {
+  const L = D.loc, svg = $("#rings"), W = 640, H = 270;
+  const rr = (g) => (g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [[g.coordinates]]).flat();
+  const pl = (id) => L.places.find((p) => p.id === id);
+  const outer = rr(pl(SEL)?.g ?? L.rings[0]).flat(), lon0 = Math.min(...outer.map((p) => p[0])), lon1 = Math.max(...outer.map((p) => p[0])), lat0 = Math.min(...outer.map((p) => p[1])), lat1 = Math.max(...outer.map((p) => p[1]));
+  const k = Math.cos(((lat0 + lat1) / 2) * Math.PI / 180), s = Math.min(W / ((lon1 - lon0) * k), H / (lat1 - lat0)) * 0.66;
+  const ox = W / 2 - ((lon0 + lon1) / 2 - lon0) * k * s, oy = H / 2 - (lat1 - (lat0 + lat1) / 2) * s;
+  const pt = (p) => `${(ox + (p[0] - lon0) * k * s).toFixed(1)},${(oy + (lat1 - p[1]) * s).toFixed(1)}`;
+  const d = (g) => rr(g).map((r) => "M" + r.map(pt).join("L") + "Z").join("");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  svg.innerHTML = `<defs></defs><g>` +
+    L.rings.map((r, i) => `<path d="M${r.coordinates.map(pt).join("L")}Z" stroke="#fff" stroke-opacity="${(0.2 - i * 0.011).toFixed(3)}" stroke-width="${i % 4 === 3 ? 1.4 : 0.8}"/>`).join("") +
+    L.places.filter((p) => p.id !== SEL).map((p) => `<path d="${d(p.g)}" stroke="#fff" stroke-opacity=".16" stroke-width=".8" ${S.cmp && p.id === CMP ? 'style="fill:rgb(255 154 140 / 10%);stroke:#ff9a8c;stroke-opacity:.85;stroke-width:1.5"' : ""}/>`).join("") +
+    (pl(SEL) ? `<path d="${d(pl(SEL).g)}" style="fill:rgb(255 255 255 / 7%)" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linejoin="round"/>` : "") + `</g>`;
 }
 
-// ---------- key figures ----------
+// ---------- the key figures on the plate ----------
 const shown = new Map();
 function tween(el, to, fmt) {
   const from = shown.get(el.dataset.k);
   shown.set(el.dataset.k, to);
   if (reduce || from == null || to == null || from === to) { el.textContent = fmt(to); return; }
-  const t0 = performance.now(), d = 450;
+  const t0 = performance.now(), d = 520;
   const step = (t) => { const p = Math.min(1, (t - t0) / d), e = 1 - (1 - p) ** 3; el.textContent = fmt(from + (to - from) * e); if (p < 1 && shown.get(el.dataset.k) === to) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 function change(m, id, y) {
   const a = m.get(id, y), b = m.get(id, y - 5);
   if (!a || !b) return "";
-  const d = a.v - b.v;
-  const txt = m.kind === "share" ? `${d >= 0 ? "+" : "−"}${Math.abs(d * 100).toFixed(1)} pts` : m.kind === "years" ? `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)} years` : `${d >= 0 ? "+" : "−"}${Math.abs((d / b.v) * 100).toFixed(1)}%`;
-  return `<strong>${txt}</strong> since ${y - 9}–${y - 5}`;
-}
-function spark(m) {
-  const W = 200, H = 34, ser = [SEL, ...(S.cmp ? [CMP] : [])].map((id) => YEARS.map((y) => [y, m.get(id, y)?.v]).filter((p) => p[1] != null));
-  const all = ser.flat().map((p) => p[1]); if (!all.length) return "";
-  const lo = Math.min(...all), hi = Math.max(...all), sx = (x) => ((x - Y0) / (Y1 - Y0)) * W, sy = (v) => H - 3 - ((v - lo) / (hi - lo || 1)) * (H - 6);
-  const line = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join("");
-  const hl = ser[0].find((p) => p[0] === S.year);
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ser[1] ? `<path d="${line(ser[1])}" fill="none" stroke="var(--cmp)" stroke-width="1.6" opacity=".75" vector-effect="non-scaling-stroke"/>` : ""}<path d="${line(ser[0])}" fill="none" stroke="var(--sel)" stroke-width="2" vector-effect="non-scaling-stroke"/>${hl ? `<line x1="${sx(hl[0])}" x2="${sx(hl[0])}" y1="0" y2="${H}" stroke="var(--muted)" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>` : ""}</svg>`;
+  const d = a.v - b.v, sg = d >= 0 ? "+" : "−";
+  const txt = m.kind === "share" ? `${sg}${Math.abs(d * 100).toFixed(1)} points` : m.kind === "years" ? `${sg}${Math.abs(d).toFixed(1)} years` : `${sg}${Math.abs((d / b.v) * 100).toFixed(1)}%`;
+  return `<strong>${txt}</strong> since ${y - 9}–${String(y - 5).slice(2)}`;
 }
 function strip(key, m) {
   const vals = D.peers.map((p) => [p, m.peer(p, S.year)]).filter((x) => x[1] != null);
   if (vals.length < 5) return "";
   const lo = Math.min(...vals.map((x) => x[1])), hi = Math.max(...vals.map((x) => x[1])), pos = (v) => (((v - lo) / (hi - lo || 1)) * 100).toFixed(2);
   const s = vals.find((x) => x[0] === SEL), c = S.cmp ? vals.find((x) => x[0] === CMP) : null;
-  return `<button class="strip" data-pin="6" data-strip="${key}" aria-label="${esc(m.label)}: ${esc(NM(SEL))} among ${vals.length} WFRC cities and towns, low to high. Open the full view." title="${esc(NM(SEL))} among ${vals.length} WFRC cities and towns, low to high">${vals.map((x) => `<i style="left:${pos(x[1])}%"></i>`).join("")}${c ? `<span class="pc" style="left:${pos(c[1])}%"></span>` : ""}${s ? `<span class="ps" style="left:${pos(s[1])}%"></span>` : ""}</button>`;
+  return `<button class="strip" data-strip="${key}" aria-label="${esc(m.label)}: ${esc(NM(SEL))} among ${vals.length} WFRC cities and towns. Open the full view." title="${esc(NM(SEL))} among ${vals.length} WFRC cities and towns, lowest to highest">${vals.map((x) => `<i style="left:${pos(x[1])}%"></i>`).join("")}${c ? `<span class="pc" style="left:${pos(c[1])}%"></span>` : ""}${s ? `<span class="ps" style="left:${pos(s[1])}%"></span>` : ""}</button>`;
 }
-function tiles() {
-  const keys = TILES[S.tab];
-  const box = $("#tiles");
+function figs() {
+  const keys = FIGS[S.tab], box = $("#figs");
   box.hidden = !keys;
   if (!keys) return;
   box.style.setProperty("--n", keys.length);
-  box.innerHTML = keys.map((k, i) => {
+  box.innerHTML = keys.map((k) => {
     const m = M[k], a = m.get(SEL, S.year), c = S.cmp ? m.get(CMP, S.year) : null;
-    const cv = a && a.m != null && a.v ? a.m / 1.645 / Math.abs(a.v) : 0;
-    const caution = cv > 0.3;
-    return `<div class="tile"><div class="lab"${i === 4 && S.tab === "housing" ? ' data-pin="7"' : ""}>${esc(m.label)}</div>
-      <div class="val"><b class="num" data-k="${S.tab}-${k}"></b>${a?.m != null ? `<span class="moe num">±${m.fmt(a.m)}</span>` : ""}${caution ? '<span class="warn" data-pin="8" title="The margin of error is large next to the estimate">Use with caution</span>' : ""}</div>
+    const caution = a && a.m != null && a.v && a.m / 1.645 / Math.abs(a.v) > 0.3;
+    return `<div class="fig-c"><div class="lab">${esc(m.label)}</div>
+      <div class="v"><b data-k="${S.tab}-${k}"></b>${a?.m != null ? `<span class="moe">±${m.fmt(a.m)}</span>` : ""}${caution ? '<span class="caution" title="The margin of error is large next to the estimate">Use with caution</span>' : ""}</div>
       <div class="chg">${change(m, SEL, S.year) || "&nbsp;"}</div>
-      ${spark(m)}${strip(k, m)}
-      ${S.cmp ? `<div class="cmpv"><span class="dot c"></span>${esc(NM(CMP))}<b class="num">${c ? m.fmt(c.v) : "–"}</b></div>` : ""}</div>`;
+      ${strip(k, m)}
+      ${S.cmp ? `<div class="cv"><span class="dot c"></span>${esc(NM(CMP))}<b>${c ? m.fmt(c.v) : "–"}</b></div>` : ""}</div>`;
   }).join("");
   box.querySelectorAll("b[data-k]").forEach((el, i) => tween(el, M[keys[i]].get(SEL, S.year)?.v, M[keys[i]].fmt));
-  if (!box.querySelector('[data-pin="8"]')) { const v = box.querySelector(".tile .val"); if (v && !v.querySelector(".warn")) v.dataset.pin = "8"; }
 }
 
 // ---------- charts ----------
@@ -499,36 +496,40 @@ function ticks(lo, hi, n = 4) {
 const charts = new Map();
 const ro = new ResizeObserver((es) => { for (const e of es) charts.get(e.target)?.(); });
 function mount(el, draw) { charts.set(el, draw); ro.observe(el); draw(); }
+let gid = 0;
 
-// Lines: each series named at its end (no legend), bands for margins of error, dashed for projections, a guide at the chosen year.
+// Lines named at their ends; the selected area may be drawn as a filled mass; dashed for projections; quiet grey for reference areas.
 function lineChart(el, o) {
+  const id = "g" + ++gid;
   const draw = () => {
     const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
-    const narrow = W < 520, R = narrow ? 70 : 128, L = 50, T = 14, B = 24;
+    const narrow = W < 520, R = narrow ? 84 : 132, L = 52, T = 16, B = 30;
     const ser = o.series.filter((s) => s.pts.length);
     const xs = ser.flatMap((s) => s.pts.map((p) => p.x)), x0 = o.x0 ?? Math.min(...xs), x1 = o.x1 ?? Math.max(...xs);
     const ys = ser.flatMap((s) => s.pts.flatMap((p) => [p.y, p.lo ?? p.y, p.hi ?? p.y]));
-    let lo = o.zero ? 0 : Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo) * 0.08 || 1; lo = o.zero ? 0 : lo - pad; hi += pad;
-    const yt = ticks(lo, hi, H < 200 ? 3 : 4); lo = Math.min(lo, yt[0]); hi = Math.max(hi, yt.at(-1));
+    let lo = o.zero ? 0 : Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo) * 0.1 || 1; lo = o.zero ? 0 : lo - pad; hi += pad;
+    const yt = ticks(lo, hi, H < 230 ? 3 : 4); lo = Math.min(lo, yt[0]); hi = Math.max(hi, yt.at(-1));
     const sx = (x) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R), sy = (y) => T + (1 - (y - lo) / (hi - lo || 1)) * (H - T - B);
-    const xstep = Math.max(1, Math.ceil((x1 - x0) / (narrow ? 4 : 7))), xt = []; for (let x = x1; x >= x0; x -= xstep) xt.unshift(x);
-    let g = yt.map((t) => `<g class="tick"><line x1="${L}" x2="${W - R + 6}" y1="${sy(t)}" y2="${sy(t)}"/><text x="${L - 8}" y="${sy(t) + 4}" text-anchor="end">${o.tick(t)}</text></g>`).join("");
-    g += xt.map((x) => `<text x="${sx(x)}" y="${H - 6}" text-anchor="middle">${x}</text>`).join("");
+    const xstep = Math.max(1, Math.ceil((x1 - x0) / (narrow ? 4 : 7))), xt = o.xticks ? o.xticks.filter((x) => !narrow || x % 10 === 0 || x === x0) : []; if (!o.xticks) for (let x = x1; x >= x0; x -= xstep) xt.unshift(x);
+    let g = `<defs>${ser.filter((s) => s.mass).map((s, i) => `<linearGradient id="${id}m${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".26"/><stop offset="1" stop-color="${s.color}" stop-opacity=".02"/></linearGradient>`).join("")}</defs>`;
+    g += yt.map((t) => `<line x1="${L}" x2="${W - R + 8}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--grid)" stroke-width="1"/><text x="${L - 10}" y="${sy(t) + 4.5}" text-anchor="end">${o.tick(t)}</text>`).join("");
+    g += xt.map((x) => `<text x="${sx(x)}" y="${H - 8}" text-anchor="middle">${o.xt ? o.xt(x) : x}</text>`).join("");
     const line = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join("");
+    ser.filter((s) => s.mass).forEach((s, i) => { g += `<path d="${line(s.pts)}L${sx(s.pts.at(-1).x)},${sy(lo)}L${sx(s.pts[0].x)},${sy(lo)}Z" fill="url(#${id}m${i})"/>`; });
     for (const s of ser) {
       const b = s.pts.filter((p) => p.lo != null);
-      if (b.length > 1) g += `<path d="${b.map((p, i) => `${i ? "L" : "M"}${sx(p.x)},${sy(p.hi)}`).join("")}${b.slice().reverse().map((p) => `L${sx(p.x)},${sy(p.lo)}`).join("")}Z" fill="${s.color}" opacity=".13"/>`;
+      if (b.length > 1 && !s.mass) g += `<path d="${b.map((p, i) => `${i ? "L" : "M"}${sx(p.x)},${sy(p.hi)}`).join("")}${b.slice().reverse().map((p) => `L${sx(p.x)},${sy(p.lo)}`).join("")}Z" fill="${s.color}" opacity=".12"/>`;
     }
-    for (const s of ser) g += `<path d="${line(s.pts)}" fill="none" stroke="${s.color}" stroke-width="${s.ref ? 1.4 : 2.2}" ${s.dash ? 'stroke-dasharray="5 4"' : ""} ${s.ref ? 'opacity=".7"' : ""} stroke-linejoin="round"/>`;
+    for (const s of ser) g += `<path d="${line(s.pts)}" fill="none" stroke="${s.color}" stroke-width="${s.ref ? 1.6 : 2.8}" ${s.dash ? 'stroke-dasharray="6 5"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
     if (o.hl != null && o.hl >= x0 && o.hl <= x1) {
-      g += `<line x1="${sx(o.hl)}" x2="${sx(o.hl)}" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
-      for (const s of ser.filter((s) => !s.ref)) { const p = s.pts.find((q) => q.x === o.hl); if (p) g += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="4.5" fill="var(--surface)" stroke="${s.color}" stroke-width="2.2"/>`; }
+      g += `<line x1="${sx(o.hl)}" x2="${sx(o.hl)}" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-opacity=".28" stroke-dasharray="2 4"/>`;
+      for (const s of ser.filter((s) => !s.ref && !s.dash)) { const p = s.pts.find((q) => q.x === o.hl); if (p) g += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="5.5" fill="var(--sheet)" stroke="${s.color}" stroke-width="3"/>`; }
     }
     const labs = ser.filter((s) => s.end !== false).map((s) => { const p = s.pts.at(-1); return { s, y: sy(p.y), x: sx(p.x), v: p.y }; }).sort((a, b) => a.y - b.y);
-    for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 30) labs[i].y = labs[i - 1].y + 30;
-    const over = labs.length ? labs.at(-1).y - (H - B) : 0; if (over > 0) labs.forEach((l) => (l.y -= over));
-    for (const l of labs) g += `<text class="dl" x="${l.x + 8}" y="${l.y - 2}" fill="${l.s.color}" style="fill:${l.s.color}">${esc(narrow ? l.s.short ?? l.s.label : l.s.label)}</text><text x="${l.x + 8}" y="${l.y + 13}" style="fill:${l.s.color}">${o.fmt(l.v)}</text>`;
-    g += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hov"/><line class="gd" y1="${T}" y2="${H - B}" stroke="var(--text)" stroke-opacity=".35" visibility="hidden"/>`;
+    for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 36) labs[i].y = labs[i - 1].y + 36;
+    const over = labs.length ? labs.at(-1).y + 14 - (H - B) : 0; if (over > 0) labs.forEach((l) => (l.y -= over));
+    for (const l of labs) { g += `<circle cx="${l.x}" cy="${sy(l.v)}" r="3.5" fill="${l.s.color}"/><text class="en" x="${l.x + 10}" y="${l.y - 3}" style="fill:${l.s.color}">${esc(narrow ? l.s.short ?? l.s.label : l.s.label)}</text><text class="ev" x="${l.x + 10}" y="${l.y + 15}" style="fill:${l.s.ref ? "var(--muted)" : "var(--ink)"}">${o.fmt(l.v)}</text>`; }
+    g += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" class="hov"/><line class="gd" y1="${T}" y2="${H - B}" stroke="var(--ink)" stroke-opacity=".4" visibility="hidden"/>`;
     el.innerHTML = `<svg role="img" aria-label="${esc(o.aria)}">${g}</svg><div class="tip" hidden></div>`;
     const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), gd = el.querySelector(".gd");
     const allx = [...new Set(xs)].sort((a, b) => a - b);
@@ -539,80 +540,93 @@ function lineChart(el, o) {
       const rows = ser.map((s) => [s, s.pts.find((p) => p.x === x)]).filter((r) => r[1]);
       tip.innerHTML = `<b>${o.xl ? o.xl(x) : x}</b>` + rows.map(([s, p]) => `<div><span class="sw${s.dash ? " d" : ""}" style="border-color:${s.color}"></span><span>${esc(s.label)}</span><span>${o.fmt(p.y)}${p.m != null ? ` <small style="color:var(--muted);font-weight:400">±${o.fmt(p.m)}</small>` : ""}</span></div>`).join("");
       tip.hidden = false;
-      const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - tw, sx(x) + 12 + tw > W ? sx(x) - tw - 12 : sx(x) + 12)) + "px"; tip.style.top = "6px";
+      const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(W - tw, sx(x) + 14 + tw > W ? sx(x) - tw - 14 : sx(x) + 14)) + "px"; tip.style.top = "4px";
     });
     svg.querySelector(".hov").addEventListener("pointerleave", () => { tip.hidden = true; gd.setAttribute("visibility", "hidden"); });
   };
   mount(el, draw);
 }
-const areas = () => [[SEL, "var(--sel)", "s"], ...(S.cmp ? [[CMP, "var(--cmp)", "c"]] : [])];
-const acsSeries = (m, extra = []) => [...areas().map(([id, col]) => ({ label: NM(id), color: col, pts: YEARS.map((y) => { const a = m.get(id, y); return a ? { x: y, y: a.v, lo: a.m != null ? a.v - a.m : null, hi: a.m != null ? a.v + a.m : null, m: a.m } : null; }).filter(Boolean) })), ...extra];
+const areas = () => [[SEL, "var(--lake)", "s"], ...(S.cmp ? [[CMP, "var(--brine)", "c"]] : [])];
+const acsSeries = (m) => areas().map(([id, col]) => ({ label: NM(id), color: col, pts: YEARS.map((y) => { const a = m.get(id, y); return a ? { x: y, y: a.v, lo: a.m != null ? a.v - a.m : null, hi: a.m != null ? a.v + a.m : null, m: a.m } : null; }).filter(Boolean) }));
 
-// Bars in the area colours, one pair per category (P11).
-function pairBars(el, cats, asNum) {
-  const v = (c, i) => (asNum ? c.n[i] : c.p[i]);
-  const max = Math.max(...cats.flatMap((c) => areas().map((_, i) => v(c, i) ?? 0)));
-  el.innerHTML = `<div class="bars">${cats.map((c) => `<div class="bl">${esc(c.label)}</div><div class="bg">${areas().map(([id, , k], i) => `<div class="br ${k}" title="${esc(NM(id))}: ${asNum ? F.int(c.n[i]) : F.pct(c.p[i])} (${asNum ? F.pct(c.p[i]) : F.int(c.n[i]) + " " + c.unit})"><i style="width:${(((v(c, i) ?? 0) / max) * 86).toFixed(2)}%"></i><span class="num">${asNum ? F.compact(c.n[i]) : F.pct(c.p[i], 0)}</span></div>`).join("")}</div>`).join("")}</div>`;
+// A dot plot: one row per category on a shared axis, the selected area a filled dot, the compared area a ring, joined by a line.
+function dotPlot(el, cats, asNum) {
+  const val = (c, i) => (asNum ? c.n[i] : c.p[i]) ?? 0;
+  const top = Math.max(...cats.flatMap((c) => areas().map((_, i) => val(c, i)))), tk = ticks(0, top, 4), max = tk.at(-1) || 1;
+  const pos = (v) => ((v / max) * 100).toFixed(2);
+  const fmt = asNum ? F.int : (v) => F.pct(v, 0), tf = asNum ? F.compact : (v) => F.pct(v, 0);
+  const grid = tk.map((t) => `<i style="left:${pos(t)}%"></i>`).join("");
+  let h = `<div class="dp"><div class="h"></div><div class="h ax">${tk.map((t) => `<span>${tf(t)}</span>`).join("")}</div>${areas().map(([id, , k]) => `<div class="h"><span class="dot ${k}"></span></div>`).join("")}${S.cmp ? "" : '<div class="h"></div>'}`;
+  for (const c of cats) {
+    const a = val(c, 0), b = S.cmp ? val(c, 1) : null;
+    h += `<div class="l">${esc(c.label)}</div><div class="tr" title="${esc(c.label)}">${grid}${b != null ? `<span class="cn" style="left:${pos(Math.min(a, b))}%;width:${(pos(Math.max(a, b)) - pos(Math.min(a, b))).toFixed(2)}%"></span><span class="b" style="left:${pos(b)}%"></span>` : ""}<span class="a" style="left:${pos(a)}%"></span></div>`;
+    h += areas().map(([, , k], i) => `<div class="n ${k}">${fmt(c[asNum ? "n" : "p"][i])}</div>`).join("") + (S.cmp ? "" : '<div class="n"></div>');
+  }
+  el.innerHTML = h + "</div>";
 }
 function catData(id, y, den, groups) {
   const d = A(id, den, y); if (!d) return null;
   return groups.map(([label, vars]) => { const s = sum(id, vars, y); return s ? { label, n: s.v, p: s.v / d[0] } : { label, n: null, p: null }; });
 }
-function pairs(den, groups, unit) {
+function pairs(den, groups) {
   const per = areas().map(([id]) => catData(id, S.year, den, groups));
-  if (per.some((x) => !x)) return null;
-  return groups.map((g, i) => ({ label: g[0], unit, n: per.map((x) => x[i].n), p: per.map((x) => x[i].p) }));
+  if (per.some((x) => !x)) return [];
+  return groups.map((g, i) => ({ label: g[0], n: per.map((x) => x[i].n), p: per.map((x) => x[i].p) }));
 }
-// One 100% bar per area; segments are tones of that area's colour (P12).
+// Composition: one bar per area, its parts in tones of the area's colour, labelled on the bar.
 function stack100(el, den, parts) {
-  const tones = [100, 55, 28];
-  const rows = areas().map(([id, col]) => {
+  const tones = [100, 34];
+  el.innerHTML = `<div class="stk">${areas().map(([id, col, k]) => {
     const d = A(id, den, S.year); if (!d) return "";
-    return `<div class="row"><span class="nm"><span class="dot" style="background:${col}"></span>${esc(NM(id))}</span><div class="bar">${parts.map(([label, v], i) => { const a = A(id, v, S.year), p = a ? a[0] / d[0] : 0; const fg = i === 0 ? (col.includes("cmp") ? "var(--on-cmp)" : "var(--on-sel)") : "var(--text)"; return `<span style="flex:0 0 calc(${(p * 100).toFixed(2)}% - 2px);background:color-mix(in srgb,${col} ${tones[i]}%,var(--surface));color:${fg}" title="${esc(label)}: ${F.pct(p)} (${F.int(a?.[0])})">${p > 0.09 ? `${esc(label)} ${F.pct(p, 0)}` : p > 0.035 ? F.pct(p, 0) : ""}</span>`; }).join("")}</div></div>`;
-  }).join("");
-  el.innerHTML = `<div class="stk">${rows}</div><div class="stkkey" style="margin-top:12px">${parts.map(([label], i) => `<span><i>${areas().map(([, col]) => `<u style="background:color-mix(in srgb,${col} ${tones[i]}%,var(--surface))"></u>`).join("")}</i>${esc(label)}</span>`).join("")}</div>`;
+    return `<div class="row"><span class="nm"><span class="dot ${k}"></span>${esc(NM(id))}</span><div class="bar">${parts.map(([label, v], i) => {
+      const a = A(id, v, S.year), p = a ? a[0] / d[0] : 0;
+      return `<span style="flex:${p.toFixed(4)} 1 0;min-width:${p > 0.005 ? 6 : 0}px;background:color-mix(in srgb,${col} ${tones[i]}%,var(--sheet));color:${i ? "var(--ink)" : "var(--sheet)"}" title="${esc(label)}: ${F.pct(p)} (${F.int(a?.[0])})">${p > 0.16 ? `${esc(label)}<small>${F.pct(p, 1)}</small>` : p > 0.05 ? F.pct(p, 0) : ""}</span>`;
+    }).join("")}</div></div>`;
+  }).join("")}</div><div class="keys" style="margin-top:12px">${parts.map(([label, v], i) => `<span>${areas().map(([id, col]) => `<i style="width:12px;height:12px;border-radius:3px;display:inline-block;background:color-mix(in srgb,${col} ${tones[i]}%,var(--sheet))"></i>`).join("")}${esc(label)} ${areas().map(([id]) => { const d = A(id, den, S.year), a = A(id, v, S.year); return d && a ? F.pct(a[0] / d[0], 1) : ""; }).join(" and ")}</span>`).join("")}</div>`;
 }
 
 // ---------- panels ----------
-function panel({ id, title, sub, sw, pin, src, about, h = 260, table, spread }) {
+function panel({ id, title, sub, sw, src, about, h = 280, spread }) {
   const cur = sw ? S.sw[id] ?? sw[0][0] : null, tbl = S.table[id];
-  return `<section class="pn" data-panel="${id}" ${pin ? `data-pin="${pin}"` : ""}>
-    <div class="ph"${!pin ? ' data-pin="9"' : ""}><div class="t"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div>
-      ${sw ? `<div class="seg" role="group" aria-label="Show" data-pin="10">${sw.map(([k, l]) => `<button data-sw="${id}:${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>` : ""}
+  return `<section class="pn" data-panel="${id}">
+    <div class="ph"><div class="t"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div>
+      ${sw ? `<div class="seg" role="group" aria-label="Show">${sw.map(([k, l]) => `<button data-sw="${id}:${k}" aria-pressed="${cur === k}">${l}</button>`).join("")}</div>` : ""}
       <div class="menu-wrap"><button class="more-btn" data-more="${id}" aria-haspopup="menu" aria-expanded="false" aria-label="More for ${esc(title)}">${MORE}</button>
-        <div class="menu" role="menu" hidden><button role="menuitem" data-tbl="${id}">${tbl ? "Show the chart" : "Show as a table"}</button>${spread ? `<button role="menuitem" data-strip="${spread}">Across the region</button>` : ""}<hr><button role="menuitem" disabled>Download PNG <small>300 dpi</small></button><button role="menuitem" disabled>Download SVG <small>editable</small></button><button role="menuitem" disabled>Download CSV <small>the numbers</small></button><hr><button role="menuitem">Sources and formula</button></div></div>
+        <div class="menu" role="menu" hidden><button role="menuitem" data-tbl="${id}">${tbl ? "Show the chart" : "Show as a table"}</button>${spread ? `<button role="menuitem" data-strip="${spread}">Across the region</button>` : ""}<hr><button role="menuitem" disabled>Download PNG <small>300 dpi</small></button><button role="menuitem" disabled>Download SVG <small>editable</small></button><button role="menuitem" disabled>Download CSV <small>the numbers</small></button><hr><button role="menuitem">Tables and formula</button></div></div>
     </div>
     ${tbl ? `<div class="scroll" data-tblbody="${id}"></div>` : `<div class="fig" data-fig="${id}" style="--h:${h}px"></div>`}
-    <div class="src" data-pin="14"><span>Source: ${src}</span><a href="#" onclick="return false">Tables and formula</a>${about ? `<details><summary>${icon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>')}About this chart</summary><p>${about}</p></details>` : ""}</div>
+    <div class="src"><span>${src}</span><a href="#" onclick="return false">Tables and formula</a>${about ? `<details><summary>${INFO}About this chart</summary><p>${about}</p></details>` : ""}</div>
   </section>`;
 }
-const tableHtml = (cols, rows) => `<table class="tb"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td class="num">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const tableHtml = (cols, rows) => `<table class="tb"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const trendRows = (ser, fmt) => YEARS.map((y) => [`${y - 4}–${y}`, ...ser.map((s) => fmt(s.pts.find((p) => p.x === y)?.y))]);
+const free = (el) => { el.style.height = "auto"; return el; };
 
 const PROG = [
   ["Growth", [["pop", "Residents", F.int], ["hh", "Households", F.int]]],
-  ["Housing costs", [["ht_share", "Housing and transportation cost", (v) => F.pct(v, 0)], ["h_cost", "Housing cost a month", F.money], ["t_cost", "Transportation cost a month", F.money]]],
+  ["Housing costs", [["ht_share", "Housing and transportation cost, share of income", (v) => F.pct(v, 0)], ["h_cost", "Housing cost a month", F.money], ["t_cost", "Transportation cost a month", F.money]]],
   ["Access to jobs", [["jobs_auto", "Jobs reachable by car", F.compact], ["jobs_transit", "Jobs reachable by transit", F.compact]]],
   ["Getting around and centers", [["walk_transit", "Households near frequent transit", (v) => F.pct(v, 0)], ["walk_parks", "Households near a park", (v) => F.pct(v, 0)], ["pop_centers", "Residents in centers", (v) => F.pct(v, 0)]]],
 ];
 function progAt(id, m, y) { const s = D.prog[id]?.[m]; if (!s) return null; const ks = Object.keys(s).map(Number).filter((k) => k <= y).sort((a, b) => a - b); const k = ks.at(-1); return k == null ? null : { y: k, v: s[k] }; }
 function progSpark(m) {
-  const s = D.prog[SEL]?.[m]; if (!s) return "";
-  const pts = Object.entries(s).map(([k, v]) => [+k, v]).sort((a, b) => a[0] - b[0]);
-  const c = S.cmp && D.prog[CMP]?.[m] ? Object.entries(D.prog[CMP][m]).map(([k, v]) => [+k, v]).sort((a, b) => a[0] - b[0]) : [];
-  const all = [...pts, ...c].map((p) => p[1]), lo = Math.min(...all), hi = Math.max(...all), W = 120, H = 26;
-  const sx = (x) => ((x - 2019) / 31) * W, sy = (v) => H - 3 - ((v - lo) / (hi - lo || 1)) * (H - 6);
+  const ser = areas().map(([id, col]) => [col, Object.entries(D.prog[id]?.[m] ?? {}).map(([k, v]) => [+k, v]).sort((a, b) => a[0] - b[0])]).filter((x) => x[1].length);
+  if (!ser.length) return "";
+  const all = ser.flatMap((x) => x[1].map((p) => p[1])), lo = Math.min(...all), hi = Math.max(...all), W = 140, H = 30;
+  const xa = ser.flatMap((x) => x[1].map((p) => p[0])), xlo = Math.min(...xa), xhi = Math.max(...xa);
+  const sx = (x) => ((x - xlo) / (xhi - xlo || 1)) * W, sy = (v) => H - 4 - ((v - lo) / (hi - lo || 1)) * (H - 8);
   const ln = (p) => p.map((q, i) => `${i ? "L" : "M"}${sx(q[0]).toFixed(1)},${sy(q[1]).toFixed(1)}`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="${sx(2024)}" x2="${sx(2024)}" y1="0" y2="${H}" stroke="var(--muted)" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>${c.length ? `<path d="${ln(c)}" fill="none" stroke="var(--cmp)" stroke-width="1.4" opacity=".7" vector-effect="non-scaling-stroke"/>` : ""}<path d="${ln(pts)}" fill="none" stroke="var(--sel)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`;
+  const now = ser[0][1].filter((p) => p[0] <= 2024), fut = ser[0][1].filter((p) => p[0] >= 2024);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="${sx(2024)}" x2="${sx(2024)}" y1="0" y2="${H}" stroke="var(--rule)" vector-effect="non-scaling-stroke"/>${ser[1] ? `<path d="${ln(ser[1][1])}" fill="none" stroke="var(--brine)" stroke-width="1.6" opacity=".8" vector-effect="non-scaling-stroke"/>` : ""}${fut.length > 1 ? `<path d="${ln(fut)}" fill="none" stroke="var(--lake)" stroke-width="2.2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>` : ""}${now.length > 1 ? `<path d="${ln(now)}" fill="none" stroke="var(--lake)" stroke-width="2.4" vector-effect="non-scaling-stroke"/>` : ""}</svg>`;
 }
 function progress() {
   const cell = (id, m, f, y, exact) => { const a = exact ? (D.prog[id]?.[m]?.[y] != null ? { y, v: D.prog[id][m][y] } : null) : progAt(id, m, y); return a ? `${f(a.v)}${a.y !== y ? ` <span class="na">(${a.y})</span>` : ""}` : `<span class="na" title="Not projected">–</span>`; };
-  let h = `<div class="prog"><div class="hd"></div><div class="hd sp">2019 to 2050</div><div class="hd">2024</div><div class="hd">2050</div>`;
+  let h = `<div class="prog"><div class="hd"></div><div class="hd sp">Trend</div><div class="hd">2024</div><div class="hd">2050</div>`;
   for (const [g, rows] of PROG) {
     h += `<div class="gh">${g}</div>`;
     for (const [m, l, f] of rows) {
       h += `<div class="cl">${l}</div><div class="cl sp">${progSpark(m)}</div>`;
-      for (const [y, ex] of [[2024, false], [2050, true]]) h += `<div class="cl v"><b class="num">${cell(SEL, m, f, y, ex)}</b>${S.cmp ? `<small class="num"><span class="dot c"></span>${cell(CMP, m, f, y, ex)}</small>` : ""}</div>`;
+      for (const [y, ex] of [[2024, false], [2050, true]]) h += `<div class="cl v"><b>${cell(SEL, m, f, y, ex)}</b>${S.cmp ? `<small>${cell(CMP, m, f, y, ex)}</small>` : ""}</div>`;
     }
   }
   return h + "</div>";
@@ -622,15 +636,15 @@ const VIEWS = {
   overview() {
     const g = S.sw.growth ?? "pop";
     return {
-      html: `<div class="cols"><section class="pn"><div class="ph" data-pin="9"><div class="t"><h2>Wasatch Choice progress measures</h2><p>WFRC's measures of the regional vision, 2019 to 2050</p></div><div class="menu-wrap"><button class="more-btn" aria-label="More for Wasatch Choice progress measures">${MORE}</button></div></div>${progress()}<div class="src" data-pin="14"><span>Source: WFRC Wasatch Choice progress measures (ArcGIS item a7274c), travel demand model</span><a href="#" onclick="return false">Tables and formula</a><details><summary>${icon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>')}About this chart</summary><p>Modelled by WFRC. Projections run to 2050; housing and transportation costs to 2024. A value in brackets is the latest year published.</p></details></div></section>
-        <div class="stack">${panel({ id: "growth", title: g === "pop" ? "Residents to 2050" : "Households to 2050", sub: "ACS estimates, then the WFRC projection (dashed)", sw: [["pop", "Residents"], ["hh", "Households"]], h: 270, src: `${ACS(S.year)}, ${g === "pop" ? "B01001" : "B25003"}; WFRC travel demand model, 2023 RTP`, about: "Solid: American Community Survey 5-year estimates, each point the estimate ending that year. Dashed: WFRC travel-model projection of residents of households (not counting group quarters) or households, 2023 Regional Transportation Plan. The projection leaves out group quarters, so it can sit below the estimates.", spread: g === "pop" ? "pop" : "hh" })}
-        ${panel({ id: "inc", title: "Median household income", sub: "Dollars of each year, with Davis County and the WFRC region", h: 250, src: `${ACS(S.year)}, B19013`, about: "Dollars of each year, not adjusted for inflation. The band is the 90% margin of error. The WFRC region's median is interpolated from the B19001 income brackets.", spread: "inc" })}</div></div>`,
+      html: `<div class="cols"><section class="pn"><div class="ph"><div class="t"><h2>Wasatch Choice progress</h2><p>WFRC's measures of the regional vision, today and in 2050</p></div><div class="menu-wrap"><button class="more-btn" aria-label="More for Wasatch Choice progress">${MORE}</button></div></div>${progress()}<div class="src"><span>WFRC Wasatch Choice progress measures, travel demand model</span><a href="#" onclick="return false">Tables and formula</a><details><summary>${INFO}About this chart</summary><p>Modelled by WFRC (ArcGIS item a7274c). Projections run to 2050; housing and transportation costs to 2024. A year in brackets is the latest published. Solid line to 2024, dashed after.</p></details></div></section>
+        <div class="stack">${panel({ id: "growth", title: g === "pop" ? "Residents to 2050" : "Households to 2050", sub: "Census estimates to 2024, then WFRC's projection", sw: [["pop", "Residents"], ["hh", "Households"]], h: 300, src: `${ACS(S.year)}, ${g === "pop" ? "B01001" : "B25003"}; WFRC travel demand model, 2023 RTP`, about: "Solid: American Community Survey 5-year estimates, each point the estimate ending that year. Dashed: WFRC travel-model projection of residents of households (not counting group quarters) or households, 2023 Regional Transportation Plan. The projection leaves out group quarters, so it can sit below the estimates.", spread: g })}
+        ${panel({ id: "inc", title: "Median household income", sub: "Dollars of each year, beside Davis County and the WFRC region", h: 280, src: `${ACS(S.year)}, B19013`, about: "Not adjusted for inflation. The band is the 90% margin of error. The WFRC region's median is interpolated from the B19001 brackets.", spread: "inc" })}</div></div>`,
       after() {
         const m = g === "pop" ? M.pop : M.hh;
-        const ser = acsSeries(m).map((s) => ({ ...s, end: false, pts: s.pts.filter((p) => p.x >= 2014) }));
-        const proj = areas().map(([id, col]) => ({ label: `${NM(id)}, projected`, short: NM(id), color: col, dash: true, pts: Object.entries(D.proj[id]?.[g] ?? {}).map(([y, v]) => ({ x: +y, y: v })) }));
-        if (S.table.growth) { $(`[data-tblbody=growth]`).innerHTML = tableHtml(["Year", ...ser.map((s) => s.label), ...proj.map((s) => s.label)], YEARS.concat([2030, 2040, 2050]).filter((y) => y >= 2014).map((y) => [String(y), ...[...ser, ...proj].map((s) => F.int(s.pts.find((p) => p.x === y)?.y))])); }
-        else lineChart($(`[data-fig=growth]`), { series: [...ser, ...proj], fmt: F.int, tick: F.compact, hl: S.year, aria: "Residents to 2050", x0: 2014, x1: 2050 });
+        const ser = acsSeries(m).map((s, i) => ({ ...s, end: false, mass: i === 0, pts: s.pts.filter((p) => p.x >= 2014) }));
+        const proj = areas().map(([id, col]) => ({ label: NM(id), short: NM(id), color: col, dash: true, pts: Object.entries(D.proj[id]?.[g] ?? {}).map(([y, v]) => ({ x: +y, y: v })).filter((p) => p.x >= 2024) }));
+        if (S.table.growth) $(`[data-tblbody=growth]`).innerHTML = tableHtml(["Year", ...ser.map((s) => `${s.label}, estimate`), ...proj.map((s) => `${s.label}, projected`)], [...YEARS.filter((y) => y >= 2014), 2030, 2040, 2050].map((y) => [String(y), ...[...ser, ...proj].map((s) => F.int(s.pts.find((p) => p.x === y)?.y))]));
+        else lineChart($(`[data-fig=growth]`), { series: [...ser, ...proj], fmt: F.int, tick: F.compact, hl: S.year, aria: m.label + " to 2050", x0: 2014, x1: 2050, zero: true, xticks: [2014, 2020, 2030, 2040, 2050] });
         incChart();
       },
     };
@@ -639,20 +653,20 @@ const VIEWS = {
     if (S.sub.housing !== "homes") return { html: placeholder(S.sub.housing === "rents" ? "Rents and values" : "Cost burden") };
     const asNum = (S.sw.struct ?? "share") === "num", occ = S.sw.occ ?? "occ";
     return {
-      html: `<div class="cols">${panel({ id: "struct", title: "Homes by type of building", sub: `Share of housing units, ${S.year - 4}–${S.year}`, sw: [["share", "Share"], ["num", "Number"]], pin: "11", h: 0, src: `${ACS(S.year)}, B25024`, about: "Housing units by units in structure. Bars are in the colour of each area: dark for the selected area, orange for the compared one." })}
-        <div class="stack">${panel({ id: "occ", title: occ === "occ" ? "Occupied and vacant" : "Owners and renters", sub: occ === "occ" ? "Share of housing units" : "Share of occupied homes (households)", sw: [["occ", "Occupancy"], ["ten", "Tenure"]], pin: "12", h: 0, src: `${ACS(S.year)}, ${occ === "occ" ? "B25002" : "B25003"}` })}
-        ${panel({ id: "units", title: "Housing units", sub: "Every home, occupied or not, by 5-year estimate", h: 220, src: `${ACS(S.year)}, B25024`, spread: "units" })}</div></div>`,
+      html: `<div class="cols">${panel({ id: "struct", title: "Homes by type of building", sub: asNum ? `Housing units, ${S.year - 4}–${S.year}` : `Share of housing units, ${S.year - 4}–${S.year}`, sw: [["share", "Share"], ["num", "Number"]], src: `${ACS(S.year)}, B25024`, about: "Housing units by units in structure. 20 or more units joins 20 to 49 and 50 or more." })}
+        <div class="stack">${panel({ id: "occ", title: occ === "occ" ? "Occupied and vacant" : "Owners and renters", sub: occ === "occ" ? "Share of housing units" : "Share of occupied homes", sw: [["occ", "Occupancy"], ["ten", "Tenure"]], src: `${ACS(S.year)}, ${occ === "occ" ? "B25002" : "B25003"}` })}
+        ${panel({ id: "units", title: "Housing units over time", sub: "Every home, occupied or not", h: 240, src: `${ACS(S.year)}, B25024`, spread: "units" })}</div></div>`,
       after() {
-        const groups = [["Single-family detached", ["B25024_002"]], ["Single-family attached", ["B25024_003"]], ["2 units", ["B25024_004"]], ["3 to 4 units", ["B25024_005"]], ["5 to 9 units", ["B25024_006"]], ["10 to 19 units", ["B25024_007"]], ["20 or more units", ["B25024_008", "B25024_009"]], ["Mobile home", ["B25024_010"]], ["Boat, RV, van, etc.", ["B25024_011"]]];
-        const cats = pairs("B25024_001", groups, "homes");
+        const groups = [["Single-family detached", ["B25024_002"]], ["Single-family attached", ["B25024_003"]], ["2 units", ["B25024_004"]], ["3 to 4 units", ["B25024_005"]], ["5 to 9 units", ["B25024_006"]], ["10 to 19 units", ["B25024_007"]], ["20 or more units", ["B25024_008", "B25024_009"]], ["Mobile home", ["B25024_010"]], ["Boat, RV or van", ["B25024_011"]]];
+        const cats = pairs("B25024_001", groups);
         if (S.table.struct) $(`[data-tblbody=struct]`).innerHTML = tableHtml(["Type of building", ...areas().flatMap(([id]) => [NM(id), "Share"])], cats.map((c) => [c.label, ...areas().flatMap((_, i) => [F.int(c.n[i]), F.pct(c.p[i])])]));
-        else { const f = $(`[data-fig=struct]`); f.style.height = "auto"; pairBars(f, cats, asNum); }
+        else dotPlot(free($(`[data-fig=struct]`)), cats, asNum);
         const parts = occ === "occ" ? [["Occupied", "B25002_002"], ["Vacant", "B25002_003"]] : [["Owners", "B25003_002"], ["Renters", "B25003_003"]];
         if (S.table.occ) $(`[data-tblbody=occ]`).innerHTML = tableHtml(["Area", ...parts.map((p) => p[0])], areas().map(([id]) => [NM(id), ...parts.map(([, v]) => F.int(A(id, v, S.year)?.[0]))]));
-        else { const f = $(`[data-fig=occ]`); f.style.height = "auto"; stack100(f, occ === "occ" ? "B25002_001" : "B25003_001", parts); }
-        const ser = acsSeries(M.units);
+        else stack100(free($(`[data-fig=occ]`)), occ === "occ" ? "B25002_001" : "B25003_001", parts);
+        const ser = acsSeries(M.units).map((s, i) => ({ ...s, mass: i === 0 }));
         if (S.table.units) $(`[data-tblbody=units]`).innerHTML = tableHtml(["5-year estimate", ...ser.map((s) => s.label)], trendRows(ser, F.int));
-        else lineChart($(`[data-fig=units]`), { series: ser, fmt: F.int, tick: F.compact, hl: S.year, aria: "Housing units over time", xl: (x) => `${x - 4}–${x}` });
+        else lineChart($(`[data-fig=units]`), { series: ser, fmt: F.int, tick: F.compact, hl: S.year, aria: "Housing units over time", xl: (x) => `${x - 4}–${x}`, zero: true });
       },
     };
   },
@@ -660,14 +674,14 @@ const VIEWS = {
     if (S.sub.income !== "income") return { html: placeholder("Poverty and work") };
     const asNum = (S.sw.dist ?? "share") === "num", t = S.sw.trend ?? "low";
     return {
-      html: `<div class="cols">${panel({ id: "dist", title: "Household income", sub: `Share of households in each bracket, ${S.year - 4}–${S.year}`, sw: [["share", "Share"], ["num", "Number"]], pin: "11", h: 0, src: `${ACS(S.year)}, B19001`, about: "Dollars of each year, not adjusted for inflation. Brackets as published, $10,000 to $14,999 joined with under $10,000, and so on." })}
-        <div class="stack">${panel({ id: "inc", title: "Median household income", sub: "Dollars of each year, with Davis County and the WFRC region", h: 230, src: `${ACS(S.year)}, B19013`, pin: "13", spread: "inc" })}
-        ${panel({ id: "trend", title: M[t].label, sub: "Share of households, by 5-year estimate", sw: [["low", "Under $25,000"], ["high", "$100,000 or more"], ["snap", "SNAP"]], h: 200, src: `${ACS(S.year)}, ${M[t].table}`, spread: t })}</div></div>`,
+      html: `<div class="cols">${panel({ id: "dist", title: "Household income", sub: asNum ? `Households in each bracket, ${S.year - 4}–${S.year}` : `Share of households in each bracket, ${S.year - 4}–${S.year}`, sw: [["share", "Share"], ["num", "Number"]], src: `${ACS(S.year)}, B19001`, about: "Dollars of each year, not adjusted for inflation. Published brackets joined where they are narrow (under $10,000 with $10,000 to $14,999, and so on)." })}
+        <div class="stack">${panel({ id: "inc", title: "Median household income", sub: "Dollars of each year, beside Davis County and the WFRC region", h: 260, src: `${ACS(S.year)}, B19013`, spread: "inc" })}
+        ${panel({ id: "trend", title: M[t].label, sub: "Share of households, each 5-year estimate", sw: [["low", "Under $25,000"], ["high", "$100,000+"], ["snap", "SNAP"]], h: 220, src: `${ACS(S.year)}, ${M[t].table}`, spread: t })}</div></div>`,
       after() {
         const b = [["Under $15,000", codes("B19001", 2, 3)], ["$15,000 to $24,999", codes("B19001", 4, 5)], ["$25,000 to $34,999", codes("B19001", 6, 7)], ["$35,000 to $49,999", codes("B19001", 8, 10)], ["$50,000 to $74,999", codes("B19001", 11, 12)], ["$75,000 to $99,999", codes("B19001", 13)], ["$100,000 to $149,999", codes("B19001", 14, 15)], ["$150,000 to $199,999", codes("B19001", 16)], ["$200,000 or more", codes("B19001", 17)]];
-        const cats = pairs("B19001_001", b, "households");
+        const cats = pairs("B19001_001", b);
         if (S.table.dist) $(`[data-tblbody=dist]`).innerHTML = tableHtml(["Household income", ...areas().flatMap(([id]) => [NM(id), "Share"])], cats.map((c) => [c.label, ...areas().flatMap((_, i) => [F.int(c.n[i]), F.pct(c.p[i])])]));
-        else { const f = $(`[data-fig=dist]`); f.style.height = "auto"; pairBars(f, cats, asNum); }
+        else dotPlot(free($(`[data-fig=dist]`)), cats, asNum);
         incChart();
         const ser = acsSeries(M[t]);
         if (S.table.trend) $(`[data-tblbody=trend]`).innerHTML = tableHtml(["5-year estimate", ...ser.map((s) => s.label)], trendRows(ser, F.pct));
@@ -677,132 +691,108 @@ const VIEWS = {
   },
 };
 function incChart() {
-  const ser = acsSeries(M.inc, [[CTY, "Davis County"], [REG, "WFRC region"]].map(([id, l]) => ({ label: l, short: l.replace(" County", ""), color: "var(--muted)", ref: true, pts: YEARS.map((y) => { const a = A(id, "B19013_001", y); return a ? { x: y, y: a[0], m: a[1] } : null; }).filter(Boolean) })));
+  const refs = [[CTY, "Davis County", "Davis"], [REG, "WFRC region", "Region"]].map(([id, l, sh]) => ({ label: l, short: sh, color: "var(--sage)", ref: true, pts: YEARS.map((y) => { const a = A(id, "B19013_001", y); return a ? { x: y, y: a[0], m: a[1] } : null; }).filter(Boolean) }));
+  const ser = [...refs, ...acsSeries(M.inc)];
   if (S.table.inc) $(`[data-tblbody=inc]`).innerHTML = tableHtml(["5-year estimate", ...ser.map((s) => s.label)], trendRows(ser, F.money));
   else lineChart($(`[data-fig=inc]`), { series: ser, fmt: F.money, tick: F.mcompact, hl: S.year, aria: "Median household income over time", xl: (x) => `${x - 4}–${x}` });
 }
-function placeholder(name) { return `<div class="pn"><div class="ph-note"><b>${esc(name)}</b> is not built in this prototype. The same changes apply: underlined sub-tabs (4), key figures with change and peer strips (5, 6), one panel header with the ⋯ menu (9), bars in the area colours (11), stacked bars in place of donuts (12), lines named at their ends (13) and one source line (14).</div></div>`; }
+function placeholder(name) { return `<div class="ph-note"><b>${esc(name)}</b>This part of the app is not drawn in the prototype. It takes the same treatment as the pages that are: figures on the plate, one panel header with its menu, dot plots for categories, bars in tones of each area's colour, and lines named at their ends.</div>`; }
 
 function render() {
-  rail(); subs(); cmpSlot(); timeline(); locator();
+  rail(); subs(); cmpSlot(); timeline(); rings();
   for (const el of charts.keys()) ro.unobserve(el);
   charts.clear();
   const v = VIEWS[S.tab];
-  $("#tiles").hidden = !v;
-  if (!v) { $("#tiles").hidden = true; $("#body").innerHTML = placeholder(TABS.find((t) => t[0] === S.tab)?.[1] ?? "This topic"); changes(); return; }
-  tiles();
+  figs();
+  if (!v) { $("#figs").hidden = true; $("#body").innerHTML = placeholder(TABS.find((t) => t[0] === S.tab)?.[1] ?? "This topic"); return; }
   const r = v();
   $("#body").innerHTML = r.html;
   r.after?.();
-  changes();
 }
-
-// ---------- review layer ----------
-const CH = [
-  [1, "Labelled rail", "Each topic named under its icon; becomes a bottom bar on a phone."],
-  [2, "Top bar regrouped", "One filled Report button; tour and documentation under Help."],
-  [3, "Area bar", "The area's outline in its county, the compare chip, and the year as a timeline with play."],
-  [4, "Underlined sub-tabs", "Navigation that no longer outweighs the panels."],
-  [5, "Key figures", "Value, margin, change since the last non-overlapping period, both areas on the sparkline."],
-  [6, "Peer strips", "Every WFRC city and town as a tick; click for the full pop-up."],
-  [7, "Labels wrap", "No more cut-off titles."],
-  [8, "Chips only for exceptions", "Use with caution, Estimate or Aggregate; published figures carry none."],
-  [9, "One panel header", "Title, a subtitle naming measure and period, one switch, and the ⋯ menu."],
-  [10, "One switch style", "The same segmented control everywhere."],
-  [11, "Bars by area", "Navy for the selected area, orange for the compared one; no rainbow."],
-  [12, "Stacked bars, not donuts", "One 100% bar per area, segments labelled."],
-  [13, "Lines named at their ends", "No separate legend; Davis County and the region as quiet reference lines."],
-  [14, "One source line", "Period and table IDs always shown; notes under About this chart."],
-  [15, "Phone layout", "Bottom bar, two figures across, one column of panels. Narrow the window to see it."],
-  [16, "Type, spacing, motion", "Four text sizes, borders not shadows, figures that count to new values."],
-];
-function changes() {
-  const on = new Set([...document.querySelectorAll("#app [data-pin]")].map((e) => +e.dataset.pin)); on.add(15); on.add(16);
-  $("#chg").innerHTML = CH.map(([n, t, d]) => `<li class="${on.has(n) ? "" : "off"}"><button data-go="${n}"><span class="n">${n}</span><b>${t}</b><span>${d}${on.has(n) ? "" : " Not on this screen."}</span></button></li>`).join("");
-}
-function hl(n, on) { document.querySelectorAll(`#app [data-pin="${n}"]`).forEach((e) => e.classList.toggle("hl", on)); }
 
 // ---------- across the region ----------
+let spreadKey = null;
 function openSpread(key) {
   const m = M[key]; if (!m) return;
+  spreadKey = key;
   const vals = D.peers.map((p) => ({ id: p, v: m.peer(p, S.year) })).filter((x) => x.v != null);
   $("#dlgT").textContent = m.label;
-  $("#dlgS").textContent = `${NM(SEL)} among ${vals.length} cities and towns in the WFRC region, ${S.year - 4}–${S.year}`;
-  $("#dlgK").innerHTML = `<span><span class="dot s"></span><b>${esc(NM(SEL))}</b>&nbsp;${m.fmt(vals.find((x) => x.id === SEL)?.v)}</span>${S.cmp ? `<span><span class="dot c"></span><b>${esc(NM(CMP))}</b>&nbsp;${m.fmt(vals.find((x) => x.id === CMP)?.v)}</span>` : ""}<span>Other cities and towns, low to high; hover a dot for its name</span>`;
-  $("#dlg").showModal();
+  $("#dlgS").textContent = `${NM(SEL)} among the ${vals.length} cities and towns of the WFRC region, ${S.year - 4}–${S.year}`;
+  $("#dlgK").innerHTML = `<span><span class="dot s"></span><b>${esc(NM(SEL))}</b>&nbsp;${m.fmt(vals.find((x) => x.id === SEL)?.v)}</span>${S.cmp ? `<span><span class="dot c"></span><b>${esc(NM(CMP))}</b>&nbsp;${m.fmt(vals.find((x) => x.id === CMP)?.v)}</span>` : ""}<span>Every other city and town, lowest to highest. Point at a dot for its name.</span>`;
+  if (!$("#dlg").open) $("#dlg").showModal();
   const el = $("#swarm");
   const draw = () => {
-    const W = el.clientWidth, H = el.clientHeight, r = 5, pad = 20, lo = Math.min(...vals.map((x) => x.v)), hi = Math.max(...vals.map((x) => x.v));
+    const W = el.clientWidth, H = el.clientHeight, r = 6, pad = 22, lo = Math.min(...vals.map((x) => x.v)), hi = Math.max(...vals.map((x) => x.v));
     const sx = (v) => pad + ((v - lo) / (hi - lo || 1)) * (W - 2 * pad), placed = [];
     for (const d of vals.slice().sort((a, b) => a.v - b.v)) {
       const x = sx(d.v); let dy = 0;
-      for (let k = 0; k < 60; k++) { dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (r * 2 + 1); if (!placed.some((p) => Math.hypot(p.x - x, p.dy - dy) < r * 2)) break; }
+      for (let k = 0; k < 80; k++) { dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (r * 2 + 1.5); if (!placed.some((p) => Math.hypot(p.x - x, p.dy - dy) < r * 2 + 1)) break; }
       placed.push({ ...d, x, dy });
     }
-    const mid = (H - 26) / 2, t = ticks(lo, hi, 5);
-    el.innerHTML = `<svg role="img" aria-label="${esc(m.label)} for each city and town">${t.filter((v) => v >= lo && v <= hi).map((v) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="0" y2="${H - 22}" stroke="var(--grid)"/><text x="${sx(v)}" y="${H - 6}" text-anchor="middle" style="font:12px var(--f-b);fill:var(--muted)">${m.fmt(v)}</text>`).join("")}${placed.map((p) => `<circle cx="${p.x}" cy="${mid + p.dy}" r="${p.id === SEL || (S.cmp && p.id === CMP) ? r + 2 : r}" fill="${p.id === SEL ? "var(--sel)" : S.cmp && p.id === CMP ? "var(--surface)" : "color-mix(in srgb,var(--muted) 55%,var(--surface))"}" stroke="${p.id === SEL ? "var(--surface)" : S.cmp && p.id === CMP ? "var(--cmp)" : "var(--surface)"}" stroke-width="${S.cmp && p.id === CMP ? 3 : 1}"><title>${esc(NM(p.id))}: ${m.fmt(p.v)}</title></circle>`).join("")}</svg>`;
+    const mid = (H - 30) / 2, t = ticks(lo, hi, 5).filter((v) => v >= lo && v <= hi);
+    const me = (p) => p.id === SEL, them = (p) => S.cmp && p.id === CMP;
+    el.innerHTML = `<svg role="img" aria-label="${esc(m.label)} for each city and town">${t.map((v) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="0" y2="${H - 26}" stroke="var(--grid)"/><text x="${sx(v)}" y="${H - 6}" text-anchor="middle" style="font:13px var(--f);fill:var(--muted)">${m.fmt(v)}</text>`).join("")}${placed.sort((a, b) => (me(a) || them(a)) - (me(b) || them(b))).map((p) => `<circle cx="${p.x}" cy="${mid + p.dy}" r="${me(p) || them(p) ? r + 2.5 : r}" fill="${me(p) ? "var(--lake)" : them(p) ? "var(--sheet)" : "var(--sage)"}" stroke="${them(p) ? "var(--brine)" : "var(--sheet)"}" stroke-width="${them(p) ? 3.5 : 1.5}"><title>${esc(NM(p.id))}: ${m.fmt(p.v)}</title></circle>`).join("")}</svg>`;
   };
   requestAnimationFrame(draw);
 }
 
-// ---------- proposal view ----------
-const GROUPS = [
-  ["Find your way", "Words on the rail, the area's real outline, the year as a timeline, lighter sub-tabs.", [
-    [1, "Rail of ten icons; the topic shows only on hover", "Icon with a short label under it", "Staff and the public should not have to learn icons", "overview"],
-    [2, "Four outlined buttons in the top bar plus GitHub", "One filled Report button; Help holds the tour and documentation; theme and GitHub as small icons", "One clear primary action", "overview"],
-    [3, "A placeholder square, the name, the compare picker, the year dropdown far right", "The area's outline in its county, name with kind and county, compare chip, year timeline 2010 to 2024 with play", "Where it is, at a glance; the year is a span of time", "overview"],
-    [4, "Sub-tabs as large filled pills", "Underlined tabs attached to the area bar", "Navigation should not outweigh the panels", "housing"]]],
-  ["Read the headline", "Calmer tiles that show change and position, chips only where a figure needs a warning.", [
-    [5, "Label, value, margin, a Published chip, sparkline, compared row", "Value with its margin; change since the last non-overlapping period; both areas on the sparkline; the compared value", "Change is the most asked-for figure after the value", "overview"],
-    [6, "Position only through a separate Across the region button", "A strip under each figure: every WFRC city and town as a tick; click opens the pop-up", "Context without a click", "overview"],
-    [7, "Labels cut off with an ellipsis", "Labels wrap to two lines", "No hidden words", "housing"],
-    [8, "A chip on every tile", "A chip only for Estimate, Aggregate or Use with caution", "Exceptions stand out", "housing"]]],
-  ["Read a chart", "One header pattern, one control style, colour that means which area, true chart forms, a short source line.", [
-    [9, "Up to five control groups in a panel header", "Title, a subtitle naming measure, universe and period, one switch, and a ⋯ menu for Table, Across the region, Download, Sources", "The data first; tools always in the same place", "overview"],
-    [10, "Three pill styles", "Underlined tabs for navigation, one segmented control for switching what a panel shows", "One look per job", "housing"],
-    [11, "A colour per category; the compared area a paler copy", "Bars in the area colours, side by side on each category", "Colour means one thing everywhere", "housing"],
-    [12, "Nested donuts for two-area composition", "One 100% stacked bar per area, segments labelled", "Lengths on a shared baseline compare better than arcs", "housing"],
-    [13, "A legend above each line chart; some charts squashed", "Each line named at its end; lighter grid; charts fill their panel", "No looking back and forth", "income"],
-    [14, "Two to four lines of grey method text under each chart", "One source line with period and table IDs; notes under About this chart", "Every figure still names its table", "income"]]],
-  ["Use it on a phone", "Fix the overlaps; give the phone its own arrangement.", [
-    [15, "Top bar overlaps itself; sparklines overflow; the Wasatch Choice table collides", "Logo, search, menu; a bottom bar of five topics plus More; two figures across; Wasatch Choice rows stack", "Staff and the public open links on phones", "overview"]]],
-  ["The finish", "A stricter type scale and spacing, borders not shadows, motion only when the reader acts.", [
-    [16, "Many font sizes, shadows on panels, values that jump", "Four text sizes, an 8-px grid, bordered panels, figures that count to new values (off with reduced motion)", "Calmer and consistent", "overview"]]],
+// ---------- the proposal ----------
+const BA = [["overview", "Overview"], ["housing", "Homes"], ["income", "Income"], ["phone", "Phone"]];
+function baView() {
+  $("#baTabs").innerHTML = BA.map(([k, l]) => `<button data-ba="${k}" aria-pressed="${S.ba === k}">${l}</button>`).join("");
+  const b = SHOTS[`before-${S.ba}`], a = SHOTS[`after-${S.ba}`];
+  if (!b || !a) { $("#baBox").innerHTML = ""; return; }
+  $("#baBox").innerHTML = S.ba === "phone"
+    ? `<div class="ba phone"><figure><img src="${b}" alt="The app today on a phone"><figcaption>Today</figcaption></figure><figure><img src="${a}" alt="The redesign on a phone"><figcaption>Proposed</figcaption></figure></div>`
+    : `<div class="ba" id="ba"><img src="${b}" alt="The app today: ${S.ba}"><img class="after" src="${a}" alt="The redesign: ${S.ba}"><span class="tag b">Today</span><span class="tag a">Proposed</span><span class="handle"></span><input type="range" min="0" max="100" value="50" aria-label="Slide between today and the proposal"></div>`;
+  const ba = $("#ba"); if (ba) ba.querySelector("input").addEventListener("input", (e) => ba.style.setProperty("--x", e.target.value + "%"));
+}
+const CHANGES = [
+  ["One frame, one sheet", "Today every chart sits in its own white box on grey, the same box everywhere, which is what makes the app look like a template.", "The top bar, rail and area plate become one deep basin-coloured frame; the data sits on one white sheet, divided by space and fine rules."],
+  ["Overpass for every word", "Two typefaces in many sizes, none of them tied to WFRC or to the region.", "Overpass, the open descendant of US highway-sign lettering, for a transportation council. Heavy weight for names and figures, regular for text, four sizes."],
+  ["The area as a plate", "A placeholder square, the name in small type, the year as a dropdown at the far right.", "The name large; the area's own boundary with contour rings and its county's other cities behind it; the compared area outlined; the year as a timeline with play."],
+  ["Figures that show change and position", "Six boxes, each with a chip, a sparkline, a margin and a compared value, all the same weight.", "The figure, its margin, the change since the last non-overlapping 5-year estimate, and a strip of the region's 78 cities with the area marked. A chip only when a figure needs a warning."],
+  ["One colour for each area", "Navy and orange on lines, but a rainbow on bar charts and nested donuts.", "Lake blue for the selected area, brine red (the Great Salt Lake's north arm) for the compared area, sage for every other area. Nothing else carries colour."],
+  ["Charts in their true form", "Paired bars in many colours, donuts within donuts, legends above lines.", "Dot plots for categories on one axis; one bar per area for parts of a whole; growth as a filled mass with the projection dashed; each line named at its end."],
+  ["One panel header", "Up to five control groups in a header, in three different pill styles.", "Title and a line naming measure, universe and period; one switch; one menu for table, across the region, downloads and sources."],
+  ["A short source line", "Two to four grey lines of method under every chart.", "One line with the estimate period and table IDs, a link to tables and formula, and the method under About this chart."],
+  ["A phone layout", "The top bar overlaps itself and the figures overflow their boxes.", "A bottom bar of five topics, the plate with two figures across, one column of panels."],
 ];
 const DEC = [
-  ["D1", "Rail", "Icon and label · icons only (today) · tabs across the top", "Icon and label: keeps the layout, adds the words; 84 px wide instead of 56"],
-  ["D2", "Method chips on tiles", "Only for exceptions · on every tile (today)", "Only for exceptions; the documentation still explains all four"],
-  ["D3", "Peer strip on tiles", "Add it · leave position to the pop-up", "Add it: the dot strip people liked, at tile size"],
-  ["D4", "Bar colours", "By area · by category (today)", "By area: one colour grammar for the whole app"],
-  ["D5", "Donuts", "Replace with 100% bars · keep as one of three views", "Replace; keep the Bars and 100% views only"],
-  ["D6", "Panel tools", "One ⋯ menu · separate buttons (today)", "One ⋯ menu"],
-  ["D7", "Year control", "Timeline with play · dropdown (today)", "Timeline with play"],
-  ["D8", "Order of work", "Three passes · one release", "Three passes, each reviewed and shipped alone"],
+  ["D1", "The frame and sheet look", "Adopt it, or keep today's boxes on grey", "Adopt it. It is the change that makes the app look designed"],
+  ["D2", "Typeface", "Overpass, or keep Bricolage Grotesque and Instrument Sans", "Overpass: one family, tied to the subject, free to use"],
+  ["D3", "Colour of the compared area", "Brine red, or keep today's orange", "Brine red. Blue and red differ in lightness as well as hue, and both come from the region"],
+  ["D4", "Figures on the plate", "Figure, change and peer strip; or keep today's boxes with sparklines", "Figure, change and peer strip; the trend lives in the panels"],
+  ["D5", "Category charts", "Dot plots, or keep paired bars", "Dot plots, with a Number view for counts"],
+  ["D6", "Donuts", "Replace with one bar per area, or keep as a view", "Replace"],
+  ["D7", "Panel tools", "One menu, or keep separate buttons", "One menu"],
+  ["D8", "Order of work", "Three passes, or one release", "Three passes, each reviewed and shipped alone"],
 ];
 const PASSES = [
-  ["Pass 1: shell and controls", "1, 2, 4, 7, 10, 14, 16", ["Labelled rail; done when every topic shows its name at 1024 px and up", "Top bar regrouped; done when nothing wraps at 1024 px", "Two switch styles left in app.css", "No title ends in an ellipsis at 1280 px", "One source line per panel, notes behind About this chart", "Four text sizes, no panel shadow"]],
-  ["Pass 2: figures and headers", "3, 5, 6, 8, 9", ["Outline draws for every area type; timeline steps and plays", "Tiles show change between non-overlapping periods; chips only for exceptions", "Peer strips open the Across the region pop-up", "No panel header holds more than title, subtitle, one switch and the menu"]],
-  ["Pass 3: charts and phone", "11, 12, 13, 15", ["No chart colours categories (except the pyramid and the centers map)", "No nested donut remains", "No separate line legend; no chart shorter than half its panel", "Every tab reads without overlaps at 390 × 844 in both themes"]],
+  ["Pass 1: the frame", ["Tokens: frame, sheet, lake, brine, sage; Overpass", "Top bar, labelled rail and sheet", "Area plate with outline, rings, compare and timeline", "Done when every tab renders in the frame at 1440, 1024 and 390 px, light and dark"]],
+  ["Pass 2: figures and panels", ["Figures with change and peer strips", "One panel header and its menu", "Source line and About this chart", "Done when no panel has more than a title, a line, one switch and the menu"]],
+  ["Pass 3: charts and phone", ["Dot plots, one bar per area, growth masses, end labels", "Exports redrawn in the new look", "Phone layout", "Done when no chart colours categories and every tab reads at 390 × 844"]],
 ];
 function doc() {
-  $("#docBody").innerHTML = GROUPS.map(([g, inShort, rows]) => `<h2>${esc(g)}</h2><p class="in">${esc(inShort)}</p><div class="scroll"><table><thead><tr><th>#</th><th>Today</th><th>Proposed</th><th>Why</th></tr></thead><tbody>${rows.map(([n, a, b, c, tab]) => `<tr><td><span class="pn-n">${n}</span><br><button class="see" data-see="${n}:${tab}">See it</button></td><td>${esc(a)}</td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join("")}</tbody></table></div>`).join("") +
-    `<h2>Decisions</h2><p class="in">Eight choices; each has a recommendation.</p><div class="scroll"><table><thead><tr><th>#</th><th>Decision</th><th>Options</th><th>Recommendation</th></tr></thead><tbody>${DEC.map((r) => `<tr>${r.map((c, i) => `<td>${i === 3 ? `<b>${esc(c)}</b>` : esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` +
-    `<h2>Plan</h2><p class="in">Three passes, each shippable alone. Each ends with screenshots of every tab at 1440, 1024 and 390 px in both themes, and the end-to-end tests.</p><div class="pass">${PASSES.map(([t, ns, items]) => `<div><h3>${esc(t)}</h3><p class="in" style="margin:0 0 6px">Changes ${ns}</p><ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>` +
-    `<p class="in" style="margin-top:28px">The written version, with "done when" criteria for each item, is docs/planning/UI-POLISH-2026-12.md on the dev branch. The prototype uses real ACS 5-year estimates (2010 to 2024), WFRC travel-model projections and Wasatch Choice progress measures for Layton, Kaysville, Davis County, the WFRC region and the region's 78 cities and towns. Downloads are shown but switched off here.</p>`;
+  baView();
+  $("#docBody").innerHTML = `<h2>What changes</h2><p class="in">Nine changes. None moves a panel: the order of the page is the one people already know.</p>
+    <div class="chg-list">${CHANGES.map(([t, a, b]) => `<div><h3>${esc(t)}</h3><p>${esc(a)}</p><p>${esc(b)}</p></div>`).join("")}</div>
+    <h2>Colour and type</h2><p class="in">Five colours, each with one job, and one typeface.</p>
+    <div class="pal"><span><i style="background:#10313f"></i>Basin: the frame</span><span><i style="background:#fff"></i>Sheet: the data</span><span><i style="background:#1e5b8a"></i>Lake: the selected area</span><span><i style="background:#c2453d"></i>Brine: the compared area</span><span><i style="background:#a4aea7"></i>Sage: every other area</span></div>
+    <h2>Decisions</h2><p class="in">Eight choices, each with a recommendation.</p>
+    <div class="scroll"><table><thead><tr><th></th><th>Decision</th><th>Options</th><th>Recommendation</th></tr></thead><tbody>${DEC.map((r) => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><b>${esc(r[3])}</b></td></tr>`).join("")}</tbody></table></div>
+    <h2>Plan</h2><p class="in">Three passes, each shippable alone, each ending with screenshots of every tab in both themes and the end-to-end tests.</p>
+    <div class="pass">${PASSES.map(([t, items]) => `<div><h3>${esc(t)}</h3><ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>
+    <p class="in" style="margin-top:48px;font-size:15px">Real data throughout: ACS 5-year estimates 2010 to 2024, WFRC travel-model projections and Wasatch Choice progress measures, for Layton compared with Kaysville, Davis County, the WFRC region and its 78 cities and towns. Overview, Homes and Income are built; downloads are shown but off. The written version is docs/planning/UI-POLISH-2026-12.md on the dev branch.</p>`;
 }
 
 // ---------- events ----------
-let playing = null;
 function setView(v) {
-  S.view = v;
   $("#app").hidden = v !== "proto"; $("#doc").hidden = v !== "doc";
-  $("#v-proto").setAttribute("aria-pressed", v === "proto"); $("#v-doc").setAttribute("aria-pressed", v === "doc");
-  $("#drawer").hidden = !(S.pins && v === "proto");
-  if (location.hash !== (v === "doc" ? "#proposal" : "#prototype")) history.replaceState(null, "", v === "doc" ? "#proposal" : "#prototype");
-  if (v === "proto") render();
+  document.body.style.background = v === "doc" ? "var(--sheet)" : "";
+  if (v === "proto") render(); else doc();
   window.scrollTo(0, 0);
 }
-function setPins(on) { S.pins = on; document.body.classList.toggle("pins", on); $("#pinsBtn").setAttribute("aria-pressed", on); $("#drawer").hidden = !(on && S.view === "proto"); }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("button, a");
   document.querySelectorAll(".menu").forEach((m) => { if (!m.parentElement.contains(e.target)) { m.hidden = true; m.parentElement.querySelector("[aria-expanded]")?.setAttribute("aria-expanded", "false"); } });
@@ -810,32 +800,26 @@ document.addEventListener("click", (e) => {
   const d = t.dataset;
   if (d.tab) { if (d.tab !== "more") { S.tab = d.tab; render(); window.scrollTo(0, 0); } return; }
   if (d.sub) { S.sub[S.tab] = d.sub; render(); return; }
-  if (d.y) { S.year = +d.y; stop(); render(); return; }
+  if (d.y) { S.year = +d.y; stop(); render(); if ($("#dlg").open && spreadKey) openSpread(spreadKey); return; }
   if (d.sw) { const [id, k] = d.sw.split(":"); S.sw[id] = k; render(); return; }
   if (d.tbl) { S.table[d.tbl] = !S.table[d.tbl]; render(); return; }
   if (d.strip) { openSpread(d.strip); return; }
+  if (d.ba) { S.ba = d.ba; baView(); return; }
   if (d.more) { const m = t.nextElementSibling; m.hidden = !m.hidden; t.setAttribute("aria-expanded", String(!m.hidden)); return; }
-  if (d.go) { const el = document.querySelector(`#app [data-pin="${d.go}"]`); if (el) { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); hl(d.go, true); setTimeout(() => hl(d.go, false), 1400); } return; }
-  if (d.see) { const [n, tab] = d.see.split(":"); S.tab = tab; setPins(true); setView("proto"); setTimeout(() => { const el = document.querySelector(`#app [data-pin="${n}"]`); el?.scrollIntoView({ block: "center" }); hl(n, true); setTimeout(() => hl(n, false), 1800); }, 60); return; }
   if (t.id === "cmpX") { S.cmp = false; render(); return; }
   if (t.id === "cmpAdd") { S.cmp = true; render(); return; }
   if (t.id === "play") { playing ? stop() : start(); return; }
   if (t.id === "helpBtn") { const m = $("#helpMenu"); m.hidden = !m.hidden; t.setAttribute("aria-expanded", String(!m.hidden)); return; }
   if (t.id === "themeBtn") { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark ? "light" : "dark"; render(); return; }
-  if (t.id === "pinsBtn") { setPins(!S.pins); return; }
-  if (t.id === "drawerX") { setPins(false); return; }
-  if (t.id === "v-proto") { setView("proto"); return; }
-  if (t.id === "v-doc") { setView("doc"); return; }
   if (t.id === "dlgX") { $("#dlg").close(); return; }
 });
-document.addEventListener("mouseover", (e) => { const b = e.target.closest("[data-go]"); document.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl")); if (b) hl(b.dataset.go, true); });
 $("#dlg").addEventListener("click", (e) => { if (e.target === $("#dlg")) $("#dlg").close(); });
 $("#tl").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); S.year = Math.max(Y0, Math.min(Y1, S.year + (e.key === "ArrowRight" ? 1 : -1))); render(); $(`#tl [data-y="${S.year}"]`)?.focus(); } });
 function start() { if (S.year === Y1) S.year = Y0; playing = setInterval(() => { if (S.year >= Y1) { stop(); return; } S.year++; render(); }, 900); render(); }
 function stop() { if (playing) { clearInterval(playing); playing = null; timeline(); } }
-addEventListener("hashchange", () => setView(location.hash === "#proposal" ? "doc" : "proto"));
-doc();
-setView(location.hash === "#proposal" ? "doc" : "proto");
+const route = () => setView(location.hash === "#proposal" ? "doc" : "proto");
+addEventListener("hashchange", route);
+route();
 }
 </script>
 </body>

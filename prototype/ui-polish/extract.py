@@ -42,6 +42,19 @@ loc = {"county": mapping(davis.simplify(0.003)), "places": []}
 for pid, g in places.items():
     if pid in geo and davis.contains(g.representative_point()):
         loc["places"].append({"id": pid, "g": mapping(g.simplify(0.0015))})
+# Contour rings: the selected area's boundary buffered outward in steps of 450 m (planar, longitude scaled by cos(latitude)),
+# drawn on the area plate like a topographic map.
+import math
+from shapely import affinity
+sel_g = places[SEL]
+k = math.cos(math.radians(sel_g.centroid.y))
+flat = affinity.scale(sel_g, xfact=k, yfact=1, origin=(0, 0))
+rings = []
+for i in range(1, 15):
+    d = i * 450 / 111320
+    r = affinity.scale(flat.buffer(d, 24), xfact=1 / k, yfact=1, origin=(0, 0)).simplify(0.0009)
+    rings.append(mapping(r.exterior if r.geom_type == "Polygon" else max(r.geoms, key=lambda g: g.area).exterior))
+loc["rings"] = rings
 def rnd(o):
     if isinstance(o, float): return round(o, 5)
     if isinstance(o, dict): return {k: rnd(v) for k, v in o.items()}

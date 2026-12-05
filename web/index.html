@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/png" href="%BASE_URL%favicon-light.png" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" href="%BASE_URL%favicon-dark.png" media="(prefers-color-scheme: dark)" />
+    <!-- The theme is set before the first paint (the reader's choice, else the system setting), so a dark-mode reader sees no light flash while the app loads. lib/theme.svelte.ts takes over from here. -->
+    <script>
+      (function () {
+        var p = "system";
+        try { p = localStorage.getItem("wfrc-profiles-theme") || "system"; } catch (e) {}
+        var dark = p === "dark" || (p !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
     <title>WFRC Community Profiles</title>
     <meta name="description" content="Facts and figures for the Wasatch Front: population, households, housing, income, jobs and commuting for the region, counties, cities and planning areas." />
   </head>

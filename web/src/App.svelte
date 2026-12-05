@@ -42,7 +42,7 @@
   {#if app.error}
     <div class="splash"><p class="error" role="alert">The data could not be loaded: {app.error}</p></div>
   {:else if !app.ready}
-    <div class="splash"><Splash /></div>
+    <Splash />
   {:else}
     <div class="body">
       <RailNav />

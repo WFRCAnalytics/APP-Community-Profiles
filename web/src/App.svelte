@@ -8,6 +8,7 @@
   import Navbar from "./components/Navbar.svelte";
   import RailNav from "./components/RailNav.svelte";
   import Splash from "./components/Splash.svelte";
+  import SourceSheet from "./components/SourceSheet.svelte";
   import SpreadDialog from "./components/SpreadDialog.svelte";
   import { app } from "./lib/app.svelte";
   import { autoStartTour } from "./lib/tour";
@@ -63,6 +64,7 @@
       </main>
       <AreaPicker />
       <SpreadDialog />
+      <SourceSheet />
       {#if app.page === "methods"}<Methods />{/if}
     </div>
   {/if}

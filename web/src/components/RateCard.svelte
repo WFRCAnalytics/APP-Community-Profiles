@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromRate } from "../lib/sources";
   // A rate inside each group (people with a disability among each age group, say) for the selected and compared areas, with the
   // margin of error; the switch in the header shows each group's rate over the years instead.
   import { app } from "../lib/app.svelte";
@@ -27,6 +28,7 @@
 <ChartCard
   title={trend ? `${title} over time` : title}
   {style}
+  source={fromRate(title, RATES[spec])}
   note={trend ? "Rate in each group in every ACS 5-year period, for the selected area. Source: American Community Survey." : `${note ? `${note} ` : ""}Source: ${app.acs}.`}
   {load}
   isEmpty={(d) => (d.kind === "now" ? !d.rows.length : d.lines.every((l) => l.points.length < 2))}

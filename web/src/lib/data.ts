@@ -45,6 +45,16 @@ export async function acsVintages(h: Db): Promise<number[]> {
   return rows.map((r) => r.vintage);
 }
 
+// Table, table title and label of ACS variables in one vintage (the latest published at or before it), for the source sheet.
+export async function variableInfo(h: Db, vars: string[], vintage: number) {
+  if (!vars.length) return { vintage, rows: [] as { variable: string; table: string; concept: string; label: string }[] };
+  const src = `read_parquet('${dataUrl("meta/variables.parquet")}')`;
+  const rows = await sql<{ variable: string; table: string; concept: string; label: string; vintage: number }>(h, `
+    SELECT variable, "table", concept, label, vintage FROM ${src}
+    WHERE variable IN (${list(vars)}) AND vintage = (SELECT max(vintage) FROM ${src} WHERE vintage <= ${+vintage})`);
+  return { vintage: rows[0]?.vintage ?? vintage, rows };
+}
+
 export const acsLabels = (h: Db, vintage: number, table: string) =>
   sql<{ variable: string; label: string }>(h, `SELECT variable, label FROM read_parquet('${dataUrl("meta/variables.parquet")}')
                                                WHERE vintage = ${+vintage} AND "table" = ${lit(table)} ORDER BY variable`);

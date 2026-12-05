@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromIndicator } from "../lib/sources";
   // An ACS history chart for one indicator (one point per year, the year being the end of the 5-year estimate), with the margin
   // of error as a band where the Census publishes one. The chosen year is highlighted.
   import { app } from "../lib/app.svelte";
@@ -40,6 +41,7 @@
 <ChartCard
   {title}
   {style}
+  source={fromIndicator(ind, title)}
   note="Source: American Community Survey 5-year estimates; each point is the estimate ending that year."
   {load}
   isEmpty={(s) => !s.length}

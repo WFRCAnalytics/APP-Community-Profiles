@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromSpec } from "../lib/sources";
   // A share-of-total chart for a distribution defined in specs.ts. A distribution of up to five categories is drawn as a donut
   // by default and a longer one as bars; a switch in the header changes it. Where the history says something (history is true),
   // a second switch turns the panel into one line per category over the years. A compared area is a second ring or a second bar.
@@ -65,6 +66,7 @@
 <ChartCard
   title={trend ? `${title} over time` : title}
   {style}
+  source={fromSpec(title, current)}
   note={trend ? "Share of each category in every ACS 5-year period (each point is the estimate ending that year), for the selected area. Source: American Community Survey." : `${note ? `${note} ` : ""}Source: ${app.acs}.`}
   {load}
   isEmpty={(d) => (d.kind === "now" ? !d.rows.length : d.lines.every((l) => l.points.length < 2))}

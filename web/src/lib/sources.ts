@@ -1,0 +1,36 @@
+// What a chart is made of, for the source sheet: the dataset and, for ACS charts, every variable and how they combine. Each card
+// builds one from the definitions it already draws from (an indicator, a share spec, a rate spec), so the sheet cannot drift from
+// the chart.
+import type { Indicator } from "./indicators";
+import type { RateSpec, Spec, Category } from "./specs";
+
+export interface Part { label: string; num: string[]; den?: string[]; minus?: string[] }
+export interface Source {
+  title: string;
+  kind: "acs" | "lodes" | "qcew";
+  parts?: Part[] | (() => Promise<Part[]>);
+  formula?: string;   // how the parts become the figure, in words
+  note?: string;
+}
+
+export function fromIndicator(ind: Indicator, title = ind.label): Source {
+  const formula = ind.type === "count" ? "The estimate itself; for WFRC areas, the sum over the block groups or tracts that make up the area."
+    : ind.type === "median" ? "The published median; for WFRC areas, interpolated from the bracket counts, with a margin of error built from the bracket margins."
+    : ind.ratio ? "The sum of the first group divided by the sum of the second."
+    : "The sum of the first group divided by the sum of the second (the total it is a share of).";
+  return { title, kind: "acs", parts: [{ label: ind.label, num: ind.num, den: ind.den, minus: ind.minus }], formula };
+}
+
+const specParts = (s: Spec): Part[] => s.categories.map((c: Category) => ({ label: c.label, num: c.vars, minus: c.less, den: s.den }));
+export function fromSpec(title: string, spec: Spec | (() => Promise<{ spec: Spec }>)): Source {
+  return { title, kind: "acs", parts: typeof spec === "function" ? async () => specParts((await spec()).spec) : specParts(spec),
+    formula: "Each category is the sum of its variables, divided by the total." };
+}
+
+export function fromRate(title: string, spec: RateSpec): Source {
+  return { title, kind: "acs", parts: spec.rates.map((r) => ({ label: r.label, num: r.num, den: r.den })),
+    formula: "Each group's rate is the sum of its first variables divided by the sum of its second (everyone in that group)." };
+}
+
+export const LODES = (title: string, note?: string): Source => ({ title, kind: "lodes", note });
+export const QCEW = (title: string, note?: string): Source => ({ title, kind: "qcew", note });

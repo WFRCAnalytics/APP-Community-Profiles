@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromSpec } from "../lib/sources";
   // Men and women: a donut by default (outer ring the selected area, inner ring the compared one), with the counts in the hover
   // and the number of men per 100 women underneath. A switch changes it to bars or a 100% bar; all three keep the pyramid's blue and pink.
   import { app } from "../lib/app.svelte";
@@ -40,6 +41,7 @@
 
 <ChartCard
   title={when === "trend" ? "Men and women over time" : `Men and women, ${app.v}`}
+  source={fromSpec("Men and women", SPECS.sex)}
   note="Source: {app.acs}{when === 'trend' ? ', each period shown by the year it ends' : ', all ages'}."
   {load}
   isEmpty={(d) => (d.kind === "now" ? !d.areas.length : d.lines.every((l) => l.points.length < 2))}

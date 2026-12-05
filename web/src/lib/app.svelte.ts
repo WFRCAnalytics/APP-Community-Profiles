@@ -38,6 +38,8 @@ class App {
   picker = $state<null | "area" | "compare">(null);
   // The "across the region" pop-up: one ACS indicator or Wasatch Choice measure, or closed.
   spread = $state<null | { kind: "acs" | "wc"; id: string }>(null);
+  // The source sheet: the tables, variables and formula behind one chart, or closed.
+  source = $state.raw<import("./sources").Source | null>(null);
 
   byId = $derived(new Map(this.geos.map((g) => [g.geo_id, g])));
   selectedGeo = $derived(this.byId.get(this.id));

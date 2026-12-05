@@ -1,5 +1,6 @@
 <script lang="ts">
   import CardSwitch from "../components/CardSwitch.svelte";
+  const B25044 = (...n: number[]) => n.map((i) => `B25044_${String(i).padStart(3, "0")}`);
   import ChartCard from "../components/ChartCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
   import SubTabs from "../components/SubTabs.svelte";
@@ -48,6 +49,7 @@
     <div class="g lead">
       <ChartCard
         title="Vehicles available"
+        source={{ title: "Vehicles available", kind: "acs", parts: [{ label: "Owner-occupied, by vehicles", num: B25044(3, 4, 5, 6, 7, 8), den: B25044(1) }, { label: "Renter-occupied, by vehicles", num: B25044(10, 11, 12, 13, 14, 15), den: B25044(1) }], formula: "Each bar segment is the households of one tenure with that many vehicles, divided by all households." }}
         note="Share of all households, by tenure. Source: {app.acs}."
         load={loadVehicles}
         isEmpty={(d) => d.parts.every((p) => !p.rows.length)}

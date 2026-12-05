@@ -6,6 +6,8 @@
   import { topLanguages } from "../lib/specs";
   import { shareTable } from "../lib/tables";
   import ChartCard from "./ChartCard.svelte";
+  import { fromSpec } from "../lib/sources";
+  import { SPECS } from "../lib/specs";
 
   let { style = "" }: { style?: string } = $props();
   const pct1 = (d: number | null | undefined) => fmtPct(d, 1);
@@ -15,6 +17,7 @@
 <ChartCard
   title="Languages spoken at home"
   {style}
+  source={{ ...fromSpec("Languages spoken at home", SPECS.language), formula: "Each language group's speakers (C16001 total rows) divided by everyone 5 and over; the largest groups for the selected area are shown." }}
   note="Share of people 5 and over, language groups other than English, largest first (by the selected area). Source: {app.acs}."
   {load}
   isEmpty={(d) => !d.rows.length}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import CardSwitch from "../components/CardSwitch.svelte";
+  import { LODES } from "../lib/sources";
   import { site } from "../lib/site";
   import ChartCard from "../components/ChartCard.svelte";
   import FlowMap from "../components/FlowMap.svelte";
@@ -92,6 +93,7 @@
       <FlowMap style="grid-row:1 / span 2" />
       <ChartCard
         title="Commute balance, {lodes}"
+        source={LODES("Commute balance", "Origin-destination flows (OD), all jobs.")}
         note="Jobs: residents who work in each area (left) and workers who live there and work here (right), top 8. Areas are of the same kind as the one chosen. Source: LEHD LODES8, {lodes}."
         load={loadByArea}
         isEmpty={(d) => !d.length}
@@ -101,6 +103,7 @@
       />
       <ChartCard
         title="Commute mix, {lodes}"
+        source={LODES("Commute mix", "Origin-destination flows (OD), all jobs.")}
         note="Each bar is the share of that group's jobs: residents who work elsewhere (commute out), people who live and work here, and workers who live elsewhere (commute in). Source: LEHD LODES8, {lodes}."
         load={loadMix}
         isEmpty={(d) => !d.length}

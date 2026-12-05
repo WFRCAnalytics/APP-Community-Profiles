@@ -2,6 +2,7 @@
   // A panel with a title, a chart that fills it, a source line and an accessible table view of the same numbers. `load` runs
   // again whenever the app state it reads changes (area, comparison, year).
   import type { Snippet } from "svelte";
+  import { app } from "../lib/app.svelte";
   import Chart from "./Chart.svelte";
   import { cardSwitch } from "./CardSwitch.svelte";
   import DataTable, { type Column, type Row } from "./DataTable.svelte";
@@ -12,6 +13,7 @@
   interface Props {
     title: string;
     note?: string;
+    source?: import("../lib/sources").Source;
     load: () => Promise<T>;
     draw: (data: T, width: number, height: number, pal: Palette) => Element;
     table?: (data: T) => { columns: Column[]; rows: Row[]; groupKey?: string };
@@ -21,7 +23,7 @@
     headerExtra?: Snippet;
     style?: string;
   }
-  let { title, note, load, draw, table, isEmpty = (d) => d == null || (Array.isArray(d) && d.length === 0), emptyText = "Not published for this area or year.", controls, headerExtra, style = "" }: Props = $props();
+  let { title, note, source, load, draw, table, isEmpty = (d) => d == null || (Array.isArray(d) && d.length === 0), emptyText = "Not published for this area or year.", controls, headerExtra, style = "" }: Props = $props();
   const sw = cardSwitch();
 
   const promise = $derived(load());
@@ -98,6 +100,6 @@
         <Chart label={title} draw={(w, h, pal) => draw(data, w, h, pal)} />
       {/if}
     </div>
-    {#if note && !isEmpty(data)}<p class="src">{note}</p>{/if}
+    {#if (note || source) && !isEmpty(data)}<p class="src">{note}{#if source}{" "}<button class="src-link" onclick={() => (app.source = source)}>Tables and formula</button>{/if}</p>{/if}
   {/if}
 </section>

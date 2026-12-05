@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { LODES } from "../lib/sources";
   // Annual series that are not plain ACS indicators: LEHD jobs or workers (LODES8). Population over time is the ACS series, so it
   // carries the margin-of-error band where the Census publishes one.
   import { app } from "../lib/app.svelte";
@@ -26,6 +27,7 @@
     {title}
     {style}
     note={source}
+    source={LODES(title, kind === "jobs" ? "Jobs by place of work (WAC)." : "Workers by place of residence (RAC).")}
     {load}
     isEmpty={(s) => !s.length}
     draw={(s, width, height, pal) => lines({ series: colorize(s, app.selected?.id, pal), pal, format: fmtInt, tickFormat: fmtCompact, width, height, highlight: Math.min(app.v, s.flatMap((x) => x.points).reduce((m, p) => Math.max(m, p.x), 0)) })}

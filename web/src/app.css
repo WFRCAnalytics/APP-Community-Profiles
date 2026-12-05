@@ -387,3 +387,5 @@ body .tour-opt { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; b
 body .tour-opt button { flex: 1; border: 1px solid transparent; background: var(--surface-2); color: var(--muted); font: 500 0.75rem/1.2 var(--f-body); padding: 7px 8px; border-radius: 8px; cursor: pointer; text-align: center; }
 body .tour-opt button:hover { background: var(--raised); color: var(--text); }
 body .tour-opt button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* While a card is drawn for an image export, its controls are out of the layout. */
+.exporting [data-export-skip], .exporting .maplibregl-ctrl-top-right { display: none !important; }

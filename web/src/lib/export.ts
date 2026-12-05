@@ -7,14 +7,14 @@
 // resolution written into the file so Word and PowerPoint place it at the size it had on screen.
 
 const NS = "http://www.w3.org/2000/svg";
-const SKIP = ".pn-actions, .card-switch, .controls, .src-link, button, select, input, .dtip, .spread-btn";
+const SKIP = ".pn-actions, .card-switch, .controls, .src-link, button, select, input, .dtip, .spread-btn, [data-export-skip], .maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left";
 const DPI = 300;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clear = (c: string) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
 const firstFamily = (stack: string) => stack.split(",")[0].replace(/["']/g, "").trim();
 
-interface Ctx { ox: number; oy: number; out: string[]; families: Set<string>; measure: CanvasRenderingContext2D; bottom: number }
+interface Ctx { ox: number; oy: number; out: string[]; families: Set<string>; measure: CanvasRenderingContext2D; bottom: number; images?: Map<Element, string> }
 
 // Distance from the top of a line box to the baseline, for the font a text node is set in.
 function ascent(c: Ctx, cs: CSSStyleDeclaration, lineH: number): number {
@@ -133,6 +133,16 @@ function walk(el: Element, c: Ctx, root = false) {
   const cs = getComputedStyle(el);
   if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return;
   if (el instanceof SVGSVGElement) { c.out.push(inlineSvg(el, c)); return; }
+  // A canvas (a map) goes in as a picture: the one the caller rendered for the export, or what the canvas holds now.
+  if (el instanceof HTMLCanvasElement) {
+    let href = c.images?.get(el);
+    if (!href) { try { href = el.toDataURL("image/png"); } catch { return; } }
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    c.out.push(`<image x="${r.left - c.ox}" y="${r.top - c.oy}" width="${r.width}" height="${r.height}" preserveAspectRatio="none" href="${href}"/>`);
+    c.bottom = Math.max(c.bottom, r.bottom - c.oy);
+    return;
+  }
   if (el instanceof HTMLElement) box(el, cs, c, root);
   for (const n of el.childNodes) {
     if (n.nodeType === Node.TEXT_NODE) text(n as Text, cs, c);
@@ -176,10 +186,21 @@ async function fontCss(families: Set<string>): Promise<string> {
 }
 
 // The card as a standalone SVG document, with `foot` set as a line of small text under it.
-export async function cardSvg(card: HTMLElement, foot: string): Promise<{ svg: string; width: number; height: number }> {
+export async function cardSvg(card: HTMLElement, foot: string, images?: Map<Element, string>): Promise<{ svg: string; width: number; height: number }> {
+  // Controls marked data-export-skip are taken out of the layout while the card is read, so nothing leaves a gap where they were.
+  card.classList.add("exporting");
+  try {
+    await new Promise((res) => requestAnimationFrame(() => res(null)));
+    return await drawCard(card, foot, images);
+  } finally {
+    card.classList.remove("exporting");
+  }
+}
+
+async function drawCard(card: HTMLElement, foot: string, images?: Map<Element, string>): Promise<{ svg: string; width: number; height: number }> {
   const r = card.getBoundingClientRect();
   const cs = getComputedStyle(card);
-  const c: Ctx = { ox: r.left, oy: r.top, out: [], families: new Set(), measure: document.createElement("canvas").getContext("2d")!, bottom: 0 };
+  const c: Ctx = { ox: r.left, oy: r.top, out: [], families: new Set(), measure: document.createElement("canvas").getContext("2d")!, bottom: 0, images };
   walk(card, c, true);
   // The source line's style, for the footer.
   const src = card.querySelector<HTMLElement>(".src");
@@ -230,6 +251,7 @@ function withDpi(png: Uint8Array, dpi: number): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+export const EXPORT_DPI = DPI;
 export async function svgToPng(svg: string, width: number, height: number): Promise<Blob> {
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   try {

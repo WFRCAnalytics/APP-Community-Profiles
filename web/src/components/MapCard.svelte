@@ -49,6 +49,13 @@
   const fmtX = (v: number | null | undefined) => (v == null ? "no data" : FORMATS[indX.format](v));
   const shortName = (n: string) => n.replace(/ County$/, "");
 
+  // For an image export: the map rendered at `ratio` pixels per CSS pixel, keyed by its canvas.
+  export async function snapshot(ratio: number): Promise<Map<Element, string>> {
+    if (!controller) return new Map();
+    const { canvas, url } = await controller.snapshot(ratio);
+    return new Map([[canvas, url]]);
+  }
+
   onMount(() => {
     if (!el) return;
     const c = new MapController(el, theme.resolved);
@@ -194,7 +201,7 @@
 <div class="mapcard">
   <div class="canvas" bind:this={el} role="application" aria-label="Map of {layerPlural}, shaded by {indX.label}{indY ? ` and ${indY.label}` : ''}. Use the search to pick an area with the keyboard."></div>
 
-  <div class="top">
+  <div class="top" data-export-skip>
     <button class="pill btn sw" role="switch" aria-checked={growth} onclick={() => (growth = !growth)}>
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
       Growth to 2050
@@ -211,12 +218,12 @@
 
   <div class="maplegend" aria-live="polite">
     {#if growth}
-    <div class="vars">
+    <div class="vars" data-export-skip>
       <div class="vr"><span>Change in</span><Dropdown bind:value={gMeasure} options={G_MEASURES} label="Projected change in" /></div>
       <div class="vr"><span>as</span><Dropdown bind:value={gAs} options={[{ id: "pct", label: "Percent" }, { id: "num", label: "Number" }]} label="Show the change as" /></div>
     </div>
     {:else}
-    <div class="vars" data-tour="map-vars">
+    <div class="vars" data-tour="map-vars" data-export-skip>
       <div class="vr"><span>Colour by</span><Dropdown bind:value={idX} options={mapInds.map((i) => ({ id: i.id, label: i.label }))} label="Colour the map by" /></div>
       <div class="vr"><span>and</span><Dropdown bind:value={idY} options={[{ id: "", label: "No second variable" }, ...mapInds.filter((i) => i.id !== idX).map((i) => ({ id: i.id, label: i.label }))]} label="Add a second variable for a bivariate map" /></div>
     </div>

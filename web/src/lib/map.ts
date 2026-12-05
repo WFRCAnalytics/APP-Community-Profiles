@@ -72,6 +72,26 @@ const ICON = (paths: string) => `<svg viewBox="0 0 24 24" width="18" height="18"
 
 // Zoom, compass and a zoom-to-selected button at the top right of every map. The compass needle tilts with the map; clicking it
 // resets the view as well as north and tilt, so there is one control for getting back.
+// Render a MapLibre map at a higher pixel ratio, wait until its tiles are drawn, and read the canvas in the same task as a final
+// redraw (a WebGL canvas can only be read right after it is drawn). The cap keeps the canvas inside what browsers allow.
+export async function snapshotMap(map: maplibregl.Map, ratio: number): Promise<{ canvas: HTMLCanvasElement; url: string }> {
+  const prev = map.getPixelRatio(), canvas = map.getCanvas();
+  const box = canvas.getBoundingClientRect();
+  const r = Math.min(ratio, 8000 / Math.max(1, box.width), 8000 / Math.max(1, box.height));
+  map.setPixelRatio(r);
+  try {
+    await new Promise<void>((res) => {
+      const t = setTimeout(res, 20000);
+      map.once("idle", () => { clearTimeout(t); res(); });
+      map.triggerRepaint();
+    });
+    map.redraw();
+    return { canvas, url: canvas.toDataURL("image/png") };
+  } finally {
+    map.setPixelRatio(prev);
+  }
+}
+
 export function addViewControls(map: maplibregl.Map, reset: () => void, selected: () => void) {
   const nav = new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true });
   map.addControl(nav, "top-right");
@@ -358,6 +378,11 @@ export class MapController {
     const colors = Array.from({ length: classes }, (_, i) => ramp[Math.round((i / Math.max(1, classes - 1)) * (ramp.length - 1))]);
     const bi = view.values2 ? { cutsA: cuts, cutsB: cuts2, rows: [...BIVARIATE[this.mode]].reverse().map((r) => [...r]) } : undefined;
     return { title: view.label, bi, edges, colors, items: colors.map((color, i) => ({ color, text: `${view.format(edges[i])} – ${view.format(edges[i + 1])}` })) };
+  }
+
+  // The map drawn at `ratio` device pixels per CSS pixel (for a 300 dpi export), as a PNG data URL; the screen goes back after.
+  async snapshot(ratio: number): Promise<{ canvas: HTMLCanvasElement; url: string }> {
+    return snapshotMap(this.map, ratio);
   }
 
   // Back to the extent the map was last fitted to, facing north.

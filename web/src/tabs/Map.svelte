@@ -41,7 +41,9 @@
       <button class="sq" data-tour="map-expand" onclick={() => (full = !full)} aria-label={full ? "Exit full screen" : "Expand the map to full screen"} title={full ? "Exit full screen" : "Full screen"}><Icon name={full ? "minimize" : "maximize"} size={14} /></button></span>
     </div>
     <div class="pn-body"><div style="position:absolute;inset:0;border-radius:10px;overflow:hidden"><MapCard bind:this={mapCard} bind:idX={mapVar} bind:plural bind:heading bind:growth /></div></div>
-    {#if growth}
+    {#if growth && app.selected?.type !== "place"}
+      <p class="src">Source: Kem C. Gardner Policy Institute, State and County Projections 2025–2065, baseline (total population, households, total jobs). Change from 2025 to 2065; the year control does not apply.</p>
+    {:else if growth}
       <p class="src">Source: WFRC travel demand model projections, 2023 Regional Transportation Plan (city-area layers: residents of households, households, all jobs). A city takes the WFRC city area of its name, which can reach past the city limits; a county is the sum of the city areas in it. For residents and households of the cities and counties in WFRC's Wasatch Choice progress measures (Davis, Salt Lake, Utah and Weber counties and their cities), WFRC's published figures from the same model are used. Cities with no city area of their own have no data. Change from 2024 to 2050; the year control does not apply.</p>
     {:else}
       <p class="src">Source: {app.acs}. <span data-export-skip>Pick one or two variables, or switch to tracts.{" "}</span>Census redrew tracts in 2020, so before then a tract that was split or merged has no value.<span data-export-skip>{" "}How to read it is in the documentation.</span></p>

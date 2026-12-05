@@ -5,7 +5,7 @@
   import { app } from "../lib/app.svelte";
   import { BIVARIATE } from "../lib/classes";
   import { frameOf } from "../lib/extent";
-  import { geojson, indicatorHistory, indicatorValues, projectionSeries, projectionsByType } from "../lib/data";
+  import { GPI_TYPES, geojson, gpiProjectionSeries, gpiProjectionsByType, indicatorHistory, indicatorValues, projectionSeries, projectionsByType } from "../lib/data";
   import { FORMATS, fmtCompact, fmtInt, fmtPct, tractName, type FormatId } from "../lib/format";
   import { BY_ID, INDICATORS } from "../lib/indicators";
   import { MapController, type Legend, type MapView } from "../lib/map";
@@ -17,8 +17,11 @@
 
   // idX and plural are bindable so the panel can title itself.
   let { idX = $bindable("median_income"), plural = $bindable(""), heading = $bindable(""), growth = $bindable(false) }: { idX?: string; plural?: string; heading?: string; growth?: boolean } = $props();
-  // Growth to 2050: WFRC's travel-model projections (data/wfrc/projections.parquet), as the change from FROM to TO.
-  const FROM = 2024, TO = 2050;
+  // Projected growth, as the change from the first year to the last. Counties take the Kem C. Gardner Policy Institute's baseline
+  // projection (data/gpi/projections.parquet), 2025 to 2065; cities, which GPI does not project, take WFRC's travel-model
+  // projection (data/wfrc/projections.parquet), 2024 to 2050.
+  const gpiMap = $derived(app.selected?.type !== "place");
+  const FROM = $derived(gpiMap ? 2025 : 2024), TO = $derived(gpiMap ? 2065 : 2050);
   const G_MEASURES = [{ id: "pop", label: "Residents" }, { id: "hh", label: "Households" }, { id: "jobs", label: "Jobs" }];
   let gMeasure = $state<"pop" | "hh" | "jobs">("pop");
   let gAs = $state<"pct" | "num">("pct");
@@ -90,9 +93,13 @@
     const type = g ? (sel.type === "place" ? "place" : "county") : tracts ? "tract" : ["state", "aog", "mpo", "rpo"].includes(sel.type) ? "county" : sel.type, period = app.v, db = app.db!;
     const mine = ++token;
     if (g) {
+      const gpi = type === "county", FROM = gpi ? 2025 : 2024, TO = gpi ? 2065 : 2050;
       (async () => {
+        // The selected and compared areas' own figures come from the same projection as the map, so the years match.
         const [hist, refRows, shapes, selShapes, cmpShapes] = await Promise.all([
-          projectionsByType(db, g.m, type), projectionSeries(db, g.m, app.refs), geojson(type), geojson(sel.type), cmp ? geojson(cmp.type) : null,
+          gpi ? gpiProjectionsByType(db, g.m, type) : projectionsByType(db, g.m, type),
+          gpi ? gpiProjectionSeries(db, g.m, app.refs.filter((r) => GPI_TYPES.has(r.type))) : projectionSeries(db, g.m, app.refs),
+          geojson(type), geojson(sel.type), cmp ? geojson(cmp.type) : null,
         ]);
         if (mine !== token) return;
         const change = (pts: { x: number; y: number }[]) => {
@@ -204,7 +211,7 @@
   <div class="top" data-export-skip>
     <button class="pill btn sw" role="switch" aria-checked={growth} onclick={() => (growth = !growth)}>
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
-      Growth to 2050
+      Projected growth
     </button>
     <button class="pill btn sw" data-tour="map-layer" role="switch" aria-checked={layer === "tracts"} disabled={growth} data-hint={growth ? "Projections are for cities and counties, not tracts" : undefined} onclick={() => (layer = layer === "tracts" ? "areas" : "tracts")}>
       <span class="track" aria-hidden="true"><span class="knob"></span></span>

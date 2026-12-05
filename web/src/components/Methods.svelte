@@ -2,13 +2,17 @@
   // The methods page: how a value was made, how a planning area is built from Census blocks, the sources, and what to keep in
   // mind. The long form (for the repository) is METHODOLOGY.md; this page shows the same method with diagrams.
   import { site } from "../lib/site";
+  import { app } from "../lib/app.svelte";
+  import Icon from "./Icon.svelte";
   import Chip from "./Chip.svelte";
 
   const repo = "https://github.com/WFRCAnalytics/APP-Community-Profiles";
   const sources = [
     { topic: "People, households, housing, income, education, commuting", source: "American Community Survey 5-year estimates", years: "2005–2009 to 2020–2024", finest: "Block group (2009–2013 on)" },
     { topic: "Allocation weights", source: "Decennial Census counts, 2010 and 2020", years: "2010, 2020", finest: "Block" },
-    { topic: "Annual population", source: "Population Estimates Program", years: "2010–2024", finest: "County, city" },
+    { topic: "Annual population", source: "Utah Population Committee estimates, Kem C. Gardner Policy Institute", years: "2020–2025", finest: "County, city" },
+    { topic: "Annual population before 2020", source: "Census Population Estimates Program", years: "2010–2019", finest: "County, city" },
+    { topic: "County projections", source: "Kem C. Gardner Policy Institute State and County Projections", years: "2025–2065", finest: "County" },
     { topic: "Jobs, workers, commute flows", source: "LEHD LODES8", years: "2002–2023", finest: "Block" },
     { topic: "Employment and wages by industry", source: "Quarterly Census of Employment and Wages (BLS)", years: "2014–2025", finest: "County" },
     { topic: "Boundaries", source: `${site.organization} planning areas, Census TIGER/Line`, years: "Current", finest: "" },
@@ -25,7 +29,13 @@
   ];
 </script>
 
+<svelte:window onkeydown={(e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) app.page = ""; }} />
+
 <div class="page" id="methods">
+  <!-- The way back stays in view while the page scrolls; Esc and any tab in the rail also lead back. -->
+  <div class="back-bar">
+    <button class="back" onclick={() => (app.page = "")}><Icon name="arrow-left" size={18} />Back to {app.selected?.label ?? "the data"}</button>
+  </div>
   <article class="m">
     <header>
       <h2>Documentation</h2>
@@ -123,6 +133,10 @@
 </div>
 
 <style>
+  .back-bar { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+  .back { display: inline-flex; align-items: center; gap: 8px; margin: 10px 20px; min-height: 40px; padding: 0 14px 0 10px; border: 1px solid var(--border); border-radius: var(--r-ctl); background: var(--surface); color: var(--text); font: 600 14px/1 var(--f-body); cursor: pointer; }
+  .back:hover { background: var(--raised); }
+  .back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   .m { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; display: grid; gap: 30px; }
   header h2 { font-size: 1.7rem; margin: 0 0 6px; }
   header p, .sub { color: var(--muted); margin: 0; max-width: 70ch; }

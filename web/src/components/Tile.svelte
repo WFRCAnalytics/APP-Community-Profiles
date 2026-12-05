@@ -9,6 +9,9 @@
   // the value is not a published Census figure, or its margin is large.
   import type { Method } from "../lib/format";
   import Chip from "./Chip.svelte";
+  import Icon from "./Icon.svelte";
+  import { TARGETS, layer } from "../lib/layer.svelte";
+  import type { Source } from "../lib/sources";
 
   interface Props {
     label: string;
@@ -20,21 +23,36 @@
     method?: Method | null;
     compare?: { label: string; value: string } | null;
     hint?: string;
-    badge?: string;
     strip?: Strip | null;
     onspread?: () => void;
+    source?: Source;
+    fid?: string; // the figure's id, for the chart it leads to (TARGETS)
   }
-  let { label, value, moe, change, meta, caution = false, method = null, compare = null, hint, badge, strip = null, onspread }: Props = $props();
+  let { label, value, moe, change, meta, caution = false, method = null, compare = null, hint, strip = null, onspread, source, fid }: Props = $props();
+
+  // The figure's entry in the Sources panel, and the chart it leads to when that chart is on the same page.
+  let node: HTMLElement | undefined = $state();
+  $effect(() => {
+    if (!source) return;
+    const r = layer.add({ title: label, group: "figure", source, el: () => node });
+    return r.remove;
+  });
+  // Where a click leads: the figure's own chart, on whichever tab and behind whichever switch it is (TARGETS), or else a chart on
+  // this page that draws the same table.
+  const goal = $derived(fid ? TARGETS[fid] : undefined);
+  const local = $derived(!goal && source ? layer.chartFor(source) : undefined);
+  const target = $derived(goal ? { title: (Array.isArray(goal.title) ? goal.title[0] : goal.title).replace(/ to$/, "") } : local ? { title: local.title } : undefined);
+  const jump = () => (goal ? layer.goTo(goal) : local && layer.reveal(local));
 </script>
 
-<div class="tile" role="group" aria-label={label}>
+<div class="tile" class:goes={!!target} role="group" aria-label={label} bind:this={node}>
+  {#if target}<button class="go" aria-label="{label}: go to the chart {target.title}" onclick={jump}><Icon name="arrow-up-right" size={16} /></button>{/if}
   <!-- How the figure was made floats in the top-right corner: only the label's first line makes room for it, so the rows below stay in
        line with the other figures. -->
   <div class="tile-label">
-    {#if method || badge}<span class="tags">
+    {#if method}<span class="tags">
       {#if method}<Chip {method} />{/if}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      {#if badge}<span class="chip chip-wc" tabindex="0" data-tip={hint} role="note">{badge}</span>{/if}
     </span>{/if}<span title={hint ?? label}>{label}</span>
   </div>
   <div class="v"><span class="tile-number">{value}</span>{#if moe}<span class="moe">{moe}</span>{/if}</div>
@@ -57,7 +75,22 @@
 <style>
   /* Each figure's five rows (label, value, change, strip, compared value) sit on the row of figures' shared grid, so a label that
      wraps to more lines moves the whole row down together and every value, change and strip stays in line. */
-  .tile { padding: 14px 18px 6px; min-width: 0; display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 2px; align-content: start; color: var(--salt); }
+  /* A figure whose chart is on this page is one big button behind its contents: a soft tint and an arrow on hover, a small press on
+     click, and the chart answers with a ring. The strip and chips stay their own controls above it. */
+  .go { position: absolute; inset: 4px; z-index: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; color: #8ec5ea; transition: background 0.2s; }
+  .go :global(svg) { position: absolute; right: 10px; top: 10px; opacity: 0; transform: translate(-5px, 5px); transition: opacity 0.2s, transform 0.2s; }
+  .go:hover, .go:focus-visible { background: rgb(255 255 255 / 7%); }
+  .go:hover :global(svg), .go:focus-visible :global(svg) { opacity: 1; transform: none; }
+  .go:focus-visible { outline: 2px solid #8ec5ea; outline-offset: -2px; }
+  .tile.goes { transition: transform 0.12s; }
+  .tile.goes:has(> .go:active) { transform: scale(0.98); }
+  .goes > :not(.go) { position: relative; z-index: 1; pointer-events: none; }
+  .goes .tags, .goes .strip { pointer-events: auto; }
+  /* A method chip in the corner steps aside on hover to make room for the arrow. */
+  .goes .tags { transition: transform 0.2s; }
+  .goes:has(> .go:hover) .tags, .goes:has(> .go:focus-visible) .tags { transform: translateX(-22px); }
+  @media (prefers-reduced-motion: reduce) { .go, .go :global(svg), .tile.goes, .goes .tags { transition: none; } }
+  .tile { position: relative; padding: 14px 18px 6px; min-width: 0; display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 2px; align-content: start; color: var(--salt); }
   /* Lifted so the chip's centre meets the centre of the label's capitals (measured: the chip otherwise sits 2px low). */
   .tags { float: right; display: flex; gap: 4px; margin: -2px 0 2px 8px; line-height: 1; }
   .tile-label { font-size: 14px; color: var(--salt-2); line-height: 1.3; }

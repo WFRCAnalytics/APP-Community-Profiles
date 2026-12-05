@@ -251,7 +251,7 @@ function CoverAbout({ m, w }: { m: ReportModel; w: number }): ReactElement {
         {way("aggregated", "Aggregate", "An exact sum of whole Census blocks or block groups inside the area.")}
         {way("allocated", "Estimate", "A WFRC estimate from block groups only partly inside the area.")}
         {t("American Community Survey figures carry a 90 percent margin of error, marked use with caution when it is over 30 percent of the estimate. Change is measured from the last 5-year period that does not overlap this one.")}
-        {t(`Sources: American Community Survey 5-year estimates, ${m.ctx.v - 4}\u2013${m.ctx.v}; Census Population Estimates; LEHD LODES8, ${m.ctx.lodes}; BLS QCEW, ${m.ctx.qcew}.`)}
+        {t(`Sources: American Community Survey 5-year estimates, ${m.ctx.v - 4}\u2013${m.ctx.v}; population estimates from the Kem C. Gardner Policy Institute (2020 on) and the Census Bureau; LEHD LODES8, ${m.ctx.lodes}; BLS QCEW, ${m.ctx.qcew}.`)}
       </View>
       <View style={{ width: qr, alignItems: "center", paddingTop: 8 }}>
         <Link src={url}><Qr url={url} size={qr} /></Link>

@@ -3,17 +3,18 @@
   // tab, so each tab still chooses its own figures). Each ACS figure has its margin, its change since the last 5-year period that does
   // not overlap (the Census Bureau's advice for comparing 5-year estimates), and where the area sits among its peers.
   import { app } from "../lib/app.svelte";
-  import { indicatorSeries, indicatorValues, lodesValues } from "../lib/data";
-  import { FORMATS, fmtFlagged, fmtInt, lowReliability, type Method } from "../lib/format";
+  import { hasPep, indicatorSeries, indicatorValues, lodesValues, pepByType } from "../lib/data";
+  import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
   import { isCount, peersOf, spreadable } from "../lib/spread";
-  import { MEASURES, SOURCE, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
+  import { MEASURES, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
+  import { LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
 
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area.
   let { ids, wc = [], jobs = false, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; cols?: number; style?: string } = $props();
 
-  interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; badge?: string; hint?: string; spread?: { kind: "acs" | "wc"; id: string }; strip?: Strip | null }
+  interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; hint?: string; spread?: { kind: "acs" | "wc"; id: string }; strip?: Strip | null; source?: Source; fid?: string }
 
   // Moves the figures onto the plate, keeping them in the tab's component tree.
   function toPlate(node: HTMLElement) {
@@ -46,16 +47,47 @@
       const lo = Math.min(...vals), hi = Math.max(...vals), pos = (x: number | null | undefined) => (x == null ? null : ((x - lo) / (hi - lo || 1)) * 100);
       return { ticks: vals.map((x) => pos(x)!), sel: pos(all.get(sel.id)?.value), cmp: cmp ? pos(all.get(cmp.id)?.value) : null, n: vals.length, noun: peers.noun };
     }));
+    // Population: the annual estimate as of July 1 of the year shown (GPI from 2020, the Census before) where the area has one, with
+    // the change over five years and a peer strip from the same estimates. Areas without one keep the ACS figure.
+    const annual = ids.includes("pop") && hasPep(sel.type) ? await (async () => {
+      const years = [v, v - 5];
+      const pt = peers && hasPep(peers.type) ? peers.type : null;
+      const types = [...new Set([sel.type, ...(cmp && hasPep(cmp.type) ? [cmp.type] : []), ...(pt ? [pt] : [])])];
+      const maps = new Map(await Promise.all(types.map(async (t) => [t, await pepByType(db, t, years)] as const)));
+      return { at: (type: string, id: string, y: number) => maps.get(type)?.get(`${id}|${y}`) ?? null, peerType: pt };
+    })().catch(() => null) : null;
+    const annualTile = (): T | null => {
+      const now = annual?.at(sel.type, sel.id, v);
+      if (!annual || now == null) return null;
+      const then = annual.at(sel.type, sel.id, v - 5);
+      const pct = then ? now / then - 1 : null;
+      let strip: Strip | null = null;
+      if (peers && annual.peerType) {
+        const vals = peers.ids.map((p) => annual.at(annual.peerType!, p, v)).filter((x): x is number => x != null);
+        if (vals.length >= 5) {
+          const lo = Math.min(...vals), hi = Math.max(...vals), pos = (x: number | null) => (x == null ? null : ((x - lo) / (hi - lo || 1)) * 100);
+          strip = { ticks: vals.map((x) => pos(x)!), sel: pos(now), cmp: cmp && hasPep(cmp.type) ? pos(annual.at(cmp.type, cmp.id, v)) : null, n: vals.length, noun: peers.noun };
+        }
+      }
+      const cv = cmp ? (hasPep(cmp.type) ? annual.at(cmp.type, cmp.id, v) : maps[ids.indexOf("pop")].get(cmp.id)?.value) : null;
+      return {
+        label: "Population", value: fmtInt(now), method: null, strip, source: PEP("Population"), fid: "pop",
+        change: pct == null ? undefined : { text: `${pct >= 0 ? "+" : "−"}${fmtPct(Math.abs(pct), 1)}`, since: `since July ${v - 5}` },
+        meta: `July 1, ${v}`,
+        compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null,
+      };
+    };
     const lead: T[] = [];
     if (prog) for (const id of wc) {
       const m = MEASURES[id], s = seriesFor(prog, sel.id, id);
       if (!s) continue;
       const f = figure(m, s, v), c = cmp ? seriesFor(prog, cmp.id, id) : null;
-      lead.push({ label: m.label, value: f.value, meta: f.meta, method: null, badge: "Wasatch Choice", spread: { kind: "wc", id },
-        hint: `${m.note}${STAND_IN[sel.id] ? " " + STAND_IN[sel.id].note : ""} Source: ${SOURCE}, ${m.fields}.`,
+      lead.push({ label: m.label, value: f.value, meta: f.meta, method: null, spread: { kind: "wc", id }, fid: `wc:${id}`,
+        hint: `${m.note}${STAND_IN[sel.id] ? " " + STAND_IN[sel.id].note : ""}`, source: WFRC(m.label, [m.fields], m.note),
         compare: cmp ? { label: cmp.label, value: c ? figure(m, c, v).value : "–" } : null });
     }
     const out = ids.map((id, i): T => {
+      if (id === "pop") { const t = annualTile(); if (t) return t; }
       const ind = BY_ID[id], f = FORMATS[ind.format];
       const a = maps[i].get(sel.id), b = cmp ? maps[i].get(cmp.id) : null;
       const then = hist[i].find((p) => p.vintage === v - 5)?.value;
@@ -65,17 +97,17 @@
         change: change(id, a?.value, then),
         method: a?.value == null || a.method === "direct" ? null : a.method,
         compare: cmp ? { label: cmp.label, value: fmtFlagged(f, b?.value, b?.flag) } : null,
-        spread: { kind: "acs", id }, strip: strips[i],
+        spread: { kind: "acs", id }, strip: strips[i], source: fromIndicator(ind), fid: id,
       };
     });
     if (wac) out.push({
-      label: "Jobs located here", value: fmtInt(wac.get(`${sel.id}|C000`)), meta: `LODES8 ${year}`, method: "aggregated",
+      label: "Jobs located here", value: fmtInt(wac.get(`${sel.id}|C000`)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Jobs located here", "Jobs counted where the job is (WAC)."), fid: "lodes:jobs",
       compare: cmp ? { label: cmp.label, value: fmtInt(wac.get(`${cmp.id}|C000`)) } : null,
     });
     if (rac) {
       const w = (id: string) => rac.get(`${id}|C000`) ?? 0, j = (id: string) => wac?.get(`${id}|C000`) ?? 0;
-      out.push({ label: "Workers who live here", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null });
-      out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8 ${year}`, method: "derived", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null });
+      out.push({ label: "Workers who live here", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Workers who live here", "Workers counted where they live (RAC)."), fid: "lodes:workers", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null });
+      out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8 ${year}`, method: "derived", source: LODES("Jobs per resident worker", "Jobs located here (WAC) divided by workers who live here (RAC)."), fid: "lodes:jobs", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null });
     }
     return [...lead, ...out];
   });

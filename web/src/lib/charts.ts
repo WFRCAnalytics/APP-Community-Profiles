@@ -336,7 +336,8 @@ export function pyramid({ rows, compare, ages, pal, format, tickFormat = format,
 
 // ---- lines -----------------------------------------------------------------------------------------------
 
-export interface Point { x: number; y: number; lo?: number | null; hi?: number | null; note?: string; method?: Method }
+// `range`: lo and hi are a low and a high scenario, not a margin of error, and the tooltip says so.
+export interface Point { x: number; y: number; lo?: number | null; hi?: number | null; range?: boolean; note?: string; method?: Method }
 // A dashed series (a projection) is drawn without dots and is not marked at the chosen year; its last value is labelled instead.
 // `name` is the label at the line's end (defaults to `label`); `mass` fills the area under the line, for a count that grows.
 export interface LineSeries { label: string; color: string; points: Point[]; id?: string; dash?: boolean; name?: string; mass?: boolean; ref?: boolean }
@@ -426,7 +427,7 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
       title: tipX(x),
       rows: here.map(({ s, p }) => ({
         label: multi ? s.label : undefined, value: format(p.y), color: s.color,
-        sub: p.lo != null && p.hi != null ? `±${format((p.hi - p.lo) / 2)}` : undefined, method: p.method,
+        sub: p.lo != null && p.hi != null ? (p.range ? `low ${format(p.lo)}, high ${format(p.hi)}` : `±${format((p.hi - p.lo) / 2)}`) : undefined, method: p.method,
       })),
       foot: here.find(({ p }) => p.note)?.p.note,
     });
@@ -494,7 +495,7 @@ export function renderTip(tip: HTMLElement, d: string | TipData) {
     const row = el("div", solo ? "tr solo" : "tr");
     if (r.color) row.style.setProperty("--c", r.color);
     if (r.color && !solo) row.append(el("i", "tk"));
-    if (r.label) row.append(el("span", "tl", r.label));
+    if (r.label) row.append(el("span", "tlab", r.label));
     row.append(el("span", "tv", r.value));
     if (r.moe) row.append(el("span", "ts", r.moe));
     const below = !!(r.sub && solo && d.hero);

@@ -11,6 +11,7 @@
   import { easeInOut, lerp } from "../lib/tween";
   import { cardSvg, save, svgToPng } from "../lib/export";
   import Icon from "./Icon.svelte";
+  import { layer } from "../lib/layer.svelte";
 
   interface Props {
     title: string;
@@ -78,6 +79,15 @@
     return source.projection ? `${base}; WFRC travel demand model, 2023 RTP` : base;
   });
 
+  // The chart's entry in the Sources panel. Nothing about the source is drawn on screen; it is in the panel and in downloads.
+  let entryId = $state<number | null>(null);
+  $effect(() => {
+    if (!source) return;
+    const r = layer.add({ title, group: "chart", source, el: () => card });
+    entryId = r.id;
+    return () => { r.remove(); entryId = null; };
+  });
+
   // Downloads: the numbers as CSV, or the card as drawn (title, chart, source line, area) as SVG or a 300 dpi PNG.
   let card: HTMLElement | undefined = $state();
   let menu = $state(false);
@@ -121,7 +131,7 @@
               <button role="menuitem" onclick={() => download("png")}>Download PNG <span>300 dpi</span></button>
               <button role="menuitem" onclick={() => download("svg")}>Download SVG <span>editable</span></button>
               <button role="menuitem" onclick={() => download("csv")}>Download CSV <span>the numbers</span></button>
-              {#if source}<hr /><button role="menuitem" onclick={() => { menu = false; app.source = source; }}>Tables and formula</button>{/if}
+              {#if source}<hr /><button role="menuitem" onclick={() => { menu = false; layer.show(entryId); }}>Sources</button>{/if}
             </div>
           {/if}
         </div>
@@ -157,9 +167,8 @@
       {/if}
     </div>
     {#if (note || source) && !isEmpty(data)}
-      <div class="src">
-        {#if srcLine}<span>{srcLine}</span>{/if}
-        {#if source}<button class="src-link" onclick={() => (app.source = source)}>Tables and formula</button>{/if}
+      <div class="src" class:export-only={!note}>
+        {#if srcLine}<span class="export-only">{srcLine}</span>{/if}
         {#if note}<details class="about" data-export-skip><summary><Icon name="info" size={15} />About this chart</summary><p>{note}</p></details>
           <span class="export-only">{note}</span>{/if}
       </div>

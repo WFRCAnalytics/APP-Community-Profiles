@@ -3,12 +3,12 @@
   import { site } from "./lib/site";
   import AreaPicker from "./components/AreaPicker.svelte";
   import ContextBar from "./components/ContextBar.svelte";
-  import Footer from "./components/Footer.svelte";
   import Methods from "./components/Methods.svelte";
   import Navbar from "./components/Navbar.svelte";
   import RailNav from "./components/RailNav.svelte";
   import Splash from "./components/Splash.svelte";
   import SourceSheet from "./components/SourceSheet.svelte";
+  import SourcesPanel from "./components/SourcesPanel.svelte";
   import SpreadDialog from "./components/SpreadDialog.svelte";
   import { app } from "./lib/app.svelte";
   import { autoStartTour } from "./lib/tour";
@@ -44,7 +44,7 @@
   {:else if !app.ready}
     <Splash />
   {:else}
-    <div class="body">
+    <div class="shell-body">
       <RailNav />
       <main class="work">
         <ContextBar />
@@ -60,11 +60,11 @@
           {:else if app.tab === "map"}<MapTab />
           {:else}<Indicators />{/if}
         </div>
-        <Footer />
       </main>
       <AreaPicker />
       <SpreadDialog />
       <SourceSheet />
+      <SourcesPanel />
       {#if app.page === "methods"}<Methods />{/if}
     </div>
   {/if}

@@ -6,6 +6,7 @@
   import logoWhite from "../assets/wfrc-white.png";
   import Icon from "./Icon.svelte";
   import ReportButton from "./ReportButton.svelte";
+  import { layer } from "../lib/layer.svelte";
   import { replayTour } from "../lib/tour";
 
   const themeName = $derived(theme.pref === "system" ? "Auto" : theme.pref === "light" ? "Light" : "Dark");
@@ -38,6 +39,7 @@
     <button class="btn-ghost" aria-haspopup="menu" aria-expanded={help} onclick={() => (help = !help)}><Icon name="help" size={18} /><span>Help</span></button>
     {#if help}
       <div class="menu" role="menu">
+        <button role="menuitem" onclick={() => pick(() => layer.show())}><Icon name="sources" size={16} />Sources for this page</button>
         <button role="menuitem" onclick={() => pick(replayTour)}><Icon name="help" size={16} />Take the tour</button>
         <button role="menuitem" onclick={() => pick(() => (app.page = app.page === "methods" ? "" : "methods"))}><Icon name="info" size={16} />{app.page === "methods" ? "Back to the data" : "Documentation"}</button>
       </div>

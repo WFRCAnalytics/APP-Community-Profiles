@@ -182,7 +182,7 @@ export const PAGES: GridPageDef[] = [
 
 export const SOURCES: Record<Source, (ctx: Ctx) => string> = {
   acs: (ctx) => `Source: ${ctx.acs}.`,
-  pep: () => "Source: Census Population Estimates Program where published, otherwise the American Community Survey.",
+  pep: () => "Source: Utah Population Committee estimates (Kem C. Gardner Policy Institute) from 2020, Census Population Estimates Program before 2020; the American Community Survey where neither is published.",
   lodes: (ctx) => `Source: LEHD LODES8, ${ctx.lodes}.`,
   qcew: (ctx) => `Source: BLS QCEW, ${ctx.qcew}.`,
 };

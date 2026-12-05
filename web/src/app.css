@@ -104,7 +104,7 @@ button { cursor: pointer; }
 .nav :focus-visible, .rail :focus-visible, .ctx :focus-visible { outline-color: #fff; }
 .icon-btn { width: 40px; padding: 0; justify-content: center; color: var(--salt-2); }
 .icon-btn:hover { color: var(--salt); }
-.body { position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+.shell-body { position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr); min-height: calc(100vh - 64px); }
 .rail { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 4px 8px 20px; display: flex; flex-direction: column; gap: 2px; z-index: 20; scrollbar-width: none; }
 .rail button { border: 0; border-radius: 12px; width: 100%; min-height: 58px; padding: 9px 2px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: transparent; color: var(--salt-2); font: 600 13px/1.1 var(--f-body); text-align: center; }
 .rail button:hover { background: var(--salt-4); color: var(--salt); }
@@ -155,9 +155,13 @@ button { cursor: pointer; }
 .plate-art path { fill: none; }
 .plate-art .cmp-name { font: 700 12px var(--f-body); fill: var(--brine-on-frame); paint-order: stroke; stroke: var(--frame); stroke-width: 4px; stroke-linejoin: round; }
 /* The compact bar: held at the top of the window. On Overview it is a copy that slides in once the plate has scrolled away. */
-.ctx-bar { position: sticky; top: 0; z-index: 25; height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 28px 0 8px; background: var(--frame); border-bottom: 1px solid var(--salt-4); color: var(--salt); }
-.ctx-bar.pin { margin-bottom: -66px; transform: translateY(-110%); opacity: 0; pointer-events: none; transition: transform 0.25s ease, opacity 0.2s ease; }
-.ctx-bar.pin.show { transform: none; opacity: 1; pointer-events: auto; }
+.ctx-bar { position: sticky; top: 0; z-index: 25; height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 28px 0 8px; background: var(--frame); color: var(--salt); }
+/* Overview: --p (0 to 1, from ContextBar) follows the scroll. The plate's name and controls shrink toward the top left and fade, the
+   map fades, and the bar fades and settles in over the last stretch, so the plate becomes the bar. */
+.ctx-bar.pin { --in: clamp(0, calc((var(--p, 0) - 0.55) * 3), 1); margin-bottom: -66px; opacity: var(--in); transform: translateY(calc((1 - var(--in)) * -10px)); pointer-events: none; }
+.ctx-bar.pin.show { pointer-events: auto; }
+.ctx.full .plate-who { transform-origin: 0 0; transform: translateY(calc(var(--p, 0) * 24px)) scale(calc(1 - var(--p, 0) * 0.3)); opacity: clamp(0, calc(1 - var(--p, 0) * 1.5), 1); }
+.ctx.full .plate-art { transform-origin: 50% 0; transform: scale(calc(1 - var(--p, 0) * 0.15)); opacity: clamp(0, calc(1 - var(--p, 0) * 1.3), 1); }
 .ctx-bar-who { min-width: 0; }
 .ctx-bar-name { margin: 0; color: var(--salt); font: 800 30px/1 var(--f-display); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ctx-bar-kind { display: block; margin-top: 3px; font-size: 13px; color: var(--salt-2); white-space: nowrap; }
@@ -172,7 +176,11 @@ button { cursor: pointer; }
 /* Switching to or from Overview, the name, the mark and the year glide between the plate and the bar. */
 ::view-transition-group(ctx-name), ::view-transition-group(ctx-year), ::view-transition-group(ctx-mark) { animation-duration: 0.28s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; }
-@media (prefers-reduced-motion: reduce) { .ctx-bar.pin { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ctx-bar.pin { opacity: 0; transform: none; }
+  .ctx-bar.pin.show { opacity: 1; }
+  .ctx.full .plate-who, .ctx.full .plate-art { transform: none; opacity: 1; }
+}
 .ctx-name { font: 800 clamp(40px, 5vw, 68px)/0.96 var(--f-display); letter-spacing: -0.03em; color: var(--salt); }
 .ctx-kind { display: block; margin-top: 8px; font: 400 16px/1.3 var(--f-body); color: var(--salt-2); }
 .cmp-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px; border: 0; border-radius: 99px; background: var(--frame-2); color: var(--salt); font-size: 15px; margin-bottom: 4px; }
@@ -271,7 +279,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .key-dash { width: 12px; height: 10px; border: 1.5px dashed var(--text); border-radius: 2px; }
 
 /* ---------- key figures, on the plate ---------- */
-.tiles { display: grid; margin: 16px 0 0 -18px; border-top: 1px solid var(--salt-3); overflow: hidden; }
+.tiles { display: grid; margin: 16px 0 0 -18px; overflow: hidden; }
 /* rules between the figures: each draws its right and bottom edge; the outer ones fall outside and are clipped */
 .tiles > .tile { box-shadow: 1px 0 0 var(--salt-4), 0 1px 0 var(--salt-4); }
 
@@ -323,7 +331,8 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 :root[data-theme="dark"] .maplibregl-ctrl-icon { filter: invert(1) hue-rotate(180deg) brightness(1.3); }
 
 /* ---------- methods page ---------- */
-.page { position: absolute; inset: 0; background: var(--bg); overflow: auto; z-index: 15; }
+/* The documentation covers the content area, above the compact area bar (25), and leaves the rail free so any tab leads back. */
+.page { position: absolute; inset: 0 0 0 88px; background: var(--bg); overflow: auto; z-index: 30; }
 .prose { max-width: 820px; margin: 0 auto; padding: 28px 20px 64px; background: var(--surface); min-height: 100%; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
 .prose h1 { font-size: 1.9rem; margin-bottom: 12px; }
 .prose h2 { font-size: 1.3rem; margin: 28px 0 8px; }
@@ -338,7 +347,8 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 
 /* ---------- narrow screens: one scrolling column, the rail a bottom bar ---------- */
 @media (max-width: 1000px) {
-  .body { grid-template-columns: minmax(0, 1fr); }
+  .shell-body { grid-template-columns: minmax(0, 1fr); }
+  .page { left: 0; }
   .rail { position: fixed; top: auto; bottom: 0; left: 0; right: 0; max-height: none; flex-direction: row; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--frame); box-shadow: 0 -1px 0 var(--salt-4); z-index: 40; }
   .rail button { flex: 1; min-height: 54px; font-size: 12px; }
   .rail.short button.later { display: none; }
@@ -380,8 +390,8 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .dtip .tt { font: 600 13px/1.25 var(--f-display); color: var(--text); margin-bottom: 4px; }
 .dtip .tr { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
 .dtip .tk { width: 8px; height: 8px; border-radius: 2px; background: var(--c); align-self: center; flex: none; }
-.dtip .tl, .dtip .ts { white-space: nowrap; }
-.dtip .tl { color: var(--muted); }
+.dtip .tlab, .dtip .ts { white-space: nowrap; }
+.dtip .tlab { color: var(--muted); }
 .dtip .tv { margin-left: auto; padding-left: 14px; font: 700 13px/1.3 var(--f-body); font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--c, var(--text)) 78%, var(--text)); }
 .dtip .tr.solo .tv { margin-left: 0; padding-left: 0; font-size: 18px; line-height: 1.15; }
 .dtip .ts { font-size: 11px; color: var(--muted); }
@@ -481,3 +491,14 @@ body .tour-opt button:hover { background: var(--raised); color: var(--text); }
 body .tour-opt button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* While a card is drawn for an image export, its controls are out of the layout. */
 .exporting [data-export-skip], .exporting .maplibregl-ctrl-top-right { display: none !important; }
+
+/* Sources layer: what an entry in the Sources panel points at lights up; a chart reached from a key figure answers with one ring. */
+.src-lit { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); background-color: color-mix(in srgb, var(--accent) 6%, var(--surface)); transition: box-shadow 0.15s, background-color 0.15s; }
+.tile.src-lit { box-shadow: inset 0 0 0 1.5px #8ec5ea; background-color: rgb(142 197 234 / 12%); border-radius: 12px; }
+.arrive { animation: arrive 1.2s ease-out 1; }
+@keyframes arrive {
+  0% { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); background-color: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+  60% { box-shadow: inset 0 0 0 2px transparent, 0 0 0 16px transparent; }
+  100% { box-shadow: none; background-color: var(--surface); }
+}
+@media (prefers-reduced-motion: reduce) { .arrive { animation: none; box-shadow: inset 0 0 0 2px var(--accent); } }

@@ -112,15 +112,22 @@
     return () => { live = false; };
   });
 
-  // Overview: the bar appears once the plate has scrolled out of view.
+  // Overview: scrolling turns the plate into the compact bar. `p` runs from 0 (the plate fully in view) to 1 (scrolled up under the
+  // bar); the plate shrinks and fades with it and the bar fades in over the last stretch (app.css, --p), so the two read as one.
   const over = $derived(app.tab === "overview");
   let plateEl: HTMLElement | undefined = $state();
-  let pinned = $state(false);
+  let p = $state(0);
+  const pinned = $derived(p > 0.7);
   $effect(() => {
-    if (!over || !plateEl) { pinned = false; return; }
-    const io = new IntersectionObserver(([e]) => (pinned = !e.isIntersecting), { threshold: 0 });
-    io.observe(plateEl);
-    return () => io.disconnect();
+    const el = plateEl;
+    if (!over || !el) { p = 0; return; }
+    let raf = 0;
+    const calc = () => { raf = 0; const r = el.getBoundingClientRect(); p = Math.min(1, Math.max(0, 1 - (r.bottom - 66) / Math.max(1, r.height))); };
+    const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    calc();
+    addEventListener("scroll", on, { passive: true, capture: true });
+    addEventListener("resize", on);
+    return () => { removeEventListener("scroll", on, { capture: true }); removeEventListener("resize", on); cancelAnimationFrame(raf); };
   });
 </script>
 
@@ -149,7 +156,7 @@
 {/snippet}
 
 <!-- The compact bar: the header of every tab but Overview, and on Overview a copy that slides in once the plate has scrolled away. -->
-<div class="ctx-bar" class:pin={over} class:show={!over || pinned} inert={over && !pinned} aria-hidden={over && !pinned ? "true" : undefined}>
+<div class="ctx-bar" class:pin={over} class:show={!over || pinned} style={over ? `--p:${p.toFixed(3)}` : undefined} inert={over && !pinned} aria-hidden={over && !pinned ? "true" : undefined}>
   {#if mark}
     <svg class="ctx-mark" viewBox="0 0 {mark.width} {mark.height}" width={mark.width} height={mark.height} aria-hidden="true" focusable="false" style={over ? "" : "view-transition-name:ctx-mark"}>
       <path class="state" d={mark.state} />
@@ -165,7 +172,7 @@
   {@render years(!over)}
 </div>
 
-<section class="ctx" class:full={over} aria-label="Area">
+<section class="ctx" class:full={over} aria-label="Area" style={over ? `--p:${p.toFixed(3)}` : undefined}>
   {#if over}
     <div class="plate" bind:this={plateEl}>
       <div class="plate-who">

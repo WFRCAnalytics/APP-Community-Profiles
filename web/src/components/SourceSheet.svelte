@@ -47,6 +47,7 @@
     hh: { name: "Household_Projections_City_Area_RTP_2023", field: "TOTHH", what: "households" },
     jobs: { name: "All_Jobs_Projections_City_Area_RTP_2023", field: "ALLEMP", what: "all jobs" },
   };
+  const gpiCite = $derived(`Kem C. Gardner Policy Institute, State and County Projections 2025–2065 and Projection Scenarios 2030–2065. Retrieved from ${site.title}, ${location.href}`);
   const projCite = (layer: string) => `Wasatch Front Regional Council, travel demand model projections for the 2023 Regional Transportation Plan, ${layer}. Retrieved from ${site.title}, ${location.href}`;
   async function copy(text: string) {
     try { await navigator.clipboard.writeText(text); copied = true; } catch { copied = false; }
@@ -122,7 +123,14 @@
         </section>
         <section class="cite"><h3>Cite</h3><p>{citation([], app.v)}</p><button class="mini-btn" onclick={() => copy(citation([], app.v))}>{copied ? "Copied" : "Copy citation"}</button></section>
       {/if}
-      {#if s.projection}
+      {#if s.projection && s.projectionBy && s.projectionBy !== "wfrc"}
+        <section>
+          <h3>Projection (dashed line{s.projectionBy === "both" ? ", state, counties and whole-county areas" : ""})</h3>
+          <p>Kem C. Gardner Policy Institute, <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx" target="_blank" rel="noopener">State and County Projections 2025–2065</a>: the baseline, one value a year. The band is the low and high series of the <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx" target="_blank" rel="noopener">Projection Scenarios 2030–2065</a>. The AOG and Morgan RPO are the sums of their counties.</p>
+        </section>
+        <section class="cite"><h3>Cite the projection</h3><p>{gpiCite}</p><button class="mini-btn" onclick={() => copy(gpiCite)}>{copied ? "Copied" : "Copy citation"}</button></section>
+      {/if}
+      {#if s.projection && s.projectionBy !== "gpi"}
         {@const layer = PROJ_LAYER[s.projection]}
         <section>
           <h3>Projection (dashed line)</h3>

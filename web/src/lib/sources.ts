@@ -7,11 +7,13 @@ import type { RateSpec, Spec, Category } from "./specs";
 export interface Part { label: string; num: string[]; den?: string[]; minus?: string[] }
 export interface Source {
   title: string;
-  kind: "acs" | "lodes" | "qcew";
+  kind: "acs" | "lodes" | "qcew" | "wfrc" | "pep" | "hui"; // pep: annual population estimates, GPI from 2020 and the Census before
+  fields?: string[];  // WFRC progress-measure fields behind the figure
   parts?: Part[] | (() => Promise<Part[]>);
   formula?: string;   // how the parts become the figure, in words
   note?: string;
-  projection?: "pop" | "hh" | "jobs"; // also drawn: WFRC's travel-model projection of this measure
+  projection?: "pop" | "hh" | "jobs"; // also drawn: a projection of this measure
+  projectionBy?: "gpi" | "wfrc" | "both"; // whose: GPI for the state, counties and whole-county areas, WFRC's travel model elsewhere
   // Variables the app's ACS metadata does not hold (subject tables): their labels and table titles, as published, given here.
   fixed?: { labels: Record<string, string>; tables: [string, string][] };
 }
@@ -37,3 +39,10 @@ export function fromRate(title: string, spec: RateSpec): Source {
 
 export const LODES = (title: string, note?: string): Source => ({ title, kind: "lodes", note });
 export const QCEW = (title: string, note?: string): Source => ({ title, kind: "qcew", note });
+export const HUI = (title: string, note?: string): Source => ({ title, kind: "hui", note });
+export const PEP = (title: string, note?: string): Source => ({ title, kind: "pep", note });
+export const WFRC = (title: string, fields: string[], note?: string): Source => ({ title, kind: "wfrc", fields, note });
+
+/** The ACS tables a source draws on, when its parts are known up front (async parts give none). */
+export const tablesOf = (s: Source): string[] =>
+  Array.isArray(s.parts) ? [...new Set(s.parts.flatMap((x) => [...x.num, ...(x.den ?? []), ...(x.minus ?? [])]).map((v) => v.split("_")[0]))] : [];

@@ -34,7 +34,7 @@
           {:else}<ShareCard title="Marital status (15 and over)" spec={SPECS.marital} />{/if}
         {/snippet}
       </CardSwitch>
-      <CardSwitch items={[{ id: "growth", label: "Residents to 2050" }, { id: "age", label: "Median age" }]}>
+      <CardSwitch items={[{ id: "growth", label: "Residents" }, { id: "age", label: "Median age" }]}>
         {#snippet children(k)}
           {#if k === "growth"}<GrowthCard measure="pop" title="Residents to 2050" />
           {:else}<TrendCard title="Median age" id="median_age" />{/if}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import CardSwitch from "../components/CardSwitch.svelte";
+  import HuiCard from "../components/HuiCard.svelte";
   import RateCard from "../components/RateCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
   import SubTabs from "../components/SubTabs.svelte";
@@ -30,8 +31,12 @@
     <div class="g lead">
       <CardSwitch items={[{ id: "structure", label: "Type of building" }, { id: "built", label: "Year built" }]}>
         {#snippet children(k)}
-          {#if k === "structure"}<ShareCard title="Units in structure" spec={SPECS.structure} counts="homes" />
-          {:else}<ShareCard title="When homes were built" spec={builtSpec} counts="homes" note="Categories follow the Census definitions for this year." />{/if}
+          <!-- WFRC's housing inventory where it covers the area, the ACS otherwise. -->
+          {#if k === "structure"}
+            <HuiCard view="type">{#snippet fallback()}<ShareCard title="Units in structure" spec={SPECS.structure} counts="homes" />{/snippet}</HuiCard>
+          {:else}
+            <HuiCard view="decade">{#snippet fallback()}<ShareCard title="When homes were built" spec={builtSpec} counts="homes" note="Categories follow the Census definitions for this year." />{/snippet}</HuiCard>
+          {/if}
         {/snippet}
       </CardSwitch>
       <CardSwitch items={[{ id: "occ", label: "Occupied and vacant" }, { id: "vac", label: "Why vacant" }, { id: "crowd", label: "People per room" }]}>

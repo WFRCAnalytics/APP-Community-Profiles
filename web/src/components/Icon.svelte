@@ -50,12 +50,15 @@
   import Grid from "@lucide/svelte/icons/layout-grid";
   import HouseHeart from "@lucide/svelte/icons/house-heart";
   import ChevronUp from "@lucide/svelte/icons/chevron-up";
+  import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
+  import ArrowLeft from "@lucide/svelte/icons/arrow-left";
+  import BookOpenText from "@lucide/svelte/icons/book-open-text";
 
   let { name, size = 18 }: { name: string; size?: number } = $props();
   const ICONS: Record<string, Component<{ size?: number; "aria-hidden"?: boolean | "true" | "false"; style?: string }>> = {
     search: Search, sun: Sun, moon: Moon, monitor: Monitor, layout: LayoutDashboard, users: Users, house: House,
     wallet: Wallet, cap: GraduationCap, briefcase: Briefcase, route: Route, table: Table, play: Play, pause: Pause,
-    maximize: Maximize, minimize: Minimize, info: Info, help: CircleHelp, download: Download, chevron: ChevronDown, x: X, plus: Plus, "chart-bars": ChartColumn, "chart-line": ChartLine, trend: TrendingUp, sliders: Sliders,
+    "arrow-up-right": ArrowUpRight, "arrow-left": ArrowLeft, sources: BookOpenText, maximize: Maximize, minimize: Minimize, info: Info, help: CircleHelp, download: Download, chevron: ChevronDown, x: X, plus: Plus, "chart-bars": ChartColumn, "chart-line": ChartLine, trend: TrendingUp, sliders: Sliders,
     cake: Cake, globe: Globe, languages: Languages, accessibility: Accessibility, car: Car, key: KeyRound, percent: Percent, school: School, book: BookOpen, banknote: Banknote, coins: HandCoins, factory: Factory, people: UsersRound, bus: Bus, pin: MapPin, wifi: Wifi, map: MapIcon, scatter: ChartScatter, file: FileText, more: Ellipsis, grid: Grid,
     "home-users": HouseHeart, up: ChevronUp, down: ChevronDown,
   };

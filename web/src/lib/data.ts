@@ -200,15 +200,17 @@ export async function indicatorSeries(h: Db, ind: Indicator, refs: Ref[]) {
 
 // ---- population estimates --------------------------------------------------------------------------------
 
-const PEP_FILE: Record<string, string> = { state: "state", county: "county", place: "place", aog: "areas", mpo: "areas", rpo: "areas", fws: "areas" };
+// Areas with annual population estimates: GPI's (Utah Population Committee) from 2020 and the Census Bureau's before, blended in
+// pipeline/pep.py; WFRC areas only where they are whole counties (the AOG, the RPOs). The MPO and workshop areas have none.
+const PEP_FILE: Record<string, string> = { state: "state", county: "county", place: "place", aog: "areas", rpo: "areas" };
 
-// Annual population estimates [{id, year, value, vintage}] for the areas that have them (others return none).
+// Annual population estimates [{id, year, value, vintage, source}] for the areas that have them (others return none).
 export async function pepSeries(h: Db, refs: Ref[]) {
-  const out: { id: string; year: number; value: number; vintage: number }[] = [];
+  const out: { id: string; year: number; value: number; vintage: number; source: string }[] = [];
   const byFile = new Map<string, string[]>();
   for (const r of refs) if (PEP_FILE[r.type]) byFile.set(PEP_FILE[r.type], [...(byFile.get(PEP_FILE[r.type]) ?? []), r.id]);
   await Promise.all([...byFile].map(async ([file, ids]) => {
-    out.push(...await sql<(typeof out)[number]>(h, `SELECT geo_id AS id, year, estimate::DOUBLE AS value, vintage
+    out.push(...await sql<(typeof out)[number]>(h, `SELECT geo_id AS id, year, estimate::DOUBLE AS value, vintage, source
                               FROM read_parquet('${dataUrl(`pep/${file}.parquet`)}')
                               WHERE geo_id IN (${list(ids)}) ORDER BY year`));
   }));
@@ -223,6 +225,39 @@ export async function projectionSeries(h: Db, measure: "pop" | "hh" | "jobs", re
   if (!refs.length) return [];
   return sql<{ id: string; year: number; value: number }>(h, `SELECT geo_id AS id, year::INTEGER AS year, value
     FROM read_parquet('${dataUrl("wfrc/projections.parquet")}') WHERE measure = ${lit(measure)} AND geo_id IN (${list(refs.map((r) => r.id))}) ORDER BY year`);
+}
+
+// ---- WFRC housing unit inventory ---------------------------------------------------------------------------
+
+// Housing units by subtype and decade built (data/wfrc/housing_units.parquet, from pipeline/hui.py) for the areas given.
+export async function huiRows(h: Db, refs: Ref[]) {
+  if (!refs.length) return [];
+  return sql<{ id: string; subtype: string; decade: string; units: number }>(h, `SELECT geo_id AS id, subtype, decade, units::DOUBLE AS units
+    FROM read_parquet('${dataUrl("wfrc/housing_units.parquet")}') WHERE geo_id IN (${list(refs.map((r) => r.id))})`);
+}
+
+// ---- Gardner Policy Institute projections ---------------------------------------------------------------
+
+/** Area types GPI projects: the state and counties, and the WFRC areas made of whole counties (summed in pipeline/gpi.py). */
+export const GPI_TYPES = new Set(["state", "county", "aog", "rpo"]);
+
+// GPI's baseline projection with its low and high scenarios (from 2030), 2025-2065: [{id, year, value, lo, hi}].
+export async function gpiProjectionSeries(h: Db, measure: "pop" | "hh" | "jobs", refs: Ref[]) {
+  const ids = refs.filter((r) => GPI_TYPES.has(r.type)).map((r) => r.id);
+  if (!ids.length) return [];
+  return sql<{ id: string; year: number; value: number; lo: number | null; hi: number | null }>(h, `SELECT geo_id AS id, year::INTEGER AS year,
+      max(value) FILTER (WHERE scenario = 'baseline') AS value, max(value) FILTER (WHERE scenario = 'low') AS lo, max(value) FILTER (WHERE scenario = 'high') AS hi
+    FROM read_parquet('${dataUrl("gpi/projections.parquet")}') WHERE measure = ${lit(measure)} AND geo_id IN (${list(ids)})
+    GROUP BY 1, 2 HAVING max(value) FILTER (WHERE scenario = 'baseline') IS NOT NULL ORDER BY year`);
+}
+
+// Every area of one type with GPI's baseline projection over the years, for the map: Map(id -> [{x: year, y: value}]).
+export async function gpiProjectionsByType(h: Db, measure: "pop" | "hh" | "jobs", type: string) {
+  const rows = await sql<{ id: string; year: number; value: number }>(h, `SELECT geo_id AS id, year::INTEGER AS year, value
+    FROM read_parquet('${dataUrl("gpi/projections.parquet")}') WHERE scenario = 'baseline' AND measure = ${lit(measure)} AND geo_type = ${lit(type)} ORDER BY id, year`);
+  const out = new Map<string, { x: number; y: number }[]>();
+  for (const r of rows) (out.get(r.id) ?? out.set(r.id, []).get(r.id)!).push({ x: r.year, y: r.value });
+  return out;
 }
 
 // Every area of one type with its projected values over the years, for the map: Map(id -> [{x: year, y: value}]).
@@ -394,6 +429,17 @@ export const qcewCodes = (h: Db) =>
 
 export const hasQcew = (type: string) => type in QCEW_FILE;
 export const hasPep = (type: string) => type in PEP_FILE;
+
+// Every area of one type's annual estimate in the given years: Map("id|year" -> value), for the key figure and its peer strip.
+export async function pepByType(h: Db, type: string, years: number[]) {
+  const file = PEP_FILE[type];
+  const out = new Map<string, number>();
+  if (!file || !years.length) return out;
+  const rows = await sql<{ id: string; year: number; value: number }>(h, `SELECT geo_id AS id, year::INTEGER AS year, estimate::DOUBLE AS value
+    FROM read_parquet('${dataUrl(`pep/${file}.parquet`)}') WHERE year IN (${years.join(", ")})${file === "areas" ? ` AND geo_type = ${lit(type)}` : ""}`);
+  for (const r of rows) out.set(`${r.id}|${r.year}`, r.value);
+  return out;
+}
 
 // ---- map geometry ----------------------------------------------------------------------------------------
 

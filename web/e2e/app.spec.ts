@@ -25,7 +25,7 @@ test("loads the overview for the default area with no errors", async ({ page }) 
   await page.goto("/");
   await ready(page);
   await expect(page.getByRole("heading", { level: 2 })).toContainText("WFRC region");
-  await expect(page.getByRole("heading", { name: "Residents to 2050" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Residents to 2065" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

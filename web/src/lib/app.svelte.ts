@@ -105,10 +105,11 @@ class App {
     if (next !== location.hash) history.replaceState(null, "", next);
   }
 
-  // Switch the main tab; each tab opens on its first sub-tab.
-  go(tab: string) {
-    if (tab === this.tab) return;
-    const run = () => { this.tab = tab; this.sub = ""; };
+  // Switch the main tab; each tab opens on its first sub-tab unless one is named.
+  go(tab: string, sub = "") {
+    this.page = ""; // a tab always leads back to the data, also from the documentation
+    if (tab === this.tab) { if (sub) this.sub = sub; return; }
+    const run = () => { this.tab = tab; this.sub = sub; };
     // To or from Overview the header changes between the plate and the compact bar: a view transition lets the name, the mark
     // and the year glide from one to the other.
     const doc = typeof document !== "undefined" ? (document as Document & { startViewTransition?: (cb: () => Promise<void>) => unknown }) : null;

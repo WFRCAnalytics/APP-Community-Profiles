@@ -2,8 +2,17 @@
   // The overview's summary: every Wasatch Choice progress measure for the area, grouped by theme. Each row has the value for the year
   // shown and for 2050, and a small line on one shared 2019 to 2050 axis, so the rows read as one timeline. Group names open their tab.
   import { app } from "../lib/app.svelte";
-  import { GROUPS, MEASURES, SOURCE, STAND_IN, at, progressData, seriesFor, type Point } from "../lib/progress";
+  import { GROUPS, MEASURES, STAND_IN, at, progressData, seriesFor, type Point } from "../lib/progress";
   import Icon from "./Icon.svelte";
+  import { layer } from "../lib/layer.svelte";
+  import { WFRC } from "../lib/sources";
+
+  // One entry in the Sources panel for the whole block: every field it shows.
+  let el: HTMLElement | undefined = $state();
+  $effect(() => {
+    const fields = GROUPS.flatMap((g) => g.ids.map((id) => MEASURES[id].fields));
+    return layer.add({ title: "Wasatch Choice progress", group: "chart", source: WFRC("Wasatch Choice progress", fields, "Modelled by WFRC. Projections run to 2050; housing and transportation costs to 2024."), el: () => el }).remove;
+  });
 
   const X0 = 2019, X1 = 2050, W = 140, H = 28;
   const data = $derived(app.db ? progressData(app.db) : null);
@@ -17,12 +26,11 @@
   const end = (s: Point[] | null) => (s && s.at(-1)!.x === 2050 ? s.at(-1)!.y : null);
   function open(tab?: string, sub?: string) {
     if (!tab) return;
-    app.go(tab);
-    if (sub) app.sub = sub;
+    app.go(tab, sub);
   }
 </script>
 
-<section class="pn" aria-label="Wasatch Choice progress measures" style="grid-row:1 / span 2">
+<section class="pn" aria-label="Wasatch Choice progress measures" style="grid-row:1 / span 2" bind:this={el}>
   <div class="pn-head"><h3>Wasatch Choice progress</h3></div>
   <div class="pn-body">
     {#await data then all}
@@ -48,7 +56,7 @@
                   {@const now = at(s, app.v)}
                   {@const mark = sx(Math.min(Math.max(app.v, X0), X1))}
                   <div class="row">
-                    <span class="lab" title={`${m.note} Source: ${SOURCE}, ${m.fields}.`}>{id === "pop" ? "Residents" : id === "hh" ? "Households" : m.label}</span>
+                    <span class="lab" title={m.note}>{id === "pop" ? "Residents" : id === "hh" ? "Households" : m.label}</span>
                     <svg class="t" viewBox="0 0 {W} {H}" width={W} height={H} aria-hidden="true">
                       <line class="axis" x1="3" x2={W - 3} y1={H - 1.5} y2={H - 1.5} />
                       <line class="now" x1={mark} x2={mark} y1="1" y2={H - 1.5} />
@@ -70,7 +78,6 @@
       <p class="error" role="alert">Could not load the progress measures: {e instanceof Error ? e.message : e}</p>
     {/await}
   </div>
-  <p class="src">Source: {SOURCE}. Modelled by WFRC; projections run to 2050, housing and transportation costs to 2024. {app.selected && STAND_IN[app.selected.id] ? STAND_IN[app.selected.id].note : ""} Hover a measure for its definition.</p>
 </section>
 
 <style>

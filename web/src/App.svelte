@@ -17,6 +17,7 @@
   import Income from "./tabs/Income.svelte";
   import Indicators from "./tabs/Indicators.svelte";
   import Jobs from "./tabs/Jobs.svelte";
+  import MapTab from "./tabs/Map.svelte";
   import Overview from "./tabs/Overview.svelte";
   import People from "./tabs/People.svelte";
 
@@ -54,6 +55,7 @@
           {:else if app.tab === "education"}<Education />
           {:else if app.tab === "jobs"}<Jobs />
           {:else if app.tab === "commute"}<Commute />
+          {:else if app.tab === "map"}<MapTab />
           {:else}<Indicators />{/if}
         </div>
         <Footer />

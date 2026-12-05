@@ -15,12 +15,12 @@
 </script>
 
 <div class="tab">
+  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "income"}
     <Tiles ids={["median_income", "low_income", "high_income", "snap"]} />
   {:else}
     <Tiles ids={["poverty", "unemployment", "labor_force", "snap"]} />
   {/if}
-  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "income"}
     <div class="g" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
       <ShareCard title="Household income" spec={SPECS.income} note="Dollars of each year, not adjusted for inflation." style="grid-row:1 / span 2" />

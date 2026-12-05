@@ -1,24 +1,25 @@
 // The guided tour of the homepage (Driver.js, loaded on demand). It offers itself on every visit to the overview until the visitor
 // chooses "Don't show this again", which is remembered on this device; "Take a tour" in the navbar clears that choice and starts
 // it again. Skip, Escape and the last step's Done only close it for this visit. The tour points at controls and changes nothing,
-// except that the topic-tabs step opens the People tab (they are not on the overview) and the tour then returns to the overview.
+// except that it opens the People tab (for the topic tabs) and the Map tab, then returns to the overview.
 import { tick, untrack } from "svelte";
 import { app } from "./app.svelte";
 
 const KEY = "wfrc-profiles-tour-off";
 
-type Step = { tab: "overview" | "people"; target: string; title: string; text: string; side?: "top" | "bottom" | "left" | "right" };
+type Step = { tab: "overview" | "people" | "map"; target: string; title: string; text: string; side?: "top" | "bottom" | "left" | "right" };
 
 const STEPS: Step[] = [
   { tab: "overview", target: '[data-tour="search"]', title: "Pick an area", text: "Search or browse counties, cities, regions and more. Everything on the page follows the area you choose.", side: "bottom" },
-  { tab: "overview", target: '[data-tour="map"]', title: "The overview map", text: "Every area of the same kind, shaded by one variable. Hover for the value and its trend, click to select, hold Shift and click to compare.", side: "right" },
-  { tab: "overview", target: '[data-tour="map-layer"]', title: "Census tracts", text: "This is not a geography filter. Turn it on to draw the same variable for the small census tracts instead of whole counties or cities, for a finer look.", side: "bottom" },
-  { tab: "overview", target: '[data-tour="map-vars"]', title: "Change what it shows", text: "Choose the variable that colours the map. Add a second one to see where two things overlap.", side: "top" },
-  { tab: "overview", target: '[data-tour="map-expand"]', title: "Expand the map", text: "Open the map full screen for a closer look. Press Esc or the same button to come back.", side: "left" },
-  { tab: "overview", target: '[data-tour="rail"]', title: "Categories", text: "Move between people, households, housing, income, education, jobs, commuting and the full indicator table.", side: "right" },
+  { tab: "overview", target: '[data-tour="rail"]', title: "Categories", text: "Move between people, households, housing, income, education, jobs, commuting and the full indicator table. The map is the last button.", side: "right" },
+  { tab: "overview", target: '[data-tour="year"]', title: "Change the year", text: "Every figure is for one American Community Survey year. Click the year to pick another, or press Play to step through them all.", side: "bottom" },
   { tab: "people", target: '[data-tour="subtabs"]', title: "Topics within a category", text: "Each category splits into topics. This is the People tab; the others work the same way.", side: "bottom" },
-  { tab: "people", target: '[data-tour="compare"]', title: "Compare two areas", text: "Put a second area next to this one in every chart, table and map. The year slider and Play sit on the right.", side: "bottom" },
+  { tab: "people", target: '[data-tour="compare"]', title: "Compare two areas", text: "Put a second area next to this one in every chart, table and map.", side: "bottom" },
   { tab: "people", target: '[data-tour="report"]', title: "Download a PDF report", text: "A designed profile of the chosen area, as a letter-size document or a 24 × 36 in poster.", side: "bottom" },
+  { tab: "map", target: '[data-tour="map"]', title: "The map", text: "Every area of the same kind, shaded by one variable. Hover for the value and its trend, click to select, hold Shift and click to compare.", side: "right" },
+  { tab: "map", target: '[data-tour="map-layer"]', title: "Census tracts", text: "This is not a geography filter. Turn it on to draw the same variable for the small census tracts instead of whole counties or cities, for a finer look.", side: "bottom" },
+  { tab: "map", target: '[data-tour="map-vars"]', title: "Change what it shows", text: "Choose the variable that colours the map. Add a second one to see where two things overlap.", side: "top" },
+  { tab: "map", target: '[data-tour="map-expand"]', title: "Expand the map", text: "Open the map full screen for a closer look. Press Esc or the same button to come back.", side: "left" },
 ];
 
 export const tourOff = (): boolean => {
@@ -46,8 +47,8 @@ export async function startTour() {
     await showTab("overview");
     window.scrollTo?.(0, 0);
     await settle();
-    // Overview steps whose target is not on screen (hidden at this width, say) are left out. The People steps are always kept: the
-    // topic tabs, the compare button and the report button exist whenever that tab is open.
+    // Overview steps whose target is not on screen (hidden at this width, say) are left out. The People and Map steps are always kept:
+    // their targets exist whenever those tabs are open.
     const live = STEPS.filter((s) => s.tab !== "overview" || visible(document.querySelector(s.target)));
     if (!live.length) return;
 

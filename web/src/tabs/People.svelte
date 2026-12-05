@@ -14,6 +14,7 @@
 </script>
 
 <div class="tab">
+  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "age"}
     <Tiles ids={["pop", "median_age", "under18", "age65", "female"]} />
   {:else if sub === "race"}
@@ -21,7 +22,6 @@
   {:else}
     <Tiles ids={["disability", "uninsured", "veterans", "lep", "spanish_home"]} />
   {/if}
-  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "age"}
     <div class="g" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
       <PyramidCard style="grid-row:1 / span 2" />

@@ -13,8 +13,8 @@
 </script>
 
 <div class="tab">
-  <Tiles ids={["unemployment", "labor_force"]} jobs />
   <SubTabs items={SUBS} bind:active={sub} />
+  <Tiles ids={["unemployment", "labor_force"]} jobs />
   {#if sub === "jobs"}
     <div class="g c3r2">
       <SeriesCard kind="jobs" title="Jobs over time" />

@@ -121,29 +121,26 @@ button { cursor: pointer; }
 
 /* ---------- context bar ---------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
-.ctx { display: flex; align-items: center; gap: 14px; padding: 8px 14px; min-height: 64px; flex: none; flex-wrap: wrap; }
-.mark { width: 34px; height: 44px; flex: none; }
-.mark .state { fill: var(--raised); stroke: var(--border); stroke-width: 1; }
-.mark .shape { fill: var(--sel); }
-.mark .other { fill: var(--cmp); fill-opacity: 0.85; }
-.mark .ring { fill: none; stroke: var(--sel); stroke-width: 1.6; }
-/* one area on its own takes the theme accent, like the charts; with a comparison it takes the selected colour and the other brick */
-.mark.solo .shape { fill: var(--accent); }
-.mark.solo .ring { stroke: var(--accent); }
-.ctx h1 { font: 700 1.25rem/1.1 var(--f-display); }
-.ctx .sub { font-size: 0.75rem; color: var(--muted); }
+.ctx { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px; min-height: 48px; flex: none; flex-wrap: wrap; }
+.ctx-name { font: 700 1.15rem/1.1 var(--f-display); }
 .cmp-pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); padding: 5px 6px 5px 12px; font-size: 0.8125rem; }
 button.cmp-pill { padding: 5px 14px 5px 10px; cursor: pointer; }
 button.cmp-pill:hover { background: var(--surface-2); }
 .cmp-pill b { font-weight: 600; }
 .cmp-pill button { border: 0; background: transparent; color: var(--muted); border-radius: 99px; padding: 2px 6px; display: grid; place-items: center; }
 .cmp-pill button:hover { background: var(--surface-2); color: var(--text); }
-.year { width: 320px; max-width: 100%; min-height: 62px; }
-.year .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.72rem; color: var(--muted); }
-.year output { font: 700 1.05rem var(--f-display); color: var(--text); }
-.year input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: var(--accent); }
-.year .ticks { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); }
-.play { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: var(--r-ctl); padding: 7px 12px; font-size: 0.8125rem; font-weight: 600; }
+/* the year: a quiet button that opens the slider, Play beside it */
+.yr { position: relative; display: flex; align-items: center; gap: 2px; }
+.yr-btn, .yr-play { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: var(--r-ctl); padding: 5px 8px; font-size: 0.8125rem; cursor: pointer; }
+.yr-btn b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.yr-btn:hover, .yr-play:hover, .yr-btn[aria-expanded="true"] { background: var(--surface-2); color: var(--text); }
+.yr-play { padding: 6px; }
+.yr-btn:focus-visible, .yr-play:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.yr-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; width: 320px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px 8px; }
+.yr-pop label { display: block; font-size: 0.75rem; color: var(--muted); }
+.yr-pop label b { color: var(--text); font-weight: 600; }
+.yr-pop input[type="range"] { width: 100%; margin: 6px 0 0; accent-color: var(--accent); }
+.yr-pop .ticks { display: flex; justify-content: space-between; font-size: 0.66rem; color: var(--muted); }
 
 /* ---------- panels and grids ---------- */
 .g { display: grid; gap: 12px; height: 100%; min-height: 0; }
@@ -248,14 +245,13 @@ button.cmp-pill:hover { background: var(--surface-2); }
   .brand { display: none; }
   .field-btn { margin-left: 0; flex: 1; width: auto; }
   .btn-ghost span { display: none; }
-  .year { width: 100%; }
+  .yr-pop { width: min(320px, calc(100vw - 40px)); }
   .tip:hover::after { display: none; }
   .tiles, .cols6 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: none !important; }
   .cols6 > * { grid-column: auto !important; }
   .app { overflow-x: hidden; }
   .work { min-width: 0; }
   .ctx { gap: 10px; }
-  .play { order: 3; }
 }
 
 
@@ -298,7 +294,6 @@ button.cmp-pill:hover { background: var(--surface-2); }
 .tab { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
 .tab > .g { flex: 1; }
 
-.year .hint { margin: 2px 0 0; font-size: 0.72rem; color: var(--muted); }
 
 /* Standard panel grids: three columns by two rows. */
 .g.c3r2 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }

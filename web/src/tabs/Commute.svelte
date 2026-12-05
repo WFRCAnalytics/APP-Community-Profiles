@@ -67,12 +67,12 @@
 </script>
 
 <div class="tab">
+  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "travel"}
     <Tiles ids={["drive_alone", "transit", "wfh", "walk_bike", "long_commute", "mean_travel"]} />
   {:else}
     <Tiles ids={["mean_travel", "long_commute"]} jobs />
   {/if}
-  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "travel"}
     <div class="g c3r2">
       <ShareCard title="How workers get to work" spec={SPECS.commuteMode} basis={MODE} note={BASIS_NOTE} />

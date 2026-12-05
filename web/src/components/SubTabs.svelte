@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The topic strip under a tab's key figures. The chosen topic lives in the address (`sub`), so a view can be shared; an unknown
+  // The topic strip at the top of a tab, above its key figures. The chosen topic lives in the address (`sub`), so a view can be shared; an unknown
   // or empty value falls back to the first.
   import { app } from "../lib/app.svelte";
 
@@ -25,10 +25,10 @@
 </div>
 
 <style>
-  .subtabs { width: fit-content; max-width: 100%; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: none; padding: 1px; }
-  button { border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.78rem; font-weight: 500; line-height: 1; padding: 6px 11px; border-radius: 7px; white-space: nowrap; cursor: pointer; transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease; }
+  .subtabs { width: fit-content; max-width: 100%; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: none; padding: 1px; }
+  button { border: 1px solid var(--border); background: var(--surface); color: var(--muted); font: 600 0.95rem/1 var(--f-display); padding: 10px 18px; border-radius: 10px; white-space: nowrap; cursor: pointer; transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease; }
   button:hover { color: var(--text); background: var(--surface-2); }
-  button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+  button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
   button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { button { transition: none; } }
 </style>

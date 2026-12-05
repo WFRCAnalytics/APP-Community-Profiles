@@ -1,5 +1,5 @@
 // Application state: the chosen area, comparison and year, the lookups loaded once, and the URL hash that mirrors them.
-import { geojson, lodesYears, qcewYears, registry, acsVintages, type Geography } from "./data";
+import { lodesYears, qcewYears, registry, acsVintages, type Geography } from "./data";
 import { openDb, type Db } from "./db";
 import { formatHash, parseHash } from "./hash";
 import { GEO_TYPES, type GeoType } from "./indicators";
@@ -16,6 +16,7 @@ export const TABS = [
   { id: "jobs", label: "Jobs and economy", icon: "briefcase" },
   { id: "commute", label: "Commute", icon: "route" },
   { id: "indicators", label: "Indicators", icon: "table" },
+  { id: "map", label: "Map", icon: "map" },
 ] as const;
 
 export const displayName = (g: Geography) => (g.geo_type === "state" ? site.state.name : site.region_labels[g.geo_id] ?? g.geo_name);
@@ -75,7 +76,6 @@ class App {
       this.qcewYears = qy;
       this.readHash();
       window.addEventListener("hashchange", () => this.readHash());
-      geojson("state"); // warm the cache for the silhouette
     } catch (e) {
       this.error = e instanceof Error ? e.message : String(e);
     }

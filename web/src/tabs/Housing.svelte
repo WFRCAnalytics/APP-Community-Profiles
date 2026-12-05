@@ -17,6 +17,7 @@
 </script>
 
 <div class="tab">
+  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "stock"}
     <Tiles ids={["housing_units", "vacant", "single_family", "multifamily", "crowded"]} />
   {:else if sub === "prices"}
@@ -24,7 +25,6 @@
   {:else}
     <Tiles ids={["rent_burden", "owner_burden", "renters"]} />
   {/if}
-  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "stock"}
     <div class="g c3r2">
       <ShareCard title="Units in structure" spec={SPECS.structure} />

@@ -20,12 +20,12 @@
 </script>
 
 <div class="tab">
+  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "types"}
     <Tiles ids={["households", "avg_hh_size", "living_alone", "married", "renters"]} />
   {:else}
     <Tiles ids={["households", "no_vehicle", "no_internet"]} />
   {/if}
-  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "types"}
     <div class="g c3r2">
       <ShareCard title="Household types" spec={SPECS.householdType} note="Published from 2019; earlier years used a different table layout." />

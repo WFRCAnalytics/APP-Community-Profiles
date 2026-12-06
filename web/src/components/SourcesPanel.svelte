@@ -136,6 +136,7 @@
                     {#if s.formula}<p class="muted">{s.formula}</p>{/if}
                   {:else if s.kind === "pep"}
                     <p>Population as of July 1 each year. From 2020: the Utah Population Committee's <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/05/2025-UPC-subcounty-table-May-2026.xlsx" target="_blank" rel="noopener">subcounty estimates</a>, published by the Kem C. Gardner Policy Institute (a county is the sum of its cities and unincorporated area). Before 2020: the Census Bureau's <a href="https://www.census.gov/programs-surveys/popest.html" target="_blank" rel="noopener">Population Estimates Program</a>.</p>
+                    {#if s.note}<p class="muted">{s.note}</p>{/if}
                     <p class="muted">Areas with no annual estimate (the MPO, workshop areas, tracts) use the American Community Survey 5-year estimate, table B01001.</p>
                   {:else if s.kind === "bea"}
                     <p>U.S. Bureau of Economic Analysis, <a href="https://bea.gov/products/employment-county-metro-and-other-areas" target="_blank" rel="noopener">employment by county</a> (table CAEMP25N, <a href="https://apps.bea.gov/regional/zip/CAEMP25N.zip" target="_blank" rel="noopener">download</a>): every job, wage and salary and self-employed, including farm and military, 2001 to 2022. BEA discontinued the county table in 2024, so 2022 is the last year. The AOG and Morgan RPO are the sums of their counties.</p>

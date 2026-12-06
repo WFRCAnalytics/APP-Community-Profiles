@@ -105,7 +105,10 @@
       }
       const cv = cmp ? (hasPep(cmp.type) ? annual.at(cmp.type, cmp.id, v) : maps[acs.indexOf("pop")].get(cmp.id)?.value) : null;
       return {
-        label: "Population", value: fmtInt(now), method: "direct", strip, source: PEP("Population"), fid: "pop", spread: { kind: "pep", id: "pop" },
+        // No ACS method label: the estimate is published as is for the state, counties and cities (GPI from 2020, the Census before);
+        // the AOG and RPO are the sums of their counties' estimates, which the Sources entry says.
+        label: "Population", value: fmtInt(now), method: null, strip, fid: "pop", spread: { kind: "pep", id: "pop" },
+        source: PEP("Population", sel.type === "aog" || sel.type === "rpo" ? `${sel.label} is not a Census area: its estimate is the sum of the estimates for the counties it is made of.` : undefined),
         change: pct == null ? undefined : { text: `${pct >= 0 ? "+" : "−"}${fmtPct(Math.abs(pct), 1)}`, since: `since July ${v - 5}` },
         meta: `July 1, ${v}`,
         compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null,

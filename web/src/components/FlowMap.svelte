@@ -22,18 +22,16 @@
 
   const OD_TYPES = ["aog", "mpo", "rpo", "fws", "county", "place"];
   const NO_OD = "Commute flows are published for the region, MPO, RPO, workshop areas, counties and cities.";
-  // Two toggles, Out (where residents work) and In (where workers live), each on or off; both on draws both directions, and the
-  // last one on stays on.
+  // Which lines to draw: two joined toggle buttons, each on or off; both on draws both directions, and the one left on stays on.
   const SIDES = [
-    { id: "work", label: "Out", note: "Commute out: lines to the areas where the selected area's residents work" },
-    { id: "live", label: "In", note: "Commute in: lines from the areas where the selected area's workers live" },
+    { id: "work", label: "Where residents work", note: "Lines to the areas where the selected area's residents work" },
+    { id: "live", label: "Where workers live", note: "Lines from the areas where the selected area's workers live" },
   ] as const;
   const isOn = (side: "work" | "live") => direction === "both" || direction === side;
   function toggle(side: "work" | "live") {
     const other = side === "work" ? "live" : "work";
     if (direction === "both") direction = other;
     else if (direction === other) direction = "both";
-    // the only side on stays on
   }
 
   let el: HTMLDivElement | undefined = $state();
@@ -195,14 +193,14 @@
     <h3>Commute flow map{supported ? `, ${lodes}` : ""}</h3>
     {#if supported && data}
       <div class="pn-actions">
-        <div class="fm-dir" role="group" aria-label="Which commutes to draw">
+        <div class="fm-dir" role="group" aria-label="Which lines to draw">
           {#each SIDES as d}
-            <button class="mini-btn" aria-pressed={isOn(d.id)} aria-label={d.note} data-hint={d.note} onclick={() => toggle(d.id)}>{d.label}</button>
+            <button class="mini-btn" aria-pressed={isOn(d.id)} data-hint={d.note} onclick={() => toggle(d.id)}>{d.label}</button>
           {/each}
         </div>
         <div class="fm-min"><Dropdown bind:value={limit} options={ROUTE_LIMITS} label="How many routes to draw" up={false} /></div>
         {#if view === "map"}
-          <button class="mini-btn" aria-pressed={animate} data-hint={calm ? "Your device is set to reduce motion, so this is off until you turn it on. It moves dashes along the routes to show direction" : "Show moving dashes along the routes, which makes the direction easier to see"} onclick={() => (animate = !animate)}>Animate</button>
+          <button class="mini-btn" aria-pressed={animate} data-hint={calm ? "Your device is set to reduce motion, so this is off until you turn it on. It moves dashes along the routes to show direction" : "Show moving dashes along the routes, which makes the direction easier to see"} aria-label="Animate the routes" onclick={() => (animate = !animate)}><Icon name="play" size={12} /></button>
         {/if}
         {#if view === "map"}
           <span class="dl">
@@ -288,12 +286,13 @@
 
 <style>
   .fm-flow h3 { display: flex; align-items: center; gap: 8px; }
-  /* Out and In read as one joined control. */
+  /* The two directions read as one joined control. */
   .fm-dir { display: inline-flex; }
   .fm-dir .mini-btn:first-child { border-radius: 8px 0 0 8px; }
   .fm-dir .mini-btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+
   .pn-actions { align-items: center; }
-  .fm-min { min-width: 128px; }
+  .fm-min { min-width: 0; }
   .fm-dl { display: inline-flex; align-items: center; }
   .fm-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 10px; margin: 2px 0 8px; flex: none; }
   .fm-fig { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; min-width: 0; }

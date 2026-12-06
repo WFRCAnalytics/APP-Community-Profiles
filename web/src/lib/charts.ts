@@ -204,10 +204,11 @@ export function mixChart({ rows, series, colors, pal, format, width, height }: {
   const unit = Math.max(24, Math.min(44, (available - 50) / Math.max(1, labels.length)));
   const peak = Math.max(0.0001, ...rows.map((r) => r.value)) * 1.35;
   const chart = Plot.plot(base(pal, {
-    width, height: labels.length * unit + 50, marginLeft: labelMargin(labels, width), marginRight: 6, marginTop: 26, marginBottom: 4,
+    width, height: labels.length * unit + 30, marginLeft: labelMargin(labels, width), marginRight: 6, marginTop: 6, marginBottom: 4,
     x: { axis: null, domain: [0, peak] },
     y: { domain: labels, label: null, tickSize: 0 },
-    fx: { domain: series, axis: "top", label: null, tickSize: 0, padding: 0.1 },
+    // No column headings: the colour key above names the three groups, and headings ran together in a narrow panel.
+    fx: { domain: series, axis: null, label: null, tickSize: 0, padding: 0.1 },
     marks: [
       Plot.barX(rows, { x: "value", y: "label", fx: "series", fill: (d: MixRow) => color[d.series], rx: 3, insetTop: 4, insetBottom: 4, ariaLabel: tipLabel("m") }),
       Plot.text(rows, { x: "value", y: "label", fx: "series", text: (d: MixRow) => format(d.value), dx: 4, textAnchor: "start", fill: pal.ink, fontSize: 11 }),

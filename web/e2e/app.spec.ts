@@ -200,14 +200,19 @@ test("the Commute flow map shows live-and-work, commute in and out, draws the li
   await expect(panel.getByText(/of resident workers/).first()).toBeVisible();
   // MapLibre draws one canvas and deck.gl (Flowmap.gl) a second one on top.
   await expect(panel.locator("canvas")).toHaveCount(2, { timeout: 30_000 });
-  // Out and In each toggle; both start on, and the last one on stays on.
-  const out = panel.getByRole("button", { name: /^Commute out/ }), inn = panel.getByRole("button", { name: /^Commute in/ });
-  await expect(out).toHaveAttribute("aria-pressed", "true");
-  await expect(inn).toHaveAttribute("aria-pressed", "true");
-  await inn.click();
-  await expect(inn).toHaveAttribute("aria-pressed", "false");
-  await out.click();
-  await expect(out).toHaveAttribute("aria-pressed", "true");
+  // Which lines to draw: two joined toggles, both on to start; the one left on stays on.
+  const work = panel.getByRole("button", { name: "Where residents work" }), live = panel.getByRole("button", { name: "Where workers live" });
+  await expect(work).toHaveAttribute("aria-pressed", "true");
+  await expect(live).toHaveAttribute("aria-pressed", "true");
+  await live.click();
+  await expect(live).toHaveAttribute("aria-pressed", "false");
+  await work.click();
+  await expect(work).toHaveAttribute("aria-pressed", "true");
+  await live.uncheck();
+  await expect(live).not.toBeChecked();
+  await work.click();
+  await expect(work).not.toBeChecked();
+  await expect(live).toBeChecked();
   await panel.getByRole("button", { name: "Table", exact: true }).click();
   const table = panel.getByRole("table");
   await expect(table.getByRole("columnheader", { name: "Lives in" })).toBeVisible();

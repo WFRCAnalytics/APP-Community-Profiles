@@ -61,7 +61,7 @@ export function buildFlows(rows: OdRow[], id: string, direction: Direction, limi
 }
 
 // How many routes the map draws. A city has hundreds, and every one drawn makes the large ones harder to see.
-export const ROUTE_LIMITS = [{ id: "50", label: "Top 50 routes" }, { id: "100", label: "Top 100 routes" }, { id: "250", label: "Top 250 routes" }, { id: "0", label: "All routes" }];
+export const ROUTE_LIMITS = [{ id: "50", label: "50 routes" }, { id: "100", label: "100 routes" }, { id: "250", label: "250 routes" }, { id: "0", label: "All routes" }];
 
 // The breakdowns LEHD gives every origin-destination flow: monthly earnings (SE), industry class (SI) and worker age (SA), three groups each.
 export const COMMUTE_MIX: { id: "earnings" | "industry" | "age"; label: string; groups: [string, string][] }[] = [

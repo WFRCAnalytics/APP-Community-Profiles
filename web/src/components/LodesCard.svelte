@@ -53,7 +53,7 @@
   {load}
   isEmpty={(d) => (d.kind === "now" ? !d.rows.length : d.lines.every((l) => l.points.length < 2))}
   draw={(d, width, height, pal) => d.kind === "time"
-    ? lines({ series: d.lines, pal, format: pct1, tickFormat: pct0, zero: true, width, height, highlight: Math.min(app.v, app.lodesLatest), tipX: String })
+    ? lines({ series: d.lines, pal, format: pct1, tickFormat: pct0, zero: true, width, height, highlight: app.mark(Math.min(app.v, app.lodesLatest)), tipX: String })
     : bars({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, tickFormat: pct0, labels: d.series.length === 1, width, height })}
   table={(d) => (d.kind === "time" ? trendTable(d.lines, pct1, String) : shareTable(d.rows, d.series, pct1))}
 >

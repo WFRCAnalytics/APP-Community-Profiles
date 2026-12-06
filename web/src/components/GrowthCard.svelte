@@ -71,7 +71,7 @@
   const shown = $derived(by === "wfrc" ? title : title.replace("2050", "2065"));
   const annualOnly = $derived(measure === "pop" && app.refs.every((r) => hasPep(r.type)));
   const beaOnly = $derived(measure === "jobs" && app.refs.every((r) => GPI_TYPES.has(r.type)));
-  const highlight = $derived(measure === "jobs" ? Math.min(app.v, beaOnly ? 2022 : app.lodesLatest) : app.v);
+  const highlight = $derived(app.mark(measure === "jobs" ? Math.min(app.v, beaOnly ? 2022 : app.lodesLatest) : app.v));
   const source = $derived({ ...(annualOnly ? PEP(shown) : beaOnly ? BEA(shown) : ACS_ID[measure] ? fromIndicator(BY_ID[ACS_ID[measure]!], shown) : LODES(shown, "Jobs located here (WAC).")), projection: measure, projectionBy: by });
   const spreadId = $derived(ACS_ID[measure]);
 </script>

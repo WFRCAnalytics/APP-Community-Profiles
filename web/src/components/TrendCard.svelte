@@ -55,7 +55,7 @@
   note="Source: American Community Survey 5-year estimates; each point is the estimate ending that year."
   {load}
   isEmpty={(s) => !s.length}
-  draw={(s, width, height, pal) => lines({ series: colorize(s, app.selected?.id, pal), pal, format: fmt, tickFormat: tickFmt, zero, width, height, highlight: app.v, tipX: (v) => `${v - 4}–${v}` })}
+  draw={(s, width, height, pal) => lines({ series: colorize(s, app.selected?.id, pal), pal, format: fmt, tickFormat: tickFmt, zero, width, height, highlight: app.mark(), tipX: (v) => `${v - 4}–${v}` })}
   table={(s) => trendTable(s, fmt, (x) => `${x}`)}
   spread={spreadable({ kind: "acs", id }, app.selected?.type) ? () => (app.spread = { kind: "acs", id }) : null}
 />

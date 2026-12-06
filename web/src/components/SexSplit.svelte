@@ -48,7 +48,7 @@
   draw={(d, width, height, pal) => {
     if (d.kind === "time") {
       sexColors.male = pal.male; sexColors.female = pal.female;
-      return lines({ series: d.lines.map((l, i) => ({ ...l, color: i === 0 ? pal.male : pal.female })), pal, format: pct1, tickFormat: pct1, width, height, highlight: app.v, tipX: (x) => `${x - 4}–${x}` });
+      return lines({ series: d.lines.map((l, i) => ({ ...l, color: i === 0 ? pal.male : pal.female })), pal, format: pct1, tickFormat: pct1, width, height, highlight: app.mark(), tipX: (x) => `${x - 4}–${x}` });
     }
     const a = d.areas;
     const wrap = document.createElement("div");

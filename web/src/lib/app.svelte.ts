@@ -68,6 +68,9 @@ class App {
   latestVintage = $derived(this.vintages.at(-1) ?? 0);
   lodesLatest = $derived(this.lodesYears.at(-1) ?? 0);
   qcewLatest = $derived(this.qcewYears.at(-1) ?? 0);
+  /** The year a chart over time marks: the year shown, capped at a source's own years (`y`); but when the year shown is the latest,
+   *  every line marks its own latest point (QCEW and GPI run a year past the ACS, BEA ends earlier), so the newest data is marked. */
+  mark(y: number = this.v): number { return this.v >= this.latestVintage ? Infinity : y; }
   ready = $derived(!!this.db && this.geos.length > 0 && this.chosen > 0);
   // The ACS 5-year estimate behind the year shown, worded for source lines.
   acs = $derived(`${this.v - 4}–${this.v} American Community Survey`);

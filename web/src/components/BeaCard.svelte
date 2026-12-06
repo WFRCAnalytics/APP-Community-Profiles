@@ -56,7 +56,7 @@
   isEmpty={(d) => (d.kind === "now" ? !d.rows.length : !d.lines.length)}
   emptyText="BEA publishes this for counties and the state (and the WFRC region and Morgan RPO, summed from their counties)."
   draw={(d, width, height, pal) => d.kind === "time"
-    ? lines({ series: d.lines, pal, format: fmtInt, tickFormat: fmtCompact, width, height, highlight: year, tipX: String })
+    ? lines({ series: d.lines, pal, format: fmtInt, tickFormat: fmtCompact, width, height, highlight: app.mark(year), tipX: String })
     : bars({ rows: d.rows, order: d.rows.map((r) => r.category), pal, format: fmtInt, tickFormat: fmtCompact, width, height })}
   table={(d) => (d.kind === "time" ? trendTable(d.lines, fmtInt, String) : ({ columns: [{ key: "category", label: "Industry" }, { key: "v", label: "Jobs", align: "right" }, { key: "s", label: "Share", align: "right" }],
     rows: d.rows.map((r) => ({ category: r.category, v: fmtInt(r.value), s: fmtPct(r.value / (d.total || 1), 1) })) }))}

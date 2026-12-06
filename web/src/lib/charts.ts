@@ -424,12 +424,6 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   const marked = highlight == null ? [] : series.filter((s) => !s.dash && !s.ref)
     .map((s) => ({ ...([...s.points].filter((p) => p.x <= highlight).pop() ?? s.points[0]), series: s.label }))
     .filter((p) => p.x != null);
-  const topY = marked.length ? Math.max(...marked.map((p) => p.y)) : 0;
-  // Two lines that end close together get their labels one above, one below; otherwise both go above.
-  const allY = flat.map((p) => p.y);
-  const spread = Math.max(...allY) - Math.min(...allY) || 1;
-  const split = marked.length > 1 && (topY - Math.min(...marked.map((p) => p.y))) / spread < 0.2;
-  const aboveLabel = (d: any) => !split || d.y >= topY;
   const guideX = marked.length ? Math.max(...marked.map((p) => p.x)) : undefined;
   const faded = highlight != null;
   const marks: any[] = [
@@ -445,8 +439,6 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
     Plot.dot(solid, { x: "x", y: "y", fill: (d: any) => color[d.series], fillOpacity: faded ? 0.5 : 1, stroke: pal.surface, strokeWidth: faded ? 0 : 2, r: faded ? 2.4 : 3.5 }),
     Plot.dot(marked, { x: "x", y: "y", r: 7, fill: pal.surface, stroke: (d: any) => color[d.series], strokeWidth: 2.5 }),
     Plot.dot(marked, { x: "x", y: "y", r: 3, fill: (d: any) => color[d.series] }),
-    named ? null : Plot.text(marked.filter(aboveLabel), { x: "x", y: "y", text: (d: any) => format(d.y), dy: -13, fill: pal.ink, fontWeight: 700, fontSize: 12, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }),
-    named ? null : Plot.text(marked.filter((d: any) => !aboveLabel(d)), { x: "x", y: "y", text: (d: any) => format(d.y), dy: 17, fill: pal.ink, fontWeight: 700, fontSize: 12, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }),
     Plot.ruleX(flat, Plot.pointerX({ x: "x", py: "y", stroke: pal.ink2, strokeOpacity: 0.4 })),
   ].filter(Boolean);
   const labels = series.map((s) => s.label);
@@ -455,7 +447,8 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   const ticks = thinTicks(xTicks ?? flat.map((p) => p.x), plotW - 90);
   const plotH = side ? Math.max(80, height!) : innerHeight(height, named ? 1 : labels, 230, width);
   const chart = Plot.plot(base(pal, {
-    width: plotW, height: plotH, marginRight: named ? (width < 460 ? 92 : 128) : side ? 18 : 46, marginLeft: 52, marginTop: 22, marginBottom: 26,
+    // Unnamed lines carry their marked values just right of the guide (valueEnds), so the margin fits the longest of them.
+    width: plotW, height: plotH, marginRight: named ? (width < 460 ? 92 : 128) : Math.max(side ? 18 : 46, Math.max(0, ...marked.map((p) => format(p.y).length)) * 7.4 + 16), marginLeft: 52, marginTop: 22, marginBottom: 26,
     x: { label: null, tickFormat: xFormat as any, ticks, type: "linear", nice: false, tickSize: 3 },
     // About one gridline every 70px: a tall panel otherwise gets a label every 2,000.
     y: { grid: true, label: null, tickFormat: tickFormat as any, zero, nice: true, tickSize: 0, insetBottom: 24, ticks: Math.max(3, Math.round(plotH / 70)) },
@@ -464,6 +457,7 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   // Hovering shows the year with every line's value there; the area names only appear when two are compared.
   const xs = [...new Set(flat.map((p) => p.x))].sort((a, b) => a - b);
   if (named) nameEnds(chart, series, lastX, format, pal);
+  else valueEnds(chart, marked.map((p) => ({ x: p.x, y: p.y, color: color[p.series] })), format, pal);
   const items = series.map((s) => ({ label: s.label, color: s.color, dash: s.dash }));
   const out = named ? wrapPlain(chart) : side ? sideLegend(items, chart, "line", side) : withLegend(items, chart, "line");
   const { tip, showTip, hideTip } = makeTooltip(out);
@@ -519,6 +513,33 @@ function nameEnds(chart: Element, series: LineSeries[], lastX: number, format: F
     val.textContent = format(l.v);
     g.append(name, val);
     svg.append(g);
+  }
+}
+
+// The marked value of each unnamed line, just right of the guide at its line's height. Values that would sit closer than 14px are
+// pushed apart (and kept inside the plot), so lines that end close together never print over each other. Each is in its line's
+// colour, darkened toward the ink so it stays readable, with a halo of the surface colour.
+function valueEnds(chart: Element, pts: { x: number; y: number; color: string }[], format: Fmt, pal: Palette) {
+  const sx = (chart as any).scale("x"), sy = (chart as any).scale("y");
+  const svg = chart.tagName.toLowerCase() === "svg" ? chart : chart.querySelector("svg");
+  if (!svg || !sx || !sy || !pts.length) return;
+  const [top, bottom] = [Math.min(...sy.range), Math.max(...sy.range)];
+  const GAP = 14;
+  const labs = pts.map((p) => ({ ...p, px: sx.apply(p.x), py: sy.apply(p.y) })).sort((a, b) => a.py - b.py);
+  for (let i = 1; i < labs.length; i++) if (labs[i].py - labs[i - 1].py < GAP) labs[i].py = labs[i - 1].py + GAP;
+  const over = labs.at(-1)!.py + 4 - bottom;
+  if (over > 0) labs.forEach((l) => (l.py -= over));
+  const under = top + 4 - labs[0].py;
+  if (under > 0) labs.forEach((l) => (l.py += under));
+  const NS = "http://www.w3.org/2000/svg";
+  for (const l of labs) {
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", String(l.px + 8)); t.setAttribute("y", String(l.py)); t.setAttribute("dy", "0.32em");
+    t.setAttribute("font-family", "var(--f-body)"); t.setAttribute("font-size", "12"); t.setAttribute("font-weight", "700");
+    t.setAttribute("fill", `color-mix(in srgb, ${l.color} 70%, ${pal.ink})`);
+    t.setAttribute("stroke", pal.surface); t.setAttribute("stroke-width", "3"); t.setAttribute("paint-order", "stroke");
+    t.textContent = format(l.y);
+    svg.append(t);
   }
 }
 

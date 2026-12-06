@@ -73,7 +73,7 @@
       points: rows.filter((x) => x.id === r.id).map((x) => ({ x: x.vintage, y: x.value, lo: x.moe == null ? null : x.value - x.moe, hi: x.moe == null ? null : x.value + x.moe })),
     })).filter((s) => s.points.length);
   }
-  const highlight = $derived(isQcew ? Math.min(app.v, app.qcewLatest) : app.v);
+  const highlight = $derived(app.mark(isQcew ? Math.min(app.v, app.qcewLatest) : app.v));
 </script>
 
 <ChartCard

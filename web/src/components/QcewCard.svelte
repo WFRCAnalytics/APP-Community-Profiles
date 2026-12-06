@@ -55,7 +55,7 @@
   isEmpty={(d) => (d.kind === "now" ? !d.rows.length : !d.lines.length)}
   emptyText={NO_QCEW}
   draw={(d, width, height, pal) => d.kind === "time"
-    ? lines({ series: d.lines, pal, format: fmt, tickFormat: tick, width, height, highlight: year, tipX: String })
+    ? lines({ series: d.lines, pal, format: fmt, tickFormat: tick, width, height, highlight: app.mark(year), tipX: String })
     : bars({ rows: d.rows, order: d.rows.map((r) => r.category), pal, format: fmt, tickFormat: tick, width, height })}
   table={(d) => (d.kind === "time" ? trendTable(d.lines, fmt, String) : ({ columns: [{ key: "category", label: "Industry" }, { key: "v", label: what, align: "right" }], rows: d.rows.map((r) => ({ category: r.category, v: fmt(r.value) })) }))}
 >

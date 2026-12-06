@@ -81,7 +81,7 @@
   isEmpty={(d) => (d.kind === "now" ? !d.rows.length : d.lines.every((l) => l.points.length < 2))}
   emptyText={trend ? "Not enough years are published for this area." : "Not published for this area or year."}
   draw={(d, width, height, pal) => d.kind === "time"
-    ? lines({ series: d.lines, pal, format: pct1, tickFormat: pct0, zero: true, width, height, highlight: app.v, tipX: (x) => `${x - 4}–${x}` })
+    ? lines({ series: d.lines, pal, format: pct1, tickFormat: pct0, zero: true, width, height, highlight: app.mark(), tipX: (x) => `${x - 4}–${x}` })
     : numbers
     ? (upright ? columns : bars)({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: fmtInt, tickFormat: (v) => fmtCompact(v), labels: d.series.length === 1, width, height })
     : mode === "donut"

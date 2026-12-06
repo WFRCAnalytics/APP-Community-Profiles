@@ -3,11 +3,11 @@
   // the county, region and state as reference lines. No ranks: the distribution shows where an area sits. Hover a dot for its name.
   import { app, displayName } from "../lib/app.svelte";
   import { indicatorValues, pepByType, type Ref } from "../lib/data";
-  import { FORMATS, fmtInt, slug, toCsv } from "../lib/format";
+  import { FORMATS, fmtCompact, fmtInt, slug, toCsv } from "../lib/format";
   import { cardSvg, save, svgToPng } from "../lib/export";
   import { BY_ID } from "../lib/indicators";
   import { MEASURES, SOURCE, at, progressData, seriesFor } from "../lib/progress";
-  import { isCount, peersOf, referencesFor, swarm, viridis } from "../lib/spread";
+  import { isCount, logTicks, peersOf, referencesFor, scaler, swarm, useLog, viridis } from "../lib/spread";
   import Icon from "./Icon.svelte";
 
   let dlg: HTMLDialogElement | undefined = $state();
@@ -67,18 +67,27 @@
     return out;
   }
 
+  // Counts are drawn on a log scale (lib/spread useLog), everything else on a linear one.
+  const log = $derived(!!app.spread && useLog(app.spread));
   function layout(d: NonNullable<Awaited<typeof data>>) {
     const all = [...d.dots, ...d.refs, ...d.marks].map((x) => x.v);
-    let lo = Math.min(...all), hi = Math.max(...all);
-    if (lo === hi) { lo -= 1; hi += 1; }
-    const tk = ticks(lo, hi);
-    lo = Math.min(lo, tk[0]); hi = Math.max(hi, tk.at(-1)!);
-    const sx = (v: number) => PAD + ((v - lo) / (hi - lo)) * (width - 2 * PAD);
+    let lo = Math.min(...all), hi = Math.max(...all), tk: number[];
+    if (log) {
+      const t = logTicks(Math.min(...all.filter((v) => v > 0)), hi);
+      tk = t.ticks; lo = t.lo; hi = t.hi;
+    } else {
+      if (lo === hi) { lo -= 1; hi += 1; }
+      tk = ticks(lo, hi);
+      lo = Math.min(lo, tk[0]); hi = Math.max(hi, tk.at(-1)!);
+    }
+    const at = scaler(lo, hi, log);
+    const sx = (v: number) => PAD + at(v) * (width - 2 * PAD);
     const sw = swarm(d.dots.map((p) => ({ ...p, x: sx(p.v) })), R);
     const spread = Math.max(R * 2, ...sw.map((p) => Math.abs(p.dy) + R));
     const top = 54, mid = top + spread, h = mid + spread + AXIS + 8;
-    const dv = d.dots.map((p) => p.v), vlo = Math.min(...dv), vhi = Math.max(...dv);
-    const col = (v: number) => viridis(vhi > vlo ? (v - vlo) / (vhi - vlo) : 0.5);
+    const dv = d.dots.map((p) => p.v), vlo = Math.min(...dv.filter((v) => !log || v > 0)), vhi = Math.max(...dv);
+    const cs = scaler(vlo, vhi, log);
+    const col = (v: number) => viridis(vhi > vlo ? cs(v) : 0.5);
     return { sx, sw, tk, mid, h, top, col };
   }
   const close = () => (app.spread = null);
@@ -148,7 +157,7 @@
           <svg width={width} height={L.h} role="img" aria-label="{meta.label} for {d.dots.length} {d.noun}">
             {#each L.tk as t}
               <line class="grid" x1={L.sx(t)} x2={L.sx(t)} y1={L.top - 40} y2={L.h - AXIS} />
-              <text class="tick" x={L.sx(t)} y={L.h - 8} text-anchor="middle">{meta.fmt(t)}</text>
+              <text class="tick" x={L.sx(t)} y={L.h - 8} text-anchor="middle">{log ? fmtCompact(t) : meta.fmt(t)}</text>
             {/each}
             {#each d.refs as r, i}
               <line class="ref" x1={L.sx(r.v)} x2={L.sx(r.v)} y1={L.top - 40 + i * 13} y2={L.h - AXIS} />

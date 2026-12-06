@@ -17,6 +17,28 @@ export const isCount = (s: Spread) => (s.kind === "pep" ? true : s.kind === "acs
 export const SAME_KIND = ["place", "county", "fws"];
 export const spreadable = (s: Spread, type: string | undefined) => !!type && (!isCount(s) || SAME_KIND.includes(type));
 
+// Counts span orders of magnitude (a town of a few hundred to a city of 200,000), so their strips and the pop-up use a log scale;
+// shares, rates and medians sit in a narrow band and stay linear.
+export const useLog = (s: Spread) => isCount(s);
+
+/** A 0-1 position along [lo, hi], on a log scale when `log` (values at or below zero sit at the low end). */
+export function scaler(lo: number, hi: number, log: boolean): (v: number) => number {
+  if (!log) return (v) => (v - lo) / (hi - lo || 1);
+  const a = Math.log10(Math.max(lo, 1e-9)), b = Math.log10(Math.max(hi, 1e-9));
+  return (v) => (v <= 0 ? 0 : (Math.log10(v) - a) / (b - a || 1));
+}
+
+/** Tick values for a log axis: 1, 2 and 5 times each power of ten, thinned to about `n`; and the domain widened to the outer ticks. */
+export function logTicks(lo: number, hi: number, n = 6): { ticks: number[]; lo: number; hi: number } {
+  lo = Math.max(lo, 1);
+  const all: number[] = [];
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of [1, 2, 5]) all.push(m * 10 ** e);
+  const below = all.filter((t) => t <= lo).at(-1) ?? all[0], above = all.find((t) => t >= hi) ?? all.at(-1)!;
+  let ticks = all.filter((t) => t >= below && t <= above);
+  if (ticks.length > n) ticks = ticks.filter((t) => String(t).startsWith("1") || t === below || t === above);
+  return { ticks, lo: below, hi: above };
+}
+
 // Viridis, sampled at nine stops, for the dots: dark purple for the lowest values to yellow for the highest.
 const VIRIDIS = ["#440154", "#472d7b", "#3b528b", "#2c728e", "#21918c", "#28ae80", "#5ec962", "#addc30", "#fde725"];
 export function viridis(t: number): string {

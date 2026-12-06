@@ -6,7 +6,7 @@
   import { hasPep, indicatorSeries, indicatorValues, lodesValues, pepByType } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
-  import { isCount, peersOf, spreadable } from "../lib/spread";
+  import { isCount, peersOf, scaler, spreadable, useLog } from "../lib/spread";
   import { MEASURES, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
   import { LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
@@ -44,7 +44,9 @@
       if (!all) return null;
       const vals = peers.ids.map((p) => all.get(p)?.value).filter((x): x is number => x != null);
       if (vals.length < 5) return null;
-      const lo = Math.min(...vals), hi = Math.max(...vals), pos = (x: number | null | undefined) => (x == null ? null : ((x - lo) / (hi - lo || 1)) * 100);
+      // Counts on a log scale, as in the pop-up the strip opens.
+      const log = useLog(s), lo = Math.min(...vals.filter((x) => !log || x > 0)), hi = Math.max(...vals), at = scaler(lo, hi, log);
+      const pos = (x: number | null | undefined) => (x == null ? null : at(x) * 100);
       return { ticks: vals.map((x) => pos(x)!), sel: pos(all.get(sel.id)?.value), cmp: cmp ? pos(all.get(cmp.id)?.value) : null, n: vals.length, noun: peers.noun };
     }));
     // Population: the annual estimate as of July 1 of the year shown (GPI from 2020, the Census before) where the area has one, with
@@ -67,7 +69,8 @@
       if (peers && annual.peerType && peers.ids.includes(sel.id)) {
         const vals = peers.ids.map((p) => annual.at(annual.peerType!, p, v)).filter((x): x is number => x != null);
         if (vals.length >= 5) {
-          const lo = Math.min(...vals), hi = Math.max(...vals), pos = (x: number | null) => (x == null ? null : ((x - lo) / (hi - lo || 1)) * 100);
+          const lo = Math.min(...vals.filter((x) => x > 0)), hi = Math.max(...vals), at = scaler(lo, hi, true); // a count: log scale
+          const pos = (x: number | null) => (x == null ? null : at(x) * 100);
           strip = { ticks: vals.map((x) => pos(x)!), sel: pos(now), cmp: cmp && hasPep(cmp.type) ? pos(annual.at(cmp.type, cmp.id, v)) : null, n: vals.length, noun: peers.noun };
         }
       }

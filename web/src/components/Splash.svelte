@@ -124,9 +124,9 @@
 
   /* On a phone the area's header (name, type, compare, timeline) and the figures are taller: match them so nothing jumps. */
   @media (max-width: 1000px) {
-    .plate-who { min-height: 216px; box-sizing: border-box; }
+    .plate-who { min-height: 212px; box-sizing: border-box; }
     .sp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sp-tiles .tile { min-height: 151px; box-sizing: border-box; }
+    .sp-tiles .tile { min-height: 141px; box-sizing: border-box; }
   }
   @media (prefers-reduced-motion: reduce) {
     .enter-line { animation: none; stroke-dashoffset: 0; }

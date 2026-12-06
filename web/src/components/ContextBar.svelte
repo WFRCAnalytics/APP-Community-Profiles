@@ -180,8 +180,11 @@
     <div class="plate" bind:this={plateEl}>
       <div class="plate-who">
         <h2 class="ctx-name" style="view-transition-name:ctx-name">{app.selected?.label}</h2>
-        {#if kind}<span class="ctx-kind">{kind}</span>{/if}
-        <div class="plate-cmp">{@render comparePill(true)}</div>
+        <!-- The subtitle and the compare control share a row (wrapping on a narrow screen). -->
+        <div class="plate-sub">
+          {#if kind}<span class="ctx-kind">{kind}</span>{/if}
+          {@render comparePill(true)}
+        </div>
         {@render years(true)}
       </div>
       <!-- The map has its own space, so nothing sits over it; it is fitted whole and fades out at its edge. -->

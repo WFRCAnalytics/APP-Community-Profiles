@@ -2,7 +2,7 @@
   // "Across the region": one measure for every comparable area as a dot strip, the chosen area and the compared one marked and named,
   // the county, region and state as reference lines. No ranks: the distribution shows where an area sits. Hover a dot for its name.
   import { app, displayName } from "../lib/app.svelte";
-  import { indicatorValues, pepByType, type Ref } from "../lib/data";
+  import { GPI_TYPES, indicatorValues, jobsAt, pepByType, type Ref } from "../lib/data";
   import { FORMATS, fmtCompact, fmtInt, slug, toCsv } from "../lib/format";
   import { cardSvg, save, svgToPng } from "../lib/export";
   import { BY_ID } from "../lib/indicators";
@@ -25,6 +25,9 @@
     const s = app.spread;
     if (!s) return null;
     if (s.kind === "acs") { const ind = BY_ID[s.id]; return { label: ind.label, fmt: FORMATS[ind.format], source: `${app.acs} 5-year estimates` }; }
+    if (s.kind === "jobs") return GPI_TYPES.has(app.selected?.type ?? "")
+      ? { label: "Jobs", fmt: fmtInt, source: "Bureau of Economic Analysis, CAEMP25N line 10: total full- and part-time employment by place of work" }
+      : { label: "Jobs located here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 workplace area characteristics (all jobs, C000)" };
     if (s.kind === "pep") return { label: `Population, July 1, ${app.v}`, fmt: fmtInt, source: app.v >= 2020 ? "Utah Population Committee estimates, Kem C. Gardner Policy Institute" : "Census Bureau population estimates" };
     const m = MEASURES[s.id];
     // The overview's rows show residents and households for the year shown, so the pop-up is titled for that year, not 2050.
@@ -41,7 +44,14 @@
     const marked = [sel, app.compare].filter((r): r is NonNullable<typeof r> => !!r);
     const extra: Ref[] = [...refIds.map((id) => ({ id, type: app.byId.get(id)?.geo_type ?? "county" })), ...marked.filter((r) => r.type !== peers.type)];
     const vals = new Map<string, number>();
-    if (s.kind === "acs") {
+    let year = v;
+    if (s.kind === "jobs") {
+      // The figure's source and year: BEA's latest year up to the one shown (it ends in 2022), or LODES's (up to its latest).
+      const ids = [...new Set([...peers.ids, ...marked.filter((r) => r.type === peers.type).map((r) => r.id)])];
+      const j = await jobsAt(db, peers.type, ids, v, app.lodesLatest);
+      year = j.year;
+      for (const [id, x] of j.vals) vals.set(id, x);
+    } else if (s.kind === "acs") {
       const ind = BY_ID[s.id];
       const [all, more] = await Promise.all([indicatorValues(db, ind, null, v, peers.type), extra.length ? indicatorValues(db, ind, extra, v) : new Map()]);
       for (const [id, x] of [...all, ...more]) if (x?.value != null) vals.set(id, x.value);
@@ -57,7 +67,7 @@
     const dots = peers.ids.filter((id) => vals.has(id)).map((id) => ({ id, v: vals.get(id)! }));
     const refs = refIds.filter((id) => vals.has(id)).map((id) => ({ id, v: vals.get(id)! }));
     const marks = marked.filter((r) => vals.has(r.id) && (!isCount(s) || r.type === sel.type)).map((r, i) => ({ id: r.id, v: vals.get(r.id)!, cls: i ? "cmp" : "sel", inStrip: peers.ids.includes(r.id) }));
-    return { noun: peers.noun, dots, refs, marks };
+    return { noun: peers.noun, dots, refs, marks, year };
   });
 
   function ticks(lo: number, hi: number, n = 5) {
@@ -109,7 +119,7 @@
         ...d.marks.filter((m) => !m.inStrip).map((m) => ({ area: name(m.id), kind: "outside the strip", marked: role(m.id), value: meta.fmt(m.v) })),
         ...d.refs.map((r) => ({ area: name(r.id), kind: "reference line", marked: "", value: meta.fmt(r.v) })),
       ];
-      save(new Blob([toCsv(rows, ["area", "kind", "marked", "value"], ["Area", "Shown as", "Marked", `${meta.label}, ${app.v}`])], { type: "text/csv;charset=utf-8" }), `${fileName()}.csv`);
+      save(new Blob([toCsv(rows, ["area", "kind", "marked", "value"], ["Area", "Shown as", "Marked", `${meta.label}, ${d.year}`])], { type: "text/csv;charset=utf-8" }), `${fileName()}.csv`);
       return;
     }
     busy = true;
@@ -133,7 +143,7 @@
     <div class="head">
       <div>
         <h2 id="spread-title">{meta.label}</h2>
-        {#await data then d}{#if d}<p class="sub">{app.selected?.label} among {d.dots.length} {d.noun}, {app.v}</p>{/if}{/await}
+        {#await data then d}{#if d}<p class="sub">{app.selected?.label} among {d.dots.length} {d.noun}, {d.year}</p>{/if}{/await}
       </div>
       <div class="acts">
         <div class="dl">

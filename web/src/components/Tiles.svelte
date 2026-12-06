@@ -3,10 +3,10 @@
   // tab, so each tab still chooses its own figures). Each ACS figure has its margin, its change since the last 5-year period that does
   // not overlap (the Census Bureau's advice for comparing 5-year estimates), and where the area sits among its peers.
   import { app } from "../lib/app.svelte";
-  import { GPI_TYPES, beaJobsSeries, hasPep, indicatorSeries, indicatorValues, lodesValues, pepByType } from "../lib/data";
+  import { GPI_TYPES, beaJobsSeries, hasPep, indicatorSeries, indicatorValues, jobsAt, lodesValues, pepByType } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
-  import { isCount, peersOf, scaler, spreadable, useLog } from "../lib/spread";
+  import { isCount, peersOf, scaler, spreadable, useLog, type Spread } from "../lib/spread";
   import { MEASURES, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
   import { BEA, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
@@ -15,7 +15,7 @@
   // (BEA total employment where BEA publishes the area, as the growth chart's history; LODES jobs located here elsewhere).
   let { ids, wc = [], jobs = false, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; cols?: number; style?: string } = $props();
 
-  interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; hint?: string; spread?: { kind: "acs" | "wc" | "pep"; id: string }; strip?: Strip | null; source?: Source; fid?: string }
+  interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; hint?: string; spread?: Spread; strip?: Strip | null; source?: Source; fid?: string }
 
   // Moves the figures onto the plate, keeping them in the tab's component tree.
   function toPlate(node: HTMLElement) {
@@ -39,6 +39,18 @@
       peersOf(db, sel.type, geo?.kind === "CDP", (id) => app.byId.get(id)?.kind).catch(() => null),
       ids.includes("jobs") ? jobsFigure(db, sel, cmp, v, year).catch(() => null) : null,
     ]);
+    // The jobs figure's strip: every peer's jobs from the figure's own source and year, on a log scale (a count, so only among
+    // areas of the same kind).
+    if (jobsFig && peers && peers.ids.includes(sel.id) && spreadable({ kind: "jobs", id: "jobs" }, sel.type)) {
+      const j = await jobsAt(db, peers.type, peers.ids, v, app.lodesLatest).catch(() => null);
+      const vals = j ? [...j.vals.values()].filter((x) => x > 0) : [];
+      if (j && vals.length >= 5) {
+        const at = scaler(Math.min(...vals), Math.max(...vals), true);
+        const pos = (x: number | undefined) => (x == null ? null : at(x) * 100);
+        jobsFig.strip = { ticks: vals.map((x) => at(x) * 100), sel: pos(j.vals.get(sel.id)), cmp: cmp ? pos(j.vals.get(cmp.id)) : null, n: vals.length, noun: peers.noun };
+        jobsFig.spread = { kind: "jobs", id: "jobs" };
+      }
+    }
     // Every peer's value, for the strip under each figure.
     const strips = await Promise.all(acs.map(async (id): Promise<Strip | null> => {
       const s = { kind: "acs" as const, id };

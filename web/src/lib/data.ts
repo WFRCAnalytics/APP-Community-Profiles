@@ -243,6 +243,23 @@ export async function beaLines(h: Db, id: string) {
     FROM read_parquet('${dataUrl("bea/employment.parquet")}') WHERE geo_id = ${lit(id)} ORDER BY line, year`);
 }
 
+// Jobs for many areas of one type, as the jobs figure counts them: BEA total employment (latest year up to the one shown) for the
+// areas BEA covers, LODES jobs located here (WAC, all jobs) for the rest. For the jobs figure's peer strip and its pop-up.
+export async function jobsAt(h: Db, type: string, ids: string[], v: number, lodesLatest: number): Promise<{ year: number; source: "bea" | "lodes"; vals: Map<string, number> }> {
+  const refs = ids.map((id) => ({ id, type }));
+  const vals = new Map<string, number>();
+  if (GPI_TYPES.has(type)) {
+    const rows = await beaJobsSeries(h, refs);
+    const year = Math.max(...rows.filter((r) => r.year <= v).map((r) => r.year));
+    for (const r of rows) if (r.year === year) vals.set(r.id, r.value);
+    return { year, source: "bea", vals };
+  }
+  const year = Math.min(v, lodesLatest);
+  const m = await lodesValues(h, "wac", refs, year);
+  for (const id of ids) { const x = m.get(`${id}|C000`); if (x != null) vals.set(id, x); }
+  return { year, source: "lodes", vals };
+}
+
 // ---- WFRC housing unit inventory ---------------------------------------------------------------------------
 
 // Housing units by subtype and decade built (data/wfrc/housing_units.parquet, from pipeline/hui.py) for the areas given.

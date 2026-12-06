@@ -17,7 +17,7 @@ export function datasets(): Promise<Map<string, Dataset>> {
 export function datasetIds(s: Source, custom: boolean): string[] {
   const own: Record<string, string[]> = {
     acs: ["acs", ...(custom ? ["wfrc-boundaries"] : [])],
-    pep: ["gpi-estimates", "pep"], bea: ["bea"], hui: ["wfrc-hui"], lodes: ["lodes"], qcew: ["qcew"], wfrc: ["wfrc-progress"],
+    pep: ["gpi-estimates", "pep"], gpi: ["gpi-projections"], bea: ["bea"], hui: ["wfrc-hui"], lodes: ["lodes"], qcew: ["qcew"], wfrc: ["wfrc-progress"],
   };
   const proj = !s.projection ? [] : s.projectionBy === "gpi" ? ["gpi-projections"] : s.projectionBy === "both" ? ["gpi-projections", "wfrc-projections"] : ["wfrc-projections"];
   return [...new Set([...(own[s.kind] ?? []), ...proj])];

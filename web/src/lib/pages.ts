@@ -23,13 +23,15 @@ export function subsFor(tab: string, type = ""): Sub[] {
 // The page's layout, for the loading screen: a grid of cards (its columns, rows and whether the first card takes both rows), or one
 // panel (the Map, the indicator table). Most topic pages are the "lead" grid of app.css (.g.lead); the exceptions are listed here
 // and must follow the topic files (topics/Commute.svelte, topics/Jobs.svelte).
-export type Shape = { kind: "grid"; cols: string; rows: number; tall: boolean } | { kind: "map" } | { kind: "table" };
-const LEAD: Shape = { kind: "grid", cols: "minmax(0,1.25fr) minmax(0,1fr)", rows: 2, tall: true };
+export type Shape = { kind: "grid"; cols: string; rows: number; tall: boolean; n: number } | { kind: "map" } | { kind: "table" };
+const LEAD: Shape = { kind: "grid", cols: "minmax(0,1.25fr) minmax(0,1fr)", rows: 2, tall: true, n: 3 };
 
 export function pageShape(tab: string, sub: string, type = ""): Shape {
   if (tab === "map") return { kind: "map" };
   if (tab === "indicators") return { kind: "table" };
-  if (tab === "around" && sub === "flows") return { kind: "grid", cols: "minmax(0,1.75fr) minmax(0,1fr)", rows: 2, tall: true };
-  if (tab === "economy" && sub === "industries" && !QCEW_TYPES.includes(type)) return { kind: "grid", cols: "minmax(0,1fr) minmax(0,1fr)", rows: 1, tall: false };
+  if (tab === "around" && sub === "flows") return { kind: "grid", cols: "minmax(0,1.75fr) minmax(0,1fr)", rows: 2, tall: true, n: 3 };
+  if (tab === "economy" && sub === "industries") return QCEW_TYPES.includes(type)
+    ? { kind: "grid", cols: "repeat(3,minmax(0,1fr))", rows: 1, tall: false, n: 3 }
+    : { kind: "grid", cols: "minmax(0,1fr) minmax(0,1fr)", rows: 1, tall: false, n: 2 };
   return LEAD;
 }

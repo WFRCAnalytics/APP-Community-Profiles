@@ -7,7 +7,7 @@ import type { RateSpec, Spec, Category } from "./specs";
 export interface Part { label: string; num: string[]; den?: string[]; minus?: string[] }
 export interface Source {
   title: string;
-  kind: "acs" | "lodes" | "qcew" | "wfrc" | "pep" | "hui" | "bea"; // pep: annual population estimates, GPI from 2020 and the Census before
+  kind: "acs" | "lodes" | "qcew" | "wfrc" | "pep" | "hui" | "bea" | "gpi"; // pep: annual population estimates, GPI from 2020 and the Census before; gpi: GPI's projections
   fields?: string[];  // WFRC progress-measure fields behind the figure
   parts?: Part[] | (() => Promise<Part[]>);
   formula?: string;   // how the parts become the figure, in words
@@ -42,6 +42,7 @@ export const QCEW = (title: string, note?: string): Source => ({ title, kind: "q
 export const BEA = (title: string, note?: string): Source => ({ title, kind: "bea", note });
 export const HUI = (title: string, note?: string): Source => ({ title, kind: "hui", note });
 export const PEP = (title: string, note?: string): Source => ({ title, kind: "pep", note });
+export const GPI = (title: string, measure: "pop" | "hh" | "jobs", note?: string): Source => ({ title, kind: "gpi", note, projection: measure, projectionBy: "gpi" });
 export const WFRC = (title: string, fields: string[], note?: string): Source => ({ title, kind: "wfrc", fields, note });
 
 /** The ACS tables a source draws on, when its parts are known up front (async parts give none). */

@@ -253,7 +253,10 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .src-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
 /* one segmented control for every switch in a panel: related charts, share or number, snapshot or trend */
 .seg, .mode, .vs { display: inline-flex; gap: 2px; padding: 3px; border: 0; border-radius: 10px; background: var(--surface-2); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.seg button, .mode button, .vs button { border: 0; background: transparent; color: var(--muted); font: 600 14px/1 var(--f-body); padding: 0 12px; min-height: 32px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
+.seg button, .mode button, .vs button { border: 0; background: transparent; color: var(--muted); font: 600 14px/1 var(--f-body); padding: 0 12px; min-height: 32px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: 0 1 auto; }
+/* In a narrow card a long switch label wraps onto two lines inside its button rather than running past the card's edge. */
+.seg button.long, .mode button.long { white-space: normal; text-wrap: balance; text-align: center; line-height: 1.15; padding-block: 3px; min-width: 7em; }
+.seg button:not(.long), .mode button:not(.long) { flex: none; }
 .seg button:hover, .mode button:hover, .vs button:hover { color: var(--text); }
 .seg button[aria-selected="true"], .seg button[aria-pressed="true"], .mode button[aria-pressed="true"], .vs button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(8 25 33 / 12%), 0 0 0 1px var(--border); }
 .seg button:focus-visible, .mode button:focus-visible, .vs button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -300,6 +303,10 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 4px; font-size: 0.75rem; color: var(--muted); }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+/* beside the plot (lib/charts.ts sideLegend): one entry a line, long names wrapping */
+.legend.side { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 3px; margin: 0 0 0 6px; flex: none; line-height: 1.25; }
+.legend.side .legend-item { align-items: flex-start; }
+.legend.side .key { margin-top: 0.3em; }
 .key { display: inline-block; flex: none; }
 .key-rect { width: 10px; height: 10px; border-radius: 3px; }
 .key-line { width: 16px; height: 3px; border-radius: 2px; }

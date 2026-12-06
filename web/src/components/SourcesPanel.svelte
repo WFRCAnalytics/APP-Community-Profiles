@@ -41,6 +41,7 @@
   const qcewYear = $derived(Math.min(app.v, app.qcewLatest));
   function short(s: Source) {
     if (s.kind === "pep") return "Annual estimates: GPI from 2020, Census Bureau before";
+    if (s.kind === "gpi") return "GPI projections, 2025–2065";
     if (s.kind === "hui") return "WFRC Housing Unit Inventory, 2024";
     if (s.kind === "bea") return "BEA total employment, 2001–2022";
     if (s.kind === "lodes") return `LEHD LODES 8, ${lodesYear}`;
@@ -74,6 +75,7 @@
   function citeOf(s: Source) {
     if (s.kind === "hui") return "Wasatch Front Regional Council, Housing Unit Inventory (hui_for_web2_gdb).";
     if (s.kind === "bea") return "U.S. Bureau of Economic Analysis, CAEMP25N Total full-time and part-time employment by NAICS industry, 2001–2022.";
+    if (s.kind === "gpi") return "Kem C. Gardner Policy Institute, State and County Projections 2025–2065, baseline.";
     if (s.kind === "pep") return "Utah Population Committee, Kem C. Gardner Policy Institute, subcounty population estimates 2020–2025; U.S. Census Bureau, Population Estimates Program, 2010–2019.";
     if (s.kind === "lodes") return `U.S. Census Bureau, LEHD Origin-Destination Employment Statistics (LODES) version 8, ${lodesYear}.`;
     if (s.kind === "qcew") return `U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages, ${qcewYear}.`;
@@ -138,6 +140,8 @@
                     <p>Population as of July 1 each year. From 2020: the Utah Population Committee's <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/05/2025-UPC-subcounty-table-May-2026.xlsx" target="_blank" rel="noopener">subcounty estimates</a>, published by the Kem C. Gardner Policy Institute (a county is the sum of its cities and unincorporated area). Before 2020: the Census Bureau's <a href="https://www.census.gov/programs-surveys/popest.html" target="_blank" rel="noopener">Population Estimates Program</a>.</p>
                     {#if s.note}<p class="muted">{s.note}</p>{/if}
                     <p class="muted">Areas with no annual estimate (the MPO, workshop areas, tracts) use the American Community Survey 5-year estimate, table B01001.</p>
+                  {:else if s.kind === "gpi"}
+                    {#if s.note}<p>{s.note}</p>{/if}
                   {:else if s.kind === "bea"}
                     <p>U.S. Bureau of Economic Analysis, <a href="https://bea.gov/products/employment-county-metro-and-other-areas" target="_blank" rel="noopener">employment by county</a> (table CAEMP25N, <a href="https://apps.bea.gov/regional/zip/CAEMP25N.zip" target="_blank" rel="noopener">download</a>): every job, wage and salary and self-employed, including farm and military, 2001 to 2022. BEA discontinued the county table in 2024, so 2022 is the last year. The AOG and Morgan RPO are the sums of their counties.</p>
                     <p class="muted">The same count as the Gardner Policy Institute's job projections. Cities and workshop areas, which BEA does not cover, use LEHD LODES.</p>

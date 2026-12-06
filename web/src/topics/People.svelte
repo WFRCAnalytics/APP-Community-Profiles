@@ -16,7 +16,7 @@
 
 <div class="tab">
   {#if sub === "age"}
-    <Tiles wc={["pop"]} ids={["pop", "median_age", "under18", "age65", "female"]} />
+    <Tiles wc={["pop"]} ids={["pop", "median_age", "age18_64", "female"]} />
   {:else if sub === "race"}
     <Tiles ids={["hispanic", "nh_white", "race_asian", "foreign_born", "movers"]} />
   {:else}
@@ -25,17 +25,17 @@
   {#if sub === "age"}
     <div class="g lead">
       <PyramidCard />
+      <CardSwitch items={[{ id: "growth", label: "Residents" }, { id: "age", label: "Median age" }]}>
+        {#snippet children(k)}
+          {#if k === "growth"}<GrowthCard measure="pop" title="Residents to 2050" />
+          {:else}<TrendCard title="Median age" id="median_age" />{/if}
+        {/snippet}
+      </CardSwitch>
       <CardSwitch items={[{ id: "ages", label: "Age groups" }, { id: "sex", label: "Sex" }, { id: "marital", label: "Marital status" }]}>
         {#snippet children(k)}
           {#if k === "ages"}<ShareCard title="Age groups" spec={SPECS.ageBands} />
           {:else if k === "sex"}<SexSplit />
           {:else}<ShareCard title="Marital status (15 and over)" spec={SPECS.marital} />{/if}
-        {/snippet}
-      </CardSwitch>
-      <CardSwitch items={[{ id: "growth", label: "Residents" }, { id: "age", label: "Median age" }]}>
-        {#snippet children(k)}
-          {#if k === "growth"}<GrowthCard measure="pop" title="Residents to 2050" />
-          {:else}<TrendCard title="Median age" id="median_age" />{/if}
         {/snippet}
       </CardSwitch>
     </div>

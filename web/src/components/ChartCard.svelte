@@ -125,7 +125,7 @@
       <div class="pn-ctl">
         {#if sw && sw.items.length > 1}
           <div class="seg card-switch" role="tablist" aria-label="Show">
-            {#each sw.items as it}<button role="tab" aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
+            {#each sw.items as it}<button role="tab" class:long={it.label.length > 20} aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
           </div>
         {/if}
         {#if controls}{@render controls()}{/if}

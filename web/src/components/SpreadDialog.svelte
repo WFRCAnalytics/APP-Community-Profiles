@@ -2,7 +2,7 @@
   // "Across the region": one measure for every comparable area as a dot strip, the chosen area and the compared one marked and named,
   // the county, region and state as reference lines. No ranks: the distribution shows where an area sits. Hover a dot for its name.
   import { app, displayName } from "../lib/app.svelte";
-  import { GPI_TYPES, indicatorValues, jobsAt, lodesTotals, pepByType, type Ref } from "../lib/data";
+  import { GPI_TYPES, gpiProjectionsByType, indicatorValues, jobsAt, lodesTotals, pepByType, type Ref } from "../lib/data";
   import { FORMATS, fmtCompact, fmtInt, slug, toCsv } from "../lib/format";
   import { cardSvg, save, svgToPng } from "../lib/export";
   import { BY_ID } from "../lib/indicators";
@@ -33,6 +33,7 @@
     if (s.kind === "jobs") return GPI_TYPES.has(app.selected?.type ?? "")
       ? { label: "Jobs", fmt: fmtInt, source: "Bureau of Economic Analysis, CAEMP25N line 10: total full- and part-time employment by place of work" }
       : { label: "Jobs located here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 workplace area characteristics (all jobs, C000)" };
+    if (s.kind === "gpi") return { label: s.id === "hh" ? "Households in 2050" : "Residents in 2050", fmt: fmtInt, source: "Kem C. Gardner Policy Institute State and County Projections 2025–2065, baseline" };
     if (s.kind === "pep") return { label: `Population, July 1, ${app.v}`, fmt: fmtInt, source: app.v >= 2020 ? "Utah Population Committee estimates, Kem C. Gardner Policy Institute" : "Census Bureau population estimates" };
     const m = MEASURES[s.id];
     // Opened from a 2050 figure it compares 2050 and keeps the figure's title; from the overview's rows, the year shown.
@@ -70,6 +71,12 @@
       const ind = BY_ID[s.id];
       const [all, more] = await Promise.all([indicatorValues(db, ind, null, v, peers.type), extra.length ? indicatorValues(db, ind, extra, v) : new Map()]);
       for (const [id, x] of [...all, ...more]) if (x?.value != null) vals.set(id, x.value);
+    } else if (s.kind === "gpi") {
+      // GPI's baseline projection for the year the figure shows (2050), for every area of the peers' kind.
+      year = s.year ?? 2050;
+      const types = [...new Set([peers.type, ...extra.map((r) => r.type)])].filter((t) => GPI_TYPES.has(t));
+      const maps = await Promise.all(types.map((t) => gpiProjectionsByType(db, s.id === "hh" ? "hh" : "pop", t)));
+      for (const m of maps) for (const [id, pts] of m) { const p = pts.find((x) => x.x === year); if (p) vals.set(id, p.y); }
     } else if (s.kind === "pep") {
       // The annual estimate as of July 1 of the year shown, for the peers and for the reference and marked areas of other kinds.
       const types = [...new Set([peers.type, ...extra.map((r) => r.type)])];

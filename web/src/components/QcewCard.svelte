@@ -1,6 +1,6 @@
 <script lang="ts">
   import { QCEW } from "../lib/sources";
-  // Private-sector employment or average annual pay by industry sector (BLS QCEW), for the chosen year, or the eight largest
+  // Private-sector employment, establishments or average annual pay by industry sector (BLS QCEW), for the chosen year, or the eight largest
   // sectors over the years. BLS publishes it only for counties, the state and a few planning areas.
   import { app } from "../lib/app.svelte";
   import { CATEGORY_COLORS, bars, lines, type BarRow, type LineSeries } from "../lib/charts";
@@ -11,13 +11,16 @@
   import ChartCard from "./ChartCard.svelte";
   import ViewSwitch from "./ViewSwitch.svelte";
 
-  let { variable, style = "" }: { variable: "employment" | "avg_annual_pay"; style?: string } = $props();
+  let { variable, style = "" }: { variable: "employment" | "estabs" | "avg_annual_pay"; style?: string } = $props();
+  const count = $derived(variable !== "avg_annual_pay"); // employment and establishments are counts; pay is a dollar amount
   let when = $state<"snapshot" | "trend">("snapshot");
   const year = $derived(Math.min(app.v, app.qcewLatest));
   const NO_QCEW = "BLS publishes this only for counties, the state, the WFRC region and Morgan RPO, and from 2014.";
-  const fmt = $derived(variable === "employment" ? fmtInt : fmtMoney);
-  const tick = (x: number | null | undefined) => (variable === "employment" ? fmtCompact(x) : `$${fmtCompact(x)}`);
-  const what = $derived(variable === "employment" ? "Employment" : "Average annual pay");
+  const fmt = $derived(count ? fmtInt : fmtMoney);
+  const tick = (x: number | null | undefined) => (count ? fmtCompact(x) : `$${fmtCompact(x)}`);
+  const what = $derived(variable === "employment" ? "Employment" : variable === "estabs" ? "Establishments" : "Average annual pay");
+  const NOTE = { employment: "average annual employment", estabs: "establishments (each worksite counted once, as an annual average)", avg_annual_pay: "wages per job" } as const;
+  const SOURCE_NOTE = { employment: "Private sector, average annual employment.", estabs: "Private sector, number of establishments: each physical worksite of an employer, counted once (annual average of the quarterly counts).", avg_annual_pay: "Private sector, average annual pay per job (total wages divided by average employment)." } as const;
 
   type Data = { kind: "now"; rows: BarRow[] } | { kind: "time"; lines: LineSeries[] };
   async function load(): Promise<Data> {
@@ -46,8 +49,8 @@
 <ChartCard
   title={when === "trend" ? `${what} by industry over time` : `${what} by industry, ${year}`}
   {style}
-  source={QCEW(`${what} by industry`, variable === "employment" ? "Private sector, average annual employment." : "Private sector, average annual pay per job (total wages divided by average employment).")}
-  note="Private-sector {variable === 'employment' ? 'average annual employment' : 'wages per job'}{when === 'trend' ? ', the eight largest sectors' : ''}. Sectors BLS withholds are left out{when === 'trend' ? ', as are years when an area sum is missing a withheld county' : '. * means at least this many: BLS withholds a county in that sector'}. Source: BLS QCEW."
+  source={QCEW(`${what} by industry`, SOURCE_NOTE[variable])}
+  note="Private-sector {NOTE[variable]}{when === 'trend' ? ', the eight largest sectors' : ''}. Sectors BLS withholds are left out{when === 'trend' ? ', as are years when an area sum is missing a withheld county' : '. * means at least this many: BLS withholds a county in that sector'}. Source: BLS QCEW."
   {load}
   isEmpty={(d) => (d.kind === "now" ? !d.rows.length : !d.lines.length)}
   emptyText={NO_QCEW}

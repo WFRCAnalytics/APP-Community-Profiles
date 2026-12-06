@@ -45,14 +45,45 @@ const wrapPlain = (chart: Element) => {
   wrap.append(chart);
   return wrap;
 };
+// A legend beside the plot instead of above it, for one too long to sit in a row or two: it uses the width a wide panel has to spare
+// rather than the height a short one lacks. `w` is its width; the plot gets the rest.
+const sideLegend = (items: { label: string; color: string; dash?: boolean }[], chart: Element, shape: "rect" | "line" | "dash", w: number) => {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "display:flex;align-items:center;";
+  const el = legend(items, shape);
+  el.classList.add("side");
+  el.style.width = `${w}px`;
+  wrap.append(chart, el);
+  return wrap;
+};
+// Whether a legend goes beside the plot: it stays on top, where the plot keeps the full width, unless there it would leave the plot
+// less than half the panel or less than 110px; only then does it move beside, using width instead of height.
+const besideWidth = (labels: string[], width: number, height?: number) => {
+  if (labels.length < 2 || !height) return 0;
+  if (height - legendHeight(labels, width) >= Math.max(110, height * 0.5)) return 0;
+  return Math.round(Math.min(width * 0.38, Math.max(...labels.map((l) => l.length)) * 6.4 + 34));
+};
 const withLegend = (items: { label: string; color: string; dash?: boolean }[], chart: Element, shape: "rect" | "line" | "dash") => {
   const wrap = document.createElement("div");
   if (items.length > 1) wrap.append(legend(items, shape));
   wrap.append(chart);
   return wrap;
 };
-const innerHeight = (height: number | undefined, legendCount: number, fallback: number) =>
-  height ? Math.max(120, height - (legendCount > 1 ? LEGEND_H : 0)) : fallback;
+// The height a legend takes (app.css .legend: 18px rows of 12px text, a 16px key and 6px gap per entry, 14px between entries, 4px
+// between rows, 4px below):
+// its entries are laid out in rows across the width, so a long legend that wraps onto a second row is counted, not just one row.
+function legendHeight(labels: string[], width: number): number {
+  if (labels.length < 2) return 0;
+  let rows = 1, x = 0;
+  for (const l of labels) {
+    const w = l.length * 6.4 + 22;
+    if (x && x + 14 + w > width) { rows++; x = w; } else x += (x ? 14 : 0) + w;
+  }
+  return rows * 18 + (rows - 1) * 4 + 4;
+}
+// The plot's height once the legend has its share; `legend` is the entries' labels (or only their number, taken as one row).
+const innerHeight = (height: number | undefined, legend: number | string[], fallback: number, width = 0) =>
+  height ? Math.max(80, height - (Array.isArray(legend) ? (width ? legendHeight(legend, width) : legend.length > 1 ? LEGEND_H : 0) : legend > 1 ? LEGEND_H : 0)) : fallback;
 
 const longest = (xs: unknown[]) => Math.max(0, ...xs.map((x) => String(x).length));
 // Room for the longest category label (about 6.4px a character at 12px), capped so bars keep their width.
@@ -103,12 +134,20 @@ export function bars({ rows, order, seriesOrder, pal, colors, format, tickFormat
   const byCat = colorBy === "category";
   const catPalette = colors ?? CATEGORY_COLORS;
   const catColor = (c: string) => catPalette[Math.max(0, cats.indexOf(c)) % catPalette.length];
-  const available = innerHeight(height, series.length, 9999);
-  const dense = cats.length > 10;
-  const unit = Math.max(grouped ? (dense ? 20 : 22) : 17, Math.min(grouped ? 112 : 92, (available - 30) / Math.max(1, cats.length)));
+  // The areas' legend goes beside the bars when, above them, it would leave too little height for the rows at their floor.
+  const floor = grouped ? 14 : 12;
+  const sideW = grouped && !byCat && height && cats.length * floor + 30 + legendHeight(series, width) > height
+    ? Math.round(Math.min(width * 0.3, Math.max(...series.map((x) => x.length)) * 6.4 + 34)) : 0;
+  const plotW = width - sideW;
+  const available = sideW ? height! : innerHeight(height, series, 9999, width);
+  // Each category's row shares the height there is, down to a legible floor (12px for one bar, 14px for a pair); rows too thin for a
+  // label on two lines cut it instead, and thin rows set their labels a size smaller.
+  const unit = Math.max(floor, Math.min(grouped ? 112 : 92, (available - 30) / Math.max(1, cats.length)));
+  const dense = cats.length > 10 || unit < 28;
+  const small = unit < 18;
   const chartH = cats.length * unit + 30;
   const max = Math.max(0.0001, ...rows.map((r) => r.value ?? 0)) * 1.18;
-  const marginLeft = labelMargin(cats, width);
+  const marginLeft = labelMargin(cats, plotW);
   const chars = Math.floor((marginLeft - 8) / 7.2);
   // Short lists wrap long labels onto two lines; dense lists cut them (the tooltip has the full name).
   const fit = (d: string) => (dense ? (d.length > chars ? `${d.slice(0, Math.max(4, chars - 1))}…` : d) : wrapLabel(d, chars));
@@ -120,18 +159,19 @@ export function bars({ rows, order, seriesOrder, pal, colors, format, tickFormat
       fillOpacity: (d: BarRow) => (byCat && grouped && d.series !== series[0] ? 0.4 : 1),
       stroke: (d: BarRow) => (byCat && grouped && d.series !== series[0] ? catColor(d.category) : "none"), strokeWidth: 1.2,
       // Single bars keep a gap of about a fifth of their row, so taller rows add air between bars rather than thicker blocks.
-      rx: 3, ariaLabel: tipLabel("b"), insetTop: grouped ? 1 : Math.max(3, unit * 0.2), insetBottom: grouped ? 1 : Math.max(3, unit * 0.2),
+      rx: small ? 2 : 3, ariaLabel: tipLabel("b"), insetTop: grouped ? (small ? 0.5 : 1) : Math.max(2, unit * 0.2), insetBottom: grouped ? (small ? 0.5 : 1) : Math.max(2, unit * 0.2),
     }),
   ];
   if (labels) {
     marks.push(Plot.text(rows, {
       x: "value", y: grouped ? "series" : "category", fy: grouped ? "category" : undefined,
-      text: (d: BarRow) => format(d.value), dx: 5, textAnchor: "start", fill: pal.ink, fontSize: 11,
+      text: (d: BarRow) => format(d.value), dx: 5, textAnchor: "start", fill: pal.ink, fontSize: small ? 10 : 11,
     }));
   }
   const chart = Plot.plot(base(pal, {
-    width, height: chartH, marginLeft, marginRight: labels ? 48 : 12, marginTop: 4, marginBottom: 24,
-    x: { domain: [0, max], grid: true, tickFormat: tickFormat as any, label: null, ticks: 4, tickSize: 0 },
+    width: plotW, height: chartH, marginLeft, marginRight: labels ? 48 : 12, marginTop: 4, marginBottom: 24, ...(small ? { style: { ...base(pal, {}).style, fontSize: "11px" } } : {}),
+    // A tick about every 60px of plot (at most four), so a narrow panel's axis labels do not run together.
+    x: { domain: [0, max], grid: true, tickFormat: tickFormat as any, label: null, ticks: Math.max(2, Math.min(4, Math.floor((plotW - marginLeft - (labels ? 48 : 12)) / 60))), tickSize: 0 },
     y: grouped ? { axis: null, domain: series } : { domain: cats, label: null, tickSize: 0, tickFormat: (d: string) => fit(d) },
     fy: grouped ? { domain: cats, label: null, tickSize: 0, padding: 0.18, tickFormat: (d: string) => fit(d) } : undefined,
     marks,
@@ -148,6 +188,53 @@ export function bars({ rows, order, seriesOrder, pal, colors, format, tickFormat
     wrapC.append(chart);
     return tipOverMarks(wrapC, chart, tipFor);
   }
+  const items = series.map((s) => ({ label: s, color: color[s] }));
+  return tipOverMarks(sideW ? sideLegend(items, chart, "rect", sideW) : withLegend(items, chart, "rect"), chart, tipFor);
+}
+
+// Columns: the same rows as bars(), drawn upright with the categories left to right, for categories that run in time (decades
+// built). The value sits on top of each column; a compared area is a second, lighter column beside the first. Labels on the axis
+// thin out when the columns get narrow.
+export function columns({ rows, order, seriesOrder, pal, colors, format, tickFormat = format, labels = true, width, height }: {
+  rows: BarRow[]; order?: string[]; seriesOrder?: string[]; pal: Palette; colors?: string[]; format: Fmt; tickFormat?: Fmt; labels?: boolean; width: number; height?: number;
+}) {
+  const cats = order ?? [...new Set(rows.map((r) => r.category))];
+  const series = seriesOrder ?? [...new Set(rows.map((r) => r.series))];
+  const palette = colors ?? areaColors(pal, series.length);
+  const color = Object.fromEntries(series.map((s, i) => [s, palette[i % palette.length]]));
+  const grouped = series.length > 1;
+  const chartH = Math.max(160, innerHeight(height, series, 300, width));
+  const max = Math.max(0.0001, ...rows.map((r) => r.value ?? 0)) * 1.12;
+  // About 7px a character at 11px: keep every label if they fit, else every second or third.
+  const slot = (width - 56) / Math.max(1, cats.length);
+  const step = Math.max(1, Math.ceil((longest(cats) * 6.6 + 8) / slot));
+  const shown = new Set(cats.filter((_, i) => i % step === 0));
+  const marks: any[] = [
+    Plot.ruleY([0], { stroke: pal.ink2, strokeOpacity: 0.5 }),
+    Plot.barY(rows, {
+      x: grouped ? "series" : "category", fx: grouped ? "category" : undefined, y: "value",
+      fill: (d: BarRow) => color[d.series], rx: 3, ariaLabel: tipLabel("b"),
+      insetLeft: grouped ? 1 : Math.max(2, slot * 0.12), insetRight: grouped ? 1 : Math.max(2, slot * 0.12),
+    }),
+  ];
+  if (labels && slot >= 30) {
+    marks.push(Plot.text(rows, {
+      x: grouped ? "series" : "category", fx: grouped ? "category" : undefined, y: "value",
+      text: (d: BarRow) => format(d.value), dy: -7, fill: pal.ink, fontSize: 11,
+    }));
+  }
+  const chart = Plot.plot(base(pal, {
+    width, height: chartH, marginLeft: 44, marginRight: 8, marginTop: 16, marginBottom: 26,
+    x: grouped ? { axis: null, domain: series } : { domain: cats, label: null, tickSize: 0, padding: 0, tickFormat: (d: string) => (shown.has(d) ? d : "") },
+    fx: grouped ? { domain: cats, label: null, tickSize: 0, padding: 0.18, tickFormat: (d: string) => (shown.has(d) ? d : "") } : undefined,
+    y: { domain: [0, max], grid: true, tickFormat: tickFormat as any, label: null, ticks: Math.max(3, Math.round(chartH / 70)), tickSize: 0 },
+    marks,
+  }));
+  const tipFor = (_: string, i: number): TipData => {
+    const d = rows[i];
+    const same = grouped ? series.flatMap((s) => rows.filter((r) => r.category === d.category && r.series === s)) : [d];
+    return { title: d.category, rows: same.map((r) => ({ label: grouped ? r.series : undefined, value: format(r.value), sub: r.note, method: r.method, color: color[r.series] })) };
+  };
   return tipOverMarks(withLegend(series.map((s) => ({ label: s, color: color[s] })), chart, "rect"), chart, tipFor);
 }
 
@@ -164,7 +251,7 @@ export function diverging({ rows, pal, format, width, height, leftLabel, rightLa
   const groups = [...new Set(rows.map((r) => r.group).filter((g): g is string => !!g))];
   const faceted = groups.length > 0;
   const available = innerHeight(height, 2, 9999);
-  const unit = Math.max(15, Math.min(34, (available - 48 - groups.length * 24) / Math.max(1, rows.length)));
+  const unit = Math.max(11, Math.min(34, (available - 48 - groups.length * 24) / Math.max(1, rows.length)));
   const peak = Math.max(0.0001, ...rows.flatMap((r) => [r.left, r.right])) * 1.28;
   const leftColor = CATEGORY_COLORS[4], rightColor = pal.c3;
   const facet = faceted ? { fy: "group" } : {};
@@ -201,7 +288,7 @@ export function mixChart({ rows, series, colors, pal, format, width, height }: {
   const labels = [...new Set(rows.map((r) => r.label))];
   const color = Object.fromEntries(series.map((s, i) => [s, colors[i]]));
   const available = innerHeight(height, 2, 9999);
-  const unit = Math.max(24, Math.min(44, (available - 50) / Math.max(1, labels.length)));
+  const unit = Math.max(14, Math.min(44, (available - 50) / Math.max(1, labels.length)));
   const peak = Math.max(0.0001, ...rows.map((r) => r.value)) * 1.35;
   const chart = Plot.plot(base(pal, {
     width, height: labels.length * unit + 30, marginLeft: labelMargin(labels, width), marginRight: 6, marginTop: 6, marginBottom: 4,
@@ -223,8 +310,8 @@ export function stacked({ rows, order, seriesOrder, pal, colors, format, tickFor
   rows: BarRow[]; order: string[]; seriesOrder: string[]; pal: Palette; colors: string[]; format: Fmt; tickFormat?: Fmt; width: number; height?: number;
 }) {
   const color = Object.fromEntries(seriesOrder.map((s, i) => [s, colors[i % colors.length]]));
-  const available = innerHeight(height, seriesOrder.length, 9999);
-  const unit = Math.max(22, Math.min(40, (available - 30) / Math.max(1, order.length)));
+  const available = innerHeight(height, seriesOrder, 9999, width);
+  const unit = Math.max(12, Math.min(40, (available - 30) / Math.max(1, order.length)));
   const chart = Plot.plot(base(pal, {
     width, height: order.length * unit + 30, marginLeft: labelMargin(order, width), marginTop: 4, marginBottom: 24,
     x: { grid: true, tickFormat: tickFormat as any, label: null, ticks: 4, tickSize: 0 },
@@ -362,10 +449,13 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
     named ? null : Plot.text(marked.filter((d: any) => !aboveLabel(d)), { x: "x", y: "y", text: (d: any) => format(d.y), dy: 17, fill: pal.ink, fontWeight: 700, fontSize: 12, stroke: pal.surface, strokeWidth: 3, paintOrder: "stroke" }),
     Plot.ruleX(flat, Plot.pointerX({ x: "x", py: "y", stroke: pal.ink2, strokeOpacity: 0.4 })),
   ].filter(Boolean);
-  const ticks = thinTicks(xTicks ?? flat.map((p) => p.x), width - 90);
-  const plotH = innerHeight(height, named ? 1 : series.length, 230);
+  const labels = series.map((s) => s.label);
+  const side = named ? 0 : besideWidth(labels, width, height);
+  const plotW = width - side;
+  const ticks = thinTicks(xTicks ?? flat.map((p) => p.x), plotW - 90);
+  const plotH = side ? Math.max(80, height!) : innerHeight(height, named ? 1 : labels, 230, width);
   const chart = Plot.plot(base(pal, {
-    width, height: plotH, marginRight: named ? (width < 460 ? 92 : 128) : 46, marginLeft: 52, marginTop: 22, marginBottom: 26,
+    width: plotW, height: plotH, marginRight: named ? (width < 460 ? 92 : 128) : side ? 18 : 46, marginLeft: 52, marginTop: 22, marginBottom: 26,
     x: { label: null, tickFormat: xFormat as any, ticks, type: "linear", nice: false, tickSize: 3 },
     // About one gridline every 70px: a tall panel otherwise gets a label every 2,000.
     y: { grid: true, label: null, tickFormat: tickFormat as any, zero, nice: true, tickSize: 0, insetBottom: 24, ticks: Math.max(3, Math.round(plotH / 70)) },
@@ -374,7 +464,8 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
   // Hovering shows the year with every line's value there; the area names only appear when two are compared.
   const xs = [...new Set(flat.map((p) => p.x))].sort((a, b) => a - b);
   if (named) nameEnds(chart, series, lastX, format, pal);
-  const out = named ? wrapPlain(chart) : withLegend(series.map((s) => ({ label: s.label, color: s.color, dash: s.dash })), chart, "line");
+  const items = series.map((s) => ({ label: s.label, color: s.color, dash: s.dash }));
+  const out = named ? wrapPlain(chart) : side ? sideLegend(items, chart, "line", side) : withLegend(items, chart, "line");
   const { tip, showTip, hideTip } = makeTooltip(out);
   out.style.position = "relative";
   out.append(tip);
@@ -673,8 +764,23 @@ export function donut({ rows, order, seriesOrder, pal, format, width, height, co
   sub.setAttribute("text-anchor", "middle");
   sub.setAttribute("fill", pal.ink2);
   sub.setAttribute("font-size", "10.5");
-  const label = cats[top];
-  sub.textContent = label.length > 16 ? `${label.slice(0, 15)}…` : label;
+  // The category's name, on up to two lines that fit inside the ring (about 5.6px a character at 10.5px), shortened only if two
+  // lines are not enough.
+  const fit = Math.max(8, Math.floor((inner * 1.55) / 5.6));
+  const lines: string[] = [];
+  for (const w of cats[top].split(" ")) {
+    const last = lines.at(-1);
+    if (last != null && `${last} ${w}`.length <= fit) lines[lines.length - 1] = `${last} ${w}`;
+    else lines.push(w);
+  }
+  if (lines.length > 2) lines.splice(1, lines.length - 1, lines.slice(1).join(" "));
+  lines.forEach((l, i) => {
+    const t = document.createElementNS(NS, "tspan");
+    t.setAttribute("x", String(cx));
+    if (i) t.setAttribute("dy", "12.5");
+    t.textContent = l.length > fit ? `${l.slice(0, fit - 1)}…` : l;
+    sub.append(t);
+  });
   svg.append(centre, sub);
 
   wrap.append(svg, tip);

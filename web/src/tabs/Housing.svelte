@@ -36,7 +36,7 @@
           {#if k === "structure"}
             <HuiCard view="type">{#snippet fallback()}<ShareCard title="Units in structure" spec={SPECS.structure} counts="homes" />{/snippet}</HuiCard>
           {:else}
-            <HuiCard view="decade">{#snippet fallback()}<ShareCard title="When homes were built" spec={builtSpec} counts="homes" note="Categories follow the Census definitions for this year." />{/snippet}</HuiCard>
+            <HuiCard view="decade">{#snippet fallback()}<ShareCard title="When homes were built" spec={builtSpec} counts="homes" upright note="Categories follow the Census definitions for this year." />{/snippet}</HuiCard>
           {/if}
         {/snippet}
       </CardSwitch>

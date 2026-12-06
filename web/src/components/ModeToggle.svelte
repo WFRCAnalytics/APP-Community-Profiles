@@ -4,6 +4,6 @@
 </script>
 
 <div class="mode" role="group" aria-label={label}>
-  {#each options as o}<button aria-pressed={value === o.id} onclick={() => (value = o.id)}>{o.label}</button>{/each}
+  {#each options as o}<button class:long={o.label.length > 20} aria-pressed={value === o.id} onclick={() => (value = o.id)}>{o.label}</button>{/each}
 </div>
 

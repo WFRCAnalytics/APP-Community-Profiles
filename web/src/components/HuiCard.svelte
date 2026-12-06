@@ -5,7 +5,7 @@
   // One area is drawn as counts; two as shares, so areas of different sizes compare.
   import type { Snippet } from "svelte";
   import { app } from "../lib/app.svelte";
-  import { bars, type BarRow } from "../lib/charts";
+  import { bars, columns, type BarRow } from "../lib/charts";
   import { huiRows, indicatorValues } from "../lib/data";
   import { fmtCompact, fmtInt, fmtPct, fmtPctTick } from "../lib/format";
   import { BY_ID } from "../lib/indicators";
@@ -61,7 +61,7 @@
       note={`WFRC Housing Unit Inventory: every residential parcel with its housing type, unit count and approximate year built, mostly as of 2024. ${share ? "Shares of each area's homes." : "Homes (housing units)."} Parcels are placed by their centre point. It counts homes that exist, including vacant ones, so it can differ a little from the ACS.`}
       {load}
       isEmpty={(d) => !d.rows.length}
-      draw={(d, width, height, pal) => bars({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: fmt, tickFormat: share ? fmtPctTick : fmtCompact, labels: d.series.length === 1, width, height })}
+      draw={(d, width, height, pal) => (view === "decade" ? columns : bars)({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: fmt, tickFormat: share ? fmtPctTick : fmtCompact, labels: d.series.length === 1, width, height })}
       table={(d) => ({ columns: [{ key: "category", label: view === "type" ? "Type" : "Decade built" }, ...d.series.map((s) => ({ key: s, label: s, align: "right" as const }))],
         rows: d.order.map((c) => ({ category: c, ...Object.fromEntries(d.series.map((s) => [s, fmt(d.rows.find((r) => r.category === c && r.series === s)?.value ?? 0)])) })) })}
     />

@@ -151,7 +151,7 @@
             <div class="pn pane" style="flex:1"><b></b><span class="block"></span></div>
           {:else}
             <div class="g sp-g" style="grid-template-columns:{shape.cols};grid-template-rows:repeat({shape.rows},minmax(0,1fr))">
-              {#each Array(shape.tall ? 3 : shape.rows * 2) as _, k}<div class="pn pane" class:tall={shape.tall && k === 0}><b></b><span class="block"></span></div>{/each}
+              {#each Array(shape.n) as _, k}<div class="pn pane" class:tall={shape.tall && k === 0}><b></b><span class="block"></span></div>{/each}
             </div>
           {/if}
         </div>

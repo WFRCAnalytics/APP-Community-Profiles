@@ -67,20 +67,17 @@
       <ShareCard title="Industry of employed residents" spec={SPECS.residentIndustry} sort note="Where residents work, wherever the job is." />
     </div>
   {:else}
-    <div class="g lead">
-      <CardSwitch items={[{ id: "here", label: "Jobs located here" }, { id: "res", label: "Employed residents" }]}>
+    <!-- Three lists of about twenty industries each, in three full-height columns: jobs (every job from BEA by default, the narrower
+         jobs covered by unemployment insurance from QCEW, or where the residents work), establishments and average pay. -->
+    <div class="g" style="grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)">
+      <CardSwitch items={[{ id: "all", label: "All jobs" }, { id: "covered", label: "Covered by unemployment insurance" }, { id: "res", label: "Employed residents" }]}>
         {#snippet children(k)}
-          {#if k === "here"}<LodesCard id="c" initial="industry" pick={false} />
+          {#if k === "all"}<BeaCard />
+          {:else if k === "covered"}<QcewCard variable="employment" />
           {:else}<ShareCard title="Industry of employed residents" spec={SPECS.residentIndustry} sort note="Where residents work, wherever the job is." />{/if}
         {/snippet}
       </CardSwitch>
-      <!-- Every job (BEA, the count the projections use) by default; the narrower count of jobs covered by unemployment insurance
-           (QCEW, up to date) a switch away. -->
-      <CardSwitch items={[{ id: "all", label: "All jobs" }, { id: "covered", label: "Covered by unemployment insurance" }]}>
-        {#snippet children(k)}
-          {#if k === "all"}<BeaCard />{:else}<QcewCard variable="employment" />{/if}
-        {/snippet}
-      </CardSwitch>
+      <QcewCard variable="estabs" />
       <QcewCard variable="avg_annual_pay" />
     </div>
   {/if}

@@ -23,9 +23,9 @@
   const NO_OD = "Commute flows are published for the region, MPO, RPO, workshop areas, counties and cities.";
 
   // The same chart by where workers live (the usual ACS tables) and by where they work (the workplace tables, published for the state, counties and cities).
-  const MODE = [{ id: "home", label: "Where they live", spec: SPECS.commuteMode }, { id: "work", label: "Where they work", spec: SPECS.commuteModeWork }];
-  const TIME = [{ id: "home", label: "Where they live", spec: SPECS.travelTime }, { id: "work", label: "Where they work", spec: SPECS.travelTimeWork }];
-  const BASIS_NOTE = "Where they work is published for the state, counties and cities, not for planning areas.";
+  const MODE = [{ id: "home", label: "From here", spec: SPECS.commuteMode }, { id: "work", label: "To here", spec: SPECS.commuteModeWork }];
+  const TIME = [{ id: "home", label: "From here", spec: SPECS.travelTime }, { id: "work", label: "To here", spec: SPECS.travelTimeWork }];
+  const BASIS_NOTE = "From here: workers who live in the area, wherever they work. To here: workers whose job is in the area, wherever they live; published for the state, counties and cities, not for planning areas.";
 
   const label = (id: string, sel: string) => (id === sel ? "Same area" : id === site.outside_id ? `Elsewhere in ${site.state.name}` : id === "out-of-state" ? `Outside ${site.state.name}` : app.names.get(id) ?? id);
 

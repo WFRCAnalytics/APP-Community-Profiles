@@ -11,8 +11,9 @@ import { site } from "./site";
 // acs: an ACS indicator; wc: a Wasatch Choice progress measure; pep: the annual population estimate (GPI from 2020, the Census before);
 // jobs: the jobs figure (BEA total employment where BEA covers the area, LODES jobs located here elsewhere; data.jobsAt);
 // lodes: LODES jobs located here ("jobs"), workers who live here ("workers") or jobs per resident worker ("ratio").
+// gpi: GPI's baseline projection of residents ("pop") or households ("hh"), for the state, counties and whole-county areas.
 // year: compare this year instead of the one shown (the 2050 projections on the figures).
-export type Spread = { kind: "acs" | "wc" | "pep" | "jobs" | "lodes"; id: string; year?: number };
+export type Spread = { kind: "acs" | "wc" | "pep" | "jobs" | "lodes" | "gpi"; id: string; year?: number };
 
 // Counts (residents, households, housing units) only make sense among areas of the same kind: no region or state lines, and no
 // pop-up for an area that has no peers of its own kind (the AOG, MPO, an RPO, the state).

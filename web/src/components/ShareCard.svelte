@@ -1,11 +1,12 @@
 <script lang="ts">
   import { fromSpec } from "../lib/sources";
-  // A share-of-total chart for a distribution defined in specs.ts, in the form that suits its data: two or three parts of a whole
-  // as one 100% bar per area; four or five unordered categories as a donut (a compared area is a second ring); ordered categories
-  // (bands of income, rent, time; spec.ordered), longer lists and counts as bars, in category order (largest first when sorted; a
-  // compared area is a second bar). Where the history says something, a switch turns the panel into one line per category.
+  // A share-of-total chart for a distribution defined in specs.ts, in the form that suits its data: a whole of two to five parts as a
+  // donut, a hue for each part (a compared area is a second ring); ordered bands (income, rent, time; spec.ordered), longer lists,
+  // sorted lists and counts as bars, in category order
+  // (largest first when sorted; a compared area is a second bar). Where the history says something, a switch turns the panel into
+  // one line per category.
   import { app } from "../lib/app.svelte";
-  import { CATEGORY_COLORS, bars, donut, lines, stacked100, type LineSeries } from "../lib/charts";
+  import { CATEGORY_COLORS, bars, columns, donut, lines, type LineSeries } from "../lib/charts";
   import { fmtCompact, fmtInt, fmtPct, fmtPctTick } from "../lib/format";
   import { distribution, distributionOverTime, sortByFirst, type Category, type Spec } from "../lib/specs";
   import { shareTable, trendTable } from "../lib/tables";
@@ -20,11 +21,12 @@
     note?: string;
     style?: string;
     view?: "donut" | "bars";
+    upright?: boolean; // categories that run in time (decades built): columns left to right instead of bars
     history?: boolean; // false where a trend adds nothing
     basis?: { id: string; label: string; spec: Spec }[]; // the same chart on another basis, chosen by a switch in the header
     counts?: string; // what is counted ("homes"): adds a Share / Number switch, and Number draws the counts as bars
   }
-  let { title, spec, sort = false, note, style = "", view, history = true, basis, counts }: Props = $props();
+  let { title, spec, sort = false, note, style = "", view, upright = false, history = true, basis, counts }: Props = $props();
   let measure = $state<"share" | "number">("share");
   // svelte-ignore state_referenced_locally
   let which = $state(basis?.[0]?.id ?? "");
@@ -38,7 +40,7 @@
   // svelte-ignore state_referenced_locally
   const ordered = typeof spec === "function" || !!spec.ordered;
   // svelte-ignore state_referenced_locally
-  const mode = view === "bars" || ordered || sort || n > 5 ? "bars" : view === "donut" || n > 3 ? "donut" : "stack";
+  const mode = view === "bars" || ordered || sort || n > 5 ? "bars" : "donut";
   let when = $state<"snapshot" | "trend">("snapshot");
   let scope = $state("all"); // "rest" leaves out the largest category so the smaller ones can be read
   const trend = $derived(canTrend && when === "trend");
@@ -81,12 +83,10 @@
   draw={(d, width, height, pal) => d.kind === "time"
     ? lines({ series: d.lines, pal, format: pct1, tickFormat: pct0, zero: true, width, height, highlight: app.v, tipX: (x) => `${x - 4}–${x}` })
     : numbers
-    ? bars({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: fmtInt, tickFormat: (v) => fmtCompact(v), labels: d.series.length === 1, width, height })
-    : mode === "stack"
-    ? stacked100({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, width, height })
+    ? (upright ? columns : bars)({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: fmtInt, tickFormat: (v) => fmtCompact(v), labels: d.series.length === 1, width, height })
     : mode === "donut"
-    ? donut({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, width, height, colors: CATEGORY_COLORS }) // unordered: a hue each
-    : bars({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, tickFormat: pct0, labels: d.series.length === 1, width, height })}
+    ? donut({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, width, height, colors: CATEGORY_COLORS }) // a hue for each part
+    : (upright ? columns : bars)({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: pct1, tickFormat: pct0, labels: d.series.length === 1, width, height })}
   table={(d) => (d.kind === "time" ? trendTable(d.lines, pct1, (x) => `${x - 4}–${x}`) : numbers ? shareTable(d.rows, d.series, fmtInt, false) : shareTable(d.rows, d.series, pct1))}
 >
   {#snippet headerExtra()}

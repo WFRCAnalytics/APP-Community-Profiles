@@ -3,13 +3,13 @@
   // tab, so each tab still chooses its own figures). Each ACS figure has its margin, its change since the last 5-year period that does
   // not overlap (the Census Bureau's advice for comparing 5-year estimates), and where the area sits among its peers.
   import { app } from "../lib/app.svelte";
-  import { GPI_TYPES, beaJobsSeries, hasPep, huiRows, indicatorSeries, indicatorValues, jobsAt, lodesTotals, lodesValues, pepByType } from "../lib/data";
+  import { GPI_TYPES, beaJobsSeries, gpiProjectionSeries, gpiProjectionsByType, hasPep, huiRows, indicatorSeries, indicatorValues, jobsAt, lodesTotals, lodesValues, pepByType } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
   import { isCount, peersOf, scaler, spreadable, useLog, type Spread } from "../lib/spread";
   import { MEASURES, STAND_IN, at, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
-  import { BEA, HUI, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
+  import { BEA, GPI, HUI, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
 
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area. "jobs" in ids is the one jobs figure
   // (BEA total employment where BEA publishes the area, as the growth chart's history; LODES jobs located here elsewhere).
@@ -114,8 +114,37 @@
         compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null,
       };
     };
-    const lead: T[] = [];
+    // Projections follow the app's order of sources: GPI's baseline projection for the areas GPI projects (the state, counties and
+    // whole-county areas), WFRC's travel-model figures only where GPI has none (cities, the MPO). The Census publishes no projections.
+    const GPI_LEAD: Record<string, { m: "pop" | "hh"; label: string; what: string }> = {
+      pop: { m: "pop", label: "Residents in 2050", what: "residents" }, hh: { m: "hh", label: "Households in 2050", what: "households" } };
+    const gpiIds = GPI_TYPES.has(sel.type) ? wc.filter((id) => GPI_LEAD[id]) : [];
+    const gpiLead = await Promise.all(gpiIds.map(async (id): Promise<T | null> => {
+      const g = GPI_LEAD[id], sp: Spread = { kind: "gpi", id, year: 2050 };
+      const withStrip = !!peers && spreadable(sp, sel.type) && peers.ids.includes(sel.id);
+      const [rows, all] = await Promise.all([gpiProjectionSeries(db, g.m, [sel, ...(cmp ? [cmp] : [])]), withStrip ? gpiProjectionsByType(db, g.m, peers!.type) : null]);
+      const of = (aid: string, y: number) => rows.find((r) => r.id === aid && r.year === y)?.value;
+      const now = of(sel.id, 2050), base = of(sel.id, 2025);
+      if (now == null) return null;
+      let strip: Strip | null = null;
+      if (all) {
+        const val = (a: string) => all.get(a)?.find((p) => p.x === 2050)?.y ?? null;
+        const vals = peers!.ids.map(val).filter((x): x is number => x != null && x > 0);
+        if (vals.length >= 5) {
+          const sc = scaler(Math.min(...vals), Math.max(...vals), true); // a count: log scale
+          const pos = (x: number | null) => (x == null ? null : Math.min(100, Math.max(0, sc(x) * 100)));
+          strip = { ticks: vals.map((x) => pos(x)!), sel: pos(now), cmp: cmp ? pos(val(cmp.id)) : null, n: vals.length, noun: peers!.noun };
+        }
+      }
+      const cv = cmp && GPI_TYPES.has(cmp.type) ? of(cmp.id, 2050) : null;
+      return { label: g.label, value: fmtInt(now), meta: base ? `${now >= base ? "+" : "−"}${fmtPct(Math.abs(now / base - 1), 0)} from 2025` : "GPI projection",
+        method: null, spread: sp, strip, fid: `gpi:${id}`,
+        source: GPI(g.label, g.m, `The Kem C. Gardner Policy Institute's baseline projection of ${g.what} in 2050; the change is from 2025, the projection's first year.`),
+        compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null };
+    }));
+    const lead: T[] = gpiLead.filter((t): t is T => !!t);
     if (prog) for (const id of wc) {
+      if (gpiIds.includes(id)) continue;
       const m = MEASURES[id], s = seriesFor(prog, sel.id, id);
       if (!s) continue;
       const f = figure(m, s, v), c = cmp ? seriesFor(prog, cmp.id, id) : null;
@@ -189,7 +218,7 @@
     }
     // A projection sits right after the count it projects (Residents in 2050 after Population, Households in 2050 after Households);
     // the other Wasatch Choice measures lead the row.
-    const AFTER: Record<string, string> = { "wc:pop": "pop", "wc:hh": "households" };
+    const AFTER: Record<string, string> = { "wc:pop": "pop", "wc:hh": "households", "gpi:pop": "pop", "gpi:hh": "households" };
     const row = [...lead.filter((t) => !(t.fid && AFTER[t.fid] && out.some((o) => o.fid === AFTER[t.fid!]))), ...out];
     for (const t of lead) {
       const i = t.fid && AFTER[t.fid] ? row.findIndex((o) => o.fid === AFTER[t.fid!]) : -1;

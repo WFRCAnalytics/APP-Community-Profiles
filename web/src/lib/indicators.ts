@@ -34,6 +34,7 @@ export const INDICATORS: Indicator[] = [
   { id: "pop", label: "Population", topic: "population", type: "count", num: v("B01001", 1), format: "int", map: true, group: P },
   { id: "median_age", label: "Median age", topic: "population", type: "median", num: v("B01002", 1), format: "one", map: true, group: P },
   { id: "under18", label: "Under 18", topic: "population", type: "share", num: [...v("B01001", 3, 4, 5, 6), ...v("B01001", 27, 28, 29, 30)], den: v("B01001", 1), format: "pct", map: true, group: P },
+  { id: "age18_64", label: "Ages 18 to 64", topic: "population", type: "share", num: [...range("B01001", 7, 19), ...range("B01001", 31, 43)], den: v("B01001", 1), format: "pct", map: true, group: P },
   { id: "age65", label: "Age 65 and over", topic: "population", type: "share", num: [...range("B01001", 20, 25), ...range("B01001", 44, 49)], den: v("B01001", 1), format: "pct", map: true, group: P },
   { id: "nh_white", label: "White, not Hispanic", topic: "population", type: "share", num: v("B03002", 3), den: v("B03002", 1), format: "pct", map: true, group: P },
   { id: "foreign_born", label: "Foreign-born residents", topic: "population", type: "share", num: v("B05002", 13), den: v("B05002", 1), format: "pct", map: true, group: P },

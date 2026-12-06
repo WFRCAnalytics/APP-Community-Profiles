@@ -44,6 +44,8 @@
     timer = setInterval(() => { if (app.v >= last) stop(); else app.v += 1; }, 900);
   }
   onDestroy(stop);
+  // Play runs on the topic tabs only; going to Overview stops it.
+  $effect(() => { if (app.tab === "overview") stop(); });
   function key(e: KeyboardEvent) {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!d) return;
@@ -135,6 +137,12 @@
 </script>
 
 {#snippet years(primary: boolean)}
+  {#if over}
+    <!-- Overview always shows the latest data, so it has no year control: only the period of the latest 5-year estimate. -->
+    <div class="yr yr-static" style={primary ? "view-transition-name:ctx-year" : ""}>
+      <div class="yr-lab">Latest data, 5-year estimate<b>{app.v - 4}–{app.v}</b></div>
+    </div>
+  {:else}
   <div class="yr" data-tour={primary ? "year" : undefined} style={primary ? "view-transition-name:ctx-year" : ""}>
     <button class="yr-play" onclick={toggle} aria-label={playing ? "Pause" : "Play through the years"} data-hint={playing ? "Pause" : "Play through the years"}><Icon name={playing ? "pause" : "play"} size={16} /></button>
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -145,6 +153,7 @@
     </div>
     <div class="yr-lab">5-year estimate<b>{app.v - 4}–<output>{app.v}</output></b></div>
   </div>
+  {/if}
 {/snippet}
 
 {#snippet comparePill(primary: boolean)}

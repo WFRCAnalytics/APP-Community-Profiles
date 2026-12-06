@@ -33,7 +33,11 @@ class App {
   type = $state<GeoType>("state");
   id = $state("");
   cmp = $state("");
-  v = $state(0);
+  // The year: what the topic tabs show is the one chosen on the year control (kept in the address); Overview has no year control
+  // and always shows the latest year, so `v` reads the latest there while the chosen year waits for the next topic tab.
+  chosen = $state(0);
+  get v(): number { return this.tab === "overview" ? (this.years.at(-1) ?? this.chosen) : this.chosen; }
+  set v(y: number) { this.chosen = y; }
   tab = $state("overview");
   sub = $state(""); // the sub-tab inside the current tab; empty means its first
   page = $state("");
@@ -55,7 +59,7 @@ class App {
   latestVintage = $derived(this.vintages.at(-1) ?? 0);
   lodesLatest = $derived(this.lodesYears.at(-1) ?? 0);
   qcewLatest = $derived(this.qcewYears.at(-1) ?? 0);
-  ready = $derived(!!this.db && this.geos.length > 0 && this.v > 0);
+  ready = $derived(!!this.db && this.geos.length > 0 && this.chosen > 0);
   // The ACS 5-year estimate behind the year shown, worded for source lines.
   acs = $derived(`${this.v - 4}–${this.v} American Community Survey`);
   names = $derived(new Map(this.geos.map((g) => [g.geo_id, g.geo_name])));
@@ -120,11 +124,11 @@ class App {
     this.tab = TABS.some((t) => t.id === h.tab) ? h.tab! : "overview";
     this.sub = h.sub ?? "";
     this.page = h.page ?? "";
-    this.v = this.years.includes(h.v ?? 0) ? h.v! : this.years.at(-1) ?? this.latestVintage;
+    this.chosen = this.years.includes(h.v ?? 0) ? h.v! : this.years.at(-1) ?? this.latestVintage;
   }
 
   writeHash() {
-    const next = formatHash({ type: this.type, id: this.id, cmp: this.cmp, v: this.v, tab: this.tab, sub: this.sub, page: this.page });
+    const next = formatHash({ type: this.type, id: this.id, cmp: this.cmp, v: this.chosen, tab: this.tab, sub: this.sub, page: this.page });
     if (next !== location.hash) history.replaceState(null, "", next);
   }
 
@@ -147,12 +151,12 @@ class App {
     this.type = geo.geo_type;
     this.id = id;
     if (this.cmp === id) this.cmp = "";
-    if (!this.years.includes(this.v)) this.v = this.years.at(-1) ?? this.v;
+    if (!this.years.includes(this.chosen)) this.chosen = this.years.at(-1) ?? this.chosen;
   }
 
   setCompare(id: string) {
     this.cmp = id === this.id ? "" : id;
-    if (!this.years.includes(this.v)) this.v = this.years.at(-1) ?? this.v;
+    if (!this.years.includes(this.chosen)) this.chosen = this.years.at(-1) ?? this.chosen;
   }
 }
 

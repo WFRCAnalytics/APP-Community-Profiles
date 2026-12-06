@@ -223,6 +223,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .yr-lab { font-size: 13px; color: var(--salt-2); line-height: 1.25; margin-left: 6px; }
 .yr-lab b { display: block; color: var(--salt); font-size: 17px; font-weight: 800; }
 .yr-lab output { font: inherit; }
+.yr-static .yr-lab { margin-left: 0; }
 .plate-figs:empty { display: none; }
 
 /* ---------- panels and grids: no boxes; the gaps between panels are the sheet's fine rules ---------- */
@@ -380,6 +381,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
   .ctx-bar .yr { margin: 0; flex-basis: 100%; }
   .yr { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
   .yr-lab { display: none; }
+  .yr-static .yr-lab { display: block; }
   .tl button { width: 20px; }
   .tl button.lab span { visibility: hidden; }
   .tl button.l4 span { visibility: visible; }

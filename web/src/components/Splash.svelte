@@ -124,13 +124,13 @@
 
   /* The plate is as tall as its content: here, as tall as the default view's (the WFRC region, whose subtitle and compare control
      take two lines on a desktop and three between 1001 and 1240 px), so the figures do not move when the app arrives. */
-  .plate-who { min-height: 218px; box-sizing: border-box; }
-  @media (max-width: 1240px) and (min-width: 1001px) { .plate-who { min-height: 226px; } .sp-tiles .tile { height: 129px; box-sizing: border-box; } }
+  .plate-who { min-height: 211px; box-sizing: border-box; }
+  @media (max-width: 1240px) and (min-width: 1001px) { .plate-who { min-height: 220px; } .sp-tiles .tile { height: 128px; box-sizing: border-box; } .sp-tiles .tile:nth-child(-n + 3) { height: 101px; } } /* the first row (population, households, housing units) has no peer strip for the region */
   @media (min-width: 1600px) { .plate-who { min-height: 200px; } } /* wide enough for the region's subtitle and compare on one line */
 
-  /* On a phone the area's header (name, type, compare, timeline) and the figures are taller: match them so nothing jumps. */
+  /* On a phone the area's header (name, type, compare, latest-data line) and the figures are taller: match them so nothing jumps. */
   @media (max-width: 1000px) {
-    .plate-who { min-height: 212px; box-sizing: border-box; }
+    .plate-who { min-height: 172px; box-sizing: border-box; }
     .sp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sp-tiles .tile { min-height: 141px; box-sizing: border-box; }
   }

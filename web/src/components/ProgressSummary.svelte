@@ -132,17 +132,19 @@
 </section>
 
 <style>
-  .ps { font-size: 15px; }
+  /* The rows spread over the card's height when there is room, and pack tight when there is not, so the card scrolls only on
+     short screens. */
+  .ps { font-size: 15px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; }
   .hd, .row { display: grid; grid-template-columns: minmax(0, 1fr) 144px 96px 88px; align-items: center; column-gap: 14px; }
-  .hd { font-size: 13px; color: var(--muted); padding-bottom: 4px; }
-  .row { padding: 7px 0; border-top: 1px solid var(--grid); }
+  .hd { font-size: 13px; color: var(--muted); padding-bottom: 2px; }
+  .row { padding: 4px 0; border-top: 1px solid var(--grid); }
   .lab { color: var(--text); cursor: help; }
-  .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1.15; }
   .n b { font-weight: 800; font-size: 17px; color: var(--text); letter-spacing: -0.01em; }
   .n small { color: var(--muted); font-size: 13px; font-weight: 400; }
-  .n .c { display: block; font-size: 14px; font-weight: 600; color: var(--cmp-text); }
+  .n .c { display: block; font-size: 13px; font-weight: 600; color: var(--cmp-text); line-height: 1.15; }
   .n .c .dot { display: none; }
-  .gh { padding: 16px 0 4px; }
+  .gh { padding: 8px 0 1px; }
   .gh:first-of-type { padding-top: 4px; }
   .gh button, .gh span { font: 800 17px/1.2 var(--f-display); color: var(--text); letter-spacing: -0.01em; }
   .gh button { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 2px 6px 2px 0; border-radius: 6px; cursor: pointer; }

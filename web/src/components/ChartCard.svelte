@@ -61,8 +61,8 @@
   });
   let view = $state<"chart" | "table">("chart");
 
-  // The one source line under the chart: the dataset, its period and the table IDs it draws on. The method notes sit behind
-  // "About this chart", and the variables and formula in the source sheet.
+  // The source line and the chart's notes appear only in exports; on screen both live in the chart's Sources entry (the ⋯ menu's
+  // Sources, or Help › Sources for this page), with the variables and formula in the source sheet.
   let tables = $state<string[]>([]);
   $effect(() => {
     const parts = source?.parts;
@@ -83,7 +83,7 @@
   let entryId = $state<number | null>(null);
   $effect(() => {
     if (!source) return;
-    const r = layer.add({ title, group: "chart", source, el: () => card });
+    const r = layer.add({ title, group: "chart", source, note, el: () => card });
     entryId = r.id;
     return () => { r.remove(); entryId = null; };
   });
@@ -167,10 +167,9 @@
       {/if}
     </div>
     {#if (note || source) && !isEmpty(data)}
-      <div class="src" class:export-only={!note}>
+      <div class="src export-only">
         {#if srcLine}<span class="export-only">{srcLine}</span>{/if}
-        {#if note}<details class="about" data-export-skip><summary><Icon name="info" size={15} />About this chart</summary><p>{note}</p></details>
-          <span class="export-only">{note}</span>{/if}
+        {#if note}<span class="export-only">{note}</span>{/if}
       </div>
     {/if}
   {/if}

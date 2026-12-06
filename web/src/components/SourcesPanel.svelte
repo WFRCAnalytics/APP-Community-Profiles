@@ -110,6 +110,7 @@
               {#if open}
                 {@const s = e.source}
                 <div class="ent-body">
+                  {#if e.note}<p class="note">{e.note}</p>{/if}
                   {#if e.method}<p class="how"><b>{METHODS[e.method].label}.</b> {howNote(e.method)}</p>
                   {:else if e.group === "chart" && e.source.kind === "acs" && custom}<p class="how"><b>Built by WFRC.</b> {app.selected?.label} is not a Census area, so its figures are summed from the block groups inside it or split from those that cross its edge; medians are interpolated from the bracket counts.</p>{/if}
                   {#if s.kind === "acs"}

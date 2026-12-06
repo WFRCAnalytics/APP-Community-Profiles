@@ -7,7 +7,8 @@ import type { Method } from "./format";
 import { tablesOf } from "./sources";
 
 // `method`: how a key figure was made (published, WFRC aggregate, WFRC estimate), shown in the panel instead of a chip on the figure.
-export interface Entry { id: number; title: string; group: "figure" | "chart"; source: Source; el: () => HTMLElement | undefined; method?: Method | null }
+// note: the chart's own notes (definitions, breaks in the series), shown first in its Sources entry.
+export interface Entry { id: number; title: string; group: "figure" | "chart"; source: Source; el: () => HTMLElement | undefined; method?: Method | null; note?: string }
 
 const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 

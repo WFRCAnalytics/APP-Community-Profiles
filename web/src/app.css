@@ -423,9 +423,10 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .ctrl-reset button:hover { background: var(--surface-2); }
 .maplibregl-ctrl-scale { background: color-mix(in srgb, var(--surface) 88%, transparent) !important; color: var(--text) !important; border-color: var(--muted) !important; font-size: 0.68rem; padding: 0 5px; }
 
-/* Short charts (a few bars) sit in the middle of their panel instead of hugging the top; tall ones simply fill it and scroll. */
+/* Short charts (a few bars) sit in the middle of their panel instead of hugging the top. A chart is drawn at its box's exact
+   height, so no fixed margin: 4px here once pushed every full-height chart past its box and gave the card a scrollbar. */
 .pn-body > .chart { display: flex; flex-direction: column; }
-.pn-body > .chart > * { margin-block: 4px auto; }
+.pn-body > .chart > * { margin-block: auto; flex: none; }
 
 /* The dividers between the zoom buttons are drawn on the group, not as button borders: in dark mode the buttons are colour-inverted
    (to light the icons), which turned their borders white. */

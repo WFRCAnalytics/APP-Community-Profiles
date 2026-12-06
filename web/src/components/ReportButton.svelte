@@ -131,14 +131,14 @@
     <div class="body">
       <div class="side">
         <div class="field">
-          <p class="legend">Format</p>
+          <p class="group-label">Format</p>
           <div class="seg" role="group" aria-label="Format">
             <button type="button" aria-pressed={format === "document"} disabled={busy} onclick={() => chooseFormat("document")}>Document</button>
             <button type="button" aria-pressed={format === "poster"} disabled={busy} onclick={() => chooseFormat("poster")}>Poster</button>
           </div>
         </div>
         <div class="field">
-          <p class="legend">Pages</p>
+          <p class="group-label">Pages</p>
           <div class="seg" role="group" aria-label="Page orientation">
             <button type="button" aria-pressed={orientation === "portrait"} disabled={busy} onclick={() => pick("portrait")}><i class="pg portrait"></i>Portrait</button>
             <button type="button" aria-pressed={orientation === "landscape"} disabled={busy} onclick={() => pick("landscape")}><i class="pg landscape"></i>Landscape</button>
@@ -146,7 +146,7 @@
         </div>
         {#if format === "document"}
           <fieldset class="presets" disabled={busy}>
-            <legend class="legend">Start from</legend>
+            <legend class="group-label">Start from</legend>
             {#each PRESETS as pr}
               <button type="button" class="preset" aria-pressed={preset === pr.id} onclick={() => usePreset(pr.id)}>
                 <b>{pr.label}</b><span class="pp">{pageCount(pr.sections, orientation, app.compare ? 2 : 1)} pages</span>
@@ -164,7 +164,7 @@
             <p>One 24 × 36 inch page for the wall: the key figures, the main charts, two tract maps and the commute flow map of {app.selected?.label}{app.compare ? ` and ${app.compare.label}` : ""}, with a QR code to the live profile.</p>
           </div>
         {:else}
-          <p class="legend">Sections <span>{preset ? "" : "your own choice, "}in this order</span></p>
+          <p class="group-label">Sections <span>{preset ? "" : "your own choice, "}in this order</span></p>
           <ol class="list" aria-label="Sections in the report">
             <li class="fixed"><input type="checkbox" checked disabled id="sec-cover" /><label for="sec-cover">Cover<span>Key figures, how to read, contents</span></label></li>
             {#each chosen as id, i (id)}
@@ -177,7 +177,7 @@
             {/each}
           </ol>
           {#if rest.length}
-            <p class="legend sub-legend">Add a section</p>
+            <p class="group-label sub-legend">Add a section</p>
             <ul class="list off" aria-label="Sections not in the report">
               {#each rest as s (s.id)}
                 <li><input type="checkbox" id="sec-{s.id}" disabled={busy} onchange={() => toggle(s.id)} /><label for="sec-{s.id}">{s.label}<span>{s.group}</span></label></li>
@@ -207,11 +207,11 @@
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax={progress.total} aria-valuenow={progress.done} aria-label="Building the report"><i style="width:{(100 * progress.done) / progress.total}%"></i></div>
           <p class="status" aria-live="polite">{progress.label}…</p>
         </div>
-        <button class="btn ghost" type="button" onclick={() => abort?.abort()}>Cancel</button>
+        <button class="rep-btn ghost" type="button" onclick={() => abort?.abort()}>Cancel</button>
       {:else}
-        <p class="size">{#if failed}<span class="err" role="alert">The report could not be built: {failed}</span>{:else}{#if format === "poster"}24 × 36 in, 1 page{:else}<span class="long">US Letter, {orientation}, </span>{pages} pages{/if}{/if}</p>
-        <button class="btn ghost" type="button" onclick={() => (open = false)}>Close</button>
-        <button class="btn go" type="button" onclick={build}>{failed ? "Try again" : "Download PDF"}</button>
+        <p class="size">{#if failed}<span class="err" role="alert">The report could not be built: {failed}</span>{:else}{#if format === "poster"}24 × 36 in, 1 page{:else}<span class="long">US Letter, {orientation},</span>{" "}{pages} pages{/if}{/if}</p>
+        <button class="rep-btn ghost" type="button" onclick={() => (open = false)}>Close</button>
+        <button class="rep-btn go" type="button" onclick={build}>{failed ? "Try again" : "Download PDF"}</button>
       {/if}
     </div>
   {/if}
@@ -231,8 +231,8 @@
   .body { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; flex: 1; overflow: hidden; }
   .side { padding: 18px 24px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
   .main { padding: 18px 24px; overflow-y: auto; min-height: 0; }
-  .legend { font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 8px; padding: 0; }
-  .legend span { font-weight: 400; color: var(--muted); }
+  .group-label { font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 8px; padding: 0; }
+  .group-label span { font-weight: 400; color: var(--muted); }
   .sub-legend { margin-top: 18px; }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   .preset { text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
@@ -275,7 +275,7 @@
   .sheet .cells { background: repeating-linear-gradient(90deg, var(--raised) 0 30%, transparent 30% 35%); }
   .foot { display: flex; align-items: center; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--border); }
   .size { flex: 1; font-size: 14px; }
-  .btn { border: 0; font: 700 15px/1 var(--f-body); padding: 12px 18px; border-radius: 10px; cursor: pointer; }
+  .rep-btn { border: 0; font: 700 15px/1 var(--f-body); padding: 12px 18px; border-radius: 10px; cursor: pointer; }
   .go { background: var(--sel); color: #fff; }
   .go:hover { filter: brightness(1.08); }
   :global([data-theme="dark"]) .go { color: #0b1a20; }

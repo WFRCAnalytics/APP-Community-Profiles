@@ -209,15 +209,15 @@
   <div class="canvas" bind:this={el} role="application" aria-label="Map of {layerPlural}, shaded by {indX.label}{indY ? ` and ${indY.label}` : ''}. Use the search to pick an area with the keyboard."></div>
 
   <div class="top" data-export-skip>
-    <button class="pill btn sw" role="switch" aria-checked={growth} onclick={() => (growth = !growth)}>
+    <button class="pill map-sw sw" role="switch" aria-checked={growth} onclick={() => (growth = !growth)}>
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
       Projected growth
     </button>
-    <button class="pill btn sw" data-tour="map-layer" role="switch" aria-checked={layer === "tracts"} disabled={growth} data-hint={growth ? "Projections are for cities and counties, not tracts" : undefined} onclick={() => (layer = layer === "tracts" ? "areas" : "tracts")}>
+    <button class="pill map-sw sw" data-tour="map-layer" role="switch" aria-checked={layer === "tracts"} disabled={growth} data-hint={growth ? "Projections are for cities and counties, not tracts" : undefined} onclick={() => (layer = layer === "tracts" ? "areas" : "tracts")}>
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
       Show census tracts
     </button>
-    <button class="pill btn sw" role="switch" aria-checked={showCenters} onclick={() => (showCenters = !showCenters)}>
+    <button class="pill map-sw sw" role="switch" aria-checked={showCenters} onclick={() => (showCenters = !showCenters)}>
       <span class="track" aria-hidden="true"><span class="knob"></span></span>
       Wasatch Choice centers
     </button>
@@ -284,7 +284,7 @@
   .vars { display: grid; gap: 4px; margin-bottom: 8px; }
   .vr { min-width: 0; display: flex; align-items: center; gap: 6px; }
   .vr span { width: 52px; flex: none; font-size: 0.7rem; }
-  .btn { padding: 7px 12px; font-size: 0.78rem; font-weight: 600; color: var(--text); cursor: pointer; }
+  .map-sw { padding: 7px 12px; font-size: 0.78rem; font-weight: 600; color: var(--text); cursor: pointer; }
   .sw { gap: 8px; padding: 6px 12px 6px 8px; }
   .track { position: relative; width: 28px; height: 16px; flex: none; border-radius: 99px; background: var(--border); transition: background 0.15s; }
   .knob { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.35); transition: transform 0.15s; }

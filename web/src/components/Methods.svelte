@@ -99,7 +99,7 @@
 
     <section aria-labelledby="m-src">
       <h3 id="m-src">Sources</h3>
-      <div class="src">
+      <div class="datasets">
         {#each sources as s}
           <div class="s"><b>{s.source}</b><span>{s.topic}</span><span class="meta">{s.years}{s.finest ? `. Finest: ${s.finest}` : ""}</span></div>
         {/each}
@@ -127,7 +127,7 @@
     <section class="foot" aria-labelledby="m-use">
       <h3 id="m-use">Reuse and cite</h3>
       <p>All data is in the <a href="{repo}/tree/main/data" target="_blank" rel="noopener">project repository</a> as Parquet, every chart has a table view, and the Indicators tab has a CSV download. The pipeline rebuilds every file from the original sources: <code>uv sync</code>, add a Census API key to <code>.env</code>, then <code>uv run python -m pipeline all</code>. Add a vintage, geography or state in <code>config/config.yml</code>; see <a href="{repo}/blob/main/docs/EXTENDING.md" target="_blank" rel="noopener">extending</a>.</p>
-      <p>{site.organization} material is licensed CC BY 4.0; data from other sources keeps its own terms. Suggested citation: Wasatch Front Regional Council, Community Profiles, using data from the U.S. Census Bureau and the U.S. Bureau of Labor Statistics.</p>
+      <p>{site.organization} material is licensed CC BY 4.0; data from other sources keeps its own terms. Suggested citation: Wasatch Front Regional Council, Community Profiles, using data from the U.S. Census Bureau, the Kem C. Gardner Policy Institute, the U.S. Bureau of Economic Analysis, the U.S. Bureau of Labor Statistics and the Wasatch Front Regional Council. Help, Sources for this page names the exact tables behind each figure.</p>
     </section>
   </article>
 </div>
@@ -161,7 +161,7 @@
   svg text.cap { text-anchor: start; fill: var(--muted); font-size: 10.5px; }
   svg text.big { font-size: 20px; }
   .lbls { display: grid; grid-template-columns: auto 1fr; gap: 8px 8px; align-items: center; font-size: 11px; color: var(--muted); }
-  .src { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .datasets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .s b { font-size: 0.9rem; }
   .s .meta { font-size: 0.8rem; }
   .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; align-items: start; }
@@ -170,6 +170,6 @@
   details p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
   .foot p { color: var(--muted); font-size: 0.875rem; max-width: 80ch; line-height: 1.55; }
   .foot a { color: var(--sel-text); }
-  @media (max-width: 900px) { .three, .src, .notes { grid-template-columns: minmax(0, 1fr); } .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) { .three, .datasets, .notes { grid-template-columns: minmax(0, 1fr); } .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .steps { grid-template-columns: minmax(0, 1fr); } }
 </style>

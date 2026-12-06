@@ -269,7 +269,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .dl-btn:disabled { opacity: 0.5; cursor: progress; }
 .dl-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; display: flex; flex-direction: column; min-width: 230px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
 .dl-menu button { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; background: transparent; color: var(--text); font: 400 15px var(--f-body); min-height: 40px; padding: 0 10px; border-radius: 8px; cursor: pointer; text-align: left; }
-.dl-menu button span { font-size: 13px; color: var(--muted); }
+.dl-menu button span { font-size: 13px; color: var(--muted); white-space: nowrap; text-align: right; } /* one line, so a long note never wraps to the left */
 .dl-menu button:hover, .dl-menu button:focus-visible { background: var(--surface-2); outline: none; }
 .dl-menu hr { border: 0; border-top: 1px solid var(--border); margin: 5px 4px; }
 .pn-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }

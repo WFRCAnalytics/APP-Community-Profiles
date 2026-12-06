@@ -22,11 +22,19 @@
 
   const OD_TYPES = ["aog", "mpo", "rpo", "fws", "county", "place"];
   const NO_OD = "Commute flows are published for the region, MPO, RPO, workshop areas, counties and cities.";
-  const DIRECTIONS: { id: Direction; label: string; note: string }[] = [
-    { id: "both", label: "Both", note: "Where residents work and where workers live" },
-    { id: "work", label: "Where residents work", note: "Lines to the areas where the selected area's residents work" },
-    { id: "live", label: "Where workers live", note: "Lines from the areas where the selected area's workers live" },
-  ];
+  // Two toggles, Out (where residents work) and In (where workers live), each on or off; both on draws both directions, and the
+  // last one on stays on.
+  const SIDES = [
+    { id: "work", label: "Out", note: "Commute out: lines to the areas where the selected area's residents work" },
+    { id: "live", label: "In", note: "Commute in: lines from the areas where the selected area's workers live" },
+  ] as const;
+  const isOn = (side: "work" | "live") => direction === "both" || direction === side;
+  function toggle(side: "work" | "live") {
+    const other = side === "work" ? "live" : "work";
+    if (direction === "both") direction = other;
+    else if (direction === other) direction = "both";
+    // the only side on stays on
+  }
 
   let el: HTMLDivElement | undefined = $state();
   let controller = $state.raw<FlowMapController>();
@@ -187,9 +195,9 @@
     <h3>Commute flow map{supported ? `, ${lodes}` : ""}</h3>
     {#if supported && data}
       <div class="pn-actions">
-        <div class="fm-dir" role="group" aria-label="Direction of the lines">
-          {#each DIRECTIONS as d}
-            <button class="mini-btn" aria-pressed={direction === d.id} data-hint={d.note} onclick={() => (direction = d.id)}>{d.label}</button>
+        <div class="fm-dir" role="group" aria-label="Which commutes to draw">
+          {#each SIDES as d}
+            <button class="mini-btn" aria-pressed={isOn(d.id)} aria-label={d.note} data-hint={d.note} onclick={() => toggle(d.id)}>{d.label}</button>
           {/each}
         </div>
         <div class="fm-min"><Dropdown bind:value={limit} options={ROUTE_LIMITS} label="How many routes to draw" up={false} /></div>
@@ -280,7 +288,10 @@
 
 <style>
   .fm-flow h3 { display: flex; align-items: center; gap: 8px; }
-  .fm-dir { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  /* Out and In read as one joined control. */
+  .fm-dir { display: inline-flex; }
+  .fm-dir .mini-btn:first-child { border-radius: 8px 0 0 8px; }
+  .fm-dir .mini-btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
   .pn-actions { align-items: center; }
   .fm-min { min-width: 128px; }
   .fm-dl { display: inline-flex; align-items: center; }

@@ -27,14 +27,16 @@
     if (s.kind === "acs") { const ind = BY_ID[s.id]; return { label: ind.label, fmt: FORMATS[ind.format], source: `${app.acs} 5-year estimates` }; }
     if (s.kind === "lodes") return s.id === "jobs"
       ? { label: "Jobs located here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 workplace area characteristics (all jobs, C000)" }
+      : s.id === "workers"
+      ? { label: "Workers who live here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 residence area characteristics (all jobs, C000)" }
       : { label: "Jobs per resident worker", fmt: (x: number) => x.toFixed(2), source: "Census Bureau LEHD, LODES8: jobs located here (WAC) divided by workers who live here (RAC), all jobs" };
     if (s.kind === "jobs") return GPI_TYPES.has(app.selected?.type ?? "")
       ? { label: "Jobs", fmt: fmtInt, source: "Bureau of Economic Analysis, CAEMP25N line 10: total full- and part-time employment by place of work" }
       : { label: "Jobs located here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 workplace area characteristics (all jobs, C000)" };
     if (s.kind === "pep") return { label: `Population, July 1, ${app.v}`, fmt: fmtInt, source: app.v >= 2020 ? "Utah Population Committee estimates, Kem C. Gardner Policy Institute" : "Census Bureau population estimates" };
     const m = MEASURES[s.id];
-    // The overview's rows show residents and households for the year shown, so the pop-up is titled for that year, not 2050.
-    return { label: m.lead === "2050" ? m.label.replace(/ in 2050$/, "") : m.label, fmt: m.fmt, source: `${SOURCE}, ${m.fields}` };
+    // Opened from a 2050 figure it compares 2050 and keeps the figure's title; from the overview's rows, the year shown.
+    return { label: m.lead === "2050" && !s.year ? m.label.replace(/ in 2050$/, "") : m.label, fmt: m.fmt, source: `${SOURCE}, ${m.fields}` };
   });
 
   const name = (id: string) => { const g = app.byId.get(id); return g ? displayName(g) : id; };
@@ -55,7 +57,7 @@
       const t = await lodesTotals(db, refs, year);
       for (const r of refs) {
         const j = t.jobs.get(r.id), w = t.workers.get(r.id);
-        const x = s.id === "jobs" ? j : j != null && w ? j / w : undefined;
+        const x = s.id === "jobs" ? j : s.id === "workers" ? w : j != null && w ? j / w : undefined;
         if (x != null) vals.set(r.id, x);
       }
     } else if (s.kind === "jobs") {
@@ -75,7 +77,8 @@
       for (const m of maps) for (const [key, x] of m) vals.set(key.split("|")[0], x);
     } else {
       const all = await progressData(db);
-      for (const id of [...peers.ids, ...extra.map((r) => r.id)]) { const sr = seriesFor(all, id, s.id); if (sr) vals.set(id, at(sr, v).y); }
+      year = s.year ?? v;
+      for (const id of [...peers.ids, ...extra.map((r) => r.id)]) { const sr = seriesFor(all, id, s.id); if (sr) vals.set(id, at(sr, year).y); }
     }
     const dots = peers.ids.filter((id) => vals.has(id)).map((id) => ({ id, v: vals.get(id)! }));
     const refs = refIds.filter((id) => vals.has(id)).map((id) => ({ id, v: vals.get(id)! }));

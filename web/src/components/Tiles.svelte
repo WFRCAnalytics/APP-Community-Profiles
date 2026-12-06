@@ -7,7 +7,7 @@
   import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
   import { isCount, peersOf, scaler, spreadable, useLog, type Spread } from "../lib/spread";
-  import { MEASURES, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
+  import { MEASURES, STAND_IN, at, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
   import { BEA, HUI, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
 
@@ -119,7 +119,21 @@
       const m = MEASURES[id], s = seriesFor(prog, sel.id, id);
       if (!s) continue;
       const f = figure(m, s, v), c = cmp ? seriesFor(prog, cmp.id, id) : null;
-      lead.push({ label: m.label, value: f.value, meta: f.meta, method: null, spread: { kind: "wc", id }, fid: `wc:${id}`,
+      // The strip compares what the figure shows: the 2050 projection for residents and households, the year shown otherwise.
+      const sp: Spread = m.lead === "2050" ? { kind: "wc", id, year: 2050 } : { kind: "wc", id };
+      const yr = sp.year ?? v;
+      let strip: Strip | null = null;
+      if (peers && spreadable(sp, sel.type) && !(isCount(sp) && !peers.ids.includes(sel.id))) {
+        const val = (a: string) => { const sr = seriesFor(prog, a, id); return sr ? at(sr, yr).y : null; };
+        const vals = peers.ids.map(val).filter((x): x is number => x != null);
+        const mine = val(sel.id);
+        if (vals.length >= 3 && mine != null) {
+          const log = useLog(sp), lo = Math.min(...vals.filter((x) => !log || x > 0)), hi = Math.max(...vals), sc = scaler(lo, hi, log);
+          const pos = (x: number | null) => (x == null ? null : Math.min(100, Math.max(0, sc(x) * 100)));
+          strip = { ticks: vals.map((x) => pos(x)!), sel: pos(mine), cmp: cmp ? pos(val(cmp.id)) : null, n: vals.length, noun: peers.noun };
+        }
+      }
+      lead.push({ label: m.label, value: f.value, meta: f.meta, method: null, spread: sp, strip, fid: `wc:${id}`,
         hint: `${m.note}${STAND_IN[sel.id] ? " " + STAND_IN[sel.id].note : ""}`, source: WFRC(m.label, [m.fields], m.note),
         compare: cmp ? { label: cmp.label, value: c ? figure(m, c, v).value : "–" } : null });
     }
@@ -154,11 +168,12 @@
       const vals = peers.ids.map(val).filter((x): x is number => x != null && Number.isFinite(x));
       if (vals.length < 5) return null;
       const log = useLog(s), lo = Math.min(...vals.filter((x) => !log || x > 0)), hi = Math.max(...vals), at = scaler(lo, hi, log);
-      const ownVal = (id: string) => { const j = wac!.get(`${id}|C000`), w = rac?.get(`${id}|C000`); return s.id === "jobs" ? j ?? null : j != null && w ? j / w : null; };
+      const ownVal = (id: string) => { const j = wac!.get(`${id}|C000`), w = rac?.get(`${id}|C000`); return s.id === "jobs" ? j ?? null : s.id === "workers" ? w ?? null : j != null && w ? j / w : null; };
       const pos = (x: number | null) => (x == null ? null : Math.min(100, Math.max(0, at(x) * 100)));
       return { ticks: vals.map((x) => pos(x)!), sel: pos(ownVal(sel.id)), cmp: cmp ? pos(ownVal(cmp.id)) : null, n: vals.length, noun: peers.noun };
     };
     const peerJobs = (id: string) => lodesPeers?.jobs.get(id) ?? null;
+    const peerWorkers = (id: string) => lodesPeers?.workers.get(id) ?? null;
     const peerRatio = (id: string) => { const j = lodesPeers?.jobs.get(id), w = lodesPeers?.workers.get(id); return j != null && w ? j / w : null; };
     if (wac) out.push({
       label: "Jobs located here", value: fmtInt(wac.get(`${sel.id}|C000`)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Jobs located here", "Jobs counted where the job is (WAC)."), fid: "lodes:jobs",
@@ -167,7 +182,8 @@
     });
     if (rac) {
       const w = (id: string) => rac.get(`${id}|C000`) ?? 0, j = (id: string) => wac?.get(`${id}|C000`) ?? 0;
-      if (workers) out.push({ label: "Workers who live here", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Workers who live here", "Workers counted where they live (RAC)."), fid: "lodes:workers", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null });
+      if (workers) out.push({ label: "Workers who live here", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Workers who live here", "Workers counted where they live (RAC)."), fid: "lodes:workers", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null,
+        spread: { kind: "lodes", id: "workers" }, strip: lodesStrip({ kind: "lodes", id: "workers" }, peerWorkers) });
       out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8 ${year}`, method: "derived", source: LODES("Jobs per resident worker", "Jobs located here (WAC) divided by workers who live here (RAC)."), fid: "lodes:jobs", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null,
         spread: { kind: "lodes", id: "ratio" }, strip: lodesStrip({ kind: "lodes", id: "ratio" }, peerRatio) });
     }

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profiles data layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a planning proposal for review by a manager and the office
+   IDEA the app's own sub-tab, drawn as a wireframe: every page is the same three-slot frame
+   PICTURE the rail regrouping (nine tabs into five topics) beside the page template
+   COLOUR the app's deep basin frame #10313f, white sheet, selection blue #1e5b8a, amber for new data
+   TYPE Overpass throughout, as in the app
+   LAYOUT frame band with title, rail map and template; then 17 wireframes in topic rows; tables last */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#132229);--ink:light-dark(#14232e,#e6ecef);--mut:light-dark(#56656e,#9badb5);--line:light-dark(#dbe2e1,#263a43);--s2:light-dark(#f1f5f4,#1a2c34);--s3:light-dark(#e7edec,#20343d);--frame:light-dark(#10313f,#08161c);--frame2:light-dark(#18414f,#123039);--acc:light-dark(#1e5b8a,#7fb3dc);--new:light-dark(#a86f00,#e0a83a);--built:light-dark(#7d8a84,#8d9a94);--salt:#fff;--salt2:rgb(255 255 255/74%);--salt3:rgb(255 255 255/22%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--frame);color:var(--salt)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:0;line-height:1.2}
+p{margin:0 0 12px;max-width:68ch}
+.lede{font-size:18px;color:var(--salt2);max-width:62ch}
+.meta{font-size:14px;color:var(--salt2);margin-bottom:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:stretch}
+.panel{background:var(--frame2);border:1px solid var(--salt3);padding:20px;display:flex;flex-direction:column}
+.panel h3{color:var(--salt);margin-bottom:4px}
+.panel .sm{font-size:14px;color:var(--salt2);margin-bottom:14px}
+.rail{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr);align-items:stretch;position:relative}
+.rail ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rail li{font-size:14px;padding:6px 10px;border:1px solid var(--salt3);background:rgb(255 255 255/4%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .to li{background:var(--salt);color:#10313f;font-weight:700;border-color:var(--salt)}
+.rail .to li span{display:block;font-weight:400;font-size:13px;color:#4a5c66;white-space:normal}
+.rail .gone{opacity:.55;text-decoration:line-through}
+.rail svg{width:100%;height:100%}
+.tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto 1fr 1fr;gap:8px;min-height:250px;flex:1}
+.tpl div{border:1px solid var(--salt3);padding:8px 10px;font-size:13px;color:var(--salt2);display:flex;flex-direction:column;justify-content:flex-end}
+.tpl b{color:var(--salt);font-size:14px}
+.tpl .f{min-height:46px;justify-content:center}
+.tpl .lead{grid-column:1/4;grid-row:2/4;background:rgb(255 255 255/8%)}
+.tpl .c1{grid-column:4;grid-row:2}.tpl .c2{grid-column:4;grid-row:3}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:10px 12px;border-radius:10px}
+.nav a:hover,.nav a:focus-visible{background:var(--s2);outline:none}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:20px}
+.rules div{background:var(--bg);padding:14px 16px}
+.rules b{display:block;font-size:16px;margin-bottom:4px}
+.rules span{font-size:14px;color:var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin:14px 0 4px}
+.key i,.st{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.k-b{background:var(--built)}.k-d{background:var(--acc)}.k-n{background:var(--new)}
+.topic{margin-top:40px;padding-top:24px;border-top:2px solid var(--ink)}
+.topic>p{color:var(--mut)}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:24px;margin-top:16px}
+.pg{border:1px solid var(--line);background:var(--s2);padding:14px;display:flex;flex-direction:column;gap:10px}
+.pg header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.pg .q{font-size:15px;color:var(--mut);flex-basis:100%}
+.tag{font-size:13px;color:var(--mut);border:1px solid var(--line);padding:1px 8px;border-radius:99px;background:var(--bg)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:6px}
+.figs span{background:var(--bg);border:1px solid var(--line);font-size:13px;line-height:1.3;padding:7px 8px;min-height:44px;display:flex;align-items:center}
+.wf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:6px;min-height:260px}
+.wf.three{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;min-height:190px}
+.sl{background:var(--bg);border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
+.sl.lead{grid-row:1/3}
+.sl.lead svg{max-height:none}
+.wf.three .sl.lead{grid-row:auto}
+.sl svg{width:100%;flex:1;min-height:38px;max-height:130px}
+.sl .n{font-size:14px;font-weight:700;line-height:1.25}
+.sl .s{font-size:13px;color:var(--mut);line-height:1.3}
+.sl .st{position:absolute;top:10px;right:10px;margin:0}
+.g1{stroke:var(--acc);fill:none;stroke-width:2.2}.g2{stroke:var(--mut);fill:none;stroke-width:1.4;stroke-dasharray:4 3}.g3{fill:var(--acc)}.g4{fill:var(--s3)}.g5{fill:color-mix(in srgb,var(--acc) 55%,var(--bg))}.g6{stroke:var(--line);fill:none}
+.wrap{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink)}
+td.num{white-space:nowrap}
+.rec{font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.src{font-size:14px;color:var(--mut);columns:2 22em;column-gap:32px;padding-left:18px}
+.src li{break-inside:avoid;margin-bottom:6px}
+.src a{color:var(--acc);overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rail{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr)}.rail li{font-size:13px;padding:5px 7px}.wf{min-height:300px}.wf.three{grid-template-columns:minmax(0,1fr);min-height:0}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);flex:none;width:40%}}
+</style>
+</head>
+<body>
+<section class="band top">
+ <div class="in">
+  <div class="meta">Community Profiles · draft proposal for review · 5 December 2026 · branch dev</div>
+  <h1>Every sub-tab becomes one screen with three chart slots, under five topics</h1>
+  <p class="lede">Cards today take their height from their chart, so switches make them jump and leave white space, and some pages scroll. This proposal fixes the page frame, regroups the rail by planning question, and keeps only strategic charts, adding WFRC access and centers measures, HUD affordability tiers and a county business page for WFEDD.</p>
+  <div class="hero">
+   <div class="panel">
+    <h3>The rail: nine tabs become five topics plus Map</h3>
+    <div class="sm">Merged rather than grouped under headers, so income and households stop repeating.</div>
+    <div class="rail" id="rail"></div>
+   </div>
+   <div class="panel">
+    <h3>The page template every sub-tab uses</h3>
+    <div class="sm">Fits 1440 × 900 below the bar. Slots set the height; charts fill them.</div>
+    <div class="tpl">
+     <div class="f"><b>Figure</b></div><div class="f"><b>Figure</b></div><div class="f"><b>Figure</b></div><div class="f"><b>Figure</b></div>
+     <div class="lead"><b>Lead chart</b>The page's answer, two-thirds wide, full height. History and projection where one exists.</div>
+     <div class="c1"><b>Companion</b>Half height</div>
+     <div class="c2"><b>Companion</b>Half height</div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<nav class="nav" aria-label="Sections"><div class="in" id="nav"></div></nav>
+
+<section class="band" id="rules">
+ <div class="in">
+  <h2>Seven rules end the uneven cards and the scrolling</h2>
+  <p>They apply to every sub-tab. Overview and the county Business page may use three equal slots instead of lead and companions.</p>
+  <div class="rules" id="rulelist"></div>
+ </div>
+</section>
+
+<section class="band" id="pages" style="background:var(--bg)">
+ <div class="in">
+  <h2>Page by page: 17 sub-tabs, 51 slots</h2>
+  <p>Each page answers one question a planner, an economic developer or the WFEDD report asks. A switch inside a slot groups charts of one form only.</p>
+  <div class="key"><span><i class="k-b"></i>Built today</span><span><i class="k-d"></i>Derivable from data already in the pipeline</span><span><i class="k-n"></i>Needs a new source</span></div>
+  <div id="topics"></div>
+ </div>
+</section>
+
+<section class="band" id="data" style="background:var(--s2)">
+ <div class="in">
+  <h2>Five WFRC measures are already loaded; eight public sources fill the rest</h2>
+  <p>Ordered by value. Every new source gets a pipeline step, an entry in <code>config/sources.yml</code> with its URL, and a local copy under <code>data/source/</code> where it is a file.</p>
+  <div class="wrap"><table class="stack" id="newdata"></table></div>
+  <h3 style="margin-top:28px">Considered and not proposed now</h3>
+  <div class="wrap"><table class="stack" id="notnow"></table></div>
+ </div>
+</section>
+
+<section class="band" id="leaves">
+ <div class="in two">
+  <div>
+   <h2>What leaves the screen goes to the download</h2>
+   <p>These stay in the CSV download and the Sources panel, not in a chart slot.</p>
+  </div>
+  <div class="wrap" style="margin-top:0"><table class="stack" id="gone"></table></div>
+ </div>
+</section>
+
+<section class="band" id="decisions" style="background:var(--s2)">
+ <div class="in">
+  <h2>Eight decisions; D1 and D2 unblock the first pass</h2>
+  <p>The first pass uses only charts already built, so it can start once the rail and the template are agreed.</p>
+  <div class="wrap"><table class="stack" id="dec"></table></div>
+  <h3 style="margin-top:28px">Plan</h3>
+  <div class="wrap"><table class="stack" id="plan"></table></div>
+ </div>
+</section>
+
+<section class="band" id="sources">
+ <div class="in">
+  <h2>Sources</h2>
+  <ul class="src" id="srclist"></ul>
+  <footer>Full text: <code>docs/planning/DATA-LAYOUT-2026-12.md</code> (commit 1d8d333). Builds on Version 1 as the base, the earlier plan (PLAN.md, sections 2 and 5), the WFEDD workbook study and the WFEDD CEDS 2023–2028.</footer>
+ </div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+
+/* rail */
+const from=[["Overview",0],["People",1],["Households",1],["Housing",2],["Income and poverty",3],["Education",3],["Jobs and economy",3],["Commute",4],["Indicators",-1],["Map",5]];
+const to=[["Overview","One screen"],["People","Growth · Age · Households · Diversity"],["Housing","Supply · Cost · Affordability"],["Economy","Jobs · Industries · Workforce · Income · Business"],["Getting around","Commute · Access and centers"],["Map",""]];
+$("rail").innerHTML=`<ol class="fr">${from.map(([n,t])=>`<li class="${t<0?"gone":""}">${esc(n)}</li>`).join("")}</ol><svg id="rl" aria-hidden="true"></svg><ol class="to">${to.map(([n,s])=>`<li>${esc(n)}${s?`<span>${esc(s)}</span>`:""}</li>`).join("")}</ol>`;
+const rl=$("rl");
+const drawRail=()=>{const r=rl.getBoundingClientRect(),W=r.width;const L=[...document.querySelectorAll(".rail .fr li")],R=[...document.querySelectorAll(".rail .to li")];
+ const mid=e=>{const b=e.getBoundingClientRect();return b.top+b.height/2-r.top};
+ rl.innerHTML=from.map(([n,t],i)=>{if(t<0)return"";const y1=mid(L[i]),y2=mid(R[t]);return `<path d="M0 ${y1} C ${W/2} ${y1} ${W/2} ${y2} ${W} ${y2}" fill="none" stroke="rgb(255 255 255 / 55%)" stroke-width="1.5"/>`}).join("")};
+const ro1=new ResizeObserver(drawRail);ro1.observe(rl.parentElement);
+
+/* rules */
+const rules=[["One screen per sub-tab","Fits 1440 × 900 below the compact bar. Below 1000 px, slots stack and the page scrolls."],["One template","Up to four figures, a lead slot and two equal companions."],["Slots set the height","A chart never sizes its card. Long lists show the top 10 with Show all, scrolling inside the card."],["A switch groups one form","Trend with trend, 100% bars with 100% bars. Different forms go in different slots."],["The lead is the answer","The one chart that answers the page's question, with the projection where there is one."],["Weekly numbers are figures","Household size, units added, jobs per household: on the page as figures, each opening its chart."],["At most five sub-tabs per topic","Three slots each; anything else goes to the download."]];
+$("rulelist").innerHTML=rules.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+
+/* glyphs for chart forms */
+const G={
+ proj:`<svg viewBox="0 0 120 50" preserveAspectRatio="none"><path class="g5" d="M70 22 L118 6 L118 22 L70 30Z" opacity=".5"/><path class="g1" d="M2 44 L20 40 L38 35 L54 30 L70 26"/><path class="g2" d="M70 26 L94 19 L118 13"/></svg>`,
+ line:`<svg viewBox="0 0 120 50" preserveAspectRatio="none"><path class="g6" d="M2 25H118"/><path class="g1" d="M2 38 L24 34 L46 30 L68 31 L90 22 L118 16"/><path class="g2" d="M2 30 L118 24"/></svg>`,
+ bars:`<svg viewBox="0 0 120 50" preserveAspectRatio="none">${[18,26,22,30,34,28,38,42].map((h,i)=>`<rect class="g3" x="${4+i*14.5}" y="${48-h}" width="10" height="${h}"/>`).join("")}</svg>`,
+ stackbars:`<svg viewBox="0 0 120 50" preserveAspectRatio="none">${[14,20,18,26,30,24,34,38].map((h,i)=>`<rect class="g3" x="${4+i*14.5}" y="${48-h}" width="10" height="${h*.6}"/><rect class="g5" x="${4+i*14.5}" y="${48-h*.4}" width="10" height="${h*.4}"/>`).join("")}</svg>`,
+ hbars:`<svg viewBox="0 0 120 50" preserveAspectRatio="none">${[110,84,66,50,36].map((w,i)=>`<rect class="g3" x="2" y="${2+i*9.6}" width="${w}" height="6.5"/>`).join("")}</svg>`,
+ share:`<svg viewBox="0 0 120 50" preserveAspectRatio="none">${[0,1,2,3].map(i=>`<rect class="g3" x="2" y="${3+i*12}" width="${44+i*6}" height="8"/><rect class="g5" x="${46+i*6}" y="${3+i*12}" width="${40-i*4}" height="8"/><rect class="g4" x="${86+i*2}" y="${3+i*12}" width="${32-i*2}" height="8"/>`).join("")}</svg>`,
+ dots:`<svg viewBox="0 0 120 50" preserveAspectRatio="none">${[0,1,2].map(r=>`<path class="g6" d="M2 ${10+r*15}H118"/>`+[12,30,41,55,63,80,97].map((x,k)=>`<circle cx="${(x+r*7)%112+4}" cy="${10+r*15}" r="${k==3?4:2.6}" class="${k==3?"g3":"g5"}"/>`).join("")).join("")}</svg>`,
+ pyramid:`<svg viewBox="0 0 120 50" preserveAspectRatio="none">${[0,1,2,3,4,5,6].map(i=>{const w=[30,36,40,42,38,30,18][i];return `<rect class="g3" x="${60-w}" y="${2+i*6.8}" width="${w}" height="5.5"/><rect class="g5" x="60" y="${2+i*6.8}" width="${w*.95}" height="5.5"/>`}).join("")}<path class="g2" d="M22 2 V48"/></svg>`,
+ map:`<svg viewBox="0 0 120 50" preserveAspectRatio="none"><path class="g4" d="M10 6 L50 4 L56 20 L40 46 L8 40Z"/><path class="g4" d="M60 8 L104 6 L112 30 L90 46 L62 36Z"/><path class="g1" d="M30 22 C 50 10 70 12 86 24" /><path class="g1" d="M30 22 C 46 34 64 38 82 34" opacity=".6"/><circle cx="30" cy="22" r="4" class="g3"/></svg>`,
+ dumbbell:`<svg viewBox="0 0 120 50" preserveAspectRatio="none">${[0,1,2].map(i=>`<path class="g6" d="M${20+i*8} ${10+i*14}H${80+i*12}" style="stroke-width:3"/><circle cx="${20+i*8}" cy="${10+i*14}" r="4" class="g5"/><circle cx="${80+i*12}" cy="${10+i*14}" r="4.5" class="g3"/>`).join("")}</svg>`
+};
+
+/* pages: [name, question, tag, figures, slots:[name, source, status b|d|n, glyph]] */
+const T=[
+ {id:"overview",name:"Overview",lede:"One screen, no sub-tabs. Figures stay on the plate: population (GPI), housing units (HUI), jobs located here (LODES; BEA for counties), median household income.",pages:[
+  {n:"Overview",q:"What should I know about this place, and where is it headed?",three:1,f:["Population","Housing units","Jobs located here","Median household income"],s:[
+   ["Residents, households and jobs: history and projection","GPI, ACS, LODES, WFRC RTP","b","proj"],
+   ["Wasatch Choice measures, each a dot among peers: jobs by car and transit, near transit, parks, centers","WFRC progress layer","d","dots"],
+   ["Jobs per household over time, with county and region","LODES ÷ ACS households","d","line"]]}]},
+ {id:"people",name:"People",lede:"Households join People, so household size sits beside growth.",pages:[
+  {n:"Growth",q:"How fast is it growing, and why?",f:["Population","Annual growth rate","Households","Average household size"],s:[
+   ["Residents: estimates, then the GPI projection with its low/high band","GPI, PEP","b","proj"],
+   ["Annual change in residents","GPI, PEP","d","bars"],
+   ["Natural increase and net migration (counties)","GPI county estimates, if the workbook carries components","n","stackbars"]]},
+  {n:"Age",q:"Is the population ageing, and how fast?",f:["Median age","Under 18","65 and over"],s:[
+   ["Age pyramid, now against 10 years earlier","ACS B01001","b","pyramid"],
+   ["Median age, trend","ACS B01002","b","line"],
+   ["Age groups: place, county, region, compared area","ACS B01001","b","share"]]},
+  {n:"Households",q:"How many households, and what size?",f:["Households","Average household size","One-person households","Renter households"],s:[
+   ["Households: history and projection","ACS, WFRC RTP","b","proj"],
+   ["Average household size, with county and region","ACS B25008 ÷ B25003","b","line"],
+   ["Household types","ACS B11012","b","share"]]},
+  {n:"Diversity",q:"Who lives here, and what languages do they speak?",f:["Hispanic or Latino","Foreign-born","Limited English"],s:[
+   ["Race and Hispanic origin, with county and region marks","ACS B03002","b","hbars"],
+   ["Languages spoken at home, top 10","ACS C16001","b","hbars"],
+   ["Disability · no health insurance · veterans, by age (switch)","ACS B18101, B27001, B21001","b","hbars"]]}]},
+ {id:"housing",name:"Housing",lede:"Shaped like the moderate income housing element: supply, cost, need.",pages:[
+  {n:"Supply",q:"How much housing is being added, and of what kind?",tag:"MIH annual report",f:["Housing units","Units added last year","Added as % of stock","Vacant"],s:[
+   ["Units added per year by type, 2000 onward","Housing unit inventory (year built); building permits as the fallback","n","stackbars"],
+   ["Homes by type","HUI; ACS B25024 fallback","b","hbars"],
+   ["Share of homes inside Wasatch Choice centers, by center type","HUI points × WCV centers","d","share"]]},
+  {n:"Cost",q:"Are housing costs rising faster than incomes?",f:["Median rent","Median home value","Value-to-income ratio"],s:[
+   ["Rent, home value and household income indexed to 2015 = 100","ACS B25064, B25077, B19013","d","line"],
+   ["Rent bands · value bands (switch)","ACS B25063, B25075","b","share"],
+   ["Housing and transportation cost as a share of income","WFRC progress layer","d","dots"]]},
+  {n:"Affordability",q:"Who cannot afford their housing?",tag:"MIH need analysis",f:["Paying 30%+","Renters paying 30%+","Owners paying 30%+","At or below 80% AMI"],s:[
+   ["Households by income tier and tenure, cost-burdened part marked","HUD CHAS 2018–2022","n","stackbars"],
+   ["Cost burden, renters and owners","ACS B25070, B25091","b","line"],
+   ["Tax-credit homes placed in service, by year","HUD LIHTC database","n","bars"]]}]},
+ {id:"economy",name:"Economy",lede:"Income, education and labour force join jobs, as the CEDS groups them under human capital.",pages:[
+  {n:"Jobs",q:"How many jobs are here, and who fills them?",f:["Jobs located here","Jobs per resident worker","Residents who work here","Average pay (counties)"],s:[
+   ["Jobs: history and projection","LODES; BEA for counties; GPI/WFRC","b","proj"],
+   ["Inflow, outflow and live-and-work","LODES OD","d","share"],
+   ["Jobs by earnings · age · education (switch)","LODES WAC","b","share"]]},
+  {n:"Industries",q:"What is the economic base, and what is it specialised in?",f:["Largest industry","Fastest-growing industry"],s:[
+   ["Jobs by industry with 10-year change, top 10","LODES (places); BEA (counties)","b","hbars"],
+   ["Location quotient against Utah","QCEW (counties); LODES (places)","d","dumbbell"],
+   ["Average pay by industry (counties)","QCEW","d","hbars"]]},
+  {n:"Workforce",q:"Is the workforce growing and prepared?",tag:"CEDS human capital",f:["Participation, 20–64","Unemployment rate","Bachelor's or more","Associate's degree"],s:[
+   ["Educational attainment: place, county, region, compared area","ACS B15003","b","share"],
+   ["Participation by group: mothers, below poverty, with a disability","ACS S2301","n","hbars"],
+   ["Residents by occupation, with STEM share","ACS C24010 / S2401","n","hbars"]]},
+  {n:"Income",q:"How are incomes changing, and who is left behind?",f:["Median household income","Poverty rate","Gini index (counties)"],s:[
+   ["Household income distribution against county and region","ACS B19001","b","share"],
+   ["Median household income, inflation-adjusted","ACS B19013, CPI-U-RS","d","line"],
+   ["Poverty by age","ACS B17001","b","hbars"]]},
+  {n:"Business",q:"Are businesses forming, growing and surviving?",tag:"Counties only · CEDS F1",three:1,f:["Establishments","Net job creation","Applications per 1,000","Real GDP"],s:[
+   ["Establishment openings and closings per year","Census Business Dynamics Statistics","n","bars"],
+   ["Business applications per 1,000 residents","Census Business Formation Statistics","n","line"],
+   ["Real GDP by industry; EDA awards as a table","BEA CAGDP; USAspending","n","hbars"]]}]},
+ {id:"around",name:"Getting around",lede:"The Wasatch Choice access and centers measures get a home. A Safety sub-tab from UDOT crashes is possible later (D6).",pages:[
+  {n:"Commute",q:"Where do people work, and how do they get there?",f:["Mean travel time","Drive alone","Transit","Work from home"],s:[
+   ["Commute flow map","LODES OD","b","map"],
+   ["Mode share over time","ACS B08301","b","share"],
+   ["Mean travel time · 45 minutes or more (switch)","ACS B08303, B08013","b","line"]]},
+  {n:"Access and centers",q:"How well connected is it, now and in 2050?",tag:"Wasatch Choice",f:["Jobs by car","Jobs by transit","Near frequent transit","Near a park"],s:[
+   ["Jobs reachable by car and by transit, 2023 against 2050, with the region","WFRC progress layer","d","dumbbell"],
+   ["Walk access to transit, parks and trails, among peers","WFRC progress layer","d","dots"],
+   ["Households, jobs and residents in centers, to 2050","WFRC progress layer","d","line"]]}]}
+];
+const stName={b:"Built today",d:"Derivable",n:"New source"};
+$("topics").innerHTML=T.map(t=>`<div class="topic" id="${t.id}"><h2>${esc(t.name)}</h2><p>${esc(t.lede)}</p><div class="pages">${t.pages.map(p=>`<article class="pg"><header><h3>${esc(p.n)}</h3>${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}<span class="q">${esc(p.q)}</span></header><div class="figs">${p.f.map(x=>`<span>${esc(x)}</span>`).join("")}</div><div class="wf${p.three?" three":""}">${p.s.map((s,i)=>`<div class="sl${i==0?" lead":""}"><i class="st k-${s[2]}" title="${stName[s[2]]}"></i>${G[s[3]]}<div class="n">${esc(s[0])}</div><div class="s">${esc(s[1])}</div></div>`).join("")}</div></article>`).join("")}</div></div>`).join("");
+
+$("nav").innerHTML=[["rules","Rules"],...T.map(t=>[t.id,t.name]),["data","New data"],["leaves","Leaves the screen"],["decisions","Decisions"],["sources","Sources"]].map(([h,n])=>`<a href="#${h}">${esc(n)}</a>`).join("");
+
+const table=(id,head,rows)=>{$(id).innerHTML=`<thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${esc(head[i])}"${i==head.length-1&&head[i]=="Effort"?' class="num"':""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>`};
+table("newdata",["#","Source","Feeds","Geo","Effort"],[
+ ["1","WFRC progress layer: access to jobs, walk access, centers, H+T (already loaded)","Overview; Housing › Cost; Access and centers","County, city","Small"],
+ ["2","Housing unit inventory, year built (UGRC SGID)","Housing › Supply","County, city","Small"],
+ ["3","HUD CHAS 2018–2022","Housing › Affordability","County, city, place","Medium"],
+ ["4","ACS S2301 groups, C24010 occupations","Economy › Workforce","County, city, place","Small"],
+ ["5","Census Business Dynamics Statistics (confirm county support in the API)","Economy › Business","County","Medium"],
+ ["6","Census Business Formation Statistics, county annual","Economy › Business","County","Small"],
+ ["7","BEA CAGDP county GDP","Economy › Business","County","Small"],
+ ["8","USAspending EDA awards","Economy › Business","County","Medium"],
+ ["9","Census Building Permits Survey, place annual","Housing › Supply (fallback)","City","Small"],
+ ["10","HUD LIHTC database","Housing › Affordability","County, city","Small"],
+ ["11","UDOT crash locations, 2018 onward","Getting around › Safety (if D6)","County, city","Medium"]]);
+table("notnow",["Source","Why not"],[
+ ["Taxable sales (Tax Commission, WFRC dashboard)","The WFRC layer's years and values are undocumented; city files would need a data request"],
+ ["Gardner Housing Affordability Dashboard","Blocks automated access; CHAS gives the same tiers from the primary source"],
+ ["Governor's housing metrics dashboard","County-level; no download confirmed"],
+ ["UTA stop ridership","Operational; access to transit is covered by WFRC's walk measure"],
+ ["FCC broadband","Near-universal in four of five counties (CEDS profile); possible later as a figure"],
+ ["UDOT traffic counts","Road segments, not a community measure"],
+ ["Office and industrial square feet; Hachman and Business Dynamics indexes; tourism spending","Proprietary or hand-copied from reports"]]);
+table("gone",["Chart today","Where it goes"],[
+ ["Sex; marital status","Download (the pyramid shows sex)"],
+ ["Birthplace; where people lived a year ago","Download; foreign-born stays as a figure"],
+ ["English proficiency card","A figure on Diversity"],
+ ["School enrollment","Download"],
+ ["Internet access and type; no vehicle","Download; no vehicle as a Commute figure"],
+ ["Why homes are vacant; people per room","Download; vacancy as a figure"],
+ ["Under $25,000, $100,000+, SNAP trends","Download; the income distribution answers it"],
+ ["Part-time share; Gini charts","Gini as a county figure; part-time to the download"],
+ ["Indicators tab","Sources › Download all"]]);
+table("dec",["#","Decision","Options","Recommendation"],[
+ ["D1","Rail","Merge to five topics + Map; group headers over today's nine; keep","Merge: fewer topics, no repeated income or household charts"],
+ ["D2","Page template","Lead + two companions, fixed slots; free grid per page","Fixed slots on every sub-tab; three equal slots on Overview and Business"],
+ ["D3","Indicators tab","Remove, table in Sources download; keep","Remove"],
+ ["D4","County Business page","Build as the CEDS dashboard; leave in the workbook","Build: it is the CEDS's own recommendation F1"],
+ ["D5","HUD CHAS for the affordability lead","Add; ACS cost burden only","Add: MIH plans use AMI tiers"],
+ ["D6","Safety sub-tab from UDOT crashes","Add later; not at all","Later, after the core pages"],
+ ["D7","Reference line on units added as % of stock","Only where a statute or adopted plan sets one, cited; none","Cited line only, after confirming the statute's wording"],
+ ["D8","Base year for the indexed cost chart","2015; 2010","2015: first vintage with today's top rent bands"]]);
+[...$("dec").querySelectorAll("tbody td:last-child")].forEach(td=>td.classList.add("rec"));
+table("plan",["Pass","Work","Done when"],[
+ ["1 · Template and rail","Fixed-slot template; switches limited to one form; rail regrouped; Indicators to the download; pages rebuilt from built charts","Every sub-tab fits 1440 × 900 without scrolling; switching never changes a card's height; end-to-end tests pass"],
+ ["2 · Derivable charts","Jobs per household, Wasatch Choice dots, indexed costs, H+T, access 2023 vs 2050, walk access, centers, inflow/outflow, location quotients, real income","Every blue slot is on screen with its source in the Sources panel"],
+ ["3 · New sources","HUI year built and permits; ACS groups and occupations; CHAS and LIHTC; BDS, BFS, CAGDP and EDA awards","Each source has a pipeline step, a sources.yml entry and a local copy; the WFEDD county metrics read off Business and Workforce"],
+ ["4 · Optional","Safety sub-tab","Decision D6"]]);
+
+const S=[["WFEDD CEDS 2023–2028 (evaluation framework p. 48–52; Appendix III)","https://wfrc.utah.gov/VisionPlans/CEDS/CEDS%202023-2028%20Final.pdf"],["WFRC Access to Opportunities","https://wfrc.utah.gov/access-to-opportunities/"],["Housing unit inventory, UGRC SGID","https://gis.utah.gov/products/sgid/planning/housing-unit-inventory"],["HUD CHAS","https://www.huduser.gov/portal/datasets/cp.html"],["HUD LIHTC database","https://www.huduser.gov/lihtc"],["Census Building Permits Survey","https://www.census.gov/construction/bps/"],["Census Business Dynamics Statistics API","https://www.census.gov/programs-surveys/bds/data.API.html"],["Census Business Formation Statistics, county","https://www.census.gov/econ/bfs/data/county.html"],["UDOT crash locations","https://maps.udot.utah.gov/central/rest/services/TrafficAndSafety/Crash_Locations/MapServer"],["Utah crash data portal (DPS)","https://highwaysafety.utah.gov/crash-data/"],["UTA stops and ridership","https://maps.rideuta.com/server/rest/services/Hosted/UTA_Stops_and_Most_Recent_Ridership/FeatureServer"],["DWS moderate income housing reporting","https://jobs.utah.gov/housing/affordable/moderate/reporting"],["Utah Tax Commission taxable sales","https://tax.utah.gov/econstats/sales"],["Governor's housing dashboard","https://governor.utah.gov/housing/"],["FCC broadband map","https://broadbandmap.fcc.gov"]];
+$("srclist").innerHTML=S.map(([n,u])=>`<li>${esc(n)}: <a href="${esc(u)}">${esc(u)}</a></li>`).join("");
+}
+</script>
+</body>
+</html>

@@ -147,15 +147,17 @@ for (const scheme of ["light", "dark"] as const) {
 }
 
 // The area plate sits above the sheet and the page scrolls; the panels below it keep about one screen of height, so no chart is squeezed.
-test("every tab's panels keep a full screen of height at 1440 by 900, without sideways overflow", async ({ page }) => {
+test("every tab's panels fit the 1440 by 900 window (Overview keeps its tall sheet), without sideways overflow", async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const tab of ["overview", "people", "housing", "economy", "around", "indicators", "map"]) {
     await page.goto(`/#type=county&id=49035&cmp=49&tab=${tab}`);
     await ready(page).catch(() => page.waitForSelector(".screen"));
     await page.waitForFunction(() => !document.querySelector(".loading"));
-    const h = await page.evaluate(() => (document.querySelector(".tab > .g, .tab > .pn, .screen > .pn") as HTMLElement).getBoundingClientRect().height);
-    expect(h, tab).toBeGreaterThanOrEqual(620);
+    const r = await page.evaluate(() => { const b = (document.querySelector(".tab > .g, .tab > .pn, .screen > .pn") as HTMLElement).getBoundingClientRect(); return { h: b.height, bottom: b.bottom + scrollY }; });
+    // Overview keeps a tall sheet; the other tabs take the rest of the window (at least 560px) and fit on one 900px screen.
+    if (tab === "overview") expect(r.h, tab).toBeGreaterThanOrEqual(620);
+    else { expect(r.h, tab).toBeGreaterThanOrEqual(560); expect(r.bottom <= 901 || r.h < 561, `${tab}: fits, or stops at the 560px floor`).toBe(true); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tab).toBe(true);
   }
 });

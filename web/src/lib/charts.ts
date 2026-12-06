@@ -537,8 +537,14 @@ export function stacked100({ rows, order, seriesOrder, pal, format, width, heigh
   const wrap = document.createElement("div");
   wrap.style.cssText = `position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;`;
   const { tip, showTip, hideTip } = makeTooltip(wrap);
-  // Bars grow with the space the panel has, between 34 and 72 pixels thick.
-  const barH = height ? Math.round(Math.max(34, Math.min(72, (height - 52 - 38 * series.length) / series.length))) : 34;
+  // Bars grow with the space the panel has, between 24 and 72 pixels thick. In a tight panel the key goes (each part is named in
+  // its bar or its tooltip), so the bars keep their room.
+  // Each area takes its name line (about 28px) and a 14px gap; the key about 26px.
+  const n = series.length, fixed = n * 28 + (n - 1) * 14;
+  const fit = (key: boolean) => (height! - 8 - fixed - (key ? 40 : 0)) / n;
+  const keyFits = !height || fit(true) >= 24;
+  const barH = height ? Math.round(Math.max(18, Math.min(72, fit(keyFits)))) : 34;
+  const showKey = keyFits;
   series.forEach((s, si) => {
     const row = document.createElement("div");
     const head = document.createElement("div");
@@ -571,7 +577,8 @@ export function stacked100({ rows, order, seriesOrder, pal, format, width, heigh
     item.append(document.createTextNode(c));
     legendEl.append(item);
   });
-  wrap.append(legendEl, tip);
+  if (showKey) wrap.append(legendEl);
+  wrap.append(tip);
   return wrap;
 }
 

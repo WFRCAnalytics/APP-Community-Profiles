@@ -27,7 +27,7 @@
 <style>
   /* Underlined tabs at the top of the sheet: navigation, quieter than the panel titles. */
   .subtabs { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; flex: none; padding: 0 28px; border-bottom: 1px solid var(--border); }
-  button { border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: transparent; color: var(--muted); font: 600 16px/1 var(--f-body); padding: 16px 2px 13px; white-space: nowrap; cursor: pointer; transition: color 0.12s ease, border-color 0.12s ease; }
+  button { border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: transparent; color: var(--muted); font: 600 16px/1 var(--f-body); padding: 13px 2px 11px; white-space: nowrap; cursor: pointer; transition: color 0.12s ease, border-color 0.12s ease; }
   button:hover { color: var(--text); }
   button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
   button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }

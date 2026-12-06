@@ -28,6 +28,23 @@
     app.type; app.id; app.cmp; app.v; app.tab; app.sub; app.page;
     app.writeHash();
   });
+  // Where the cards start on the page (--g-top), so a topic tab's cards can take the rest of the window and the page fits on one
+  // screen (app.css). Measured from the top of the document, so scrolling does not change it; re-measured when the header or the
+  // figures change height, and on resize.
+  $effect(() => {
+    if (!app.ready) return;
+    app.tab; app.sub; app.id; app.cmp;
+    const set = () => {
+      const g = document.querySelector(".tab > .g, .tab > .pn, .screen > .pn");
+      if (g) document.documentElement.style.setProperty("--g-top", `${Math.round(g.getBoundingClientRect().top + scrollY)}px`);
+    };
+    const ro = new ResizeObserver(set);
+    const ctx = document.querySelector("section.ctx");
+    if (ctx) ro.observe(ctx);
+    const raf = requestAnimationFrame(set);
+    addEventListener("resize", set);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); removeEventListener("resize", set); };
+  });
   // The tour offers itself on the homepage (the overview, with no documentation page open) once the data has loaded.
   $effect(() => { if (app.ready) return autoStartTour(); });
   $effect(() => { document.title = app.selected ? `${app.selected.label} · ${site.title}` : site.title; });
@@ -45,7 +62,7 @@
       <RailNav />
       <main class="work">
         <ContextBar />
-        <div class="screen" id="screen" role="tabpanel" aria-labelledby="tab-{app.tab}">
+        <div class="screen" id="screen" role="tabpanel" aria-labelledby="tab-{app.tab}" data-tab={app.tab}>
           {#if app.tab === "overview"}<Overview />
           {:else if app.tab === "people"}<People />
           {:else if app.tab === "housing"}<Housing />

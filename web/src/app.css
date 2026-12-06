@@ -225,6 +225,13 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .yr-lab output { font: inherit; }
 .yr-static .yr-lab { margin-left: 0; }
 .plate-figs:empty { display: none; }
+/* Topic tabs: a tighter header, so the charts get the height. (Overview's plate keeps its spacing; the loading screen matches it.) */
+.ctx:not(.full) { padding-bottom: 10px; }
+.ctx:not(.full) .tiles { margin-top: 4px; }
+.ctx:not(.full) .tile { padding-top: 10px; padding-bottom: 2px; }
+.ctx:not(.full) .strip { margin: 4px 0 0; }
+.ctx:not(.full) .tile-compare { padding-bottom: 2px; }
+.screen:not([data-tab="overview"]) { padding-top: 0; }
 
 /* ---------- panels and grids: no boxes; the gaps between panels are the sheet's fine rules ---------- */
 .g { display: grid; gap: 1px; background: var(--border); height: clamp(620px, calc(100vh - 96px), 1040px); min-height: 0; }
@@ -444,6 +451,15 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .tab > .g { flex: none; }
 /* a tab that is one panel (the map, the indicator table) takes the same height as a grid */
 .tab > .pn, .screen > .pn { flex: none !important; height: clamp(620px, calc(100vh - 96px), 1040px) !important; }
+/* On a desktop, a topic tab's cards (and the Map) take the rest of the window below the header, figures and topic strip, so the
+   page fits on one screen (from about 1000px tall); on a shorter window they stop at 560px, where the half-height cards still
+   have room for their charts, and the page scrolls a little. Overview keeps its taller sheet:
+   the progress card needs the height. */
+@media (min-width: 1001px) {
+  .screen:not([data-tab="overview"]) .tab > .g, .screen:not([data-tab="overview"]) .tab > .pn, .screen:not([data-tab="overview"]) > .pn {
+    height: clamp(560px, calc(100vh - var(--g-top, 96px) - 1px), 1040px) !important;
+  }
+}
 @media (max-width: 1000px) { .tab > .pn, .screen > .pn { height: 80vh !important; } }
 
 

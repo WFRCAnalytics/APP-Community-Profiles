@@ -66,17 +66,18 @@
     </div>
   {:else}
     <div class="g lead">
+      <!-- The trend takes the tall slot; the three-group chart and the bands fit the half slots. -->
+      <CardSwitch items={[{ id: "rent", label: "Renters" }, { id: "own", label: "Owners" }]}>
+        {#snippet children(k)}
+          {#if k === "rent"}<TrendCard title="Renters paying 30 percent or more" id="rent_burden" />
+          {:else}<TrendCard title="Owners paying 30 percent or more" id="owner_burden" />{/if}
+        {/snippet}
+      </CardSwitch>
       <RateCard title="Households paying 30 percent or more of income" spec="costBurden" note="Share of households in each group." />
       <CardSwitch items={[{ id: "rent", label: "Renters" }, { id: "own", label: "Owners" }]}>
         {#snippet children(k)}
           {#if k === "rent"}<ShareCard title="Renters by share of income paid" spec={SPECS.rentBurden} />
           {:else}<ShareCard title="Owners by share of income paid" spec={SPECS.ownerBurden} note="Owner costs include the mortgage, taxes, insurance and utilities." />{/if}
-        {/snippet}
-      </CardSwitch>
-      <CardSwitch items={[{ id: "rent", label: "Renters" }, { id: "own", label: "Owners" }]}>
-        {#snippet children(k)}
-          {#if k === "rent"}<TrendCard title="Renters paying 30 percent or more" id="rent_burden" />
-          {:else}<TrendCard title="Owners paying 30 percent or more" id="owner_burden" />{/if}
         {/snippet}
       </CardSwitch>
     </div>

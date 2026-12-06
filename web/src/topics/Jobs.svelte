@@ -58,6 +58,13 @@
       <EconomyCard measure="gini" title="Income inequality (Gini index)" />
       {/if}
     </div>
+  {:else if !["county", "state", "aog", "rpo"].includes(app.selected?.type ?? "")}
+    <!-- BEA and QCEW publish no industry data for cities and places: the two LODES and ACS industry charts side by side instead
+         of next to two empty panels. -->
+    <div class="g" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)">
+      <LodesCard id="c" initial="industry" pick={false} />
+      <ShareCard title="Industry of employed residents" spec={SPECS.residentIndustry} sort note="Where residents work, wherever the job is." />
+    </div>
   {:else}
     <div class="g lead">
       <CardSwitch items={[{ id: "here", label: "Jobs located here" }, { id: "res", label: "Employed residents" }]}>

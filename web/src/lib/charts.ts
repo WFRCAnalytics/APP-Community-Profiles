@@ -105,7 +105,7 @@ export function bars({ rows, order, seriesOrder, pal, colors, format, tickFormat
   const catColor = (c: string) => catPalette[Math.max(0, cats.indexOf(c)) % catPalette.length];
   const available = innerHeight(height, series.length, 9999);
   const dense = cats.length > 10;
-  const unit = Math.max(grouped ? (dense ? 20 : 22) : 17, Math.min(grouped ? 96 : 76, (available - 30) / Math.max(1, cats.length)));
+  const unit = Math.max(grouped ? (dense ? 20 : 22) : 17, Math.min(grouped ? 112 : 92, (available - 30) / Math.max(1, cats.length)));
   const chartH = cats.length * unit + 30;
   const max = Math.max(0.0001, ...rows.map((r) => r.value ?? 0)) * 1.18;
   const marginLeft = labelMargin(cats, width);
@@ -119,7 +119,8 @@ export function bars({ rows, order, seriesOrder, pal, colors, format, tickFormat
       fill: (d: BarRow) => (byCat ? catColor(d.category) : color[d.series]),
       fillOpacity: (d: BarRow) => (byCat && grouped && d.series !== series[0] ? 0.4 : 1),
       stroke: (d: BarRow) => (byCat && grouped && d.series !== series[0] ? catColor(d.category) : "none"), strokeWidth: 1.2,
-      rx: 3, ariaLabel: tipLabel("b"), insetTop: grouped ? 1 : 3, insetBottom: grouped ? 1 : 3,
+      // Single bars keep a gap of about a fifth of their row, so taller rows add air between bars rather than thicker blocks.
+      rx: 3, ariaLabel: tipLabel("b"), insetTop: grouped ? 1 : Math.max(3, unit * 0.2), insetBottom: grouped ? 1 : Math.max(3, unit * 0.2),
     }),
   ];
   if (labels) {
@@ -361,10 +362,12 @@ export function lines({ series, pal, format, tickFormat = format, xFormat = Stri
     Plot.ruleX(flat, Plot.pointerX({ x: "x", py: "y", stroke: pal.ink2, strokeOpacity: 0.4 })),
   ].filter(Boolean);
   const ticks = thinTicks(xTicks ?? flat.map((p) => p.x), width - 90);
+  const plotH = innerHeight(height, named ? 1 : series.length, 230);
   const chart = Plot.plot(base(pal, {
-    width, height: innerHeight(height, named ? 1 : series.length, 230), marginRight: named ? (width < 460 ? 92 : 128) : 46, marginLeft: 52, marginTop: 22, marginBottom: 26,
+    width, height: plotH, marginRight: named ? (width < 460 ? 92 : 128) : 46, marginLeft: 52, marginTop: 22, marginBottom: 26,
     x: { label: null, tickFormat: xFormat as any, ticks, type: "linear", nice: false, tickSize: 3 },
-    y: { grid: true, label: null, tickFormat: tickFormat as any, zero, nice: true, tickSize: 0, insetBottom: 24 },
+    // About one gridline every 70px: a tall panel otherwise gets a label every 2,000.
+    y: { grid: true, label: null, tickFormat: tickFormat as any, zero, nice: true, tickSize: 0, insetBottom: 24, ticks: Math.max(3, Math.round(plotH / 70)) },
     marks,
   }));
   // Hovering shows the year with every line's value there; the area names only appear when two are compared.

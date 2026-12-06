@@ -28,14 +28,8 @@
     <Tiles ids={["households", "no_vehicle", "no_internet"]} />
   {/if}
   {#if sub === "types"}
+    <!-- The tall slot holds the trends, which use its height; the donut and the 100% bar sit in the half slots. -->
     <div class="g lead">
-      <CardSwitch items={[{ id: "types", label: "Types" }, { id: "detail", label: "In more detail" }]}>
-        {#snippet children(k)}
-          {#if k === "types"}<ShareCard title="Household types" spec={SPECS.householdType} note="Published from 2019; earlier years used a different table layout." />
-          {:else}<ShareCard title="Households in more detail" spec={SPECS.householdDetail} note="Published from 2019; earlier years used a different table layout." />{/if}
-        {/snippet}
-      </CardSwitch>
-      <ShareCard title="Own or rent" spec={SPECS.tenure} counts="households" />
       <CardSwitch items={[{ id: "households", label: "Households" }, { id: "avg_hh_size", label: "Household size" }, { id: "living_alone", label: "One-person" }]}>
         {#snippet children(k)}
           {#if k === "households"}<GrowthCard measure="hh" title="Households to 2050" />
@@ -43,6 +37,13 @@
           {:else}<TrendCard title="One-person households" id="living_alone" />{/if}
         {/snippet}
       </CardSwitch>
+      <CardSwitch items={[{ id: "types", label: "Types" }, { id: "detail", label: "In more detail" }]}>
+        {#snippet children(k)}
+          {#if k === "types"}<ShareCard title="Household types" spec={SPECS.householdType} note="Published from 2019; earlier years used a different table layout." />
+          {:else}<ShareCard title="Households in more detail" spec={SPECS.householdDetail} note="Published from 2019; earlier years used a different table layout." />{/if}
+        {/snippet}
+      </CardSwitch>
+      <ShareCard title="Own or rent" spec={SPECS.tenure} counts="households" />
     </div>
   {:else}
     <div class="g lead">

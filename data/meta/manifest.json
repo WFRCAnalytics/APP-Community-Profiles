@@ -639,75 +639,75 @@
   "lodes": {
     "files": {
       "od/aog": {
-        "bytes": 4410
+        "bytes": 4509
       },
       "od/county": {
-        "bytes": 260284
+        "bytes": 270818
       },
       "od/fws": {
-        "bytes": 44178
+        "bytes": 46091
       },
       "od/mpo": {
-        "bytes": 4430
+        "bytes": 4529
       },
       "od/place": {
-        "bytes": 4167351
+        "bytes": 4405384
       },
       "od/rpo": {
-        "bytes": 6558
+        "bytes": 6749
       },
       "rac/aog": {
-        "bytes": 3726
+        "bytes": 3858
       },
       "rac/county": {
-        "bytes": 55507
+        "bytes": 58340
       },
       "rac/fws": {
-        "bytes": 17603
+        "bytes": 18428
       },
       "rac/mpo": {
-        "bytes": 3713
+        "bytes": 3868
       },
       "rac/place": {
-        "bytes": 475294
+        "bytes": 508188
       },
       "rac/rpo": {
-        "bytes": 4996
+        "bytes": 5189
       },
       "rac/state": {
-        "bytes": 3804
+        "bytes": 3939
       },
       "rac/tract": {
-        "bytes": 61628
+        "bytes": 61419
       },
       "wac/aog": {
-        "bytes": 3959
+        "bytes": 4057
       },
       "wac/county": {
-        "bytes": 54897
+        "bytes": 57751
       },
       "wac/fws": {
-        "bytes": 17798
+        "bytes": 18667
       },
       "wac/mpo": {
-        "bytes": 3922
+        "bytes": 4043
       },
       "wac/place": {
-        "bytes": 395735
+        "bytes": 414633
       },
       "wac/rpo": {
-        "bytes": 4940
+        "bytes": 5140
       },
       "wac/state": {
-        "bytes": 3897
+        "bytes": 4053
       },
       "wac/tract": {
-        "bytes": 60377
+        "bytes": 60257
       }
     },
     "years": [
       2002,
-      2023
+      2024
     ]
   },
   "pep": {

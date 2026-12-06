@@ -27,7 +27,7 @@ Decided with the maintainer after reviewing layout prototypes (canvas "Community
 ## Years and sources
 
 - The control is a **Year** (2009 to 2024), not "ACS 5-year period". A year means the ACS 5-year estimate ending that year (2024 is 2020 to 2024); 2010 and 2020 also use the Decennial Census where it publishes the figure (the pipeline does not carry decennial tables yet).
-- **Sources are specific, never one long footnote.** Every panel names its source and the span behind the year shown ("Source: 2020–2024 American Community Survey", "Source: LEHD LODES8, 2023", "BLS QCEW, 2024"). The footer states the source for the year currently shown.
+- **Sources are specific, never one long footnote.** Every panel names its source and the span behind the year shown ("Source: 2020–2024 American Community Survey", "Source: LEHD LODES8, 2024", "BLS QCEW, 2024"). The footer states the source for the year currently shown.
 
 ## Method chips
 

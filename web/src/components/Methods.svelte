@@ -13,7 +13,7 @@
     { topic: "Annual population", source: "Utah Population Committee estimates, Kem C. Gardner Policy Institute", years: "2020–2025", finest: "County, city" },
     { topic: "Annual population before 2020", source: "Census Population Estimates Program", years: "2010–2019", finest: "County, city" },
     { topic: "County projections", source: "Kem C. Gardner Policy Institute State and County Projections", years: "2025–2065", finest: "County" },
-    { topic: "Jobs, workers, commute flows", source: "LEHD LODES8", years: "2002–2023", finest: "Block" },
+    { topic: "Jobs, workers, commute flows", source: "LEHD LODES8", years: "2002–2024", finest: "Block" },
     { topic: "Employment and wages by industry", source: "Quarterly Census of Employment and Wages (BLS)", years: "2014–2025", finest: "County" },
     { topic: "Boundaries", source: `${site.organization} planning areas, Census TIGER/Line`, years: "Current", finest: "" },
   ];

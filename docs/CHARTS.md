@@ -168,7 +168,7 @@ Two sources, kept apart and labelled: **LEHD LODES8** counts jobs by workplace a
 | Commute flow map | curved lines between the area and the areas of its kind where its workers live and work (both, one direction, top 50 to all routes); selected area outlined; table view; flows to the rest of the state and other states listed beside it | LODES OD, `meta/centroids.parquet` | Ready |
 | Where workers live | top areas of the same kind, bars | LODES OD | Ready |
 | Where residents work | top destinations | LODES OD | Ready |
-| Net commuting | in minus out, over time | LODES OD, years 2002 to 2023 | Derive |
+| Net commuting | in minus out, over time | LODES OD, years 2002 to 2024 | Derive |
 | Commute by earnings and by race | bars of mode by group | `B08119`; race and ethnicity iterations `B08105A` to `B08105I` | New |
 
 ## 10. Explore
@@ -190,7 +190,7 @@ The full table grouped by topic: value, margin of error, method, period, and the
 ## Cross-cutting rules
 
 - **Year-aware everywhere**, with the chosen year highlighted on every trend. Population by sex and age follows the year as well.
-- **Series breaks** are shown, not hidden: `B11012` has no data 2015 to 2018; `B25034`, `B25063`, `B25075` and `B16001` change categories in older vintages; `B15003` and `B18101` start 2012, `B23025` 2011, `B28002` 2017, `B08601` and `B08603` 2010; WFRC areas start 2013; tract values are the latest year only; the PEP series steps at 2020 and LODES stops at 2023.
+- **Series breaks** are shown, not hidden: `B11012` has no data 2015 to 2018; `B25034`, `B25063`, `B25075` and `B16001` change categories in older vintages; `B15003` and `B18101` start 2012, `B23025` 2011, `B28002` 2017, `B08601` and `B08603` 2010; WFRC areas start 2013; tract values are the latest year only; the PEP series steps at 2020 and LODES stops at 2024.
 - **Margins of error** as bands or a ± next to the value; WFRC medians are interpolated and carry none; an area with a very wide margin gets a small-area note.
 - **Method chips** on figures and tiles; bar charts carry them in their table view.
 - **Sources** on every panel, specific to the year shown; no combined footnote.

@@ -1,15 +1,16 @@
 <script lang="ts">
-  // The loading screen, built from the app's own layout so the hand-off is seamless: the real rail (dimmed until ready), the Overview
-  // plate with the WFRC region drawn exactly as the plate draws it (the default area, so the map stays put when the app arrives), a
-  // row of figure placeholders where the key figures will be, and the Overview's panel grid. Only the headline and the load steps
-  // are its own: the steps are ticks like the year timeline, and the line under them names the step under way.
+  // The loading screen, built from the app's own layout so the hand-off is seamless: the real rail (dimmed until ready), the header
+  // with the area the address names (its name, and its map drawn exactly as the header draws it, so both stay put when the app
+  // arrives), placeholders where the key figures will be, and the page's cards. Only the headline's lead and the load steps are its
+  // own: the steps are ticks like the year timeline, and the line under them names the step under way.
   import { onMount } from "svelte";
   import { app, TABS, legacyTab } from "../lib/app.svelte";
   import { geojson } from "../lib/data";
+  import { dataUrl } from "../lib/db";
   import { parseHash } from "../lib/hash";
   import { pageShape, subsFor } from "../lib/pages";
   import { silhouette, type Silhouette } from "../lib/place";
-  import { plate, type Plate } from "../lib/plate";
+  import { areaPlate, feature, type Plate } from "../lib/plate";
   import Icon from "./Icon.svelte";
   import SubTabs from "./SubTabs.svelte";
 
@@ -33,32 +34,43 @@
     { id: "jobs", text: "Following the commute" },
     { id: "wages", text: "Adding up jobs and wages" },
   ];
-  const WORDS = ["communities", "neighborhoods", "places", "people"];
   const SHORT: Record<string, string> = {}; // as in RailNav
 
-  let i = $state(0);
+  // The area the address names, found as app.readHash will find it: the id if that type's shapes have it, else the type's default
+  // area (site settings, data/meta/app.json), else the type's first. The shapes carry each area's name (pipeline/export.py).
+  const TYPES = ["aog", "mpo", "rpo", "fws", "county", "place", "state"];
+  async function area(): Promise<{ id: string; type: string; name: string } | null> {
+    const site = await (await fetch(dataUrl("meta/app.json"))).json();
+    const type = h.type && TYPES.includes(h.type) ? h.type : site.default_type;
+    const fc = await geojson(type);
+    const f = (h.id && feature(fc, h.id)) || feature(fc, site.defaults?.[type] ?? "") || fc.features[0];
+    return f ? { id: f.properties.id, type, name: f.properties.name ?? "" } : null;
+  }
+
+  // The kind of area sets the header's height (its subtitle) and which figures have a peer strip; the address usually names it.
+  let atype = $state(h.type && TYPES.includes(h.type) ? h.type : "aog");
+  const noStrip = $derived(["aog", "mpo", "rpo", "state"].includes(atype)); // counts compare only cities, counties, workshop areas
+  let name = $state("");
   let pic = $state.raw<Plate | null>(null);
   let mark = $state.raw<Silhouette | null>(null);
   onMount(() => {
-    const t = setInterval(() => (i = (i + 1) % WORDS.length), 1800);
+    const found = area();
+    found.then((a) => { name = a?.name || "your community"; if (a) atype = a.type; }).catch(() => (name = "your community"));
     if (!over) {
-      // The compact bar's small map of Utah, without an area yet; and where the cards start (--g-top, as App measures it), so they
-      // take the same height as the page's.
-      geojson("state").then((st) => (mark = silhouette({ state: st.features[0], width: 34, height: 42 }))).catch(() => {});
+      // The compact bar's small map of Utah with the area on it, as the header draws it; and where the cards start (--g-top, as App
+      // measures it), so they take the same height as the page's.
+      Promise.all([geojson("state"), found]).then(([st, a]) =>
+        a && geojson(a.type).then((fc) => (mark = silhouette({ state: st.features[0], shape: feature(fc, a.id), width: 34, height: 42 })))).catch(() => {});
       const set = () => {
         const g = document.querySelector(".sp .tab > .g, .sp .tab > .pn, .sp .screen > .pn");
         if (g) document.documentElement.style.setProperty("--g-top", `${Math.round(g.getBoundingClientRect().top + scrollY)}px`);
       };
       set();
       addEventListener("resize", set);
-      return () => { clearInterval(t); removeEventListener("resize", set); };
+      return () => removeEventListener("resize", set);
     }
-    // The same picture the Overview plate draws for the region (ContextBar): same size, fit and neighbours.
-    Promise.all([geojson("aog"), geojson("county")]).then(([aog, counties]) => {
-      const region = aog.features.find((f: any) => f.properties.id === "aog-wfrc") ?? aog.features[0];
-      if (region) pic = plate({ shape: region.geometry, neighbours: counties.features.map((f: any) => f.geometry), width: 720, height: 250, fill: 0.66, count: 0 });
-    }).catch(() => {});
-    return () => clearInterval(t);
+    // The same picture the Overview plate draws for the area (lib/plate.ts areaPlate): same size, fit and neighbours.
+    found.then((a) => a && areaPlate(a)).then((p) => (pic = p ?? null)).catch(() => {});
   });
 
   const step = $derived(STEPS.find((s) => !app.loaded.includes(s.id)) ?? STEPS.at(-1)!);
@@ -73,10 +85,10 @@
     {#if over}
     <section class="ctx full" aria-label="Loading">
       <div class="plate">
-        <div class="plate-who">
+        <div class="plate-who t-{atype}">
           <p class="hl" aria-hidden="true">
-            <span class="lead">Getting to know your</span>
-            {#key i}<span class="word">{WORDS[i]}</span>{/key}
+            <span class="lead">Getting to know</span>
+            <span class="word" class:shown={name}>{name || " "}</span>
           </p>
           <div class="steps" aria-hidden="true">
             {#each STEPS as s}<i class:on={app.loaded.includes(s.id)} class:now={s.id === step.id}></i>{/each}
@@ -95,14 +107,19 @@
         </div>
       </div>
       <div class="plate-figs">
-        <div class="tiles sp-tiles" aria-hidden="true">{#each Array(6) as _, k}<div class="tile sk"><b></b><i></i><s></s><u class:none={k < 4}></u></div>{/each}</div>
+        <div class="tiles sp-tiles t-{atype}" aria-hidden="true">{#each Array(6) as _, k}<div class="tile sk"><b></b><i></i><s></s><u class:none={noStrip && k < 4}></u></div>{/each}</div>
       </div>
     </section>
     {:else}
       <div class="ctx-bar">
-        {#if mark}<svg class="ctx-mark" viewBox="0 0 {mark.width} {mark.height}" width={mark.width} height={mark.height} aria-hidden="true" focusable="false"><path class="state" d={mark.state} /></svg>{/if}
+        {#if mark}
+          <svg class="ctx-mark" viewBox="0 0 {mark.width} {mark.height}" width={mark.width} height={mark.height} aria-hidden="true" focusable="false">
+            <path class="state" d={mark.state} />
+            {#if mark.ring}<circle class="here" cx={mark.ring.cx} cy={mark.ring.cy} r="2.4" /><circle class="ring" cx={mark.ring.cx} cy={mark.ring.cy} r="5" />{:else if mark.shape}<path class="shape" d={mark.shape} />{/if}
+          </svg>
+        {/if}
         <div class="ctx-bar-who">
-          <p class="ctx-bar-name sp-name" aria-hidden="true"><span class="lead">Getting to know your</span> {#key i}<span class="word">{WORDS[i]}</span>{/key}</p>
+          <p class="ctx-bar-name sp-name" aria-hidden="true"><span class="word" class:shown={name}>{name || " "}</span></p>
           <p class="ctx-bar-kind step" role="status" aria-live="polite"><span class="sr-only">Loading the profiles. </span>{step.text}…</p>
         </div>
         <!-- the load steps, where the year timeline will be -->
@@ -159,7 +176,9 @@
   /* The headline sits where the area's name will, at the same size. */
   .hl { margin: 0; display: flex; flex-direction: column; gap: 6px; color: var(--salt); }
   .lead { font: 400 clamp(18px, 2vw, 22px)/1.2 var(--f-body); color: var(--salt-2); }
-  .word { display: block; font: 800 clamp(40px, 5vw, 68px)/0.96 var(--f-display); letter-spacing: -0.03em; animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .word { display: block; font: 800 clamp(40px, 5vw, 68px)/0.96 var(--f-display); letter-spacing: -0.03em; }
+  /* the area's name rises in once its shapes have arrived */
+  .word.shown { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes rise { from { opacity: 0; transform: translateY(0.25em); } to { opacity: 1; transform: none; } }
   .steps { display: flex; align-items: flex-end; gap: 22px; height: 26px; margin-top: 30px; }
   .steps i { width: 3px; height: 12px; border-radius: 2px; background: var(--salt-3); transition: height 0.3s ease, background-color 0.3s ease; }
@@ -184,28 +203,31 @@
   /* On a phone the cards stack, each a 400px chart under its title and switches (app.css), about 518px in all. */
   @media (max-width: 1000px) { .g .pane .block { flex: none; height: 445px; } }
 
-  /* The compact bar (every tab but Overview): the headline where the area's name will be, the step under way where its kind is, and
+  /* The compact bar (every tab but Overview): the area's name where it will be, the step under way where its kind is, and
      the load steps where the year timeline is. */
-  .sp-name .lead { font: inherit; font-weight: 400; color: var(--salt-2); }
   .sp-name .word { display: inline-block; font: inherit; letter-spacing: inherit; }
   .ctx-bar .step { margin: 3px 0 0; font-size: 13px; }
   .sp-steps { margin: 0 0 0 auto; padding-right: 4px; }
   @keyframes shimmer { to { background-position: -300% 0; } }
 
-  /* The plate is as tall as its content: here, as tall as the default view's (the WFRC region, whose subtitle and compare control
-     take two lines on a desktop and three between 1001 and 1240 px), so the figures do not move when the app arrives. */
-  .plate-who { min-height: 211px; box-sizing: border-box; }
-  @media (max-width: 1240px) and (min-width: 1001px) { .plate-who { min-height: 220px; } }
-  @media (min-width: 1600px) { .plate-who { min-height: 200px; } } /* wide enough for the region's subtitle and compare on one line */
+  /* The plate is as tall as its content: here, as tall as the area's header will be, so the figures do not move when the app arrives.
+     Most areas' subtitle and compare control share one line (200px); the region's and the MPO's subtitles list their counties, and
+     take two lines on a desktop below 1600px and more between 1001 and 1240px. */
+  .plate-who { min-height: 200px; box-sizing: border-box; }
+  @media (max-width: 1599px) { .plate-who.t-aog { min-height: 211px; } .plate-who.t-mpo { min-height: 246px; } }
+  @media (max-width: 1240px) and (min-width: 1001px) { .plate-who.t-aog { min-height: 220px; } .plate-who.t-mpo { min-height: 221px; } }
 
   /* On a phone the area's header (name, type, compare, latest-data line) and the figures are taller: match them so nothing jumps. */
   @media (max-width: 1000px) {
-    .plate-who { min-height: 205.5px; box-sizing: border-box; }
+    .plate-who { min-height: 184.7px; box-sizing: border-box; }
+    .plate-who.t-aog, .plate-who.t-rpo { min-height: 205.5px; }
+    .plate-who.t-mpo { min-height: 223px; }
+    .plate-who.t-county, .plate-who.t-state { min-height: 154px; }
     .sp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     /* the region's figures in two columns: labels and notes wrap, so the rows are taller than the placeholders' own */
-    .sp-tiles .tile:nth-child(-n + 2) { min-height: 101px; }
-    .sp-tiles .tile:nth-child(n + 3):nth-child(-n + 4) { min-height: 120px; }
-    .sp-tiles .tile:nth-child(n + 5) { min-height: 169px; }
+    .sp-tiles.t-aog .tile:nth-child(-n + 2) { min-height: 101px; }
+    .sp-tiles.t-aog .tile:nth-child(n + 3):nth-child(-n + 4) { min-height: 120px; }
+    .sp-tiles.t-aog .tile:nth-child(n + 5) { min-height: 169px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .enter-line { animation: none; stroke-dashoffset: 0; }

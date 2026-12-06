@@ -9,7 +9,7 @@
   import { areaCounties, geojson } from "../lib/data";
   import { peersOf } from "../lib/spread";
   import { TYPE_LABEL } from "../lib/indicators";
-  import { plate, type Plate } from "../lib/plate";
+  import { areaPlate, type Plate } from "../lib/plate";
   import { silhouette, type Silhouette } from "../lib/place";
   import Icon from "./Icon.svelte";
 
@@ -18,16 +18,9 @@
     const sel = app.selected, cmp = app.compare;
     let live = true;
     if (!sel) { pic = null; return; }
-    // Areas of one or two polygons (the region, the MPO, the RPOs) sit among the counties, as on the map.
-    const wide = ["aog", "mpo", "rpo"].includes(sel.type);
-    Promise.all([geojson(sel.type), cmp && cmp.type !== "state" ? geojson(cmp.type) : null, wide ? geojson("county") : null]).then(([shapes, others, counties]) => {
-      if (!live) return;
-      const one = (fc: any, id: string) => fc?.features.find((f: any) => f.properties.id === id) ?? null;
-      const shape = one(shapes, sel.id);
-      // Neighbours of the same kind, except the catch-all "rest of" areas and anything too fine to read (block groups, tracts).
-      const neighbours = wide ? counties.features.map((f: any) => f.geometry)
-        : ["place", "county", "fws", "center"].includes(sel.type) ? shapes.features.filter((f: any) => f.properties.id !== sel.id && !String(f.properties.id).startsWith("other")).map((f: any) => f.geometry) : [];
-      pic = shape ? plate({ shape: shape.geometry, neighbours, compare: cmp ? one(others, cmp.id)?.geometry : null, width: 720, height: 250, fill: 0.66, count: 0 }) : null;
+    // The same picture the loading screen draws (lib/plate.ts areaPlate).
+    areaPlate(sel, cmp).then((p) => {
+      if (live) pic = p;
     }).catch(() => { if (live) pic = null; });
     return () => { live = false; };
   });

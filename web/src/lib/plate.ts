@@ -2,6 +2,7 @@
 // the plate. Contour rings around the boundary (lines of equal distance, traced from a distance field with d3-contour) are still
 // available with `count`, but the plate now draws none: it shows the area as a raised tile among its neighbours.
 import { contours } from "d3-contour";
+import { geojson } from "./data";
 
 type Ring = number[][];
 const ringsOf = (g: any): Ring[] => (!g ? [] : g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : []);
@@ -81,4 +82,20 @@ export function plate({ shape, neighbours = [], compare = null, width = 640, hei
   // Neighbours: only those that reach into the picture.
   const cmp = ringsOf(compare);
   return { width, height, rings, shape: path(own), others: nbrPaths, near, compare: cmp.length && visible(cmp) ? path(cmp) : null, size };
+}
+
+// An area's feature in a type's GeoJSON (data/web/<type>.geojson), or null.
+export const feature = (fc: any, id: string) => fc?.features.find((f: any) => f.properties.id === id) ?? null;
+
+// The Overview plate's picture of an area, as the header (ContextBar) and the loading screen draw it. Areas of one or two polygons
+// (the region, the MPO, the RPOs) sit among the counties, as on the map; others among the areas of their kind, except the catch-all
+// "rest of" areas and anything too fine to read (block groups, tracts).
+export async function areaPlate(sel: { id: string; type: string }, cmp: { id: string; type: string } | null = null): Promise<Plate | null> {
+  const wide = ["aog", "mpo", "rpo"].includes(sel.type);
+  const [shapes, others, counties] = await Promise.all([geojson(sel.type), cmp && cmp.type !== "state" ? geojson(cmp.type) : null, wide ? geojson("county") : null]);
+  const shape = feature(shapes, sel.id);
+  if (!shape) return null;
+  const neighbours = wide ? counties.features.map((f: any) => f.geometry)
+    : ["place", "county", "fws", "center"].includes(sel.type) ? shapes.features.filter((f: any) => f.properties.id !== sel.id && !String(f.properties.id).startsWith("other")).map((f: any) => f.geometry) : [];
+  return plate({ shape: shape.geometry, neighbours, compare: cmp ? feature(others, cmp.id)?.geometry : null, width: 720, height: 250, fill: 0.66, count: 0 });
 }

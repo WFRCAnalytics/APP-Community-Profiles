@@ -13,7 +13,8 @@
         var dark = p === "dark" || (p !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         // Which page the address opens, so the first frame puts the white sheet where that page's loading screen will (below).
-        var tab = new URLSearchParams(location.hash.slice(1)).get("tab") || "overview";
+        var q = new URLSearchParams(location.hash.slice(1)), tab = q.get("tab") || "overview";
+        document.documentElement.dataset.area = q.get("type") || "aog";
         document.documentElement.dataset.boot = tab === "map" || tab === "indicators" ? "panel" : tab === "overview" ? "overview" : "topic";
       })();
     </script>
@@ -28,6 +29,18 @@
       @media (max-width: 1240px) { #boot i { top: 559px; } } /* Overview's figures in two rows */
       @media (min-width: 1600px) { #boot i { top: 447px; } } /* the region's subtitle and compare on one line */
       @media (max-width: 1000px) { #boot i { left: 0; top: 701px; border-radius: 18px 18px 0 0; } }
+      /* Overview for other kinds of area (measured on the usual figures; a figure whose value wraps can add a line): a one-line
+         subtitle, and below 1240px peer strips on the first row */
+      html[data-boot="overview"]:not([data-area="aog"]) #boot i { top: 445px; }
+      html[data-boot="overview"][data-area="mpo"] #boot i { top: 491px; }
+      @media (max-width: 1240px) { html[data-boot="overview"]:not([data-area="aog"]) #boot i { top: 567px; } html[data-boot="overview"][data-area="mpo"] #boot i { top: 560px; } html[data-boot="overview"][data-area="state"] #boot i { top: 539px; } }
+      @media (min-width: 1600px) { html[data-boot="overview"]:not([data-area="aog"]) #boot i { top: 447px; } }
+      @media (max-width: 1000px) {
+        html[data-boot="overview"]:not([data-area="aog"]) #boot i { top: 762px; }
+        html[data-boot="overview"][data-area="county"] #boot i { top: 731px; }
+        html[data-boot="overview"][data-area="state"] #boot i { top: 630px; }
+        html[data-boot="overview"][data-area="mpo"] #boot i { top: 744px; }
+      }
       /* a topic tab: below the compact bar, one row of figures (two rows between 1001 and 1240px, three on a phone) */
       html[data-boot="topic"] #boot i { top: 264px; }
       @media (max-width: 1240px) { html[data-boot="topic"] #boot i { top: 371px; } }

@@ -35,9 +35,12 @@ from .util import load_config, update_manifest, write_if_changed
 PRECISION = 1e-5     # degrees, about 1 m
 
 
-def collection(con, query: str) -> bytes:
+def collection(con, query: str, names: dict[str, str] | None = None) -> bytes:
+    """A FeatureCollection of the query's (geo_id, GeoJSON) rows. With `names`, each feature carries its area's name as the app shows
+    it, so the loading screen can name and draw the area in the address before the rest of the data has arrived."""
     rows = con.execute(query).fetchall()
-    features = [{"type": "Feature", "properties": {"id": geo_id}, "geometry": json.loads(geom)}
+    names = names or {}
+    features = [{"type": "Feature", "properties": {"id": geo_id, **({"name": names[geo_id]} if geo_id in names else {})}, "geometry": json.loads(geom)}
                 for geo_id, geom in sorted(rows)]
     return json.dumps({"type": "FeatureCollection", "features": features}, separators=(",", ":")).encode("utf-8")
 
@@ -157,6 +160,14 @@ def rest_of_state(con, cfg: dict, sources: dict[str, str], weighted: bool) -> tu
     return pd.DataFrame(out, columns=["geo_id", "geo_type", "lon", "lat"]), {"type": "FeatureCollection", "features": features}
 
 
+def display_names(con, cfg: dict) -> dict[str, str]:
+    """Each area's name as the app shows it (web/src/lib/app.svelte.ts displayName): the state by its name, the areas named in
+    app.region_labels by their label, every other area by its registry name."""
+    rows = con.execute(f"SELECT geo_id, geo_type, geo_name FROM read_parquet('{sql_path(META / 'geographies.parquet')}')").fetchall()
+    labels = cfg["app"].get("region_labels") or {}
+    return {gid: cfg["state"]["name"] if gt == "state" else labels.get(gid, name) for gid, gt, name in rows}
+
+
 def app_meta(cfg: dict) -> bytes:
     """data/meta/app.json: the names and defaults the web app reads instead of carrying its own."""
     first_bg = cfg["acs"]["geographies"]["block_group"]["since"]   # custom areas start with the first block-group vintage
@@ -177,10 +188,11 @@ def run(refresh: bool = False) -> None:
     sources["state"] = (f"SELECT STATEFP AS geo_id, ST_Union_Agg(geometry) AS geometry "
                         f"FROM read_parquet('{sql_path(tiger.cartographic('counties', state, year))}') GROUP BY STATEFP")
     manifest = {}
+    names = display_names(con, cfg)
     for geo_type, source in sources.items():
         query = (f"SELECT geo_id, ST_AsGeoJSON(ST_ReducePrecision(ST_SimplifyPreserveTopology(geometry::GEOMETRY, "
                  f"{cfg["export"]["simplify"][geo_type]}), {PRECISION})) FROM ({source})")
-        data = collection(con, query)
+        data = collection(con, query, names)
         dest = DATA / "web" / f"{geo_type}.geojson"
         write_if_changed(dest, data)
         manifest[geo_type] = {"bytes": len(data)}

@@ -23,9 +23,9 @@
 
   type Data = { kind: "now"; rows: Awaited<ReturnType<typeof lodesDistribution>>; order: string[]; series: string[] } | { kind: "time"; lines: LineSeries[] };
   async function load(): Promise<Data> {
-    const refs = app.refs, db = app.db!;
+    const refs = app.refs, db = app.db!, g = group; // read before any await, so a new breakdown reloads the chart
     if (when === "trend") {
-      const labels = (await lodesGroups(db)).filter((l) => l.source === "wac/rac" && l.group === group);
+      const labels = (await lodesGroups(db)).filter((l) => l.source === "wac/rac" && l.group === g);
       const rows = await lodesGroupSeries(db, "wac", refs[0], labels.map((l) => l.variable));
       const byYear = new Map<number, Map<string, number>>();
       for (const r of rows) byYear.set(r.year, (byYear.get(r.year) ?? new Map()).set(r.variable, r.jobs));

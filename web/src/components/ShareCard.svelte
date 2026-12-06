@@ -52,12 +52,12 @@
 
   async function load(): Promise<Data> {
     const refs = app.refs, v = app.v, db = app.db!;
-    const spec = current, asNumbers = numbers; // read before any await, so a switch reloads the chart
+    const spec = current, asNumbers = numbers, part = scope; // read before any await, so a switch reloads the chart
     if (trend && typeof spec !== "function") {
       const raw = await distributionOverTime(db, spec, refs[0], app.years);
       const last = (s: LineSeries) => s.points.at(-1)?.y ?? 0;
       const sorted = sort ? [...raw].sort((a, b) => last(b) - last(a)) : raw;
-      const ordered = scope === "rest" && sort ? sorted.slice(1) : sorted;
+      const ordered = part === "rest" && sort ? sorted.slice(1) : sorted;
       return { kind: "time", lines: ordered.map((s, i) => ({ ...s, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] })) };
     }
     const resolved = typeof spec === "function" ? await spec() : { spec, categories: spec.categories };

@@ -4,6 +4,7 @@
   import GrowthCard from "../components/GrowthCard.svelte";
   import LodesCard from "../components/LodesCard.svelte";
   import QcewCard from "../components/QcewCard.svelte";
+  import BeaCard from "../components/BeaCard.svelte";
   import SeriesCard from "../components/SeriesCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
   import SubTabs from "../components/SubTabs.svelte";
@@ -70,7 +71,13 @@
           {:else}<ShareCard title="Industry of employed residents" spec={SPECS.residentIndustry} sort note="Where residents work, wherever the job is." />{/if}
         {/snippet}
       </CardSwitch>
-      <QcewCard variable="employment" />
+      <!-- Every job (BEA, the count the projections use) by default; the narrower count of jobs covered by unemployment insurance
+           (QCEW, up to date) a switch away. -->
+      <CardSwitch items={[{ id: "all", label: "All jobs" }, { id: "covered", label: "Covered by unemployment insurance" }]}>
+        {#snippet children(k)}
+          {#if k === "all"}<BeaCard />{:else}<QcewCard variable="employment" />{/if}
+        {/snippet}
+      </CardSwitch>
       <QcewCard variable="avg_annual_pay" />
     </div>
   {/if}

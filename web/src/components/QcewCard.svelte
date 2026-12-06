@@ -21,12 +21,12 @@
 
   type Data = { kind: "now"; rows: BarRow[] } | { kind: "time"; lines: LineSeries[] };
   async function load(): Promise<Data> {
-    const sel = app.selected!, db = app.db!;
+    const sel = app.selected!, db = app.db!, mode = when, y = year; // read before the first await, so a change of view or year reloads
     const codes = await qcewCodes(db);
     const label = new Map(codes.filter((c) => c.kind === "industry").map((c) => [c.code, c.label]));
     const name = (code: string) => SECTOR_BY_NAICS[code] ?? label.get(code) ?? code;
     const skip = (code: string) => code === "10" || code === "99";
-    if (when === "trend") {
+    if (mode === "trend") {
       // A withheld year has no value, and an area sum missing a withheld county is only a lower bound: plotting either would draw a
       // fall that did not happen, so those years are left out of the line.
       const rows = (await qcewSeries(db, sel, variable)).filter((r) => !skip(r.industry) && r.value != null && !r.flag);
@@ -35,7 +35,7 @@
       const top = [...by.values()].sort((a, b) => (b.points.at(-1)?.y ?? 0) - (a.points.at(-1)?.y ?? 0)).slice(0, 8);
       return { kind: "time", lines: top.map((s, i) => ({ ...s, color: CATEGORY_COLORS[i % CATEGORY_COLORS.length] })) };
     }
-    const rows = await qcewIndustries(db, sel, year);
+    const rows = await qcewIndustries(db, sel, y);
     // Employment of an area with a withheld county is a lower bound, so its sector is marked "at least". An average pay of such an
     // area is the mean of the counties that report, which is no bound at all, so it is left out.
     return { kind: "now", rows: rows.filter((r) => !skip(r.industry) && r[variable] != null && !(variable === "avg_annual_pay" && r.flag))

@@ -237,6 +237,12 @@ export async function beaJobsSeries(h: Db, refs: Ref[]) {
     FROM read_parquet('${dataUrl("bea/employment.parquet")}') WHERE line = 10 AND geo_id IN (${list(ids)}) ORDER BY year`);
 }
 
+// Every BEA line for one area: all years ([{line, year, value}]), for the industry chart. Lines BEA withholds are absent.
+export async function beaLines(h: Db, id: string) {
+  return sql<{ line: number; year: number; value: number }>(h, `SELECT line::INTEGER AS line, year::INTEGER AS year, value::DOUBLE AS value
+    FROM read_parquet('${dataUrl("bea/employment.parquet")}') WHERE geo_id = ${lit(id)} ORDER BY line, year`);
+}
+
 // ---- WFRC housing unit inventory ---------------------------------------------------------------------------
 
 // Housing units by subtype and decade built (data/wfrc/housing_units.parquet, from pipeline/hui.py) for the areas given.

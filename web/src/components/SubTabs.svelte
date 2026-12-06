@@ -3,8 +3,9 @@
   // or empty value falls back to the first.
   import { app } from "../lib/app.svelte";
 
-  let { items, active = $bindable() }: { items: { id: string; label: string; icon?: string }[]; active?: string } = $props();
-  const current = $derived(items.some((i) => i.id === app.sub) ? app.sub : items[0].id);
+  // `shown` fixes the chosen topic (the loading screen, before the address has been read into the app).
+  let { items, active = $bindable(), shown }: { items: { id: string; label: string; icon?: string }[]; active?: string; shown?: string } = $props();
+  const current = $derived(shown ?? (items.some((i) => i.id === app.sub) ? app.sub : items[0].id));
   $effect(() => { active = current; });
 
   function key(e: KeyboardEvent) {

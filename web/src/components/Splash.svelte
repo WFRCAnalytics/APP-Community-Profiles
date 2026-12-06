@@ -4,10 +4,25 @@
   // row of figure placeholders where the key figures will be, and the Overview's panel grid. Only the headline and the load steps
   // are its own: the steps are ticks like the year timeline, and the line under them names the step under way.
   import { onMount } from "svelte";
-  import { app, TABS } from "../lib/app.svelte";
+  import { app, TABS, legacyTab } from "../lib/app.svelte";
   import { geojson } from "../lib/data";
+  import { parseHash } from "../lib/hash";
+  import { pageShape, subsFor } from "../lib/pages";
+  import { silhouette, type Silhouette } from "../lib/place";
   import { plate, type Plate } from "../lib/plate";
   import Icon from "./Icon.svelte";
+  import SubTabs from "./SubTabs.svelte";
+
+  // The page the address names (as app.readHash will read it once the data is in): Overview draws the plate; any other tab draws the
+  // compact bar, its figures, its topics and its cards, so the hand-off is just as seamless there.
+  const h = parseHash(location.hash);
+  const [hTab, hSub] = h.tab ? legacyTab(h.tab, h.sub ?? "") : ["", ""];
+  const tab = TABS.some((t) => t.id === hTab) ? hTab : "overview";
+  const over = tab === "overview";
+  const subs = subsFor(tab, h.type ?? "");
+  const sub = subs.some((x) => x.id === hSub) ? hSub : subs[0]?.id ?? "";
+  const shape = pageShape(tab, sub, h.type ?? "");
+  const figs = !over && tab !== "map" && tab !== "indicators";
 
   // The status line follows the real load; each entry is shown while that step is under way.
   const STEPS = [
@@ -23,8 +38,21 @@
 
   let i = $state(0);
   let pic = $state.raw<Plate | null>(null);
+  let mark = $state.raw<Silhouette | null>(null);
   onMount(() => {
     const t = setInterval(() => (i = (i + 1) % WORDS.length), 1800);
+    if (!over) {
+      // The compact bar's small map of Utah, without an area yet; and where the cards start (--g-top, as App measures it), so they
+      // take the same height as the page's.
+      geojson("state").then((st) => (mark = silhouette({ state: st.features[0], width: 34, height: 42 }))).catch(() => {});
+      const set = () => {
+        const g = document.querySelector(".sp .tab > .g, .sp .tab > .pn, .sp .screen > .pn");
+        if (g) document.documentElement.style.setProperty("--g-top", `${Math.round(g.getBoundingClientRect().top + scrollY)}px`);
+      };
+      set();
+      addEventListener("resize", set);
+      return () => { clearInterval(t); removeEventListener("resize", set); };
+    }
     // The same picture the Overview plate draws for the region (ContextBar): same size, fit and neighbours.
     Promise.all([geojson("aog"), geojson("county")]).then(([aog, counties]) => {
       const region = aog.features.find((f: any) => f.properties.id === "aog-wfrc") ?? aog.features[0];
@@ -38,10 +66,11 @@
 
 <div class="shell-body sp">
   <nav class="rail short sp-rail" aria-hidden="true" inert>
-    {#each TABS as t, k}<button class:later={k >= 4} tabindex="-1"><Icon name={t.icon} size={20} /><span>{SHORT[t.id] ?? t.label}</span></button>{/each}
-    <button class="more" tabindex="-1"><Icon name="more" size={20} /><span>More</span></button>
+    {#each TABS as t, k}<button class:later={k >= 4} aria-current={t.id === tab ? "page" : undefined} tabindex="-1"><Icon name={t.icon} size={20} /><span>{SHORT[t.id] ?? t.label}</span></button>{/each}
+    <button class="more" class:on={TABS.findIndex((t) => t.id === tab) >= 4} tabindex="-1"><Icon name="more" size={20} /><span>More</span></button>
   </nav>
   <main class="work">
+    {#if over}
     <section class="ctx full" aria-label="Loading">
       <div class="plate">
         <div class="plate-who">
@@ -69,14 +98,47 @@
         <div class="tiles sp-tiles" aria-hidden="true">{#each Array(6) as _, k}<div class="tile sk"><b></b><i></i><s></s><u class:none={k < 4}></u></div>{/each}</div>
       </div>
     </section>
-    <div class="screen" data-tab="overview" aria-hidden="true">
-      <div class="tab">
-        <div class="g sp-g" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
-          <div class="pn pane tall"><b></b><span class="block"></span></div>
-          <div class="pn pane"><b></b><span class="block"></span></div>
-          <div class="pn pane"><b></b><span class="block"></span></div>
+    {:else}
+      <div class="ctx-bar">
+        {#if mark}<svg class="ctx-mark" viewBox="0 0 {mark.width} {mark.height}" width={mark.width} height={mark.height} aria-hidden="true" focusable="false"><path class="state" d={mark.state} /></svg>{/if}
+        <div class="ctx-bar-who">
+          <p class="ctx-bar-name sp-name" aria-hidden="true"><span class="lead">Getting to know your</span> {#key i}<span class="word">{WORDS[i]}</span>{/key}</p>
+          <p class="ctx-bar-kind step" role="status" aria-live="polite"><span class="sr-only">Loading the profiles. </span>{step.text}…</p>
+        </div>
+        <!-- the load steps, where the year timeline will be -->
+        <div class="steps sp-steps" aria-hidden="true">
+          {#each STEPS as s}<i class:on={app.loaded.includes(s.id)} class:now={s.id === step.id}></i>{/each}
         </div>
       </div>
+      <section class="ctx" aria-label="Loading">
+        {#if figs}
+          <div class="plate-figs">
+            <div class="tiles sp-tiles" aria-hidden="true">{#each Array(6) as _}<div class="tile sk"><b></b><i></i><s></s><u></u></div>{/each}</div>
+          </div>
+        {/if}
+      </section>
+    {/if}
+    <div class="screen" data-tab={tab} aria-hidden="true">
+      {#if shape.kind === "table"}
+        <div class="pn pane"><b></b>{#each Array(20) as _}<span class="row"></span>{/each}</div>
+      {:else}
+        <div class="tab">
+          {#if subs.length}<div inert><SubTabs items={subs} shown={sub} /></div>{/if}
+          {#if over}
+            <div class="g sp-g" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
+              <div class="pn pane tall"><b></b><span class="block"></span></div>
+              <div class="pn pane"><b></b><span class="block"></span></div>
+              <div class="pn pane"><b></b><span class="block"></span></div>
+            </div>
+          {:else if shape.kind === "map"}
+            <div class="pn pane" style="flex:1"><b></b><span class="block"></span></div>
+          {:else}
+            <div class="g sp-g" style="grid-template-columns:{shape.cols};grid-template-rows:repeat({shape.rows},minmax(0,1fr))">
+              {#each Array(shape.tall ? 3 : shape.rows * 2) as _, k}<div class="pn pane" class:tall={shape.tall && k === 0}><b></b><span class="block"></span></div>{/each}
+            </div>
+          {/if}
+        </div>
+      {/if}
     </div>
   </main>
 </div>
@@ -116,6 +178,18 @@
   .pane b { display: block; width: 46%; height: 20px; border-radius: 6px; background: var(--surface-2); }
   .pane .block { flex: 1; min-height: 120px; border-radius: 10px; background: linear-gradient(100deg, var(--surface-2) 30%, var(--raised) 50%, var(--surface-2) 70%); background-size: 300% 100%; animation: shimmer 1.6s linear infinite; }
   .tall { grid-row: 1 / span 2; }
+  /* the indicator table's rows */
+  .pane .row { display: block; height: 14px; border-radius: 6px; background: var(--surface-2); }
+  .pane .row:nth-child(3n + 2) { width: 82%; }
+  /* On a phone the cards stack, each a 400px chart under its title and switches (app.css), about 518px in all. */
+  @media (max-width: 1000px) { .g .pane .block { flex: none; height: 445px; } }
+
+  /* The compact bar (every tab but Overview): the headline where the area's name will be, the step under way where its kind is, and
+     the load steps where the year timeline is. */
+  .sp-name .lead { font: inherit; font-weight: 400; color: var(--salt-2); }
+  .sp-name .word { display: inline-block; font: inherit; letter-spacing: inherit; }
+  .ctx-bar .step { margin: 3px 0 0; font-size: 13px; }
+  .sp-steps { margin: 0 0 0 auto; padding-right: 4px; }
   @keyframes shimmer { to { background-position: -300% 0; } }
 
   /* The plate is as tall as its content: here, as tall as the default view's (the WFRC region, whose subtitle and compare control

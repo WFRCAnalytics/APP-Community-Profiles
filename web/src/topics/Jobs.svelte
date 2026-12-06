@@ -12,6 +12,7 @@
   import { SPECS } from "../lib/specs";
 
   import { app } from "../lib/app.svelte";
+  import { QCEW_TYPES } from "../lib/pages";
 
   // A content page: the parent tab owns the sub-tab strip and passes the page to show as `sub`.
   let { sub }: { sub: string } = $props();
@@ -58,7 +59,7 @@
       <EconomyCard measure="gini" title="Income inequality (Gini index)" />
       {/if}
     </div>
-  {:else if !["county", "state", "aog", "rpo"].includes(app.selected?.type ?? "")}
+  {:else if !QCEW_TYPES.includes(app.selected?.type ?? "")}
     <!-- BEA and QCEW publish no industry data for cities and places: the two LODES and ACS industry charts side by side instead
          of next to two empty panels. -->
     <div class="g" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)">

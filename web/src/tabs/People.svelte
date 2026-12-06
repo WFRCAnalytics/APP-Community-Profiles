@@ -1,10 +1,11 @@
 <script lang="ts">
   // People: who lives here. Age and households first (growth to 2050 sits in each), then diversity and language and health.
   import SubTabs from "../components/SubTabs.svelte";
+  import { subsFor } from "../lib/pages";
   import Households from "../topics/Households.svelte";
   import People from "../topics/People.svelte";
 
-  const SUBS = [{ id: "age", label: "Age" }, { id: "households", label: "Households" }, { id: "diversity", label: "Diversity" }, { id: "language", label: "Language and health" }];
+  const SUBS = subsFor("people");
   let sub = $state("age");
 </script>
 

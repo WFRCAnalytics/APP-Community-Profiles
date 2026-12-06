@@ -4,12 +4,13 @@
   import RateCard from "../components/RateCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
   import SubTabs from "../components/SubTabs.svelte";
+  import { subsFor } from "../lib/pages";
   import Tiles from "../components/Tiles.svelte";
   import TrendCard from "../components/TrendCard.svelte";
   import { app } from "../lib/app.svelte";
   import { SPECS, yearBuiltCategories } from "../lib/specs";
 
-  const SUBS = [{ id: "supply", label: "Supply" }, { id: "cost", label: "Cost" }, { id: "affordability", label: "Affordability" }];
+  const SUBS = subsFor("housing");
   let sub = $state("supply");
 
   async function builtSpec() {

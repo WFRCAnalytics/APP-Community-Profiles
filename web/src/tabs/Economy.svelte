@@ -6,13 +6,9 @@
   import Income from "../topics/Income.svelte";
   import Jobs from "../topics/Jobs.svelte";
   import { app } from "../lib/app.svelte";
+  import { subsFor } from "../lib/pages";
 
-  const QCEW_TYPES = ["county", "state", "aog", "rpo"];
-  const SUBS = $derived([
-    { id: "jobs", label: "Jobs" }, { id: "industries", label: "Industries" }, { id: "workforce", label: "Workforce" },
-    { id: "income", label: "Income" }, { id: "poverty", label: "Poverty" },
-    ...(QCEW_TYPES.includes(app.selected?.type ?? "") ? [{ id: "business", label: "Business" }] : []),
-  ]);
+  const SUBS = $derived(subsFor("economy", app.selected?.type ?? ""));
   let sub = $state("jobs");
 </script>
 

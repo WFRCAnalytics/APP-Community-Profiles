@@ -12,6 +12,9 @@
         try { p = localStorage.getItem("wfrc-profiles-theme") || "system"; } catch (e) {}
         var dark = p === "dark" || (p !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
+        // Which page the address opens, so the first frame puts the white sheet where that page's loading screen will (below).
+        var tab = new URLSearchParams(location.hash.slice(1)).get("tab") || "overview";
+        document.documentElement.dataset.boot = tab === "map" || tab === "indicators" ? "panel" : tab === "overview" ? "overview" : "topic";
       })();
     </script>
     <!-- The first frame, before any script runs: the frame colour, the plate band and the white sheet, where the loading screen will
@@ -22,7 +25,16 @@
       #boot { position: fixed; inset: 0; pointer-events: none; }
       #boot i { position: absolute; left: 88px; right: 0; top: 456px; bottom: 0; background: #fff; border-radius: 22px 0 0 0; }
       html[data-theme="dark"] #boot i { background: #132229; }
+      @media (max-width: 1240px) { #boot i { top: 559px; } } /* Overview's figures in two rows */
+      @media (min-width: 1600px) { #boot i { top: 447px; } } /* the region's subtitle and compare on one line */
       @media (max-width: 1000px) { #boot i { left: 0; top: 701px; border-radius: 18px 18px 0 0; } }
+      /* a topic tab: below the compact bar, one row of figures (two rows between 1001 and 1240px, three on a phone) */
+      html[data-boot="topic"] #boot i { top: 264px; }
+      @media (max-width: 1240px) { html[data-boot="topic"] #boot i { top: 371px; } }
+      @media (max-width: 1000px) { html[data-boot="topic"] #boot i { top: 584px; } }
+      /* the Map and the indicator table: below the compact bar, no figures */
+      html[data-boot="panel"] #boot i { top: 140px; }
+      @media (max-width: 1000px) { html[data-boot="panel"] #boot i { top: 178px; } }
     </style>
     <title>WFRC Community Profiles</title>
     <meta name="description" content="Facts and figures for the Wasatch Front: population, households, housing, income, jobs and commuting for the region, counties, cities and planning areas." />

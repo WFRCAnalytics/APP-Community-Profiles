@@ -103,7 +103,7 @@
       {#if all && app.selected}
         {@const sel = app.selected}
         {@const cmp = app.compare}
-        <div class="ps">
+        <div class="plist">
           <div class="hd"><span></span><span class="t" title={view === "peers" && noun ? `Among ${noun}, ${app.v}` : undefined}>{view === "time" ? `${X0} to ${X1}` : !shown ? "" : noun ? `Low to high, ${app.v}` : "No comparable areas"}</span><span class="n">{app.v}</span><span class="n">2050</span></div>
           {#each GROUPS as g}
             <div class="gh">
@@ -135,8 +135,8 @@
                     <button class="t strip" onclick={() => (app.spread = { kind: "wc", id })} title="Among {st.n} {st.noun}, lowest to highest. Open the full view."
                       aria-label="{m.label}: where {cmp ? "the two areas sit" : "this area sits"} among {st.n} {st.noun}. Open the full view.">
                       {#each st.ticks as t}<i style="left:{t}%"></i>{/each}
-                      {#if st.cmp != null}<span class="pc" style="left:{st.cmp}%"></span>{/if}
-                      {#if st.sel != null}<span class="ps" style="left:{st.sel}%"></span>{/if}
+                      {#if st.cmp != null}<span class="dcmp" style="left:{st.cmp}%"></span>{/if}
+                      {#if st.sel != null}<span class="dsel" style="left:{st.sel}%"></span>{/if}
                     </button>
                   {:else}<span class="t none">{shown ? "–" : ""}</span>{/if}
                 {/if}
@@ -158,7 +158,7 @@
 <style>
   /* The rows spread over the card's height when there is room, and pack tight when there is not, so the card scrolls only on
      short screens. */
-  .ps { font-size: 15px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; }
+  .plist { font-size: 15px; display: flex; flex-direction: column; justify-content: space-between; min-height: 100%; }
   .hd, .row { display: grid; grid-template-columns: minmax(0, 1fr) 144px 96px 88px; align-items: center; column-gap: 14px; }
   .hd { font-size: 13px; color: var(--muted); padding-bottom: 2px; }
   .row { padding: 4px 0; border-top: 1px solid var(--grid); }
@@ -183,9 +183,9 @@
   .strip i { position: absolute; top: 9px; width: 1.5px; height: 10px; background: var(--border); transform: translateX(-50%); }
   .strip:hover i { background: var(--muted); }
   .strip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .strip .ps, .strip .pc { position: absolute; top: 7px; width: 14px; height: 14px; border-radius: 50%; transform: translateX(-50%); }
-  .strip .ps { background: var(--sel); box-shadow: 0 0 0 2px var(--surface); }
-  .strip .pc { border: 3px solid var(--cmp); background: var(--surface); }
+  .strip .dsel, .strip .dcmp { position: absolute; top: 7px; width: 14px; height: 14px; border-radius: 50%; transform: translateX(-50%); }
+  .strip .dsel { background: var(--sel); box-shadow: 0 0 0 2px var(--surface); }
+  .strip .dcmp { border: 3px solid var(--cmp); background: var(--surface); }
   .none { color: var(--muted); text-align: center; }
   @keyframes strip-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .strip { animation: none; } }

@@ -164,5 +164,6 @@
   @keyframes strip-in { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .strip { animation: none; } }
   .empty { color: var(--muted); font-size: 15px; max-width: 46ch; }
-  @media (max-width: 600px) { .hd, .row { grid-template-columns: minmax(0, 1fr) 84px 76px; } .t { display: none; } }
+  /* Phones have no room for the line or the strip column, so the switch goes too; the figures' strips still open the pop-up. */
+  @media (max-width: 600px) { .hd, .row { grid-template-columns: minmax(0, 1fr) 84px 76px; } .t, .seg { display: none; } }
 </style>

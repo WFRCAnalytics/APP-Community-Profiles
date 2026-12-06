@@ -59,6 +59,7 @@
   .sq:disabled { opacity: 0.5; cursor: progress; }
   .acts { display: inline-flex; gap: 2px; }
   .sq:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .pn.full { position: fixed; inset: 0; z-index: 50; border-radius: 0; padding: 14px 18px; }
+  /* height: auto overrides the fixed panel height (app.css, !important), so the full-screen map fills the window. */
+  .pn.full { position: fixed; inset: 0; z-index: 50; border-radius: 0; padding: 14px 18px; height: auto !important; }
   @media (max-width: 1000px) { .pn { min-height: 560px; } }
 </style>

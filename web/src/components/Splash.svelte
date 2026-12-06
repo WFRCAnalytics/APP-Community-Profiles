@@ -122,6 +122,12 @@
   .tall { grid-row: 1 / span 2; }
   @keyframes shimmer { to { background-position: -300% 0; } }
 
+  /* The plate is as tall as its content: here, as tall as the default view's (the WFRC region, whose subtitle and compare control
+     take two lines on a desktop and three between 1001 and 1240 px), so the figures do not move when the app arrives. */
+  .plate-who { min-height: 218px; box-sizing: border-box; }
+  @media (max-width: 1240px) and (min-width: 1001px) { .plate-who { min-height: 226px; } .sp-tiles .tile { height: 129px; box-sizing: border-box; } }
+  @media (min-width: 1600px) { .plate-who { min-height: 200px; } } /* wide enough for the region's subtitle and compare on one line */
+
   /* On a phone the area's header (name, type, compare, timeline) and the figures are taller: match them so nothing jumps. */
   @media (max-width: 1000px) {
     .plate-who { min-height: 212px; box-sizing: border-box; }

@@ -16,7 +16,7 @@ import { TYPE_LABEL } from "../lib/indicators";
 import { site } from "../lib/site";
 import type { GridPage, ReportModel, TablePage } from "./build";
 import { BarChart, ColumnChart, DivergingChart, DonutChart, TripleChart, LineChart, Pyramid, StackedChart } from "./charts";
-import { ChoroplethMap, FlowDiagram, FlowRouteMap } from "./maps";
+import { ChoroplethMap, FlowDiagram, FlowRouteMap, mapFrame } from "./maps";
 import { placePanels } from "./layout";
 import type { Orientation, Panel, PanelData, Tile } from "./model";
 import { SECTIONS } from "./sections";
@@ -201,15 +201,19 @@ export function PanelView({ panel, w, h, fig, color = C.ink, kicker }: { panel: 
   const noteH = lines ? lines * 7.6 + 4 : 0;
   const d = panel.data;
   const extra = d.kind === "map" ? d.summary : d.kind === "flow" || d.kind === "flowsum" ? d.outside : "";
-  const chartH = h - 8 - 21 - noteH - (extra ? 9 : 0);
   const label = kicker ?? (fig ? `Figure ${fig}` : "");
+  // A title too long for the line beside its number goes below it, on up to two lines of its own, rather than being cut short.
   const room = Math.floor((w - (label ? label.length * 4.6 + 8 : 0)) / 5.6);
-  const title = panel.title.length > room ? `${panel.title.slice(0, room - 1)}…` : panel.title;
+  const stacked = panel.title.length > room;
+  const titleLines = stacked ? Math.min(2, Math.ceil(panel.title.length / Math.max(1, Math.floor(w / 5.6)))) : 1;
+  const headH = stacked ? 21 + 13 * titleLines : 21;
+  const chartH = h - 8 - headH - noteH - (extra ? 9 : 0);
+  const title = panel.title;
   return (
     <View style={{ width: w, height: h, borderTopWidth: 0.9, borderTopColor: color, paddingTop: 6 }}>
-      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 7, height: 21 }}>
+      <View style={{ flexDirection: stacked ? "column" : "row", alignItems: stacked ? "flex-start" : "flex-end", gap: stacked ? 2 : 7, height: headH }}>
         {label ? <Text style={body(7.6, { color, fontWeight: 700, paddingBottom: 1 })}>{label}</Text> : null}
-        <Text style={display(10.4, { fontWeight: 800, color: C.ink, lineHeight: 1.2 })}>{title}</Text>
+        <Text style={display(10.4, { fontWeight: 800, color: C.ink, lineHeight: 1.2, maxLines: 2, textOverflow: "ellipsis" })}>{title}</Text>
       </View>
       {d.kind === "empty" ? (
         <View style={{ height: chartH, alignItems: "center", justifyContent: "center" }}><Text style={body(7.6, { color: C.muted })}>{d.text}</Text></View>
@@ -222,15 +226,25 @@ export function PanelView({ panel, w, h, fig, color = C.ink, kicker }: { panel: 
   );
 }
 
+/** Whether a map's frame (where people live, maps.ts mapFrame) is taller than it is wide, for a map page's grid. */
+function tall(frame: Feature | GeoJSON.FeatureCollection): boolean {
+  const [[x0, y0], [x1, y1]] = geoPath(geoMercator().fitExtent([[0, 0], [1000, 1000]], frame as any)).bounds(frame as any);
+  return y1 - y0 > (x1 - x0) * 1.15;
+}
+
 function GridPageView({ p, m, index, num, first }: { p: GridPage; m: ReportModel; index: number; num: number; first: number }): ReactElement {
-  const g = GEO[m.orientation];
+  const g0 = GEO[m.orientation];
+  // A map page of a tall area (a county strung along the Wasatch Front) in portrait takes three narrow columns of taller maps.
+  const mapArea = p.panels.map((x) => x.data).find((d) => d.kind === "map");
+  const grid = mapArea && mapArea.kind === "map" && m.orientation === "portrait" && tall(mapFrame(mapArea.area, mapArea.tracts)) ? { cols: 3, rows: 2 } : undefined;
+  const g = grid ? { ...g0, ...grid, gap: 16 } : g0;
   const bw = g.W - g.L - g.R;
   const color = sectionColor(p.section);
   const top = p.tiles.length ? g.body + (m.ctx.cmp ? 20 : 0) : g.kf + 4;
   const gridH = g.H - g.bottom - top;
   const cw = (bw - g.gap * (g.cols - 1)) / g.cols, ch = (gridH - g.rowGap * (g.rows - 1)) / g.rows;
   const dropped: string[] = [];
-  const placed = placePanels(p.panels, m.orientation, dropped);
+  const placed = placePanels(p.panels, m.orientation, dropped, grid);
   if (dropped.length) console.warn(`report: no room on "${p.title}" for ${dropped.join(", ")}`);
   return (
     <Page size={[g.W, g.H]} style={{ backgroundColor: C.white }} bookmark={m.pages[index - 1]?.section !== p.section ? p.section : undefined}>

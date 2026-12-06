@@ -287,11 +287,13 @@ function Ring({ cx, cy, r0, r1, values, colors }: { cx: number; cy: number; r0: 
   );
 }
 
+/** A donut: a hue for each part (a compared area as the inner ring), the largest part's share in the hole, and beside it a row for
+ *  each part with its value and, for one area, a thin bar at its share: the same numbers read exactly. */
 export function DonutChart({ rows, order, series, w, h, fmt }: { rows: Row[]; order: string[]; series: string[]; w: number; h: number; fmt: Fmt }): ReactElement {
   const cats = order.filter((c) => rows.some((r) => r.category === c));
   const two = series.length > 1;
   const top = two ? LEGEND_H : 0;
-  const r = Math.max(10, Math.min((h - top) / 2 - 1, w * 0.22, 66));
+  const r = Math.max(10, Math.min((h - top) / 2 - 1, w * 0.26, 74));
   const cx = r + 1, cy = top + (h - top) / 2;
   const val = (cat: string, s: string) => rows.find((x) => x.category === cat && x.series === s)?.value ?? 0;
   // A hue for each part, as in the app; men and women keep the pyramid's colours, as the app's sex donut does.
@@ -303,10 +305,13 @@ export function DonutChart({ rows, order, series, w, h, fmt }: { rows: Row[]; or
   const room = (two ? colB - 4 : colA - 6) - lx - 10 - (two ? 30 : 24);
   const chars = Math.max(6, Math.floor(room / (6.6 * 0.47)));
   const wrapped = cats.map((c) => wrapWords(c, chars, 2));
-  const natural = wrapped.reduce((t, l) => t + l.length * 7.6 + 4, 0);
+  const barRow = two ? 0 : 6; // room under each label for its share bar
+  const natural = wrapped.reduce((t, l) => t + l.length * 7.6 + 5 + barRow, 0);
   const tall = natural <= h - top - 2;
   const lines = cats.map((c, i) => (tall ? wrapped[i] : [fit(c, room, 6.6)]));
-  const heights = lines.map((l) => (tall ? l.length * 7.6 + 4 : Math.min(14, (h - top - 2) / Math.max(1, cats.length))));
+  const heights = lines.map((l) => (tall ? l.length * 7.6 + 5 + barRow : Math.min(14, (h - top - 2) / Math.max(1, cats.length))));
+  const lead = two ? -1 : cats.reduce((best, c, i) => (val(c, series[0]) > val(cats[best], series[0]) ? i : best), 0);
+  const barW = colA - lx - 10;
   const used = heights.reduce((t, x) => t + x, 0);
   const rowTop = (i: number) => top + (h - top - used) / 2 + heights.slice(0, i).reduce((t, x) => t + x, 0);
   return (
@@ -318,7 +323,11 @@ export function DonutChart({ rows, order, series, w, h, fmt }: { rows: Row[]; or
           <Ring cx={cx} cy={cy} r0={r * 0.4} r1={r * 0.66} values={cats.map((c) => val(c, series[1]))} colors={colors} />
         </G>
       ) : (
-        <Ring cx={cx} cy={cy} r0={r * 0.6} r1={r} values={cats.map((c) => val(c, series[0]))} colors={colors} />
+        <G>
+          <Ring cx={cx} cy={cy} r0={r * 0.6} r1={r} values={cats.map((c) => val(c, series[0]))} colors={colors} />
+          {r >= 26 && lead >= 0 && <Txt x={cx} y={cy + 2.5} s={fmt(val(cats[lead], series[0]))} size={Math.min(14, r * 0.3)} fill={C.ink} weight={800} anchor="middle" />}
+          {r >= 34 && lead >= 0 && <Txt x={cx} y={cy + 2.5 + Math.min(14, r * 0.3) * 0.75} s={fit(cats[lead], r * 1.05, 5.2)} size={5.2} fill={C.muted} anchor="middle" />}
+        </G>
       )}
       {two && <Txt x={cx} y={cy + 2} s="outer / inner" size={4.8} fill={C.faint} anchor="middle" />}
       {cats.map((cat, i) => {
@@ -333,7 +342,10 @@ export function DonutChart({ rows, order, series, w, h, fmt }: { rows: Row[]; or
                 <Txt x={colA} y={y} s={fmt(val(cat, series[1]))} size={6.4} fill={C.cmp} weight={600} anchor="end" />
               </G>
             ) : (
-              <Txt x={colA} y={y} s={fmt(val(cat, series[0]))} size={6.6} weight={600} anchor="end" />
+              <G>
+                <Txt x={colA} y={y} s={fmt(val(cat, series[0]))} size={6.6} weight={600} anchor="end" />
+                {tall && <Rect x={lx + 10} y={n2(y + (lines[i].length - 1) * 7.6 + 3)} width={n2(Math.max(0.8, Math.min(1, val(cat, series[0])) * barW))} height={2.4} rx={1.2} fill={colors[i]} />}
+              </G>
             )}
           </G>
         );

@@ -1,13 +1,13 @@
 // Where each panel goes in a page's grid (pure, so it is unit tested). The grid is 2 columns by 3 rows in portrait and 3 by 2 in
-// landscape, the dashboard's own three-column layout.
+// landscape, the dashboard's own three-column layout, unless the page asks for another (a map page of a tall area).
 import type { Orientation, Panel } from "./model";
 
 export interface Placed { panel: Panel; col: number; row: number; cs: number; rs: number }
 
 /** Row-major packing: each panel goes in the first free cell where its span fits. Panels that do not fit are named in `dropped`
  * rather than lost silently. */
-export function placePanels(panels: Panel[], o: Orientation, dropped: string[] = []): Placed[] {
-  const cols = o === "portrait" ? 2 : 3, rows = o === "portrait" ? 3 : 2;
+export function placePanels(panels: Panel[], o: Orientation, dropped: string[] = [], grid?: { cols: number; rows: number }): Placed[] {
+  const cols = grid?.cols ?? (o === "portrait" ? 2 : 3), rows = grid?.rows ?? (o === "portrait" ? 3 : 2);
   const used = Array.from({ length: rows }, () => Array<boolean>(cols).fill(false));
   const out: Placed[] = [];
   for (const panel of panels) {

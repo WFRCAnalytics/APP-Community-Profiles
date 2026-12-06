@@ -2,7 +2,7 @@
 // plain flow diagram for areas too large to map. There is no basemap, so a map is crisp at any zoom, works offline and has no tile
 // licence to carry. A quiet ground of neighbouring counties gives each map its place, the way a basemap would.
 import { Circle, ClipPath, Defs, G, Path, Rect, Svg } from "@react-pdf/renderer";
-import { geoCentroid, geoMercator, geoPath, type GeoProjection } from "d3-geo";
+import { geoArea, geoCentroid, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import type { ReactElement } from "react";
 import { NO_DATA, RAMPS, colourFor } from "../lib/classes";
 // The report draws commute flows in the Commute section's teal, light to dark, rather than the app's green.
@@ -40,12 +40,29 @@ function countyLabels(context: Feature[], names: Map<string, string>, project: G
   return out;
 }
 
+/** What a tract map is fitted to: where people live. A tract far larger than the typical one (more than eight times the median: a lake,
+ *  a mountain range, open range with a town at one edge) would shrink every other tract to a speck, so the frame can leave such tracts
+ *  out and let them run past the edge. It takes the tighter of that and the area's outline; with no outsized tract, or fewer than
+ *  three left, it is the area's outline. */
+export function mapFrame(area: Feature, tracts: Feature[]): Feature | GeoJSON.FeatureCollection {
+  if (tracts.length < 4) return area;
+  const sizes = tracts.map((t) => geoArea(t as any)), med = [...sizes].sort((a, b) => a - b)[Math.floor(sizes.length / 2)];
+  const rest = tracts.filter((_, i) => sizes[i] <= med * 8);
+  if (rest.length === tracts.length || rest.length < 3) return area;
+  // Whichever is tighter: the area's own outline (a city, whose tracts reach past its limits) or the typical tracts (a county
+  // that takes in part of a lake).
+  const fc: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: rest as any };
+  const path = geoPath(geoMercator().fitExtent([[0, 0], [1000, 1000]], area as any));
+  const box = (f: any) => { const [[x0, y0], [x1, y1]] = path.bounds(f); return (x1 - x0) * (y1 - y0); };
+  return box(fc) < box(area) ? fc : area;
+}
+
 export function ChoroplethMap({ w, h, uid, tracts, values, cuts, area, tick, context, names }: {
   w: number; h: number; uid: string; tracts: Feature[]; values: Map<string, number | null>; cuts: number[]; area: Feature; tick: Fmt;
   context: Feature[]; names: Map<string, string>;
 }): ReactElement {
   const mh = h - LEG;
-  const main = geoMercator().fitExtent([[6, 6], [w - 6, mh - 6]], area as any);
+  const main = geoMercator().fitExtent([[6, 6], [w - 6, mh - 6]], mapFrame(area, tracts) as any);
   const draw = (project: GeoProjection, outline: number) => {
     const path = geoPath(project);
     return (
@@ -120,7 +137,8 @@ export function FlowRouteMap({ w, h, uid, frame, context, shapes, focusId, place
     if (placed.some((o) => box[0] < o.box[0] + o.box[2] && o.box[0] < box[0] + box[2] && box[1] < o.box[1] + o.box[3] && o.box[1] < box[1] + box[3])) continue;
     placed.push({ id, x, y: p[1] + 2, s, right, box });
   }
-  const ramp = [0, 1, 2, 3, 4, 5].map((k) => lerp(FLOW_TEAL, k / 5));
+  // One key for both encodings: colour and thickness both follow the jobs, so each sample is a flow as drawn, labelled with its count.
+  const samples = [0, 1 / 3, 2 / 3, 1].map((t) => floor * Math.pow(peak / Math.max(1, floor), t));
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       <Defs><ClipPath id={`f${uid}`}><Rect x={0} y={0} width={w} height={mh} /></ClipPath></Defs>
@@ -162,18 +180,16 @@ export function FlowRouteMap({ w, h, uid, frame, context, shapes, focusId, place
         {(() => { const p = at(focusId); return p ? <Circle cx={n2(p[0])} cy={n2(p[1])} r={nodeR(focusId)} fill={C.sel} fillOpacity={0.9} stroke={C.white} strokeWidth={1.2} /> : null; })()}
         {placed.map((l) => <Txt key={l.id} x={l.x} y={l.y} s={l.s} size={5.8} fill={l.id === focusId ? C.sel : C.ink} anchor={l.right ? "start" : "end"} weight={l.id === focusId ? 700 : 500} halo />)}
       </G>
-      {ramp.map((c, i) => <Rect key={i} x={4 + i * 12} y={mh + 7} width={11} height={5} fill={c} />)}
-      <Txt x={4} y={mh + 19} s={`${fmt(floor)} jobs`} size={5.6} fill={C.muted} />
-      <Txt x={4 + 6 * 12} y={mh + 19} s={`${fmt(peak)} jobs`} size={5.6} fill={C.muted} anchor="end" />
-      <Txt x={84} y={mh + 11.5} s="Arrows point to where the job is" size={5.6} fill={C.muted} />
-      {w >= 330 && (
-        <G>
-          {[floor, Math.sqrt(floor * peak), peak].map((v, k) => {
-            const x = w - 3 * 50 + k * 50;
-            return <G key={k}><Rect x={x} y={mh + 10.5 - widthOf(v) / 2} width={16} height={Math.max(0.6, widthOf(v))} rx={0.4} fill={C.muted} /><Txt x={x + 19} y={mh + 12.5} s={fmt(v)} size={5.6} fill={C.muted} /></G>;
-          })}
-        </G>
-      )}
+      {samples.map((v, k) => {
+        const x = 4 + k * 54, wd = Math.max(0.6, widthOf(v));
+        return (
+          <G key={k}>
+            <Path d={`M${x},${n2(mh + 11 - wd / 2)}h18l4,${n2(wd / 2)}l-4,${n2(wd / 2)}h-18Z`} fill={colourOf(v)} />
+            <Txt x={x + 26} y={mh + 13} s={fmt(v)} size={5.8} fill={C.ink} weight={600} />
+          </G>
+        );
+      })}
+      <Txt x={4 + 4 * 54 + 4} y={mh + 13} s="jobs on a route; arrows point to where the job is" size={5.6} fill={C.muted} />
     </Svg>
   );
 }

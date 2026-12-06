@@ -3,6 +3,9 @@
 # --refresh` fetches it from these addresses. raw/ is not in git (about 1.5 GB, mostly ACS tables). data/source/ is: copies of the
 # source files small enough to keep (the GPI workbooks, the housing unit inventory points). It is not published with the app;
 # the processed files elsewhere under data/ are.
+# links: the pages a reader follows to the original (the publisher's page or dashboard, the ArcGIS service, the data files; for the
+# Census, data.census.gov rather than the API; ACS tables are linked one by one in the panel), shown
+# in the app's Sources panel; {year} is the year shown.
 # `profiles sources` checks the local copies and writes this list to data/meta/sources.json for the app.
 #
 # Where two publishers give the same figure, the app prefers the Kem C. Gardner Policy Institute and WFRC to the Census Bureau and
@@ -27,6 +30,9 @@ sources:
     local: raw/decennial/
     outputs: [data/crosswalk/]
     step: crosswalk
+    links:
+      - { label: "2020 Census, P1 Race (PL 94-171), on data.census.gov", url: "https://data.census.gov/table/DECENNIALPL2020.P1" }
+      - { label: "2010 Census, P1 Total population (SF1), on data.census.gov", url: "https://data.census.gov/table/DECENNIALSF12010.P1" }
     role: block weights that split block groups for WFRC areas
 
   - id: tiger
@@ -46,6 +52,8 @@ sources:
     local: raw/arcgis/
     outputs: [data/boundaries/, data/web/]
     step: boundaries
+    links:
+      - { label: "WFRC administrative and planning area boundaries (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/WFRC_Administrative_and_Planning_Area_Boundaries/FeatureServer" }
     role: the AOG, MPO, RPO and workshop areas
 
   - id: pep
@@ -56,16 +64,24 @@ sources:
     local: raw/pep/
     outputs: [data/pep/]
     step: pep
+    links:
+      - { label: "Population Estimates Program", url: "https://www.census.gov/programs-surveys/popest.html" }
+      - { label: "Data files, 2020-2024", url: "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/" }
+      - { label: "Data files, 2010-2019", url: "https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/" }
     role: annual population before 2020, and later years where GPI publishes nothing
 
   - id: gpi-estimates
     title: Utah Population Committee subcounty population estimates, 2020-2025
     publisher: Kem C. Gardner Policy Institute
     urls: ["https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/05/2025-UPC-subcounty-table-May-2026.xlsx"]
-    page: https://gardner.utah.edu/demographics/population-estimates/subcounty
+    page: https://gardner.utah.edu/utah-demographics/population-estimates/utah-subcounty-estimates/
     local: data/source/gpi/2025-UPC-subcounty-table-May-2026.xlsx
     outputs: [data/gpi/estimates.parquet, data/pep/]
     step: gpi
+    links:
+      - { label: "Utah subcounty estimates", url: "https://gardner.utah.edu/utah-demographics/population-estimates/utah-subcounty-estimates/" }
+      - { label: "State and county estimates (Tableau)", url: "https://gardner.utah.edu/utah-demographics/population-estimates/state-and-county/state-and-county-estimates-tableau/" }
+      - { label: "Subcounty table, 2020-2025 (Excel)", url: "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/05/2025-UPC-subcounty-table-May-2026.xlsx" }
     role: annual population of the state, counties and cities from 2020 (preferred to the Census)
 
   - id: gpi-projections
@@ -73,10 +89,14 @@ sources:
     publisher: Kem C. Gardner Policy Institute
     urls: ["https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx",
            "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx"]
-    page: https://gardner.utah.edu/demographics/population-projections
+    page: https://gardner.utah.edu/utah-demographics/population-projections/utah-2065-long-term-vintage-2025/
     local: data/source/gpi/
     outputs: [data/gpi/projections.parquet]
     step: gpi
+    links:
+      - { label: "Utah long-term projections, 2025-2065 (vintage 2025)", url: "https://gardner.utah.edu/utah-demographics/population-projections/utah-2065-long-term-vintage-2025/" }
+      - { label: "State and county projections data (Excel)", url: "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx" }
+      - { label: "Projection scenarios (Excel)", url: "https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx" }
     role: population, age groups, households and jobs to 2065 for the state and counties
 
   - id: wfrc-projections
@@ -88,6 +108,10 @@ sources:
     local: raw/wfrc/tdm_*.geojson
     outputs: [data/wfrc/projections.parquet]
     step: wfrc
+    links:
+      - { label: "Population projections by city area, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Population_Projections_City_Area_RTP_2023/FeatureServer/0" }
+      - { label: "Household projections by city area, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Household_Projections_City_Area_RTP_2023/FeatureServer/0" }
+      - { label: "All jobs projections by city area, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/All_Jobs_Projections_City_Area_RTP_2023/FeatureServer/0" }
     role: residents, households and jobs to 2050 for cities and WFRC areas
 
   - id: wfrc-progress
@@ -97,6 +121,8 @@ sources:
     local: raw/wfrc/progress.json
     outputs: [data/wfrc/progress.parquet]
     step: wfrc
+    links:
+      - { label: "Wasatch Choice progress measures (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/a7274c/FeatureServer/0" }
     role: the Wasatch Choice measures on Overview
 
   - id: wfrc-centers
@@ -106,6 +132,8 @@ sources:
     local: raw/wfrc/centers.geojson
     outputs: [data/wfrc/centers.geojson]
     step: wfrc
+    links:
+      - { label: "Wasatch Choice centers and regional land uses (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/WCV_Centers_and_Regional_Land_Uses/FeatureServer/0" }
     role: centers on the map
 
   - id: wfrc-hui
@@ -116,6 +144,9 @@ sources:
     local: data/source/wfrc/hui_points.parquet
     outputs: [data/wfrc/housing_units.parquet]
     step: hui
+    links:
+      - { label: "Housing Unit Inventory (ArcGIS item)", url: "https://www.arcgis.com/home/item.html?id=a518a7248bc64ad1a231ef82fcb1e0d9" }
+      - { label: "Parcel points layer (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/hui_for_web2_gdb/FeatureServer/1" }
     role: housing units by type and decade built where WFRC's inventory covers (preferred to the ACS there)
 
   - id: bea
@@ -126,6 +157,9 @@ sources:
     local: data/source/bea/CAEMP25N_UT_2001_2022.csv
     outputs: [data/bea/employment.parquet]
     step: bea
+    links:
+      - { label: "Employment by county, metro and other areas", url: "https://bea.gov/products/employment-county-metro-and-other-areas" }
+      - { label: "CAEMP25N, all states (zip)", url: "https://apps.bea.gov/regional/zip/CAEMP25N.zip" }
     role: jobs history for the state, counties, the AOG and the RPO, on the same count as the GPI projections (preferred to LODES there); discontinued by BEA in 2024
 
   - id: lodes
@@ -136,6 +170,10 @@ sources:
     local: raw/lodes/
     outputs: [data/lodes/]
     step: lodes
+    links:
+      - { label: "LEHD Origin-Destination Employment Statistics", url: "https://lehd.ces.census.gov/data/#lodes" }
+      - { label: "LODES8 data files", url: "https://lehd.ces.census.gov/data/lodes/LODES8/" }
+      - { label: "OnTheMap", url: "https://onthemap.ces.census.gov/" }
     role: jobs, resident workers and commute flows
 
   - id: qcew
@@ -146,4 +184,7 @@ sources:
     local: raw/qcew/
     outputs: [data/qcew/]
     step: qcew
+    links:
+      - { label: "Quarterly Census of Employment and Wages", url: "https://www.bls.gov/cew/" }
+      - { label: "QCEW open data", url: "https://www.bls.gov/cew/additional-resources/open-data/" }
     role: county jobs and wages by industry

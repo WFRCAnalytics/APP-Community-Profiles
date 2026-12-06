@@ -10,6 +10,7 @@
   import { site } from "../lib/site";
   import { STAND_IN } from "../lib/progress";
   import { METHODS } from "../lib/format";
+  import { datasetIds, datasets } from "../lib/registry";
   import Icon from "./Icon.svelte";
 
   let exp = $state<number | null>(null);
@@ -148,6 +149,17 @@
                   {/if}
                   {#if s.projection && s.projectionBy !== "wfrc"}<p class="muted">Projection: <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx" target="_blank" rel="noopener">Kem C. Gardner Policy Institute State and County Projections 2025–2065</a>, baseline, with the low and high <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx" target="_blank" rel="noopener">scenarios</a> from 2030.</p>{/if}
                   {#if s.projection && s.projectionBy !== "gpi"}<p class="muted">Projection: WFRC's travel demand model, 2023 Regional Transportation Plan.</p>{/if}
+                  {#await datasets() then reg}
+                    {@const ds = datasetIds(s, custom).map((id) => reg.get(id)).filter((d) => d?.links?.length)}
+                    {#if ds.length}
+                      <div class="orig">
+                        <p class="orig-h">Original source</p>
+                        <ul>
+                          {#each ds as d}{#each d!.links! as l}<li><a href={l.url.replaceAll("{year}", String(app.v))} target="_blank" rel="noopener">{l.label.replaceAll("{year}", String(app.v))}</a><span class="muted">, {d!.publisher}</span></li>{/each}{/each}
+                        </ul>
+                      </div>
+                    {/if}
+                  {/await}
                   <div class="acts">
                     {#if s.kind !== "wfrc" && s.kind !== "pep" && s.kind !== "hui" && s.kind !== "bea"}<button class="link" onclick={() => (app.source = s)}>Full sheet: variables, formula and citation</button>{/if}
                     {#if e.group === "chart"}<button class="link" onclick={() => layer.reveal(e)}>Show on the page</button>{/if}
@@ -187,6 +199,11 @@
   .s { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; word-break: break-word; }
   .ent-body { padding: 0 10px 12px; font-size: 14px; line-height: 1.5; }
   .ent-body p { margin: 0 0 8px; }
+  .orig { margin: 4px 0 10px; padding-top: 8px; border-top: 1px solid var(--grid); }
+  .orig-h { font-size: 13px; font-weight: 700; color: var(--muted); margin: 0 0 4px !important; }
+  .orig ul { margin: 0; padding-left: 18px; }
+  .orig li { margin: 2px 0; }
+  .orig a { overflow-wrap: anywhere; }
   ul { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 4px; }
   li b { font-variant-numeric: tabular-nums; margin-right: 6px; }
   a { color: var(--accent); }

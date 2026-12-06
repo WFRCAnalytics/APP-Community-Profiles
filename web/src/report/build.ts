@@ -56,7 +56,7 @@ export async function buildReport(ctx: Ctx, { orientation, sections, progress }:
         let data = await p.load(ctx).catch((e) => lost(p.title, e));
         if (data.kind === "empty" && first.instead) { p = first.instead; data = await p.load(ctx).catch((e) => lost(p.title, e)); }
         const note = [p.note, data.kind === "line" ? data.note : undefined, SOURCES[p.source ?? "acs"](ctx)].filter(Boolean).join(" ");
-        return { title: p.title, note, span: p.span, data };
+        return { title: data.kind === "line" && data.title ? data.title : p.title, note, span: p.span, data };
       })),
     ]);
     pages.push({ type: "grid", id: def.id, section: def.section, kicker: def.kicker, title: def.title, tiles, panels });

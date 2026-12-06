@@ -166,7 +166,7 @@
         {:else}
           <p class="group-label">Sections <span>{preset ? "" : "your own choice, "}in this order</span></p>
           <ol class="list" aria-label="Sections in the report">
-            <li class="fixed"><input type="checkbox" checked disabled id="sec-cover" /><label for="sec-cover">Cover<span>Key figures, how to read, contents</span></label></li>
+            <li class="fixed"><input type="checkbox" checked disabled id="sec-cover" /><label for="sec-cover">Cover<span>Key figures; contents and sources follow</span></label></li>
             {#each chosen as id, i (id)}
               <li>
                 <input type="checkbox" checked id="sec-{id}" disabled={busy} onchange={() => toggle(id)} />

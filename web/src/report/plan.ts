@@ -3,11 +3,11 @@
 // reaches the PDF by being added to a page below.
 import { SPECS, yearBuiltCategories } from "../lib/specs";
 import {
-  jobsBy, languages, lodesTrend, populationTrend, pyramid, qcew, rate, share, trend, vehicleBars,
+  growth, jobsBy, languages, lodesTrend, pyramid, qcew, rate, share, trend, vehicleBars,
   type Ctx, type Loader, type Orientation,
 } from "./model";
 
-export type Source = "acs" | "lodes" | "qcew" | "pep";
+export type Source = "acs" | "lodes" | "qcew" | "pep" | "growth"; // growth: the loader's note names its sources
 
 export interface PanelDef {
   title: string;
@@ -42,7 +42,7 @@ export const PAGES: GridPageDef[] = [
     tiles: { ids: ["pop", "households", "housing_units", "jobs", "median_age", "median_income"] },
     panels: [
       { title: "Age and sex", span: TALL, note: "Share of the population in each 5-year age group.", load: pyramid() },
-      { title: "Population over time", source: "pep", load: populationTrend() },
+      { title: "Residents to 2065", source: "growth", load: growth("pop") },
       { title: "Median household income", load: trend("median_income") },
       { title: "Own or rent", load: share(SPECS.tenure) },
       { title: "Race and Hispanic origin", note: "Hispanic or Latino people of any race are one group.", load: share(SPECS.raceEthnicity, { sort: true, top: 6 }) },
@@ -57,7 +57,7 @@ export const PAGES: GridPageDef[] = [
       { title: "Median age", load: trend("median_age") },
       { title: "Marital status (15 and over)", load: share(SPECS.marital) },
       { title: "Ages 18 to 64", load: trend("age18_64") },
-      { title: "Population over time", source: "pep", load: populationTrend() },
+      { title: "Residents to 2065", source: "growth", load: growth("pop") },
     ],
   },
   {
@@ -92,7 +92,7 @@ export const PAGES: GridPageDef[] = [
       { title: "Own or rent", load: share(SPECS.tenure) },
       { title: "Vehicles available", note: "Share of all households.", load: vehicleBars() },
       { title: "Internet access", note: "Published from 2017.", load: share(SPECS.internet) },
-      { title: "Households", load: trend("households") },
+      { title: "Households to 2065", source: "growth", load: growth("hh") },
       { title: "Average household size", load: trend("avg_hh_size") },
     ],
   },
@@ -148,7 +148,7 @@ export const PAGES: GridPageDef[] = [
     tiles: { ids: ["unemployment", "labor_force"], jobs: true },
     panels: [
       { title: "Jobs by industry", source: "lodes", span: TALL, note: "Share of jobs located here.", load: jobsBy("industry", { sort: true, top: 12 }) },
-      { title: "Jobs over time", source: "lodes", note: "Jobs by place of work, all jobs.", load: lodesTrend("wac") },
+      { title: "Jobs to 2065", source: "growth", load: growth("jobs") },
       { title: "Workers who live here over time", source: "lodes", note: "Workers by place of residence, all jobs.", load: lodesTrend("rac") },
       { title: "Employment status (16 and over)", note: "Published from 2011.", load: share(SPECS.employment) },
       { title: "Jobs by monthly earnings", source: "lodes", load: jobsBy("earnings") },
@@ -185,4 +185,5 @@ export const SOURCES: Record<Source, (ctx: Ctx) => string> = {
   pep: () => "Source: Utah Population Committee estimates (Kem C. Gardner Policy Institute) from 2020, Census Population Estimates Program before 2020; the American Community Survey where neither is published.",
   lodes: (ctx) => `Source: LEHD LODES8, ${ctx.lodes}.`,
   qcew: (ctx) => `Source: BLS QCEW, ${ctx.qcew}.`,
+  growth: () => "",
 };

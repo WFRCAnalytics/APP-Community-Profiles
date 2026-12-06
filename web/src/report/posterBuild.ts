@@ -2,7 +2,7 @@
 // from a frozen view with the same loaders; this file only says which ones, and where they sit.
 import { SPECS } from "../lib/specs";
 import {
-  EMPTY_TEXT, MAPS, empty, jobsBy, loadFlows, loadMap, loadTiles, mapBases, populationTrend, pyramid, rate, share, trend, vehicleBars,
+  EMPTY_TEXT, MAPS, empty, growth, jobsBy, loadFlows, loadMap, loadTiles, mapBases, pyramid, rate, share, trend, vehicleBars,
   type Ctx, type Loader, type Orientation, type Panel, type Tile,
 } from "./model";
 import { geojson } from "../lib/data";
@@ -41,7 +41,7 @@ interface Slot { title: string; topic: string; note?: string; source?: Source; l
 // map, or four charts in its place for an area whose commute flows cannot be mapped.
 const SLOTS: Slot[] = [
   { title: "Age and sex", topic: "People", note: "Share of the population in each 5-year age group.", load: pyramid(), at: { portrait: [0, 0, 1, 2], landscape: [0, 0, 2, 2] } },
-  { title: "Population over time", topic: "People", source: "pep", load: populationTrend(), at: { portrait: [1, 0, 1, 1], landscape: [2, 0, 1, 1] } },
+  { title: "Residents to 2065", topic: "People", source: "growth", load: growth("pop"), at: { portrait: [1, 0, 1, 1], landscape: [2, 0, 1, 1] } },
   { title: "Median household income", topic: "Income and poverty", load: trend("median_income"), at: { portrait: [2, 0, 1, 1], landscape: [3, 0, 1, 1] } },
   { title: "Race and Hispanic origin", topic: "People", load: share(SPECS.raceEthnicity, { sort: true, top: 6 }), at: { portrait: [1, 1, 1, 1], landscape: [4, 0, 1, 1] } },
   { title: "Own or rent", topic: "Households", load: share(SPECS.tenure), at: { portrait: [2, 1, 1, 1], landscape: [5, 0, 1, 1] } },
@@ -95,7 +95,7 @@ export async function buildPoster(ctx: Ctx, { orientation, progress }: { orienta
   const made = await Promise.all(slots.map(async (s) => {
     const data = await s.load(ctx).catch((e) => lost(s.title, e));
     const note = [s.note, data.kind === "line" ? data.note : undefined, SOURCES[s.source ?? "acs"](ctx)].filter(Boolean).join(" ");
-    return { s, panel: { title: s.title, note, data } as Panel };
+    return { s, panel: { title: data.kind === "line" && data.title ? data.title : s.title, note, data } as Panel };
   }));
   for (const { s, panel } of made) add(panel, s.at[orientation]!, s.topic);
   tick("Charts");

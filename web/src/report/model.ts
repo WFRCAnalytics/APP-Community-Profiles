@@ -1,7 +1,7 @@
 // Everything the report shows, loaded once from the same queries the dashboard uses and held as plain data. Nothing here reads
 // the app's live state: the caller freezes it in a `Ctx` first, so changing the area or year while a report builds cannot mix two
 // views in one document.
-import { GPI_TYPES, areaCounties, beaJobsSeries, centroids, gpiProjectionSeries, registry, geojson, hasPep, huiRows, indicatorSeries, indicatorValues, lodesSeries, lodesValues, odCountyFlows, odFlowsBy, pepSeries, qcewCodes, qcewIndustries } from "../lib/data";
+import { GPI_TYPES, areaCounties, beaJobsSeries, centroids, gpiProjectionSeries, projectionSeries, registry, geojson, hasPep, huiRows, indicatorSeries, indicatorValues, lodesSeries, lodesValues, odCountyFlows, odFlowsBy, pepSeries, qcewCodes, qcewIndustries } from "../lib/data";
 import { MEASURES, figure, progressData, seriesFor } from "../lib/progress";
 import type { Db } from "../lib/db";
 import { site } from "../lib/site";
@@ -52,7 +52,7 @@ export interface Tile {
 
 export type PanelData =
   | { kind: "bars" | "donut" | "stacked" | "columns"; rows: Row[]; order: string[]; series: string[]; fmt: Fmt; plain?: boolean }
-  | { kind: "line"; series: LineSeries[]; fmt: Fmt; tick: Fmt; highlight?: number; zero?: boolean; note?: string }
+  | { kind: "line"; series: LineSeries[]; fmt: Fmt; tick: Fmt; highlight?: number; zero?: boolean; note?: string; title?: string }
   | { kind: "pyramid"; rows: PyramidRow[]; other: PyramidRow[] | null; ages: string[]; otherLabel?: string }
   | { kind: "map"; uid: string; tracts: Feature[]; values: Map<string, number | null>; cuts: number[]; area: Feature; tick: Fmt; summary: string; context: Feature[]; names: Map<string, string> }
   | { kind: "triple"; rows: { group: string; label: string; out: number; here: number; inn: number }[]; fmt: Fmt }
@@ -168,6 +168,48 @@ export function populationTrend(): Loader {
       if (series.length) return { kind: "line", series, fmt: FMT.int, tick: FMT.compact, highlight: mark(ctx, Math.min(ctx.v, Math.max(...series.flatMap((s) => s.points.map((p) => p.x))))), note: "Annual estimates; they differ a little from the 5-year survey figure in the tiles." };
     }
     return trend("pop")(ctx);
+  };
+}
+
+/** Residents, households or jobs over the years and projected ahead, as the app's growth charts (components/GrowthCard.svelte): the
+ *  history as a solid line (annual estimates for residents where there are any, the ACS for households, BEA jobs for counties and
+ *  whole-county areas and LODES elsewhere), then the projection dashed, GPI's baseline with its low and high scenarios where GPI
+ *  projects the area and WFRC's travel model where it does not. The title says how far the projection runs. */
+export function growth(measure: "pop" | "hh" | "jobs"): Loader {
+  const WHAT = { pop: "Residents", hh: "Households", jobs: "Jobs" } as const;
+  return async (ctx) => {
+    const refs = ctx.refs, gpi = refs.filter((r) => GPI_TYPES.has(r.type)), wfrc = refs.filter((r) => !GPI_TYPES.has(r.type));
+    const history = async (): Promise<{ id: string; x: number; y: number }[]> => {
+      if (measure === "pop") {
+        const pep = refs.filter((r) => hasPep(r.type)), rest = refs.filter((r) => !hasPep(r.type));
+        const [a, b] = await Promise.all([pep.length ? pepSeries(ctx.db, pep) : [], rest.length ? indicatorSeries(ctx.db, BY_ID.pop, rest) : []]);
+        return [...a.map((p) => ({ id: p.id, x: p.year, y: p.value })), ...b.filter((p) => p.value != null).map((p) => ({ id: p.id, x: p.vintage, y: p.value! }))];
+      }
+      if (measure === "hh") return (await indicatorSeries(ctx.db, BY_ID.households, refs)).filter((p) => p.value != null).map((p) => ({ id: p.id, x: p.vintage, y: p.value! }));
+      const [a, b] = await Promise.all([gpi.length ? beaJobsSeries(ctx.db, gpi) : [], wfrc.length ? lodesSeries(ctx.db, "wac", wfrc) : []]);
+      return [...a, ...b].map((p) => ({ id: p.id, x: p.year, y: p.value }));
+    };
+    const [hist, gp, wp] = await Promise.all([history(), gpi.length ? gpiProjectionSeries(ctx.db, measure, gpi) : [], wfrc.length ? projectionSeries(ctx.db, measure, wfrc) : []]);
+    const series: LineSeries[] = [];
+    refs.forEach((r, i) => {
+      const color = i === 0 ? C.sel : C.cmp;
+      const h = hist.filter((p) => p.id === r.id).sort((a, b) => a.x - b.x).map((p) => ({ x: p.x, y: p.y }));
+      const byGpi = GPI_TYPES.has(r.type);
+      const last = h.length ? h[h.length - 1].x : 0;
+      const proj = (byGpi ? gp.filter((p) => p.id === r.id).map((p) => ({ x: p.year, y: p.value, lo: p.lo, hi: p.hi })) : wp.filter((p) => p.id === r.id).map((p) => ({ x: p.year, y: p.value })))
+        .filter((p) => p.x >= last).sort((a, b) => a.x - b.x);
+      if (h.length) series.push({ label: r.label, color, points: h });
+      if (proj.length) series.push({ label: refs.length > 1 ? `${r.label}, projected` : `${byGpi ? "GPI" : "WFRC"} projection`, color, points: proj, dash: true });
+    });
+    if (!series.length) return empty();
+    const end = Math.max(...series.filter((s) => s.dash).flatMap((s) => s.points.map((p) => p.x)), 0);
+    const lastHist = Math.max(...series.filter((s) => !s.dash).flatMap((s) => s.points.map((p) => p.x)));
+    const notes = [
+      gpi.length ? `Projection: Kem C. Gardner Policy Institute, State and County Projections 2025–2065, baseline; the band runs from its low to its high scenario.` : "",
+      wfrc.length ? `Projection: WFRC travel demand model, 2023 Regional Transportation Plan.` : "",
+      measure === "pop" ? "History: annual estimates (GPI from 2020, the Census Bureau before), or the ACS where there are none." : measure === "hh" ? `History: ${ctx.acs}.` : "History: BEA total employment (counties and whole-county areas, to 2022) or LEHD LODES jobs located here.",
+    ].filter(Boolean).join(" ");
+    return { kind: "line", series, fmt: FMT.int, tick: FMT.compact, zero: true, highlight: mark(ctx, Math.min(ctx.v, lastHist)), note: notes, title: end ? `${WHAT[measure]} to ${end}` : `${WHAT[measure]} over time` };
   };
 }
 

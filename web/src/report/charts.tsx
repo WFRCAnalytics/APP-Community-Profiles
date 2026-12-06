@@ -423,13 +423,17 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
   // Each line is marked at its point at (or the latest before) the year to mark, as in the app; with no limit (the latest year shown,
   // model.ts mark) every line marks its own latest point and the guide stands at the latest of them.
   const markOf = (pts: LineSeries["points"]) => (highlight == null ? pts[pts.length - 1] : pts.filter((p) => p.x <= highlight).pop() ?? pts[0]);
+  // A projection (dash, not a reference) is not marked: it is the future. The guide stands at the marked year of the other lines.
+  const marked = series.filter((s) => !s.ref && !s.dash && s.points.length);
   const guide = highlight == null ? null : Number.isFinite(highlight) ? highlight
-    : Math.max(...series.filter((s) => !s.ref && s.points.length).map((s) => markOf([...s.points].sort((a, b) => a.x - b.x)).x));
+    : marked.length ? Math.max(...marked.map((s) => markOf([...s.points].sort((a, b) => a.x - b.x)).x)) : null;
+  // A line that stops well short of the right edge (the history before a projection) carries its value at its mark, not at the edge.
+  const early = (s: LineSeries) => Math.max(...s.points.map((p) => p.x)) < x1 - (x1 - x0) * 0.04;
   const shown = years.filter((_, i) => i === years.length - 1 || i % Math.max(1, Math.ceil(years.length / want)) === 0).filter((x, _i, a) => x === a[a.length - 1] || a[a.length - 1] - x >= (x1 - x0) / (want * 1.6));
   // End labels: each named line's name and last value beside its end, pushed apart (17pt per label) and kept inside the plot. When the
   // marked year is each line's last, the value sits in the end label; otherwise the value stays at the mark and the end shows the name.
-  const atEnd = guide == null || !Number.isFinite(highlight ?? NaN) || series.every((s) => !s.points.length || markOf([...s.points].sort((a, b) => a.x - b.x)).x === Math.max(...s.points.map((p) => p.x)));
-  const ends = named ? series.filter((s) => s.points.length).map((s) => { const last = [...s.points].sort((a, b) => a.x - b.x).pop()!; return { s, last, y: Y(last.y) }; }).sort((a, b) => a.y - b.y) : [];
+  const atEnd = guide == null || !Number.isFinite(highlight ?? NaN) || marked.every((s) => markOf([...s.points].sort((a, b) => a.x - b.x)).x === Math.max(...s.points.map((p) => p.x)));
+  const ends = named ? series.filter((s) => s.points.length && !early(s)).map((s) => { const last = [...s.points].sort((a, b) => a.x - b.x).pop()!; return { s, last, y: Y(last.y) }; }).sort((a, b) => a.y - b.y) : [];
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
   const over = ends.length ? ends[ends.length - 1].y + 8 - (h - B) : 0;
   if (over > 0) ends.forEach((e) => (e.y -= over));
@@ -449,8 +453,20 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
         if (!pts.length) return null;
         const d = pts.map((p, i) => `${i ? "L" : "M"}${n2(X(p.x))},${n2(Y(p.y))}`).join("");
         if (s.ref) return pts.length > 1 ? <Path key={s.label} d={d} stroke={s.color} strokeWidth={1.1} strokeDasharray={s.dash ? "3 2" : undefined} fill="none" strokeLinejoin="round" /> : null;
-        const banded = pts.every((p) => p.lo != null && p.hi != null) && pts.length > 1;
-        const band = banded ? `${pts.map((p, i) => `${i ? "L" : "M"}${n2(X(p.x))},${n2(Y(p.hi!))}`).join("")}${[...pts].reverse().map((p) => `L${n2(X(p.x))},${n2(Y(p.lo!))}`).join("")}Z` : "";
+        // The band runs over the points that have one (a projection's scenarios start a few years in).
+        const bp = pts.filter((p) => p.lo != null && p.hi != null);
+        const banded = bp.length > 1;
+        const band = banded ? `${bp.map((p, i) => `${i ? "L" : "M"}${n2(X(p.x))},${n2(Y(p.hi!))}`).join("")}${[...bp].reverse().map((p) => `L${n2(X(p.x))},${n2(Y(p.lo!))}`).join("")}Z` : "";
+        if (s.dash) {
+          const e = pts[pts.length - 1];
+          return (
+            <G key={s.label}>
+              {banded && <Path d={band} fill={s.color} fillOpacity={0.1} />}
+              {pts.length > 1 ? <Path d={d} stroke={s.color} strokeWidth={1.5} strokeDasharray="4 3" fill="none" strokeLinejoin="round" /> : null}
+              <Circle cx={n2(X(e.x))} cy={n2(Y(e.y))} r={2} fill={s.color} />
+            </G>
+          );
+        }
         const mark = markOf(pts);
         const before = pts[pts.indexOf(mark) - 1];
         const falling = !!before && mark.y < before.y;
@@ -459,14 +475,14 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
             {banded && <Path d={band} fill={s.color} fillOpacity={0.13} />}
             {pts.length > 1 ? <Path d={d} stroke={s.color} strokeWidth={1.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
             <Circle cx={n2(X(mark.x))} cy={n2(Y(mark.y))} r={2.5} fill={C.white} stroke={s.color} strokeWidth={1.4} />
-            {(!named || !atEnd) && <Txt x={X(mark.x) - 4} y={falling ? Math.min(h - B - 2, Y(mark.y) + 9) : Math.max(T + 6, Y(mark.y) - 5)} s={fmt(mark.y)} size={6.4} fill={s.color} weight={700} anchor="end" />}
+            {(!named || !atEnd || early(s)) && <Txt x={X(mark.x) - 4} y={falling ? Math.min(h - B - 2, Y(mark.y) + 9) : Math.max(T + 6, Y(mark.y) - 5)} s={fmt(mark.y)} size={6.4} fill={s.color} weight={700} anchor="end" />}
           </G>
         );
       })}
       {ends.map(({ s, last, y }) => (
         <G key={`end-${s.label}`}>
           <Txt x={w - R + 5} y={y - 1} s={s.label} size={6.2} fill={s.ref ? C.muted : s.color} weight={700} />
-          {atEnd && <Txt x={w - R + 5} y={y + 7} s={fmt(last.y)} size={s.ref ? 6.4 : 6.8} fill={s.ref ? C.muted : C.ink} weight={s.ref ? 600 : 800} />}
+          {(atEnd || s.dash) && <Txt x={w - R + 5} y={y + 7} s={fmt(last.y)} size={s.ref ? 6.4 : 6.8} fill={s.ref ? C.muted : C.ink} weight={s.ref ? 600 : 800} />}
         </G>
       ))}
     </Svg>

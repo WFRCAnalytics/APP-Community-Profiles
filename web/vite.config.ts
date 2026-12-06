@@ -8,7 +8,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 const here = dirname(fileURLToPath(import.meta.url));
 const DATA = resolve(here, "../data");
 // Only what the app reads is served and published; boundaries and crosswalk tables stay out.
-const PUBLISHED = ["acs", "gpi", "lodes", "pep", "qcew", "meta", "web", "wfrc"]; // data/source/ (copies of the raw source files) is never published
+const PUBLISHED = ["acs", "bea", "gpi", "lodes", "pep", "qcew", "meta", "web", "wfrc"]; // data/source/ (copies of the raw source files) is never published
 const TYPES: Record<string, string> = { ".parquet": "application/octet-stream", ".geojson": "application/geo+json", ".json": "application/json" };
 
 // Serves ../data at /data/ (with byte ranges, like GitHub Pages) in `vite dev` and `vite preview`, and copies it into dist/data on build.

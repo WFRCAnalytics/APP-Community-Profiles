@@ -409,6 +409,20 @@
       "rows": 3292
     }
   },
+  "bea": {
+    "areas": 32,
+    "rows": 19597,
+    "source": {
+      "md5": "77871ececd2fc4b5a1648ded98d67f76",
+      "published": "2023-11-16",
+      "title": "BEA CAEMP25N, total full-time and part-time employment by NAICS industry, Utah and its counties, 2001-2022 (final release)",
+      "url": "https://apps.bea.gov/regional/zip/CAEMP25N.zip"
+    },
+    "years": [
+      2001,
+      2022
+    ]
+  },
   "boundaries": {
     "layers": {
       "aog": {

@@ -227,6 +227,16 @@ export async function projectionSeries(h: Db, measure: "pop" | "hh" | "jobs", re
     FROM read_parquet('${dataUrl("wfrc/projections.parquet")}') WHERE measure = ${lit(measure)} AND geo_id IN (${list(refs.map((r) => r.id))}) ORDER BY year`);
 }
 
+// ---- BEA county employment -----------------------------------------------------------------------------------
+
+// Total jobs (BEA line 10, including the self-employed, farm and military), 2001-2022, for the areas GPI projects: [{id, year, value}].
+export async function beaJobsSeries(h: Db, refs: Ref[]) {
+  const ids = refs.filter((r) => GPI_TYPES.has(r.type)).map((r) => r.id);
+  if (!ids.length) return [];
+  return sql<{ id: string; year: number; value: number }>(h, `SELECT geo_id AS id, year::INTEGER AS year, value::DOUBLE AS value
+    FROM read_parquet('${dataUrl("bea/employment.parquet")}') WHERE line = 10 AND geo_id IN (${list(ids)}) ORDER BY year`);
+}
+
 // ---- WFRC housing unit inventory ---------------------------------------------------------------------------
 
 // Housing units by subtype and decade built (data/wfrc/housing_units.parquet, from pipeline/hui.py) for the areas given.

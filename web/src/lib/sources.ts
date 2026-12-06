@@ -7,7 +7,7 @@ import type { RateSpec, Spec, Category } from "./specs";
 export interface Part { label: string; num: string[]; den?: string[]; minus?: string[] }
 export interface Source {
   title: string;
-  kind: "acs" | "lodes" | "qcew" | "wfrc" | "pep" | "hui"; // pep: annual population estimates, GPI from 2020 and the Census before
+  kind: "acs" | "lodes" | "qcew" | "wfrc" | "pep" | "hui" | "bea"; // pep: annual population estimates, GPI from 2020 and the Census before
   fields?: string[];  // WFRC progress-measure fields behind the figure
   parts?: Part[] | (() => Promise<Part[]>);
   formula?: string;   // how the parts become the figure, in words
@@ -39,6 +39,7 @@ export function fromRate(title: string, spec: RateSpec): Source {
 
 export const LODES = (title: string, note?: string): Source => ({ title, kind: "lodes", note });
 export const QCEW = (title: string, note?: string): Source => ({ title, kind: "qcew", note });
+export const BEA = (title: string, note?: string): Source => ({ title, kind: "bea", note });
 export const HUI = (title: string, note?: string): Source => ({ title, kind: "hui", note });
 export const PEP = (title: string, note?: string): Source => ({ title, kind: "pep", note });
 export const WFRC = (title: string, fields: string[], note?: string): Source => ({ title, kind: "wfrc", fields, note });

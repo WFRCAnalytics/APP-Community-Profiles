@@ -41,6 +41,7 @@
   function short(s: Source) {
     if (s.kind === "pep") return "Annual estimates: GPI from 2020, Census Bureau before";
     if (s.kind === "hui") return "WFRC Housing Unit Inventory, 2024";
+    if (s.kind === "bea") return "BEA total employment, 2001–2022";
     if (s.kind === "lodes") return `LEHD LODES 8, ${lodesYear}`;
     if (s.kind === "qcew") return `BLS QCEW, ${qcewYear}, county`;
     if (s.kind === "wfrc") return `WFRC progress measures${s.fields?.length ? (s.fields.length > 1 ? `, ${s.fields.length} fields` : `, ${s.fields[0]}`) : ""}`;
@@ -63,6 +64,7 @@
 
   function citeOf(s: Source) {
     if (s.kind === "hui") return "Wasatch Front Regional Council, Housing Unit Inventory (hui_for_web2_gdb).";
+    if (s.kind === "bea") return "U.S. Bureau of Economic Analysis, CAEMP25N Total full-time and part-time employment by NAICS industry, 2001–2022.";
     if (s.kind === "pep") return "Utah Population Committee, Kem C. Gardner Policy Institute, subcounty population estimates 2020–2025; U.S. Census Bureau, Population Estimates Program, 2010–2019.";
     if (s.kind === "lodes") return `U.S. Census Bureau, LEHD Origin-Destination Employment Statistics (LODES) version 8, ${lodesYear}.`;
     if (s.kind === "qcew") return `U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages, ${qcewYear}.`;
@@ -125,6 +127,9 @@
                   {:else if s.kind === "pep"}
                     <p>Population as of July 1 each year. From 2020: the Utah Population Committee's <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/05/2025-UPC-subcounty-table-May-2026.xlsx" target="_blank" rel="noopener">subcounty estimates</a>, published by the Kem C. Gardner Policy Institute (a county is the sum of its cities and unincorporated area). Before 2020: the Census Bureau's <a href="https://www.census.gov/programs-surveys/popest.html" target="_blank" rel="noopener">Population Estimates Program</a>.</p>
                     <p class="muted">Areas with no annual estimate (the MPO, workshop areas, tracts) use the American Community Survey 5-year estimate, table B01001.</p>
+                  {:else if s.kind === "bea"}
+                    <p>U.S. Bureau of Economic Analysis, <a href="https://bea.gov/products/employment-county-metro-and-other-areas" target="_blank" rel="noopener">employment by county</a> (table CAEMP25N, <a href="https://apps.bea.gov/regional/zip/CAEMP25N.zip" target="_blank" rel="noopener">download</a>): every job, wage and salary and self-employed, including farm and military, 2001 to 2022. BEA discontinued the county table in 2024, so 2022 is the last year. The AOG and Morgan RPO are the sums of their counties.</p>
+                    <p class="muted">The same count as the Gardner Policy Institute's job projections. Cities and workshop areas, which BEA does not cover, use LEHD LODES.</p>
                   {:else if s.kind === "hui"}
                     <p>Wasatch Front Regional Council, <a href="https://www.arcgis.com/home/item.html?id=a518a7248bc64ad1a231ef82fcb1e0d9" target="_blank" rel="noopener">Housing Unit Inventory</a>: every residential parcel with its housing type, unit count and approximate year built, mostly as of 2024. Summed over the parcels whose centre point is inside the area.</p>
                     <p class="muted">Shown where the inventory holds at least 90% of the homes the ACS counts in every area shown; elsewhere this chart uses the American Community Survey.</p>
@@ -143,7 +148,7 @@
                   {#if s.projection && s.projectionBy !== "wfrc"}<p class="muted">Projection: <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projections-2025-2065-Data.xlsx" target="_blank" rel="noopener">Kem C. Gardner Policy Institute State and County Projections 2025–2065</a>, baseline, with the low and high <a href="https://d36oiwf74r1rap.cloudfront.net/wp-content/uploads/2026/08/Gardner-Policy-Institute-State-and-County-Projection-Scenarios-2030-2065.xlsx" target="_blank" rel="noopener">scenarios</a> from 2030.</p>{/if}
                   {#if s.projection && s.projectionBy !== "gpi"}<p class="muted">Projection: WFRC's travel demand model, 2023 Regional Transportation Plan.</p>{/if}
                   <div class="acts">
-                    {#if s.kind !== "wfrc" && s.kind !== "pep" && s.kind !== "hui"}<button class="link" onclick={() => (app.source = s)}>Full sheet: variables, formula and citation</button>{/if}
+                    {#if s.kind !== "wfrc" && s.kind !== "pep" && s.kind !== "hui" && s.kind !== "bea"}<button class="link" onclick={() => (app.source = s)}>Full sheet: variables, formula and citation</button>{/if}
                     {#if e.group === "chart"}<button class="link" onclick={() => layer.reveal(e)}>Show on the page</button>{/if}
                   </div>
                 </div>

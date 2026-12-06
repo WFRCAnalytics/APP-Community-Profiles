@@ -180,6 +180,16 @@ gpi:
       published: 2026-08-06
       title: Kem C. Gardner Policy Institute State and County Projection Scenarios 2030-2065
 
+# Bureau of Economic Analysis county employment (table CAEMP25N): total jobs, including the self-employed, farm and military,
+# the same count the GPI projections use. BEA discontinued the county table in November 2024; this is its last release (data
+# 2001-2022, file dated 2023-11-16). The pipeline keeps Utah's file in data/source/bea/ and checks the zip against this md5.
+bea:
+  url: https://apps.bea.gov/regional/zip/CAEMP25N.zip
+  md5: 77871ececd2fc4b5a1648ded98d67f76
+  published: 2023-11-16
+  member: CAEMP25N_UT_2001_2022.csv
+  title: BEA CAEMP25N, total full-time and part-time employment by NAICS industry, Utah and its counties, 2001-2022 (final release)
+
 # LEHD Origin-Destination Employment Statistics. LODES8 is tabulated on 2020 blocks for every year, so one
 # crosswalk (the 2020 era) serves the whole series. WAC counts jobs by workplace block, RAC workers by
 # residence block, OD jobs by residence-workplace pair. S000/JT00 is all workers and all job types.

@@ -181,6 +181,22 @@
     "local_present": true
   },
   {
+    "id": "bea",
+    "title": "County employment, CAEMP25N (total jobs by industry), final release 2001-2022",
+    "publisher": "U.S. Bureau of Economic Analysis",
+    "urls": [
+      "https://apps.bea.gov/regional/zip/CAEMP25N.zip"
+    ],
+    "page": "https://bea.gov/products/employment-county-metro-and-other-areas",
+    "local": "data/source/bea/CAEMP25N_UT_2001_2022.csv",
+    "outputs": [
+      "data/bea/employment.parquet"
+    ],
+    "step": "bea",
+    "role": "jobs history for the state, counties, the AOG and the RPO, on the same count as the GPI projections (preferred to LODES there); discontinued by BEA in 2024",
+    "local_present": true
+  },
+  {
     "id": "lodes",
     "title": "LEHD Origin-Destination Employment Statistics, version 8",
     "publisher": "U.S. Census Bureau",

@@ -43,11 +43,33 @@ function build(type, id) {
   const C = { paths: others.map((d) => ({ d, s: "#10313f", so: "1", sw: "1.6", f: "rgba(255,255,255,0.07)" })) };
   // D: echo: three close outlines.
   const D = { paths: ring([5, 11, 19]).map((d, i) => ({ d, s: "#ffffff", so: ["0.36", "0.2", "0.1"][i], sw: "0.9", f: "none" })).concat(others.map((d) => ({ d, s: "#ffffff", so: "0.09", sw: "0.6", f: "none" }))) };
-  return { shape, A, B, C, D };
+  // Combinations of the raised tile and the halftone. Neighbour rings in screen space, for point-in-polygon tests.
+  const nbr = feats.filter((f) => f.properties.id !== id && !String(f.properties.id).startsWith("other")).map((f) => ringsOf(f.geometry)).filter((rs) => rs.length && inView(rs));
+  const nbrXY = nbr.map((rs) => rs.map((r) => r.map((p) => [X(p[0]), Y(p[1])])));
+  const pip = (rings, x, y) => { let inside = false; for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside; } return inside; };
+  const which = (x, y) => nbrXY.findIndex((rs) => pip(rs, x, y));
+  const grid = (gap, fn) => { const out = []; for (let y = gap / 2, row = 0; y < H; y += gap * 0.866, row++) for (let x = (row % 2 ? gap / 2 : 0) + gap / 4; x < W; x += gap) { const v = fn(x, y); if (v) out.push({ cx: f1(x), cy: f1(y), r: v.r.toFixed(2), o: (v.o ?? 0.5).toFixed(2) }); } return out; };
+  // Distance to the nearest neighbour border, so dots can leave a channel along every boundary.
+  const nseg = [];
+  for (const rs of nbrXY) for (const r of rs) { let last = r[0]; for (let i = 1; i < r.length; i++) { const q = r[i]; if (i < r.length - 1 && Math.hypot(q[0] - last[0], q[1] - last[1]) < 2) continue; if (Math.min(last[0], q[0]) < W + 10 && Math.max(last[0], q[0]) > -10 && Math.min(last[1], q[1]) < H + 10 && Math.max(last[1], q[1]) > -10) nseg.push([...last, ...q]); last = q; } }
+  const edge = (x, y) => { let best = Infinity; for (const [x1, y1, x2, y2] of nseg) { const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy; const t = l ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / l)) : 0; const d = (x - x1 - t * dx) ** 2 + (y - y1 - t * dy) ** 2; if (d < best) best = d; } return Math.sqrt(best); };
+  // Each neighbour's distance (its centre) from the selected boundary, for lighting.
+  const centre = (rs) => { const q = rs.flat(); return [q.reduce((a, p) => a + p[0], 0) / q.length, q.reduce((a, p) => a + p[1], 0) / q.length]; };
+  const nd = nbrXY.map((rs) => { const [x, y] = centre(rs); return dist(x, y); });
+  // E: faint tiles, a halftone glow over everything outside the selected area.
+  const E = { paths: others.map((d) => ({ d, s: "#10313f", so: "1", sw: "1.4", f: "rgba(255,255,255,0.06)" })),
+    dots: grid(7, (x, y) => { const d = dist(x, y); if (d === 0 || edge(x, y) < 3.6) return null; const r = 0.55 + 1.7 * Math.max(0, 1 - d / 110); return { r, o: 0.22 + 0.4 * Math.max(0, 1 - d / 110) }; }) };
+  // F: neighbours drawn as dots only, nearer ones brighter and larger; gaps between areas stay empty.
+  const F = { paths: [], dots: grid(6.5, (x, y) => { const d = dist(x, y); if (d === 0) return null; const k = which(x, y); if (k < 0 || edge(x, y) < 3.6) return null; const t = Math.max(0, 1 - d / 150); return { r: 0.7 + 1.3 * t, o: 0.18 + 0.5 * t }; }) };
+  // G: tiles lit by nearness to the selected area; dots only in land outside every area.
+  const G = { paths: others.map((d, i) => ({ d, s: "#10313f", so: "1", sw: "1.4", f: `rgba(255,255,255,${(0.03 + 0.1 * Math.max(0, 1 - nd[i] / 160)).toFixed(3)})` })),
+    dots: grid(7, (x, y) => { const d = dist(x, y); if (d === 0 || which(x, y) >= 0) return null; return { r: 0.6 + 1.2 * Math.max(0, 1 - d / 120), o: 0.35 }; }) };
+  return { shape, A, B, C, D, E, F, G };
 }
 
 const data = AREAS.map(([t, id, name]) => ({ name, ...build(t, id) }));
 const json = JSON.stringify(data);
 const html = readFileSync("prototype/plate/template.html", "utf8").replace("__DATA__", json);
 writeFileSync("prototype/plate/project/Main.dc.html", html);
+writeFileSync(process.env.PLATE_JSON || "prototype/plate/data.json", json);
 console.log("wrote", Math.round(html.length / 1024), "KB");

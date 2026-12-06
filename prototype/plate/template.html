@@ -18,8 +18,8 @@ body{margin:0;font-family:Overpass,"Segoe UI",system-ui,sans-serif}
 <div style="width:1400px;box-sizing:border-box;background:#10313f;color:#ffffff;padding:40px 44px 48px;display:flex;flex-direction:column;gap:28px">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="lift" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/></filter></defs></svg>
   <div style="display:flex;flex-direction:column;gap:6px">
-    <h1 style="margin:0;font-size:30px;font-weight:700">The map on the Overview plate</h1>
-    <p style="margin:0;font-size:15px;color:#c3d2d9;max-width:80ch;line-height:1.45">Four treatments, each drawn from the real boundaries of a county, a city and a workshop area, at the size they appear on the plate.</p>
+    <h1 style="margin:0;font-size:30px;font-weight:700">Raised tile with halftone</h1>
+    <p style="margin:0;font-size:15px;color:#c3d2d9;max-width:80ch;line-height:1.45">The raised tile and the halftone combined, drawn from the real boundaries of a county, a city and a workshop area, at the plate's proportions. The two originals are below for comparison.</p>
   </div>
   <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
     <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;border-top:1px solid rgba(255,255,255,0.12);padding-top:18px">
@@ -31,7 +31,7 @@ body{margin:0;font-family:Overpass,"Segoe UI",system-ui,sans-serif}
         <figure style="margin:0;display:flex;flex-direction:column;gap:4px">
           <svg class="art" viewBox="0 0 560 250" role="img" aria-label="{{t.aria}}">
             <sc-for list="{{t.paths}}" as="p" hint-placeholder-count="3"><path d="{{p.d}}" stroke="{{p.s}}" stroke-opacity="{{p.so}}" stroke-width="{{p.sw}}" fill="{{p.f}}" stroke-linejoin="round"></path></sc-for>
-            <sc-for list="{{t.dots}}" as="c" hint-placeholder-count="0"><circle cx="{{c.cx}}" cy="{{c.cy}}" r="{{c.r}}" fill="#ffffff" fill-opacity="0.5"></circle></sc-for>
+            <sc-for list="{{t.dots}}" as="c" hint-placeholder-count="0"><circle cx="{{c.cx}}" cy="{{c.cy}}" r="{{c.r}}" fill="#ffffff" fill-opacity="{{c.o}}"></circle></sc-for>
             <path d="{{t.shape}}" fill="{{t.shapeFill}}" stroke="#ffffff" stroke-opacity="0.95" stroke-width="2" stroke-linejoin="round" filter="{{t.filter}}"></path>
           </svg>
           <figcaption style="font-size:12.5px;color:#a9bcc5">{{t.name}}</figcaption>
@@ -41,23 +41,23 @@ body{margin:0;font-family:Overpass,"Segoe UI",system-ui,sans-serif}
   </sc-for>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1240}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1300}}'>
 const DATA = __DATA__;
 class Component extends DCLogic {
   renderVals() {
     const ROWS = [
-      ["A", "Refined rings", "Seven rings instead of fourteen, spaced wider as they go out, like contour lines on a slope, and fading fast. No heavier fourth line."],
-      ["B", "Halftone", "A field of dots that shrink with distance from the boundary: a glow made of the same dots as the strips under the figures."],
-      ["C", "Raised tile", "No rings. The neighbouring areas are faint tiles; the selected one sits raised above them with a soft shadow."],
-      ["D", "Echo", "Three close outlines that ripple just beyond the boundary, then nothing: a quiet halo."],
+      ["F", "Recommended: neighbours in dots, the area raised", "Each neighbouring area is a field of dots, larger and brighter the nearer it is; a thin dot-free channel marks every border, so adjacent areas read as separate tiles. The selected area is the one solid, raised tile. Land outside every area (unincorporated, the lake) stays empty, so cities never look patchy."],
+      ["E", "Alternative: the same, with texture in the gaps", "As above, plus faint dots on land outside every area, so the glow is continuous around cities."],
+      ["B", "For reference: halftone alone", "A field of dots that shrink with distance from the boundary."],
+      ["C", "For reference: raised tile alone", "Neighbours as faint tiles; patchy around cities."],
     ];
     const rows = ROWS.map(([k, title, desc]) => ({
       title, desc,
       tiles: DATA.map((a) => ({
         name: a.name, aria: a.name + ", " + title,
         paths: a[k].paths, dots: a[k].dots || [], shape: a.shape,
-        shapeFill: k === "C" ? "#2c5262" : "rgba(255,255,255,0.08)",
-        filter: k === "C" ? "url(#lift)" : "",
+        shapeFill: k === "B" ? "rgba(255,255,255,0.08)" : "#2c5262",
+        filter: k === "B" ? "" : "url(#lift)",
       })),
     }));
     return { rows };

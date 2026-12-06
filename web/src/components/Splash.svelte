@@ -66,10 +66,10 @@
         </div>
       </div>
       <div class="plate-figs">
-        <div class="tiles sp-tiles" aria-hidden="true">{#each Array(6) as _}<div class="tile"><b></b><i></i><s></s></div>{/each}</div>
+        <div class="tiles sp-tiles" aria-hidden="true">{#each Array(6) as _, k}<div class="tile sk"><b></b><i></i><s></s><u class:none={k < 4}></u></div>{/each}</div>
       </div>
     </section>
-    <div class="screen" aria-hidden="true">
+    <div class="screen" data-tab="overview" aria-hidden="true">
       <div class="tab">
         <div class="g sp-g" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
           <div class="pn pane tall"><b></b><span class="block"></span></div>
@@ -106,13 +106,9 @@
   @keyframes pulse { 50% { opacity: 0.35; } }
   .step { margin: 12px 0 0; font-size: 15px; color: var(--salt-2); }
 
-  /* Placeholders where the six key figures will be: label, value, change, on the same grid as the figures. */
+  /* Placeholders where the six key figures will be (app.css .sk), on the same grid as the figures. The default view is the WFRC
+     region, whose four counts have no peer strip (there is no other region to compare with). */
   .sp-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .sp-tiles .tile { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; }
-  .sp-tiles b, .sp-tiles i, .sp-tiles s { display: block; border-radius: 6px; background: var(--salt-4); }
-  .sp-tiles b { width: 55%; height: 13px; }
-  .sp-tiles i { width: 75%; height: 30px; }
-  .sp-tiles s { width: 62%; height: 12px; margin-bottom: 26px; }
   @media (max-width: 1240px) and (min-width: 1001px) { .sp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
   /* The Overview's panels, still to come. */
@@ -125,14 +121,17 @@
   /* The plate is as tall as its content: here, as tall as the default view's (the WFRC region, whose subtitle and compare control
      take two lines on a desktop and three between 1001 and 1240 px), so the figures do not move when the app arrives. */
   .plate-who { min-height: 211px; box-sizing: border-box; }
-  @media (max-width: 1240px) and (min-width: 1001px) { .plate-who { min-height: 220px; } .sp-tiles .tile { height: 128px; box-sizing: border-box; } .sp-tiles .tile:nth-child(-n + 3) { height: 101px; } } /* the first row (population, households, housing units) has no peer strip for the region */
+  @media (max-width: 1240px) and (min-width: 1001px) { .plate-who { min-height: 220px; } }
   @media (min-width: 1600px) { .plate-who { min-height: 200px; } } /* wide enough for the region's subtitle and compare on one line */
 
   /* On a phone the area's header (name, type, compare, latest-data line) and the figures are taller: match them so nothing jumps. */
   @media (max-width: 1000px) {
-    .plate-who { min-height: 172px; box-sizing: border-box; }
+    .plate-who { min-height: 205.5px; box-sizing: border-box; }
     .sp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sp-tiles .tile { min-height: 141px; box-sizing: border-box; }
+    /* the region's figures in two columns: labels and notes wrap, so the rows are taller than the placeholders' own */
+    .sp-tiles .tile:nth-child(-n + 2) { min-height: 101px; }
+    .sp-tiles .tile:nth-child(n + 3):nth-child(-n + 4) { min-height: 120px; }
+    .sp-tiles .tile:nth-child(n + 5) { min-height: 169px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .enter-line { animation: none; stroke-dashoffset: 0; }

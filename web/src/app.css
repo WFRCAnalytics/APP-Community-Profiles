@@ -311,6 +311,20 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 /* rules between the figures: each draws its right and bottom edge; the outer ones fall outside and are clipped */
 .tiles > .tile { box-shadow: 1px 0 0 var(--salt-4), 0 1px 0 var(--salt-4); }
 
+/* While the figures load (here and on the loading screen): each placeholder has a figure's rows at their heights (label, value,
+   change, then the peer strip's ticks or the short gap where a figure has none), so nothing moves when the figures arrive. One soft
+   sweep crosses the whole row: the gradient is fixed to the window, not to each bar. */
+.tile.sk { display: grid; grid-template-rows: 18.2px calc(clamp(24px, 2.1vw, 32px) * 1.05) 22px auto; row-gap: 2px; align-items: center; align-content: start; padding: 14px 18px 7px; min-width: 0; } /* 7px: the 6px of a figure plus its empty compared-value row */
+.sk b, .sk i, .sk s { display: block; height: 11px; border-radius: 6px; background: linear-gradient(100deg, var(--salt-4) 40%, rgb(255 255 255 / 20%) 50%, var(--salt-4) 60%) fixed; background-size: 200vw 100%; animation: sk-sweep 1.6s linear infinite; }
+.sk b { width: 58%; }
+.sk i { width: 46%; height: 70%; }
+.sk s { width: 70%; }
+.sk u { display: block; height: 26px; margin: 8px 0 2px; background: repeating-linear-gradient(90deg, var(--salt-4) 0 1.5px, transparent 1.5px 14px) center / 100% 10px no-repeat; }
+.sk u.none { height: 8px; margin: 0; background: none; }
+.ctx:not(.full) .sk u:not(.none) { margin: 4px 0 0; }
+@keyframes sk-sweep { from { background-position: 100vw 0; } to { background-position: -100vw 0; } }
+@media (prefers-reduced-motion: reduce) { .sk b, .sk i, .sk s { animation: none; } }
+
 /* method chips: tinted by how the value was made (green published, blue aggregate, amber estimate), explained on hover */
 .chip { position: relative; display: inline-block; padding: 0.42em 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 600; line-height: 1; border: 1px solid var(--chip-line); color: var(--chip-ink); background: var(--chip-bg); white-space: nowrap; cursor: help; }
 .chip-direct { --chip-bg: #e4f3e9; --chip-ink: #1d6b3b; --chip-line: #a8d8b9; }

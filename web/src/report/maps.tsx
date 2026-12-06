@@ -4,7 +4,9 @@
 import { Circle, ClipPath, Defs, G, Path, Rect, Svg } from "@react-pdf/renderer";
 import { geoCentroid, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import type { ReactElement } from "react";
-import { FLOW_RAMPS, NO_DATA, RAMPS, colourFor } from "../lib/classes";
+import { NO_DATA, RAMPS, colourFor } from "../lib/classes";
+// The report draws commute flows in the Commute section's teal, light to dark, rather than the app's green.
+const FLOW_TEAL = ["#a9d6d1", "#5aa59e", "#1f7c76", "#0b4a47"];
 import type { Frame } from "./geo";
 import { Txt, fit, type Fmt } from "./charts";
 import { C } from "./theme";
@@ -101,7 +103,7 @@ export function FlowRouteMap({ w, h, uid, frame, context, shapes, focusId, place
   const floor = Math.min(...flows.map((f) => f.count), peak);
   // Thickness follows the job counts closely (a power of 0.7): the busiest flow is more than 30 times as thick as the smallest.
   const widthOf = (c: number) => 0.35 + 11.5 * Math.pow(c / peak, 0.7);
-  const colourOf = (c: number) => lerp(FLOW_RAMPS.light, Math.pow((c - floor) / Math.max(1, peak - floor), 0.5));
+  const colourOf = (c: number) => lerp(FLOW_TEAL, Math.pow((c - floor) / Math.max(1, peak - floor), 0.5));
   const sorted = [...flows].sort((a, b) => a.count - b.count);
   const totals = new Map<string, number>();
   for (const f of flows) for (const id of [f.origin, f.dest]) totals.set(id, (totals.get(id) ?? 0) + f.count);
@@ -118,7 +120,7 @@ export function FlowRouteMap({ w, h, uid, frame, context, shapes, focusId, place
     if (placed.some((o) => box[0] < o.box[0] + o.box[2] && o.box[0] < box[0] + box[2] && box[1] < o.box[1] + o.box[3] && o.box[1] < box[1] + box[3])) continue;
     placed.push({ id, x, y: p[1] + 2, s, right, box });
   }
-  const ramp = [0, 1, 2, 3, 4, 5].map((k) => lerp(FLOW_RAMPS.light, k / 5));
+  const ramp = [0, 1, 2, 3, 4, 5].map((k) => lerp(FLOW_TEAL, k / 5));
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       <Defs><ClipPath id={`f${uid}`}><Rect x={0} y={0} width={w} height={mh} /></ClipPath></Defs>

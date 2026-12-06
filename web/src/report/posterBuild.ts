@@ -5,6 +5,7 @@ import {
   EMPTY_TEXT, MAPS, empty, jobsBy, loadFlows, loadMap, loadTiles, mapBases, populationTrend, pyramid, rate, share, trend, vehicleBars,
   type Ctx, type Loader, type Orientation, type Panel, type Tile,
 } from "./model";
+import { geojson } from "../lib/data";
 import { SOURCES, type Source } from "./plan";
 
 type Feature = GeoJSON.Feature<GeoJSON.Geometry, any>;
@@ -18,7 +19,8 @@ export const CANVAS: Record<Orientation, { W: number; H: number }> = {
 };
 export const GRID: Record<Orientation, { cols: number; rows: number }> = { portrait: { cols: 3, rows: 6 }, landscape: { cols: 6, rows: 3 } };
 
-export interface PosterCell { panel: Panel; col: number; row: number; cs: number; rs: number }
+/** A panel in its place, with the topic it belongs to (a section of the document, for its colour and its label). */
+export interface PosterCell { panel: Panel; col: number; row: number; cs: number; rs: number; topic: string }
 export interface PosterModel {
   ctx: Ctx;
   orientation: Orientation;
@@ -26,32 +28,34 @@ export interface PosterModel {
   tiles: Tile[];
   cells: PosterCell[];
   mapYear: number;
+  /** The header's locator: the state's counties, the area lit and the compared area outlined (as on the document's cover). */
+  locator: { state: Feature | null; area: Feature | null; cmp: Feature | null; neighbours: Feature[]; counties: Feature[] };
 }
 
 const TILES = ["pop", "households", "housing_units", "jobs", "median_age", "median_income", "poverty", "bachelors", "unemployment", "renters", "median_rent", "median_value"];
 
 type Rect = [number, number, number, number];   // column, row, columns, rows
-interface Slot { title: string; note?: string; source?: Source; load: Loader; at: Partial<Record<Orientation, Rect>> }
+interface Slot { title: string; topic: string; note?: string; source?: Source; load: Loader; at: Partial<Record<Orientation, Rect>> }
 
 // The fixed layout: where each panel sits in the 3 by 6 (portrait) or 6 by 3 (landscape) grid. The 2 by 2 block holds the commute flow
 // map, or four charts in its place for an area whose commute flows cannot be mapped.
 const SLOTS: Slot[] = [
-  { title: "Age and sex", note: "Share of the population in each 5-year age group.", load: pyramid(), at: { portrait: [0, 0, 1, 2], landscape: [0, 0, 2, 2] } },
-  { title: "Population over time", source: "pep", load: populationTrend(), at: { portrait: [1, 0, 1, 1], landscape: [2, 0, 1, 1] } },
-  { title: "Median household income", load: trend("median_income"), at: { portrait: [2, 0, 1, 1], landscape: [3, 0, 1, 1] } },
-  { title: "Race and Hispanic origin", load: share(SPECS.raceEthnicity, { sort: true, top: 6 }), at: { portrait: [1, 1, 1, 1], landscape: [4, 0, 1, 1] } },
-  { title: "Own or rent", load: share(SPECS.tenure), at: { portrait: [2, 1, 1, 1], landscape: [5, 0, 1, 1] } },
-  { title: "Household income", note: "Dollars of each year.", load: share(SPECS.income), at: { portrait: [0, 2, 1, 1], landscape: [5, 2, 1, 1] } },
-  { title: "Jobs by industry", source: "lodes", note: "Share of jobs located here.", load: jobsBy("industry", { sort: true, top: 8 }), at: { portrait: [0, 3, 1, 1], landscape: [4, 2, 1, 1] } },
-  { title: "How workers get to work", load: share(SPECS.commuteMode), at: { portrait: [0, 4, 1, 1], landscape: [0, 2, 1, 1] } },
-  { title: "Educational attainment (25 and over)", load: share(SPECS.education), at: { portrait: [0, 5, 1, 1], landscape: [1, 2, 1, 1] } },
+  { title: "Age and sex", topic: "People", note: "Share of the population in each 5-year age group.", load: pyramid(), at: { portrait: [0, 0, 1, 2], landscape: [0, 0, 2, 2] } },
+  { title: "Population over time", topic: "People", source: "pep", load: populationTrend(), at: { portrait: [1, 0, 1, 1], landscape: [2, 0, 1, 1] } },
+  { title: "Median household income", topic: "Income and poverty", load: trend("median_income"), at: { portrait: [2, 0, 1, 1], landscape: [3, 0, 1, 1] } },
+  { title: "Race and Hispanic origin", topic: "People", load: share(SPECS.raceEthnicity, { sort: true, top: 6 }), at: { portrait: [1, 1, 1, 1], landscape: [4, 0, 1, 1] } },
+  { title: "Own or rent", topic: "Households", load: share(SPECS.tenure), at: { portrait: [2, 1, 1, 1], landscape: [5, 0, 1, 1] } },
+  { title: "Household income", topic: "Income and poverty", note: "Dollars of each year.", load: share(SPECS.income), at: { portrait: [0, 2, 1, 1], landscape: [5, 2, 1, 1] } },
+  { title: "Jobs by industry", topic: "Jobs and economy", source: "lodes", note: "Share of jobs located here.", load: jobsBy("industry", { sort: true, top: 8 }), at: { portrait: [0, 3, 1, 1], landscape: [4, 2, 1, 1] } },
+  { title: "How workers get to work", topic: "Commute", load: share(SPECS.commuteMode), at: { portrait: [0, 4, 1, 1], landscape: [0, 2, 1, 1] } },
+  { title: "Educational attainment (25 and over)", topic: "Education", load: share(SPECS.education), at: { portrait: [0, 5, 1, 1], landscape: [1, 2, 1, 1] } },
 ];
 // Shown only where the commute flows cannot be mapped: they fill the 2 by 2 block in the flow map's place.
 const FALLBACK: Slot[] = [
-  { title: "Travel time to work", load: share(SPECS.travelTime), at: { portrait: [1, 4, 1, 1], landscape: [2, 1, 1, 1] } },
-  { title: "Median gross rent", load: trend("median_rent"), at: { portrait: [2, 4, 1, 1], landscape: [3, 1, 1, 1] } },
-  { title: "Poverty by age", note: "Share of each age group below the poverty level.", load: rate("povertyByAge"), at: { portrait: [1, 5, 1, 1], landscape: [2, 2, 1, 1] } },
-  { title: "Vehicles available", note: "Share of all households.", load: vehicleBars(), at: { portrait: [2, 5, 1, 1], landscape: [3, 2, 1, 1] } },
+  { title: "Travel time to work", topic: "Commute", load: share(SPECS.travelTime), at: { portrait: [1, 4, 1, 1], landscape: [2, 1, 1, 1] } },
+  { title: "Median gross rent", topic: "Housing", load: trend("median_rent"), at: { portrait: [2, 4, 1, 1], landscape: [3, 1, 1, 1] } },
+  { title: "Poverty by age", topic: "Income and poverty", note: "Share of each age group below the poverty level.", load: rate("povertyByAge"), at: { portrait: [1, 5, 1, 1], landscape: [2, 2, 1, 1] } },
+  { title: "Vehicles available", topic: "Households", note: "Share of all households.", load: vehicleBars(), at: { portrait: [2, 5, 1, 1], landscape: [3, 2, 1, 1] } },
 ];
 // The two tract maps are tall in portrait (two rows each), so the map has room to be read.
 const MAP_SLOTS: { id: string; at: Record<Orientation, Rect> }[] = [
@@ -77,7 +81,7 @@ export async function buildPoster(ctx: Ctx, { orientation, progress }: { orienta
   const tick = (label: string) => progress?.(++done, total, label);
   const lost = (what: string, e: unknown) => { console.error(`poster: ${what}`, e); return empty("Could not load this panel."); };
   const cells: PosterCell[] = [];
-  const add = (panel: Panel, a: Rect) => cells.push({ panel, col: a[0], row: a[1], cs: a[2], rs: a[3] });
+  const add = (panel: Panel, a: Rect, topic: string) => cells.push({ panel, col: a[0], row: a[1], cs: a[2], rs: a[3], topic });
 
   aborted();
   const tiles = await loadTiles(ctx, TILES).catch((e) => { console.error("poster: tiles", e); return [] as Tile[]; });
@@ -93,7 +97,7 @@ export async function buildPoster(ctx: Ctx, { orientation, progress }: { orienta
     const note = [s.note, data.kind === "line" ? data.note : undefined, SOURCES[s.source ?? "acs"](ctx)].filter(Boolean).join(" ");
     return { s, panel: { title: s.title, note, data } as Panel };
   }));
-  for (const { s, panel } of made) add(panel, s.at[orientation]!);
+  for (const { s, panel } of made) add(panel, s.at[orientation]!, s.topic);
   tick("Charts");
 
   // The flow map, in the 2 by 2 block.
@@ -101,7 +105,7 @@ export async function buildPoster(ctx: Ctx, { orientation, progress }: { orienta
     add({
       title: "Commute flows", note: `Routes carrying most of the jobs between ${ctx.sel.label} and the areas where its workers live and work. Source: LEHD LODES8, ${ctx.lodes}.`,
       data: { ...flow.map, uid: "poster-flow" },
-    }, FLOW_AT[orientation]);
+    }, FLOW_AT[orientation], "Commute");
   }
   tick("Commute flows");
 
@@ -115,10 +119,18 @@ export async function buildPoster(ctx: Ctx, { orientation, progress }: { orienta
     const out = bases.length ? await loadMap(solo, bases, def).catch((e) => { console.error("poster: map", m.id, e); return null; }) : null;
     const data = out?.[0]?.data ?? empty(EMPTY_TEXT);
     if (data.kind === "map") data.uid = `poster-${m.id}`;
-    add({ title: def.title, note: `Census tracts, ${mapYear - 4}–${mapYear} American Community Survey.${ctx.cmp ? ` Shown for ${ctx.sel.label} only.` : ""}`, data }, m.at[orientation]);
+    add({ title: def.title, note: `Census tracts, ${mapYear - 4}–${mapYear} American Community Survey.${ctx.cmp ? ` Shown for ${ctx.sel.label} only.` : ""}`, data }, m.at[orientation], "Maps");
   }
   tick("Maps");
 
+  // The header's locator.
+  const [state, areas, cmpAreas, countyFc] = await Promise.all([
+    geojson("state").catch(() => null), geojson(ctx.sel.type).catch(() => null),
+    ctx.cmp ? geojson(ctx.cmp.type).catch(() => null) : null, geojson("county").catch(() => null),
+  ]);
+  const pick = (fc: GeoJSON.FeatureCollection | null, id: string): Feature | null => fc?.features.find((f: Feature) => f.properties.id === id) ?? null;
+  const locator = { state: state?.features?.[0] ?? null, area: pick(areas, ctx.sel.id), cmp: ctx.cmp ? pick(cmpAreas, ctx.cmp.id) : null, neighbours: [], counties: (countyFc?.features ?? []) as Feature[] };
+
   tick("Finishing");
-  return { ctx, orientation, tiles, cells, mapYear, generated: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) };
+  return { ctx, orientation, tiles, cells, mapYear, locator, generated: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) };
 }

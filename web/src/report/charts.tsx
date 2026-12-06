@@ -387,8 +387,11 @@ export function StackedChart({ rows, order, series, w, h, fmt, plain = false }: 
 
 // ---- lines --------------------------------------------------------------------------------------------------------
 
+/** Lines over the years. Up to four lines are named at their ends (name, then the value) instead of in a legend, the labels kept
+ *  apart; more lines keep a legend. Each line is marked at the year to mark. */
 export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series: LineSeries[]; w: number; h: number; fmt: Fmt; tick?: Fmt; highlight?: number; zero?: boolean }): ReactElement {
-  const two = series.length > 1;
+  const named = series.length > 1 && series.length <= 4;
+  const two = series.length > 4;
   const tf = tick ?? fmt;
   const all = series.flatMap((s) => s.points);
   const xs = all.map((p) => p.x);
@@ -399,7 +402,8 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
   if (!zero) lo -= pad;
   hi += pad;
   const ticks = [0, 1, 2, 3].map((i) => lo + ((hi - lo) * i) / 3);
-  const L = Math.max(...ticks.map((t) => tf(t).length * 6 * 0.58)) + 6, R = 8, T = two ? LEGEND_H + 2 : 6, B = 13;
+  const endW = named ? Math.max(...series.map((s) => Math.max(s.label.length * 6.2 * 0.5, fmt(s.points[s.points.length - 1]?.y ?? 0).length * 6.8 * 0.55))) + 10 : 8;
+  const L = Math.max(...ticks.map((t) => tf(t).length * 6 * 0.58)) + 6, R = Math.min(w * 0.36, endW), T = two ? LEGEND_H + 2 : 6, B = 13;
   const X = (x: number) => L + (x1 === x0 ? 0.5 : (x - x0) / (x1 - x0)) * (w - L - R);
   const Y = (y: number) => T + (h - T - B) - ((y - lo) / (hi - lo || 1)) * (h - T - B);
   const years = [...new Set(xs)].sort((a, b) => a - b);
@@ -410,6 +414,13 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
   const guide = highlight == null ? null : Number.isFinite(highlight) ? highlight
     : Math.max(...series.filter((s) => !s.ref && s.points.length).map((s) => markOf([...s.points].sort((a, b) => a.x - b.x)).x));
   const shown = years.filter((_, i) => i === years.length - 1 || i % Math.max(1, Math.ceil(years.length / want)) === 0).filter((x, _i, a) => x === a[a.length - 1] || a[a.length - 1] - x >= (x1 - x0) / (want * 1.6));
+  // End labels: each named line's name and last value beside its end, pushed apart (17pt per label) and kept inside the plot. When the
+  // marked year is each line's last, the value sits in the end label; otherwise the value stays at the mark and the end shows the name.
+  const atEnd = guide == null || !Number.isFinite(highlight ?? NaN) || series.every((s) => !s.points.length || markOf([...s.points].sort((a, b) => a.x - b.x)).x === Math.max(...s.points.map((p) => p.x)));
+  const ends = named ? series.filter((s) => s.points.length).map((s) => { const last = [...s.points].sort((a, b) => a.x - b.x).pop()!; return { s, last, y: Y(last.y) }; }).sort((a, b) => a.y - b.y) : [];
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
+  const over = ends.length ? ends[ends.length - 1].y + 8 - (h - B) : 0;
+  if (over > 0) ends.forEach((e) => (e.y -= over));
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       {two && <Legend y={8} items={series.map((s) => ({ label: s.label, color: s.color, line: s.ref ? (s.dash ? ("dash" as const) : ("solid" as const)) : undefined }))} />}
@@ -436,10 +447,16 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
             {banded && <Path d={band} fill={s.color} fillOpacity={0.13} />}
             {pts.length > 1 ? <Path d={d} stroke={s.color} strokeWidth={1.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
             <Circle cx={n2(X(mark.x))} cy={n2(Y(mark.y))} r={2.5} fill={C.white} stroke={s.color} strokeWidth={1.4} />
-            <Txt x={X(mark.x) - 4} y={falling ? Math.min(h - B - 2, Y(mark.y) + 9) : Math.max(T + 6, Y(mark.y) - 5)} s={fmt(mark.y)} size={6.4} fill={s.color} weight={700} anchor="end" />
+            {(!named || !atEnd) && <Txt x={X(mark.x) - 4} y={falling ? Math.min(h - B - 2, Y(mark.y) + 9) : Math.max(T + 6, Y(mark.y) - 5)} s={fmt(mark.y)} size={6.4} fill={s.color} weight={700} anchor="end" />}
           </G>
         );
       })}
+      {ends.map(({ s, last, y }) => (
+        <G key={`end-${s.label}`}>
+          <Txt x={w - R + 5} y={y - 1} s={s.label} size={6.2} fill={s.ref ? C.muted : s.color} weight={700} />
+          {atEnd && <Txt x={w - R + 5} y={y + 7} s={fmt(last.y)} size={s.ref ? 6.4 : 6.8} fill={s.ref ? C.muted : C.ink} weight={s.ref ? 600 : 800} />}
+        </G>
+      ))}
     </Svg>
   );
 }

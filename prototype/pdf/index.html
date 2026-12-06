@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF report, new design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a regional council's printed reference document: exact, calm, confident, built to be flipped through and kept.
+   IDEA: the printed handbook with a thumb index: every section owns a colour and a tab on the page edge, found by thumb.
+   PICTURE: the cover is the area itself, set huge, beside a fine-line atlas of Utah's counties with the area lit; inside, one
+            large hero figure per page leads the smaller ones.
+   COLOUR and TYPE: basin navy and white; section colours from the Wasatch Choice palette, only on tabs and section numbers;
+            lake blue for the area's data, sage for context. Overpass, from light 300 to black 900, as the app.
+   LAYOUT: US Letter pages (816 x 1056 at 96 dpi), 64px outer margins, a 12-column grid; tabs bleed off the right edge. */
+:root{color-scheme:light;--desk:#d9dfdd;--ink:#14232e;--muted:#5b6a72;--faint:#8b9a9f;--rule:#dbe2e1;--panel:#f2f5f4;--navy:#10313f;--lake:#1e5b8a;--sage:#a4aea7;--male:#0072b2;--female:#cc79a7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif}
+.intro{max-width:1100px;margin:0 auto;padding:40px 24px 8px}
+.intro h1{margin:0;font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1.05;letter-spacing:-.02em;color:var(--navy)}
+.intro p{margin:10px 0 0;max-width:70ch;color:#33444d}
+.intro ul{margin:10px 0 0;padding-left:20px;color:#33444d;max-width:80ch}
+.desk{display:flex;flex-direction:column;align-items:center;gap:36px;padding:28px 16px 80px}
+.sheet{width:min(816px,100%);}
+.sheet .cap{font-size:13px;font-weight:600;color:#4a5960;margin:0 0 8px}
+.frame{position:relative;width:100%;aspect-ratio:816/1056}
+.page{position:absolute;left:0;top:0;width:816px;height:1056px;background:#fff;transform-origin:0 0;overflow:hidden;box-shadow:0 1px 3px rgb(8 25 33 / 18%),0 18px 44px rgb(8 25 33 / 18%)}
+.abs{position:absolute}
+/* thumb index */
+.tab{position:absolute;right:0;width:28px;height:58px;box-shadow:-2px 0 0 #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px}
+.tab.dim{opacity:.16}
+/* cover */
+.cv-field{left:0;top:0;width:816px;height:664px;background:var(--navy)}
+.cv-org{left:64px;top:56px;color:#fff;font-weight:700;font-size:13px;letter-spacing:.01em}
+.cv-org span{display:block;font-weight:400;color:#9fb3ba;margin-top:2px}
+.cv-kicker{left:64px;top:300px;color:#f2a03e;font-weight:700;font-size:15px}
+.cv-name{left:60px;top:322px;width:520px;color:#fff;font-weight:900;font-size:104px;line-height:.9;letter-spacing:-.045em}
+.cv-sub{left:64px;top:560px;color:#c4d1d4;font-size:15px;line-height:1.45}
+.cv-map{left:452px;top:96px;width:300px;height:520px}
+.cv-foot{left:64px;top:612px;right:90px;border-top:1px solid rgb(255 255 255 / 18%);padding-top:10px;color:#9fb3ba;font-size:12px;display:flex;justify-content:space-between}
+.glance{left:64px;top:708px;width:648px}
+.glance h2{margin:0 0 14px;font-weight:800;font-size:15px;color:var(--navy)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px;row-gap:30px}
+.num{border-top:1.5px solid var(--navy);padding-top:8px}
+.num .l{font-size:11.5px;font-weight:600;color:var(--muted)}
+.num .v{font-weight:800;font-size:40px;line-height:1.05;letter-spacing:-.025em;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
+.num .c{font-size:11px;color:var(--muted);margin-top:2px}
+.num .c b{color:var(--ink)}
+/* inside pages */
+.rh{left:64px;right:90px;top:34px;display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint)}
+.rh b{color:var(--navy);font-weight:700}
+.folio{right:90px;bottom:32px;font-weight:800;font-size:13px;color:var(--navy)}
+.colophon{left:64px;bottom:32px;font-size:10px;color:var(--faint)}
+.sec{left:64px;top:74px;display:flex;align-items:flex-end;gap:18px}
+.sec .n{font-weight:300;font-size:92px;line-height:.78;letter-spacing:-.04em}
+.sec .t .k{font-weight:700;font-size:13px}
+.sec .t h1{margin:4px 0 0;font-weight:800;font-size:31px;line-height:1.02;letter-spacing:-.02em;color:var(--navy)}
+.kf{left:64px;top:186px;width:662px;display:grid;grid-template-columns:repeat(5,1fr)}
+.kf>div{padding:0 12px;border-left:1px solid var(--rule)}
+.kf>div:first-child{padding-left:0;border-left:0}
+.kf .l{font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.25;min-height:26px}
+.kf .v{white-space:nowrap;font-weight:800;font-size:23px;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kf .v small{font-weight:400;font-size:10px;color:var(--faint);letter-spacing:0;margin-left:3px}
+.kf .c{font-size:9.5px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.kf .c b{color:var(--ink)}
+.fig{position:relative}
+.body{position:absolute;left:64px;top:272px;width:662px;display:grid;grid-template-columns:318px 316px;column-gap:28px;row-gap:22px;align-items:start}
+.fig .fh{display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--ink);padding-top:7px}
+.fig .fn{font-size:10.5px;font-weight:700;white-space:nowrap}
+.fig h3{margin:0;font-weight:800;font-size:13.5px;line-height:1.2;color:var(--ink)}
+.fig .u{font-size:10.5px;color:var(--muted);margin-top:1px}
+.fig svg{display:block;overflow:visible}
+.fig .src{font-size:9px;color:var(--faint);margin-top:6px;line-height:1.35}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:6px}
+.key i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* contents */
+.ct{left:64px;top:118px;width:330px}
+.ct h1,.ad h1{margin:0 0 18px;font-weight:800;font-size:31px;letter-spacing:-.02em;color:var(--navy)}
+.cs{display:grid;grid-template-columns:34px 1fr auto;column-gap:10px;padding:9px 0;border-top:1px solid var(--rule);align-items:start}
+.cs .chip{width:26px;height:26px;border-radius:3px;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.cs .s{font-weight:800;font-size:13px;color:var(--navy)}
+.cs .it{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink);margin-top:2px}
+.cs .it span:last-child{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.ad{left:430px;top:118px;width:296px}
+.ad p{font-size:11px;line-height:1.5;margin:0 0 12px;color:#33444d}
+.src-row{border-top:1px solid var(--rule);padding:6px 0}
+.src-row b{display:block;font-size:10.5px;line-height:1.3}
+.src-row span{font-size:9.5px;color:var(--muted)}
+.src-row a{color:var(--lake);text-decoration:none}
+.qr{display:flex;gap:12px;align-items:center;margin-top:14px;padding-top:12px;border-top:1.5px solid var(--navy)}
+.qr p{margin:0}
+/* appendix */
+table{border-collapse:collapse;width:100%;font-size:11px}
+th{font-size:9.5px;color:var(--muted);font-weight:700;text-align:right;padding:0 6px 5px;border-bottom:1.5px solid var(--navy)}
+th:first-child{text-align:left}
+td{padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums}
+td:first-child{text-align:left}
+tr.g td{font-weight:800;font-size:11px;padding-top:12px;border-bottom:1px solid currentColor;text-align:left}
+tbody tr:not(.g):nth-child(even) td{background:var(--panel)}
+td.m{color:var(--muted)}
+.pill{display:inline-block;font-size:8.5px;font-weight:700;padding:1px 4px;border-radius:2px;background:#e4f3e9;color:#1d6b3b}
+@media(max-width:600px){.intro{padding:24px 16px 0}}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>PDF report, a new design</h1>
+  <p>A prototype of four pages of Davis County's full profile with the report's real values: the cover, the contents, a section page and the appendix. Once the direction is right, the same design goes into the PDF code for every page, both orientations and the poster.</p>
+  <ul>
+    <li>Each section has a colour and a tab on the page edge, stepped down the book like a thumb index; the cover shows every tab.</li>
+    <li>The cover drops the contour rings for the area set large beside a fine-line atlas of Utah's counties with the area lit.</li>
+    <li>Inside, a large section number and title open each page, the key figures sit in one ruled row, and one large figure leads the page.</li>
+  </ul>
+</div>
+<div class="desk" id="desk"><p style="color:#4a5960">Loading the pages…</p></div>
+<script>
+{
+  const SEC = [
+    { n: 1, name: "Overview", c: "#10313f", items: [["At a glance", 3]] },
+    { n: 2, name: "People", c: "#a62966", items: [["Age, sex and marital status", 4], ["Race, origin and moves", 5], ["Language and health", 6]] },
+    { n: 3, name: "Households", c: "#e65937", items: [["Households and cars", 7]] },
+    { n: 4, name: "Housing", c: "#e0901f", items: [["Homes", 8], ["Rents, values and cost burden", 9]] },
+    { n: 5, name: "Income and poverty", c: "#8e6bb8", items: [["Income and poverty", 10]] },
+    { n: 6, name: "Education", c: "#3d5a80", items: [["Education", 11]] },
+    { n: 7, name: "Jobs and economy", c: "#116466", items: [["Workforce", 12], ["Workers and employers", 13]] },
+    { n: 8, name: "Commute", c: "#4c7a6b", items: [["How people travel to work", 14], ["Where people commute", 15]] },
+    { n: 9, name: "Maps", c: "#7a8497", items: [["Neighborhood maps", 16]] },
+    { n: 10, name: "Appendix", c: "#56656e", items: [["American Community Survey indicators", 18]] },
+  ];
+  const CAT = ["#009E73", "#E69F00", "#56B4E9", "#CC79A7"];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const int = (v) => Math.round(v).toLocaleString("en-US");
+  const pct = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
+  const compact = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${Math.round(v / 1e3)}K` : String(v));
+
+  // Thumb index: section k's tab sits at its own height, the sections stepping down the page edge.
+  const tabs = (active) => SEC.map((s, i) => `<div class="tab${active && active !== s.n ? " dim" : ""}" style="top:${110 + i * 64}px;background:${s.c}">${s.n}</div>`).join("");
+  const furniture = (folio, section) => `
+    <div class="abs rh"><span><b>Davis County</b>&nbsp;&nbsp;Community profile, 2020–2024</span><span>${esc(section)}</span></div>
+    <div class="abs colophon">Wasatch Front Regional Council, December 6, 2026</div>
+    <div class="abs folio">${folio}</div>`;
+
+  // ---- charts (SVG strings at their printed size) ----
+  function donut(parts, size, colors) {
+    const r = size / 2, r0 = r * 0.6;
+    let a = -Math.PI / 2, out = "";
+    parts.forEach((p, i) => {
+      const a1 = a + p.v * Math.PI * 2, large = a1 - a > Math.PI ? 1 : 0;
+      const pt = (rr, aa) => `${(r + rr * Math.cos(aa)).toFixed(2)},${(r + rr * Math.sin(aa)).toFixed(2)}`;
+      out += `<path d="M${pt(r, a)}A${r},${r} 0 ${large} 1 ${pt(r, a1)}L${pt(r0, a1)}A${r0},${r0} 0 ${large} 0 ${pt(r0, a)}Z" fill="${colors[i]}" stroke="#fff" stroke-width="1.5"/>`;
+      a = a1;
+    });
+    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${out}</svg>`;
+  }
+  function legendRows(parts, colors) {
+    return parts.map((p, i) => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:11px;padding:3px 0;border-bottom:1px solid var(--rule)"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${colors[i]};margin-right:6px;vertical-align:-1px"></i>${esc(p.label)}</span><b style="font-variant-numeric:tabular-nums">${pct(p.v)}</b></div>`).join("");
+  }
+  function pyramid(rows, W, H) {
+    const mid = W / 2, gap = 30, max = Math.max(...rows.flatMap((r) => [r.men, r.women])) * 1.08, h = (H - 22) / rows.length;
+    const sx = (v) => (v / max) * (mid - gap);
+    let s = "";
+    [...rows].reverse().forEach((r, i) => {
+      const y = i * h + 2, bh = h - 3;
+      s += `<rect x="${mid - gap - sx(r.men)}" y="${y}" width="${sx(r.men)}" height="${bh}" rx="1.5" fill="var(--male)"/>`;
+      s += `<rect x="${mid + gap}" y="${y}" width="${sx(r.women)}" height="${bh}" rx="1.5" fill="var(--female)"/>`;
+      s += `<text x="${mid}" y="${y + bh / 2 + 3.5}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${esc(r.age)}</text>`;
+    });
+    [0.02, 0.04].forEach((t) => {
+      [mid - gap - sx(t), mid + gap + sx(t)].forEach((x) => (s += `<line x1="${x}" x2="${x}" y1="0" y2="${H - 20}" stroke="var(--rule)"/><text x="${x}" y="${H - 6}" text-anchor="middle" font-size="9" fill="var(--faint)">${t * 100}%</text>`));
+    });
+    s += `<text x="${mid - gap}" y="-8" text-anchor="end" font-size="10.5" font-weight="700" fill="var(--male)">Men ${pct(rows.reduce((a, r) => a + r.men, 0))}</text>`;
+    s += `<text x="${mid + gap}" y="-8" font-size="10.5" font-weight="700" fill="var(--female)">Women ${pct(rows.reduce((a, r) => a + r.women, 0))}</text>`;
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  }
+  // Lines with their names at the ends (no legend): the area in lake blue, context in sage; an optional dashed projection with a band.
+  function lines(series, W, H, { fmt, proj, yMin, ticks = 4, lastMark = true } = {}) {
+    const L = 40, R = 104, T = 10, B = 20;
+    const all = series.flatMap((s) => s.pts).concat(proj ? proj.flatMap((p) => [{ x: p.x, y: p.lo ?? p.y }, { x: p.x, y: p.hi ?? p.y }]) : []);
+    const x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x));
+    let y0 = yMin ?? Math.min(...all.map((p) => p.y)), y1 = Math.max(...all.map((p) => p.y));
+    const pad = (y1 - y0) * 0.08; if (yMin == null) y0 -= pad; y1 += pad;
+    const X = (x) => L + ((x - x0) / (x1 - x0)) * (W - L - R), Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
+    let s = "";
+    for (let i = 0; i <= ticks; i++) { const v = y0 + ((y1 - y0) * i) / ticks; s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 6}" y="${Y(v) + 3}" text-anchor="end" font-size="9" fill="var(--faint)">${fmt(v)}</text>`; }
+    const years = [...new Set(all.map((p) => p.x))].sort((a, b) => a - b), step = Math.ceil(years.length / 6);
+    years.filter((_, i) => i % step === 0 || i === years.length - 1).forEach((x) => (s += `<text x="${X(x)}" y="${H - 5}" text-anchor="middle" font-size="9" fill="var(--faint)">${x}</text>`));
+    if (proj) {
+      const band = proj.filter((p) => p.lo != null);
+      if (band.length) s += `<path d="M${band.map((p) => `${X(p.x)},${Y(p.hi)}`).join("L")}L${[...band].reverse().map((p) => `${X(p.x)},${Y(p.lo)}`).join("L")}Z" fill="var(--lake)" opacity=".1"/>`;
+      s += `<path d="M${proj.map((p) => `${X(p.x)},${Y(p.y)}`).join("L")}" fill="none" stroke="var(--lake)" stroke-width="2" stroke-dasharray="5 4"/>`;
+      const e = proj.at(-1);
+      s += `<circle cx="${X(e.x)}" cy="${Y(e.y)}" r="3" fill="var(--lake)"/><text x="${X(e.x) + 8}" y="${Y(e.y) - 2}" font-size="10" font-weight="700" fill="var(--lake)">GPI projection</text><text x="${X(e.x) + 8}" y="${Y(e.y) + 11}" font-size="11.5" font-weight="800" fill="var(--ink)">${fmt(e.y, true)}</text>`;
+    }
+    // End labels kept 13px apart.
+    const ends = series.map((sr) => ({ sr, p: sr.pts.at(-1), y: Y(sr.pts.at(-1).y) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 24) ends[i].y = ends[i - 1].y + 24;
+    series.forEach((sr) => {
+      const main = !sr.ref;
+      s += `<path d="M${sr.pts.map((p) => `${X(p.x)},${Y(p.y)}`).join("L")}" fill="none" stroke="${main ? "var(--lake)" : "var(--sage)"}" stroke-width="${main ? 2.2 : 1.5}" ${sr.dash ? 'stroke-dasharray="4 3"' : ""}/>`;
+    });
+    ends.forEach(({ sr, p, y }) => {
+      const main = !sr.ref;
+      if (main && lastMark) s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="#fff" stroke="var(--lake)" stroke-width="2"/>`;
+      if (proj && main) return;
+      s += `<text x="${W - R + 8}" y="${y - 1}" font-size="10" font-weight="700" fill="${main ? "var(--lake)" : "var(--muted)"}">${esc(sr.name)}</text><text x="${W - R + 8}" y="${y + 11}" font-size="${main ? 11.5 : 10.5}" font-weight="${main ? 800 : 600}" fill="${main ? "var(--ink)" : "var(--muted)"}">${fmt(p.y, true)}</text>`;
+    });
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  }
+  const figure = (num, color, title, unit, chart, src, style = "") => `
+    <div class="fig" style="${style}">
+      <div class="fh" style="border-top-color:${color}"><span class="fn" style="color:${color}">Figure ${num}</span><h3>${esc(title)}</h3></div>
+      ${unit ? `<div class="u">${esc(unit)}</div>` : ""}
+      <div style="margin-top:12px">${chart}</div>
+      <div class="src">${src}</div>
+    </div>`;
+
+  // ---- pages ----
+  function cover(d) {
+    const f = d.figures, loc = d.locator;
+    const map = `<svg class="abs cv-map" viewBox="0 0 520 720" preserveAspectRatio="xMidYMid meet">
+      ${loc.counties.map((c) => `<path d="${c.d}" fill="${c.wfrc ? "rgb(255 255 255 / 7%)" : "none"}" stroke="rgb(255 255 255 / ${c.wfrc ? 0.42 : 0.2})" stroke-width="${c.wfrc ? 1.1 : 0.8}" stroke-linejoin="round"/>`).join("")}
+      <path d="${loc.sel}" fill="#f2a03e" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>`;
+    const nums = [
+      ["Population", int(f.pop), `<b>+6.5%</b> since July 2019`], ["Residents in 2050", int(f.pop2050), `<b>+29%</b> from 2025, GPI projection`],
+      ["Households", int(f.households), `<b>+10.9%</b> since 2015–19`], ["Housing units", int(f.housingUnits), "WFRC inventory, mostly 2024"],
+      ["Jobs", int(f.jobs), `<b>+14.3%</b> since 2017, BEA`], ["Median household income", `$${int(f.income)}`, `<b>+33.1%</b> since 2015–19`],
+    ];
+    return `<div class="page">
+      <div class="abs cv-field"></div>
+      <div class="abs cv-org">Wasatch Front Regional Council<span>Community profiles</span></div>
+      ${map}
+      <div class="abs cv-kicker">Community profile</div>
+      <div class="abs cv-name">Davis<br>County</div>
+      <div class="abs cv-sub">County in the WFRC region<br>2020–2024 American Community Survey and other sources</div>
+      <div class="abs cv-foot"><span>Utah's 29 counties, Davis County lit</span><span>December 6, 2026</span></div>
+      <div class="abs glance"><h2>At a glance</h2><div class="nums">${nums.map(([l, v, c]) => `<div class="num"><div class="l">${l}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join("")}</div></div>
+      ${tabs()}
+    </div>`;
+  }
+  function contents() {
+    const srcs = [
+      ["American Community Survey 5-year estimates, 2020–2024", "U.S. Census Bureau", "Tables named under each figure"],
+      ["Utah Population Committee subcounty estimates, 2020–2025", "Kem C. Gardner Policy Institute", "Utah subcounty estimates"],
+      ["Population Estimates Program, 2010–2019", "U.S. Census Bureau", "Population Estimates Program"],
+      ["State and County Projections 2025–2065", "Kem C. Gardner Policy Institute", "Utah long-term projections"],
+      ["Wasatch Choice progress measures", "Wasatch Front Regional Council", "ArcGIS service"],
+      ["Housing Unit Inventory", "Wasatch Front Regional Council", "ArcGIS item"],
+      ["County employment, CAEMP25N, 2001–2022", "U.S. Bureau of Economic Analysis", "Employment by county"],
+      ["LEHD Origin-Destination Employment Statistics, version 8, 2024", "U.S. Census Bureau", "LODES"],
+      ["Quarterly Census of Employment and Wages, 2024", "U.S. Bureau of Labor Statistics", "QCEW"],
+    ];
+    let qr = ""; for (let i = 0; i < 21; i++) for (let j = 0; j < 21; j++) { const corner = (i < 7 && j < 7) || (i < 7 && j > 13) || (i > 13 && j < 7); const on = corner ? (i % 6 === 0 || j % 6 === 0 || (i % 6 > 1 && i % 6 < 5 && j % 6 > 1 && j % 6 < 5)) : ((i * 7 + j * 13 + i * j) % 5 < 2); if (on) qr += `<rect x="${j}" y="${i}" width="1" height="1"/>`; }
+    return `<div class="page">
+      ${furniture(2, "Contents")}
+      <div class="abs ct"><h1>Contents</h1>${SEC.map((s) => `<div class="cs"><div class="chip" style="background:${s.c}">${s.n}</div><div><div class="s">${esc(s.name)}</div>${s.items.map(([t, p]) => `<div class="it"><span>${esc(t)}</span><span>${p}</span></div>`).join("")}</div><div></div></div>`).join("")}</div>
+      <div class="abs ad"><h1>About the data</h1>
+        <p>Each figure names its source beneath it. Estimates and projections come from the Kem C. Gardner Policy Institute where it publishes them, then the Census Bureau, then the Wasatch Front Regional Council. Housing units and the Wasatch Choice measures come from WFRC first.</p>
+        ${srcs.map(([t, p, l]) => `<div class="src-row"><b>${esc(t)}</b><span>${esc(p)}&nbsp;&nbsp;<a href="#">${esc(l)}</a></span></div>`).join("")}
+        <div class="qr"><svg width="76" height="76" viewBox="-1 -1 23 23"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="var(--ink)">${qr}</g></svg><p style="font-size:10.5px;line-height:1.4"><b style="color:var(--navy)">The live profile</b><br>Every chart as a table and CSV, any map, any area to compare. (The QR code here is a stand-in.)</p></div>
+      </div>
+      ${tabs(0).replace(/ dim/g, "")}
+    </div>`;
+  }
+  function people(d) {
+    const c = SEC[1].c, f = d.figures;
+    const kf = [
+      ["Population", int(f.pop), "", `<b>+6.5%</b> since July 2019`], ["Residents in 2050", int(f.pop2050), "", `<b>+29%</b> from 2025, GPI`],
+      ["Median age", "32.5", "±0.2", `<b>+1.4 years</b> since 2015–19`], ["Ages 18 to 64", pct(d.ageGroups[1].v), "±0.6%", `<b>+1.1 points</b> since 2015–19`],
+      ["Women", pct(d.sex[1].v), "±0.0%", `<b>−0.3 points</b> since 2015–19`],
+    ];
+    const ma = d.medianAge, wa = d.workingAge;
+    const ageLines = lines([{ name: "WFRC region", pts: ma["WFRC region"], ref: true }, { name: "Utah", pts: ma["Utah"], ref: true }, { name: "Davis County", pts: ma["Davis County"] }], 318, 150, { fmt: (v) => v.toFixed(1) });
+    const workLines = lines([{ name: "WFRC region", pts: wa["WFRC region"], ref: true }, { name: "Utah", pts: wa["Utah"], ref: true }, { name: "Davis County", pts: wa["Davis County"] }], 316, 150, { fmt: (v) => pct(v, 1) });
+    const ACS = "Source: U.S. Census Bureau, 2020–2024 American Community Survey";
+    const parts = (rows) => `<div style="display:flex;gap:18px;align-items:center">${donut(rows, 112, CAT)}<div style="flex:1">${legendRows(rows, CAT)}</div></div>`;
+    return `<div class="page">
+      ${furniture(4, "People")}
+      <div class="abs sec"><div class="n" style="color:${c}">2</div><div class="t"><div class="k" style="color:${c}">People</div><h1>Age, sex and marital status</h1></div></div>
+      <div class="abs kf">${kf.map(([l, v, m, ch]) => `<div><div class="l">${l}</div><div class="v">${v}<small>${m}</small></div><div class="c">${ch}</div></div>`).join("")}</div>
+      <div class="body">
+        ${figure("2.1", c, "Age and sex", "Share of all residents, by five-year age group", `<div style="padding-top:14px">${pyramid(d.pyramid, 318, 318)}</div>`, `${ACS}, table B01001.`, "grid-row:span 2")}
+        ${figure("2.2", c, "Age groups", "Share of all residents", parts(d.ageGroups), `${ACS}, table B01001.`)}
+        ${figure("2.3", c, "Marital status", "Share of residents 15 and over", parts(d.marital), `${ACS}, table B12001.`)}
+        ${figure("2.4", c, "Median age", "Years, each 5-year estimate", ageLines, `${ACS}, table B01002.`)}
+        ${figure("2.5", c, "Ages 18 to 64", "Share of all residents", workLines, `${ACS}, table B01001.`)}
+      </div>
+      ${tabs(2)}
+    </div>`;
+  }
+  function appendix() {
+    const c = SEC[9].c;
+    const groups = [
+      ["People", SEC[1].c, [["Population", "370,924", "", "P"], ["Median age", "32.5", "±0.2", "P"], ["Under 18", "30.1%", "±0.4%", "P"], ["Ages 18 to 64", "58.8%", "±0.6%", "P"], ["Age 65 and over", "11.0%", "±0.3%", "P"], ["White, not Hispanic", "79.9%", "±0.3%", "P"], ["Hispanic or Latino", "11.7%", "", "P"], ["Foreign-born residents", "5.8%", "±0.4%", "P"], ["Moved in the past year", "10.7%", "±0.7%", "P"], ["Veterans", "6.3%", "±0.3%", "P"], ["People with a disability", "9.8%", "±0.4%", "P"], ["People without health insurance", "5.7%", "±0.4%", "P"]]],
+      ["Households and housing", SEC[3].c, [["Households", "115,919", "±587", "P"], ["Average household size", "3.2", "±0.0", "P"], ["Renter households", "22.7%", "±1.0%", "P"], ["Households with no vehicle", "2.6%", "±0.4%", "P"], ["Housing units", "120,879", "±82", "P"], ["Vacant housing units", "4.1%", "±0.5%", "P"], ["Median gross rent", "$1,621", "±$36", "P"], ["Median home value", "$505,500", "±$8,456", "P"], ["Renters paying 30%+ of income", "47.1%", "±3.0%", "P"]]],
+      ["Income and education", SEC[4].c, [["Median household income", "$110,884", "±$2,880", "P"], ["People below poverty", "6.4%", "±0.6%", "P"], ["Adults with a bachelor's degree or more", "39.3%", "±0.9%", "P"], ["Unemployment rate", "2.7%", "±0.3%", "P"]]],
+    ];
+    return `<div class="page">
+      ${furniture(18, "Appendix")}
+      <div class="abs sec"><div class="n" style="color:${c}">10</div><div class="t"><div class="k" style="color:${c}">Appendix</div><h1>American Community Survey indicators</h1></div></div>
+      <div class="abs" style="left:64px;top:196px;width:662px">
+        <table><thead><tr><th>Indicator</th><th>Davis County</th><th>Margin of error</th><th>Method</th></tr></thead><tbody>
+        ${groups.map(([g, gc, rows]) => `<tr class="g"><td colspan="4" style="color:${gc}">${esc(g)}</td></tr>${rows.map(([l, v, m, k]) => `<tr><td>${esc(l)}</td><td><b>${v}</b></td><td class="m">${m}</td><td><span class="pill">${k}</span></td></tr>`).join("")}`).join("")}
+        </tbody></table>
+        <p style="font-size:9.5px;color:var(--muted);line-height:1.45;margin:12px 0 0">Every value here is from the 2020–2024 American Community Survey. Some key figures in this report use other sources (population from the annual estimates, housing units from WFRC's inventory), so they can differ from the survey values here. P: published by the Census Bureau for this area. Margins of error are 90 percent. (Excerpt: the full table runs two pages.)</p>
+      </div>
+      ${tabs(10)}
+    </div>`;
+  }
+
+  const desk = document.getElementById("desk");
+  fetch("data.json").then((r) => r.json()).then((d) => {
+    const pages = [["Cover", cover(d)], ["Page 2, contents and sources", contents()], ["Page 4, a section page (People: age)", people(d)], ["Page 18, the appendix", appendix()]];
+    desk.innerHTML = pages.map(([cap, html]) => `<div class="sheet"><p class="cap">${esc(cap)}</p><div class="frame">${html}</div></div>`).join("");
+    const fit = () => { for (const fr of desk.querySelectorAll(".frame")) fr.firstElementChild.style.transform = `scale(${fr.clientWidth / 816})`; };
+    const ro = new ResizeObserver(fit); ro.observe(desk); fit();
+  }).catch((e) => { desk.textContent = `The page data did not load: ${e.message}`; });
+}
+</script>
+</body>
+</html>

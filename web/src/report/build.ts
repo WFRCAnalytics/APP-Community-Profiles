@@ -1,5 +1,6 @@
 // Assembles the report: runs the curated plan against a frozen view, and returns pages of plain data for Doc.tsx to lay out.
 import { geojson } from "../lib/data";
+import { datasets, type Dataset } from "../lib/registry";
 import { INDICATORS } from "../lib/indicators";
 import { PAGES, SOURCES, type GridPageDef } from "./plan";
 import { SECTIONS } from "./sections";
@@ -20,9 +21,11 @@ export interface ReportModel {
   generated: string;
   coverTiles: Tile[];
   /** The cover's area plate: the area, its neighbours of the same kind, the compared area, and the state. */
-  locator: { state: Feature | null; area: Feature | null; cmp: Feature | null; neighbours: Feature[] };
-  /** The sections in the order chosen, for the cover's contents. */
+  locator: { state: Feature | null; area: Feature | null; cmp: Feature | null; neighbours: Feature[]; counties: Feature[] };
+  /** The sections in the order chosen, for the contents. */
   sections: string[];
+  /** The datasets the report draws on (config/sources.yml), for the contents page's list of sources. */
+  sources: Dataset[];
   pages: Page[];
   mapYear: number;
 }
@@ -34,7 +37,7 @@ const aborted = (ctx: Ctx) => { if (ctx.signal?.aborted) throw new DOMException(
 const lost = (what: string, e: unknown) => { console.error(`report: ${what}`, e); return empty("Could not load this panel."); };
 
 /** Rows of the appendix table that fit on a page of the given height (header, footer and title block excluded). */
-export const COVER_TILES = ["pop", "median_income", "poverty", "renters", "rent_burden", "median_value", "bachelors", "unemployment", "mean_travel"];
+export const COVER_TILES = ["pop", "proj:pop", "median_income", "poverty", "median_value", "bachelors"];
 
 export const tableRowsPerPage = (orientation: Orientation) => (orientation === "portrait" ? 41 : 29);
 
@@ -143,11 +146,16 @@ export async function buildReport(ctx: Ctx, { orientation, sections, progress }:
   tick("Finishing");
 
   // Cover pieces.
-  const [state, areas, cmpAreas] = await Promise.all([
+  const [state, areas, cmpAreas, countyFc] = await Promise.all([
     geojson("state").catch(() => null),
     geojson(ctx.sel.type).catch(() => null),
     ctx.cmp ? geojson(ctx.cmp.type).catch(() => null) : null,
+    geojson("county").catch(() => null),
   ]);
+  // The datasets behind the report, in the order a reader meets them, from the registry the app's Sources panel uses.
+  const SOURCE_IDS = ["acs", "gpi-estimates", "pep", "gpi-projections", "wfrc-progress", "wfrc-projections", "wfrc-hui", "bea", "lodes", "qcew", "wfrc-boundaries"];
+  const reg = await datasets().catch(() => new Map<string, Dataset>());
+  const sources = SOURCE_IDS.map((id) => reg.get(id)).filter((d): d is Dataset => !!d);
   const pick = (fc: GeoJSON.FeatureCollection | null, id: string): Feature | null => fc?.features.find((f: Feature) => f.properties.id === id) ?? null;
 
   return {
@@ -156,9 +164,11 @@ export async function buildReport(ctx: Ctx, { orientation, sections, progress }:
     locator: {
       state: state?.features?.[0] ?? null, area: pick(areas, ctx.sel.id), cmp: ctx.cmp ? pick(cmpAreas, ctx.cmp.id) : null,
       // As on the app's plate: neighbours of the same kind, without the catch-all "rest of" areas or anything too fine to read.
+      // Every county in the state, for the cover's locator atlas.
+      counties: (countyFc?.features ?? []) as Feature[],
       neighbours: ["place", "county", "fws", "center"].includes(ctx.sel.type) ? (areas?.features ?? []).filter((f: Feature) => f.properties.id !== ctx.sel.id && !String(f.properties.id).startsWith("other")) : [],
     },
-    sections: order,
+    sections: order, sources,
     pages, mapYear: my,
   };
 }

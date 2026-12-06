@@ -2,8 +2,9 @@
 // list the sections without loading any of the PDF code. report.test.ts checks that every page of plan.ts is listed here.
 //
 // The reader picks the sections and their order. The cover (the area, its key figures, how to read the report and a QR code to
-// the live profile) always comes first. The presets start from what WFRC's partners most often need: a two-page brief for a
-// council meeting or a grant application, an economic development set, a housing set, and everything.
+// the live profile) always comes first, then the contents and sources when there is more than one section. The presets start
+// from what WFRC's partners most often need: a two-page brief for a council meeting or a grant application, an economic
+// development set, a housing set, and everything.
 
 export interface SectionDef { id: string; label: string; group: string; pages: (o: "portrait" | "landscape", areas: number) => number }
 
@@ -36,6 +37,6 @@ export const PRESETS: Preset[] = [
 ];
 export const DEFAULT_SECTIONS = PRESETS[0].sections;
 
-/** Pages in a report of these sections: the cover plus each section's pages. */
+/** Pages in a report of these sections: the cover, a contents page when there is more than one section, and each section's pages. */
 export const pageCount = (ids: string[], o: "portrait" | "landscape", areas: number) =>
-  1 + ids.reduce((n, id) => n + (SECTIONS.find((s) => s.id === id)?.pages(o, areas) ?? 0), 0);
+  1 + (ids.length > 1 ? 1 : 0) + ids.reduce((n, id) => n + (SECTIONS.find((s) => s.id === id)?.pages(o, areas) ?? 0), 0);

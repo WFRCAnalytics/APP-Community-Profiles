@@ -137,7 +137,7 @@ describe("report sections", () => {
     for (const pr of PRESETS) for (const id of pr.sections) expect(ids, `${pr.id}: ${id}`).toContain(id);
   });
   it("names real indicators on the cover", () => {
-    for (const id of COVER_TILES) expect(BY_ID[id], id).toBeDefined();
+    for (const id of COVER_TILES) expect(BY_ID[id] ?? SPECIAL.has(id), id).toBeTruthy();
   });
   it("keeps the brief to two pages", () => {
     expect(pageCount(PRESETS[0].sections, "portrait", 1)).toBe(2);

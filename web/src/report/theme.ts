@@ -8,6 +8,8 @@ import ovMedium from "@fontsource/overpass/files/overpass-latin-500-normal.woff?
 import ovSemibold from "@fontsource/overpass/files/overpass-latin-600-normal.woff?url";
 import ovBold from "@fontsource/overpass/files/overpass-latin-700-normal.woff?url";
 import ovHeavy from "@fontsource/overpass/files/overpass-latin-800-normal.woff?url";
+import ovLight from "@fontsource/overpass/files/overpass-latin-300-normal.woff?url";
+import ovBlack from "@fontsource/overpass/files/overpass-latin-900-normal.woff?url";
 
 export const C = {
   ink: "#14232e",
@@ -33,6 +35,16 @@ export const C = {
   amberLine: "#efce86",
   amberInk: "#85560a",
 } as const;
+
+/** Each section's colour, from the Wasatch Choice palette (reference_wasatch-choice-colors), used only to find a section: its
+ *  number, its figure numbers and its tab on the page edge. Charts keep the area colours above. */
+export const SECTION_COLOR: Record<string, string> = {
+  Overview: "#10313f", People: "#a62966", Households: "#e65937", Housing: "#e0901f", "Income and poverty": "#8e6bb8",
+  Education: "#3d5a80", "Jobs and economy": "#116466", Commute: "#4c7a6b", Maps: "#7a8497", Appendix: "#56656e",
+};
+export const sectionColor = (section: string) => SECTION_COLOR[section] ?? C.frame;
+/** The cover's accent: the area lit on the locator and the kicker above its name. */
+export const AMBER = "#f2a03e";
 
 /** Tones of one area's colour for the parts of a whole, strongest first (the app's 100 / 42 / 22 / 12 percent mixes with white). */
 export function tones(hex: string, n: number): string[] {
@@ -63,6 +75,7 @@ export function registerFonts(): void {
     fonts: [
       { src: ovRegular, fontWeight: 400 }, { src: ovItalic, fontWeight: 400, fontStyle: "italic" }, { src: ovMedium, fontWeight: 500 },
       { src: ovSemibold, fontWeight: 600 }, { src: ovBold, fontWeight: 700 }, { src: ovHeavy, fontWeight: 800 },
+      { src: ovLight, fontWeight: 300 }, { src: ovBlack, fontWeight: 900 }, // section numbers; the cover's name
     ],
   });
   // Never split an area or category name across lines mid-word.

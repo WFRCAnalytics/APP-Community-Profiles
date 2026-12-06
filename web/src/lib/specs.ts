@@ -12,7 +12,8 @@ export interface Category { label: string; vars: string[]; less?: string[] }
 // `since`: first vintage whose table layout the codes below describe (earlier vintages return no rows rather than a wrong share).
 // `legacy`: for vintages before `before`, these codes are renamed (the Census moved a row, the meaning is unchanged).
 export interface Spec {
-  topic: string; den: string[]; minus?: string[]; categories: Category[];
+  // ordered: the categories run in a natural order (bands of income, rent, time...), so the chart keeps that order as bars.
+  topic: string; den: string[]; minus?: string[]; categories: Category[]; ordered?: boolean;
   since?: number; legacy?: { before: number; map: Record<string, string> };
 }
 export interface ShareRow { category: string; series: string; value: number; count?: number; moe?: number | null; note?: string; method?: Method }
@@ -46,7 +47,7 @@ export const SPECS: Record<string, Spec> = {
   internet: { topic: "social", den: codes("B28002", 1), categories: [
     { label: "Has an internet subscription", vars: codes("B28002", 2) }, { label: "Access without a subscription", vars: codes("B28002", 12) },
     { label: "No internet access", vars: codes("B28002", 13) }] },
-  enrollment: { topic: "education", den: codes("B14001", 1), categories: [
+  enrollment: { ordered: true, topic: "education", den: codes("B14001", 1), categories: [
     { label: "Not enrolled", vars: codes("B14001", 10) }, { label: "Preschool", vars: codes("B14001", 3) },
     { label: "Kindergarten to grade 8", vars: codes("B14001", 4, 5, 6) }, { label: "High school", vars: codes("B14001", 7) },
     { label: "College", vars: codes("B14001", 8) }, { label: "Graduate or professional school", vars: codes("B14001", 9) }] },
@@ -65,7 +66,7 @@ export const SPECS: Record<string, Spec> = {
   poverty: { topic: "income", den: codes("B17001", 1), categories: [{ label: "Below the poverty level", vars: codes("B17001", 2) }, { label: "At or above the poverty level", vars: codes("B17001", 31) }] },
   tenure: { topic: "households", den: codes("B25003", 1), categories: [
     { label: "Own", vars: codes("B25003", 2) }, { label: "Rent", vars: codes("B25003", 3) }] },
-  structure: { topic: "housing", den: codes("B25024", 1), categories: [
+  structure: { ordered: true, topic: "housing", den: codes("B25024", 1), categories: [
     { label: "Single-family detached", vars: codes("B25024", 2) }, { label: "Single-family attached", vars: codes("B25024", 3) },
     { label: "2 units", vars: codes("B25024", 4) }, { label: "3 to 4 units", vars: codes("B25024", 5) },
     { label: "5 to 9 units", vars: codes("B25024", 6) }, { label: "10 to 19 units", vars: codes("B25024", 7) },
@@ -74,33 +75,33 @@ export const SPECS: Record<string, Spec> = {
   householdType: { topic: "households", since: 2019, den: codes("B11012", 1), categories: [
     { label: "Married couple", vars: codes("B11012", 2) }, { label: "Cohabiting couple", vars: codes("B11012", 5) },
     { label: "Female householder, no partner", vars: codes("B11012", 8) }, { label: "Male householder, no partner", vars: codes("B11012", 13) }] },
-  income: { topic: "income", den: codes("B19001", 1), categories: [
+  income: { ordered: true, topic: "income", den: codes("B19001", 1), categories: [
     { label: "Under $15,000", vars: codes("B19001", 2, 3) }, { label: "$15,000 to $24,999", vars: codes("B19001", 4, 5) },
     { label: "$25,000 to $34,999", vars: codes("B19001", 6, 7) }, { label: "$35,000 to $49,999", vars: codes("B19001", 8, 9, 10) },
     { label: "$50,000 to $74,999", vars: codes("B19001", 11, 12) }, { label: "$75,000 to $99,999", vars: codes("B19001", 13) },
     { label: "$100,000 to $149,999", vars: codes("B19001", 14, 15) }, { label: "$150,000 to $199,999", vars: codes("B19001", 16) },
     { label: "$200,000 or more", vars: codes("B19001", 17) }] },
-  rentBurden: { topic: "housing", den: codes("B25070", 1), minus: codes("B25070", 11), categories: [
+  rentBurden: { ordered: true, topic: "housing", den: codes("B25070", 1), minus: codes("B25070", 11), categories: [
     { label: "Under 20% of income", vars: codes("B25070", 2, 3, 4) }, { label: "20% to 29%", vars: codes("B25070", 5, 6) },
     { label: "30% to 34%", vars: codes("B25070", 7) }, { label: "35% to 49%", vars: codes("B25070", 8, 9) },
     { label: "50% or more", vars: codes("B25070", 10) }] },
-  education: { topic: "education", den: codes("B15003", 1), categories: [
+  education: { ordered: true, topic: "education", den: codes("B15003", 1), categories: [
     { label: "Less than high school", vars: span("B15003", 2, 16) }, { label: "High school or GED", vars: codes("B15003", 17, 18) },
     { label: "Some college or associate degree", vars: codes("B15003", 19, 20, 21) },
     { label: "Bachelor's degree", vars: codes("B15003", 22) }, { label: "Graduate or professional degree", vars: codes("B15003", 23, 24, 25) }] },
   employment: { topic: "employment", den: codes("B23025", 1), categories: [
     { label: "Employed", vars: codes("B23025", 4) }, { label: "Unemployed", vars: codes("B23025", 5) },
     { label: "Armed forces", vars: codes("B23025", 6) }, { label: "Not in labor force", vars: codes("B23025", 7) }] },
-  ownerBurden: { topic: "housing", den: codes("B25091", 1), minus: codes("B25091", 12, 23), categories: [
+  ownerBurden: { ordered: true, topic: "housing", den: codes("B25091", 1), minus: codes("B25091", 12, 23), categories: [
     { label: "Under 20% of income", vars: [...codes("B25091", 3, 4, 5), ...codes("B25091", 14, 15, 16)] },
     { label: "20% to 29%", vars: [...codes("B25091", 6, 7), ...codes("B25091", 17, 18)] },
     { label: "30% to 34%", vars: codes("B25091", 8, 19) }, { label: "35% to 49%", vars: [...codes("B25091", 9, 10), ...codes("B25091", 20, 21)] },
     { label: "50% or more", vars: codes("B25091", 11, 22) }] },
-  rentBands: { topic: "housing", since: 2015, den: codes("B25063", 1), minus: codes("B25063", 27), categories: [
+  rentBands: { ordered: true, topic: "housing", since: 2015, den: codes("B25063", 1), minus: codes("B25063", 27), categories: [
     { label: "Under $500", vars: span("B25063", 3, 11) }, { label: "$500 to $999", vars: span("B25063", 12, 19) },
     { label: "$1,000 to $1,499", vars: codes("B25063", 20, 21) }, { label: "$1,500 to $1,999", vars: codes("B25063", 22) },
     { label: "$2,000 to $2,499", vars: codes("B25063", 23) }, { label: "$2,500 or more", vars: span("B25063", 24, 26) }] },
-  valueBands: { topic: "housing", den: codes("B25075", 1), categories: [
+  valueBands: { ordered: true, topic: "housing", den: codes("B25075", 1), categories: [
     { label: "Under $200,000", vars: span("B25075", 2, 18) }, { label: "$200,000 to $299,999", vars: codes("B25075", 19, 20) },
     { label: "$300,000 to $399,999", vars: codes("B25075", 21) }, { label: "$400,000 to $499,999", vars: codes("B25075", 22) },
     { label: "$500,000 to $749,999", vars: codes("B25075", 23) }, { label: "$750,000 or more", vars: span("B25075", 24, 27) }] },
@@ -118,7 +119,7 @@ export const SPECS: Record<string, Spec> = {
     { label: "Born in this state", vars: codes("B05002", 3) }, { label: "Born in another state", vars: codes("B05002", 4) },
     { label: "Born in a U.S. territory or abroad to U.S. parents", vars: codes("B05002", 9) }, { label: "Naturalized citizen", vars: codes("B05002", 14) },
     { label: "Not a U.S. citizen", vars: codes("B05002", 21) }] },
-  mobility: { topic: "population", den: codes("B07003", 1), categories: [
+  mobility: { ordered: true, topic: "population", den: codes("B07003", 1), categories: [
     { label: "Same home a year ago", vars: codes("B07003", 4) }, { label: "Moved within the county", vars: codes("B07003", 7) },
     { label: "From another county in the state", vars: codes("B07003", 10) }, { label: "From another state", vars: codes("B07003", 13) },
     { label: "From abroad", vars: codes("B07003", 16) }] },
@@ -143,7 +144,7 @@ export const SPECS: Record<string, Spec> = {
   marital: { topic: "population", den: codes("B12001", 1), categories: [
     { label: "Never married", vars: codes("B12001", 3, 12) }, { label: "Married", vars: codes("B12001", 4, 13) },
     { label: "Widowed", vars: codes("B12001", 9, 18) }, { label: "Divorced", vars: codes("B12001", 10, 19) }] },
-  crowding: { topic: "housing", den: codes("B25014", 1), categories: [
+  crowding: { ordered: true, topic: "housing", den: codes("B25014", 1), categories: [
     { label: "0.50 or fewer per room", vars: codes("B25014", 3, 9) }, { label: "0.51 to 1.00", vars: codes("B25014", 4, 10) },
     { label: "1.01 to 1.50", vars: codes("B25014", 5, 11) }, { label: "More than 1.50", vars: codes("B25014", 6, 7, 12, 13) }] },
   residentIndustry: { topic: "employment", den: codes("C24050", 1), categories: [
@@ -158,7 +159,7 @@ export const SPECS: Record<string, Spec> = {
     { label: "Public transportation", vars: codes("B08301", 10) }, { label: "Walked", vars: codes("B08301", 19) },
     { label: "Bicycle", vars: codes("B08301", 18) }, { label: "Taxi, motorcycle or other", vars: codes("B08301", 16, 17, 20) },
     { label: "Worked from home", vars: codes("B08301", 21) }] },
-  travelTime: { topic: "commute", den: codes("B08303", 1), categories: [
+  travelTime: { ordered: true, topic: "commute", den: codes("B08303", 1), categories: [
     { label: "Under 10 minutes", vars: codes("B08303", 2, 3) }, { label: "10 to 19", vars: codes("B08303", 4, 5) },
     { label: "20 to 29", vars: codes("B08303", 6, 7) }, { label: "30 to 44", vars: codes("B08303", 8, 9, 10) },
     { label: "45 to 59", vars: codes("B08303", 11) }, { label: "60 minutes or more", vars: codes("B08303", 12, 13) }] },

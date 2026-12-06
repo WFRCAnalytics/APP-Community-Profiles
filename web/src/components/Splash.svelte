@@ -19,7 +19,7 @@
     { id: "wages", text: "Adding up jobs and wages" },
   ];
   const WORDS = ["communities", "neighborhoods", "places", "people"];
-  const SHORT: Record<string, string> = { income: "Income", jobs: "Jobs" }; // as in RailNav
+  const SHORT: Record<string, string> = {}; // as in RailNav
 
   let i = $state(0);
   let pic = $state.raw<Plate | null>(null);

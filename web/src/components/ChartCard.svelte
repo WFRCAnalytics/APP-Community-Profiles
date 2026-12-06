@@ -118,7 +118,21 @@
 
 <section class="pn" aria-label={title} {style} bind:this={card}>
   <div class="pn-head">
-    <h3>{title}</h3>
+    <!-- The title and the switches share a row; the switches drop under the title only when the row is too narrow for both. -->
+    <div class="pn-row">
+      <h3>{title}</h3>
+      {#if controls || (sw && sw.items.length > 1) || (shown && !isEmpty(shown.data) && headerExtra && view === "chart")}
+      <div class="pn-ctl">
+        {#if sw && sw.items.length > 1}
+          <div class="seg card-switch" role="tablist" aria-label="Show">
+            {#each sw.items as it}<button role="tab" aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
+          </div>
+        {/if}
+        {#if controls}{@render controls()}{/if}
+        {#if shown && !isEmpty(shown.data) && headerExtra && view === "chart"}{@render headerExtra()}{/if}
+      </div>
+      {/if}
+    </div>
     <div class="pn-tools">
       {#if shown && table && !isEmpty(shown.data)}
         <div class="dl">
@@ -138,18 +152,6 @@
       {/if}
     </div>
   </div>
-  {#if controls || (sw && sw.items.length > 1) || (shown && !isEmpty(shown.data) && headerExtra && view === "chart")}
-    <!-- The switches sit on their own row under the title, left-aligned, so every panel's header reads the same way. -->
-    <div class="pn-ctl">
-      {#if sw && sw.items.length > 1}
-        <div class="seg card-switch" role="tablist" aria-label="Show">
-          {#each sw.items as it}<button role="tab" aria-selected={sw.active === it.id} onclick={() => sw.set(it.id)}>{it.label}</button>{/each}
-        </div>
-      {/if}
-      {#if controls}{@render controls()}{/if}
-      {#if shown && !isEmpty(shown.data) && headerExtra && view === "chart"}{@render headerExtra()}{/if}
-    </div>
-  {/if}
   {#if failed}
     <div class="pn-body"><div class="empty error" role="alert">Could not load this chart: {failed}</div></div>
   {:else if !shown}

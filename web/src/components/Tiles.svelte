@@ -13,7 +13,9 @@
 
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area. "jobs" in ids is the one jobs figure
   // (BEA total employment where BEA publishes the area, as the growth chart's history; LODES jobs located here elsewhere).
-  let { ids, wc = [], jobs = false, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; cols?: number; style?: string } = $props();
+  // jobs adds jobs located here, workers who live here (unless workers is false) and jobs per resident worker. A row holds at most
+  // six figures, as on Overview.
+  let { ids, wc = [], jobs = false, workers = true, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; workers?: boolean; cols?: number; style?: string } = $props();
 
   interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; hint?: string; spread?: Spread; strip?: Strip | null; source?: Source; fid?: string }
 
@@ -148,10 +150,18 @@
     });
     if (rac) {
       const w = (id: string) => rac.get(`${id}|C000`) ?? 0, j = (id: string) => wac?.get(`${id}|C000`) ?? 0;
-      out.push({ label: "Workers who live here", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Workers who live here", "Workers counted where they live (RAC)."), fid: "lodes:workers", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null });
+      if (workers) out.push({ label: "Workers who live here", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Workers who live here", "Workers counted where they live (RAC)."), fid: "lodes:workers", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null });
       out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8 ${year}`, method: "derived", source: LODES("Jobs per resident worker", "Jobs located here (WAC) divided by workers who live here (RAC)."), fid: "lodes:jobs", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null });
     }
-    return [...lead, ...out];
+    // A projection sits right after the count it projects (Residents in 2050 after Population, Households in 2050 after Households);
+    // the other Wasatch Choice measures lead the row.
+    const AFTER: Record<string, string> = { "wc:pop": "pop", "wc:hh": "households" };
+    const row = [...lead.filter((t) => !(t.fid && AFTER[t.fid] && out.some((o) => o.fid === AFTER[t.fid!]))), ...out];
+    for (const t of lead) {
+      const i = t.fid && AFTER[t.fid] ? row.findIndex((o) => o.fid === AFTER[t.fid!]) : -1;
+      if (i >= 0) row.splice(i + 1, 0, t);
+    }
+    return row;
   });
   // The jobs figure: BEA total employment (full- and part-time jobs, wage and salary plus self-employed; ends 2022) for the areas BEA
   // covers, matching the history on the growth chart; LODES jobs located here (wage and salary jobs) for cities and places. The change
@@ -188,7 +198,7 @@
     p.then((l) => { if (live) { list = l; failed = ""; } }).catch((e) => { if (live) failed = e instanceof Error ? e.message : String(e); });
     return () => { live = false; };
   });
-  const n = $derived(list ? list.length : ids.length + wc.length + (jobs ? 3 : 0));
+  const n = $derived(list ? list.length : ids.length + wc.length + (jobs ? (workers ? 3 : 2) : 0));
   const across = $derived(cols ?? (n > 6 ? Math.ceil(n / 2) : n));
 </script>
 

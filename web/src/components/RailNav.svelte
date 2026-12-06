@@ -4,7 +4,7 @@
   import { TABS, app } from "../lib/app.svelte";
   import Icon from "./Icon.svelte";
 
-  const SHORT: Record<string, string> = { income: "Income", jobs: "Jobs" };
+  const SHORT: Record<string, string> = {};
   let more = $state(false);
   let box: HTMLElement | undefined = $state();
 

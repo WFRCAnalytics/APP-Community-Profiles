@@ -2,21 +2,19 @@
   import CardSwitch from "../components/CardSwitch.svelte";
   import RateCard from "../components/RateCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
-  import SubTabs from "../components/SubTabs.svelte";
   import Tiles from "../components/Tiles.svelte";
   import TrendCard from "../components/TrendCard.svelte";
   import { app } from "../lib/app.svelte";
   import { SPECS } from "../lib/specs";
 
-  const SUBS = [{ id: "income", label: "Income" }, { id: "poverty", label: "Poverty and work" }];
-  let sub = $state("income");
+  // A content page: the parent tab owns the sub-tab strip and passes the page to show as `sub`.
+  let { sub }: { sub: string } = $props();
   // Poverty is not published below the tract, so a WFRC area is split from tracts and is the more approximate table.
   const custom = $derived(app.refs.some((r) => ["aog", "mpo", "rpo", "fws"].includes(r.type)));
   const planning = $derived(custom ? "Planning areas are split from tracts, so this is approximate." : "")
 </script>
 
 <div class="tab">
-  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "income"}
     <Tiles ids={["median_income", "low_income", "high_income", "snap"]} />
   {:else}

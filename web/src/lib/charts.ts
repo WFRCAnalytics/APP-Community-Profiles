@@ -56,7 +56,7 @@ const innerHeight = (height: number | undefined, legendCount: number, fallback: 
 
 const longest = (xs: unknown[]) => Math.max(0, ...xs.map((x) => String(x).length));
 // Room for the longest category label (about 6.4px a character at 12px), capped so bars keep their width.
-export const labelMargin = (cats: unknown[], width = 600) => Math.min(Math.max(90, width * 0.5), Math.max(64, longest(cats) * 6.4 + 12));
+export const labelMargin = (cats: unknown[], width = 600) => Math.min(Math.max(90, width * 0.5), Math.max(64, longest(cats) * 7.2 + 12)); // about 7.2px a character at 13px, digits and $ included
 
 // Wrap long category labels onto two lines so a narrow panel keeps room for the bars.
 function wrapLabel(text: string, max: number): string {
@@ -105,11 +105,11 @@ export function bars({ rows, order, seriesOrder, pal, colors, format, tickFormat
   const catColor = (c: string) => catPalette[Math.max(0, cats.indexOf(c)) % catPalette.length];
   const available = innerHeight(height, series.length, 9999);
   const dense = cats.length > 10;
-  const unit = Math.max(grouped ? (dense ? 20 : 22) : 17, Math.min(grouped ? 96 : 56, (available - 30) / Math.max(1, cats.length)));
+  const unit = Math.max(grouped ? (dense ? 20 : 22) : 17, Math.min(grouped ? 96 : 76, (available - 30) / Math.max(1, cats.length)));
   const chartH = cats.length * unit + 30;
   const max = Math.max(0.0001, ...rows.map((r) => r.value ?? 0)) * 1.18;
   const marginLeft = labelMargin(cats, width);
-  const chars = Math.floor((marginLeft - 8) / 6.2);
+  const chars = Math.floor((marginLeft - 8) / 7.2);
   // Short lists wrap long labels onto two lines; dense lists cut them (the tooltip has the full name).
   const fit = (d: string) => (dense ? (d.length > chars ? `${d.slice(0, Math.max(4, chars - 1))}…` : d) : wrapLabel(d, chars));
   const marks: any[] = [
@@ -148,46 +148,6 @@ export function bars({ rows, order, seriesOrder, pal, colors, format, tickFormat
     return tipOverMarks(wrapC, chart, tipFor);
   }
   return tipOverMarks(withLegend(series.map((s) => ({ label: s, color: color[s] })), chart, "rect"), chart, tipFor);
-}
-
-// ---- dot plot -------------------------------------------------------------------------------------------
-
-// Categories on one shared axis: the selected area a filled dot, the compared area a ring, joined by a line, and both values in
-// columns on the right in the areas' colours. Colour means which area, never which category.
-export function dots({ rows, order, seriesOrder, pal, format, tickFormat = format, width, height }: {
-  rows: BarRow[]; order?: string[]; seriesOrder?: string[]; pal: Palette; format: Fmt; tickFormat?: Fmt; width: number; height?: number;
-}) {
-  const cats = order ?? [...new Set(rows.map((r) => r.category))];
-  const series = seriesOrder ?? [...new Set(rows.map((r) => r.series))];
-  const colors = areaColors(pal, series.length);
-  const of = (s: string) => rows.filter((r) => r.series === s && cats.includes(r.category));
-  const a = of(series[0]), b = series[1] ? of(series[1]) : [];
-  const pairs = cats.map((c) => ({ c, a: a.find((r) => r.category === c)?.value, b: b.find((r) => r.category === c)?.value }));
-  const narrow = width < 420;
-  const colW = narrow ? 50 : 62, marginRight = 10 + colW * series.length;
-  const marginLeft = labelMargin(cats, width);
-  const chars = Math.floor((marginLeft - 8) / 6.6);
-  const rowH = Math.max(26, Math.min(58, ((height ?? 9999) - 34) / Math.max(1, cats.length)));
-  const max = Math.max(0.0001, ...rows.map((r) => r.value ?? 0)) * 1.06;
-  const ink = (i: number) => (i ? "var(--cmp-text)" : series.length > 1 ? "var(--sel-text)" : pal.ink);
-  const marks: any[] = [
-    Plot.ruleY(cats, { stroke: pal.grid }),
-    Plot.link(pairs.filter((d) => d.a != null && d.b != null), { x1: "a", x2: "b", y1: "c", y2: "c", stroke: pal.ink2, strokeOpacity: 0.35, strokeWidth: 2 }),
-    b.length ? Plot.dot(b, { x: "value", y: "category", r: 6, fill: pal.surface, stroke: colors[1], strokeWidth: 2.6, ariaLabel: tipLabel("c") }) : null,
-    Plot.dot(a, { x: "value", y: "category", r: 6.5, fill: colors[0], stroke: pal.surface, strokeWidth: 1.5, ariaLabel: tipLabel("s") }),
-    ...series.map((_, i) => Plot.text(pairs, { y: "c", text: (d: any) => format(i ? d.b : d.a), frameAnchor: "right", textAnchor: "end", dx: colW * (i + 1) - 2, fill: ink(i), fontWeight: 700, fontSize: narrow ? 12 : 13 })),
-  ].filter(Boolean);
-  const chart = Plot.plot(base(pal, {
-    width, height: cats.length * rowH + 34, marginLeft, marginRight, marginTop: 26, marginBottom: 8,
-    x: { domain: [0, max], grid: true, axis: "top", tickFormat: tickFormat as any, label: null, ticks: width < 480 ? 2 : 5, tickSize: 0 },
-    y: { domain: cats, label: null, tickSize: 0, tickFormat: (d: string) => wrapLabel(d, chars) },
-    marks,
-  }));
-  const tipFor = (_: string, i: number): TipData => {
-    const c = (_ === "c" ? b : a)[i]?.category;
-    return { title: c, rows: series.map((s, k) => { const r = rows.find((x) => x.series === s && x.category === c); return { label: series.length > 1 ? s : undefined, value: format(r?.value), sub: r?.note, method: r?.method, color: colors[k] }; }) };
-  };
-  return tipOverMarks(wrapPlain(chart) as HTMLElement, chart, tipFor);
 }
 
 // ---- diverging bars -----------------------------------------------------------------------------------------

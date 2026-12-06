@@ -11,15 +11,24 @@ import type { AreaRef } from "./specs";
 export const TABS = [
   { id: "overview", label: "Overview", icon: "layout" },
   { id: "people", label: "People", icon: "users" },
-  { id: "households", label: "Households", icon: "home-users" },
   { id: "housing", label: "Housing", icon: "house" },
-  { id: "income", label: "Income and poverty", icon: "wallet" },
-  { id: "education", label: "Education", icon: "cap" },
-  { id: "jobs", label: "Jobs and economy", icon: "briefcase" },
-  { id: "commute", label: "Commute", icon: "route" },
+  { id: "economy", label: "Economy", icon: "briefcase" },
+  { id: "around", label: "Getting around", icon: "route" },
   { id: "indicators", label: "Indicators", icon: "table" },
   { id: "map", label: "Map", icon: "map" },
 ] as const;
+
+// Links made before the rail was regrouped (December 2026) still open the same page: [old tab, old sub-tab] -> [tab, sub-tab].
+const LEGACY: Record<string, (sub: string) => [string, string]> = {
+  people: (s) => ["people", s === "race" ? "diversity" : s],
+  households: (s) => (s === "cars" ? ["around", "cars"] : ["people", "households"]),
+  housing: (s) => ["housing", ({ stock: "supply", prices: "cost", burden: "affordability" } as Record<string, string>)[s] ?? s],
+  income: (s) => ["economy", s === "poverty" ? "poverty" : "income"],
+  education: () => ["economy", "workforce"],
+  jobs: (s) => ["economy", s === "economy" ? "business" : s === "industries" ? "industries" : "jobs"],
+  commute: (s) => ["around", s],
+};
+export const legacyTab = (tab: string, sub: string): [string, string] => LEGACY[tab]?.(sub) ?? [tab, sub];
 
 export const displayName = (g: Geography) => (g.geo_type === "state" ? site.state.name : site.region_labels[g.geo_id] ?? g.geo_name);
 
@@ -121,8 +130,9 @@ class App {
     this.type = type;
     this.id = geo?.geo_id ?? this.byId.get(site.defaults[type] ?? "")?.geo_id ?? this.geos.find((g) => g.geo_type === type)?.geo_id ?? "";
     this.cmp = h.cmp && h.cmp !== this.id && this.byId.has(h.cmp) ? h.cmp : "";
-    this.tab = TABS.some((t) => t.id === h.tab) ? h.tab! : "overview";
-    this.sub = h.sub ?? "";
+    const [tab, sub] = h.tab ? legacyTab(h.tab, h.sub ?? "") : ["", ""];
+    this.tab = TABS.some((t) => t.id === tab) ? tab : "overview";
+    this.sub = sub;
     this.page = h.page ?? "";
     this.chosen = this.years.includes(h.v ?? 0) ? h.v! : this.years.at(-1) ?? this.latestVintage;
   }

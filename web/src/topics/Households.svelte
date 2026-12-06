@@ -4,7 +4,6 @@
   import ChartCard from "../components/ChartCard.svelte";
   import GrowthCard from "../components/GrowthCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
-  import SubTabs from "../components/SubTabs.svelte";
   import Tiles from "../components/Tiles.svelte";
   import TrendCard from "../components/TrendCard.svelte";
   import { app } from "../lib/app.svelte";
@@ -12,8 +11,8 @@
   import { fmtPct, fmtPctTick } from "../lib/format";
   import { SPECS, vehicles } from "../lib/specs";
 
-  const SUBS = [{ id: "types", label: "Household makeup" }, { id: "cars", label: "Cars and internet" }];
-  let sub = $state("types");
+  // A content page: the parent tab owns the sub-tab strip and passes the page to show as `sub`.
+  let { sub }: { sub: string } = $props();
   const pct0 = fmtPctTick;
   const pct1 = (d: number | null | undefined) => fmtPct(d, 1);
   async function loadVehicles() {
@@ -23,7 +22,6 @@
 </script>
 
 <div class="tab">
-  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "types"}
     <Tiles wc={["hh"]} ids={["households", "avg_hh_size", "living_alone", "married", "renters"]} />
   {:else}

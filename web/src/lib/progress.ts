@@ -33,9 +33,9 @@ export const MEASURES: Record<string, Measure> = Object.fromEntries([
 // The overview's groups, each leading to the tab it belongs to (none for the measures with no tab yet).
 export const GROUPS: { label: string; tab?: string; sub?: string; ids: string[] }[] = [
   { label: "Growth", tab: "people", ids: ["pop", "hh"] },
-  { label: "Housing costs", tab: "housing", sub: "burden", ids: ["ht_share", "h_cost", "t_cost"] },
-  { label: "Access to jobs", tab: "jobs", ids: ["jobs_auto", "jobs_transit"] },
-  { label: "Getting around", tab: "commute", ids: ["walk_transit"] },
+  { label: "Housing costs", tab: "housing", sub: "affordability", ids: ["ht_share", "h_cost", "t_cost"] },
+  { label: "Access to jobs", tab: "economy", ids: ["jobs_auto", "jobs_transit"] },
+  { label: "Getting around", tab: "around", ids: ["walk_transit"] },
   { label: "Parks, trails and centers", ids: ["walk_parks", "walk_trails", "pop_centers", "hhjob_centers"] },
 ];
 

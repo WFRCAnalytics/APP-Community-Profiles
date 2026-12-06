@@ -233,7 +233,9 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .pn h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.015em; }
 .pn-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; align-items: center; }
 .pn-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
-.pn-head:has(+ .pn-ctl) { margin-bottom: 10px; }
+.pn-row { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.pn-head > .pn-tools { flex: none; margin-left: 0; }
+.pn-row > .pn-ctl { margin-bottom: 0; }
 .pn-ctl .controls { margin: 0; }
 .pn-ctl .field { display: flex; flex-direction: row; align-items: center; gap: 8px; }
 .pn-ctl .field label { font-size: 14px; color: var(--muted); margin: 0; }

@@ -7,24 +7,19 @@
   import BeaCard from "../components/BeaCard.svelte";
   import SeriesCard from "../components/SeriesCard.svelte";
   import ShareCard from "../components/ShareCard.svelte";
-  import SubTabs from "../components/SubTabs.svelte";
   import Tiles from "../components/Tiles.svelte";
   import TrendCard from "../components/TrendCard.svelte";
   import { SPECS } from "../lib/specs";
 
   import { app } from "../lib/app.svelte";
 
-  // The economy sub-tab is for the areas BLS QCEW covers (counties, the state, the WFRC region, Morgan RPO).
-  const QCEW_TYPES = ["county", "state", "aog", "rpo"];
-  const SUBS = $derived([{ id: "jobs", label: "Workforce" }, { id: "industries", label: "Industries" },
-    ...(QCEW_TYPES.includes(app.selected?.type ?? "") ? [{ id: "economy", label: "Economy" }] : [])]);
-  let sub = $state("jobs");
-  $effect(() => { if (!SUBS.some((s) => s.id === sub)) sub = "jobs"; });
+  // A content page: the parent tab owns the sub-tab strip and passes the page to show as `sub`.
+  let { sub }: { sub: string } = $props();
+  // Pages: "jobs", "industries", and "economy" (the QCEW page, offered by the Economy tab only where QCEW covers the area).
 </script>
 
 <div class="tab">
-  <SubTabs items={SUBS} bind:active={sub} />
-  <Tiles wc={["jobs_auto", "jobs_transit"]} ids={["unemployment", "labor_force"]} jobs />
+  <Tiles wc={["jobs_auto", "jobs_transit"]} ids={["unemployment", "labor_force"]} jobs workers={false} />
   {#if sub === "jobs"}
     <div class="g lead">
       <CardSwitch items={[{ id: "jobs", label: "Jobs located here" }, { id: "proj", label: "Projected jobs" }, { id: "workers", label: "Workers who live here" }]}>

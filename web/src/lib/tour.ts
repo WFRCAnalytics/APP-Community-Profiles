@@ -11,7 +11,7 @@ type Step = { tab: "overview" | "people" | "map"; target: string; title: string;
 
 const STEPS: Step[] = [
   { tab: "overview", target: '[data-tour="search"]', title: "Pick an area", text: "Search or browse counties, cities, regions and more. Everything on the page follows the area you choose.", side: "bottom" },
-  { tab: "overview", target: '[data-tour="rail"]', title: "Categories", text: "Move between people, households, housing, income, education, jobs, commuting and the full indicator table. The map is the last button.", side: "right" },
+  { tab: "overview", target: '[data-tour="rail"]', title: "Categories", text: "Move between people, housing, the economy, getting around and the full indicator table. The map is the last button.", side: "right" },
   { tab: "people", target: '[data-tour="subtabs"]', title: "Topics within a category", text: "Each category splits into topics. This is the People tab; the others work the same way.", side: "bottom" },
   { tab: "people", target: '[data-tour="year"]', title: "Change the year", text: "On the topic tabs every figure is for one American Community Survey year. Click the year to pick another, or press Play to step through them all. The overview always shows the latest data.", side: "bottom" },
   { tab: "people", target: '[data-tour="compare"]', title: "Compare two areas", text: "Put a second area next to this one in every chart, table and map.", side: "bottom" },

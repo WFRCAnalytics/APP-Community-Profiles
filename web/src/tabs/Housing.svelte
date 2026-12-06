@@ -9,8 +9,8 @@
   import { app } from "../lib/app.svelte";
   import { SPECS, yearBuiltCategories } from "../lib/specs";
 
-  const SUBS = [{ id: "stock", label: "Homes" }, { id: "prices", label: "Rents and values" }, { id: "burden", label: "Cost burden" }];
-  let sub = $state("stock");
+  const SUBS = [{ id: "supply", label: "Supply" }, { id: "cost", label: "Cost" }, { id: "affordability", label: "Affordability" }];
+  let sub = $state("supply");
 
   async function builtSpec() {
     const categories = await yearBuiltCategories(app.db!, app.v);
@@ -20,14 +20,14 @@
 
 <div class="tab">
   <SubTabs items={SUBS} bind:active={sub} />
-  {#if sub === "stock"}
+  {#if sub === "supply"}
     <Tiles ids={["housing_units", "vacant", "single_family", "multifamily", "crowded"]} />
-  {:else if sub === "prices"}
+  {:else if sub === "cost"}
     <Tiles wc={["h_cost", "t_cost"]} ids={["median_rent", "median_value", "median_income"]} />
   {:else}
     <Tiles wc={["ht_share"]} ids={["rent_burden", "owner_burden", "renters"]} />
   {/if}
-  {#if sub === "stock"}
+  {#if sub === "supply"}
     <div class="g lead">
       <CardSwitch items={[{ id: "structure", label: "Type of building" }, { id: "built", label: "Year built" }]}>
         {#snippet children(k)}
@@ -48,7 +48,7 @@
       </CardSwitch>
       <TrendCard title="Housing units" id="housing_units" />
     </div>
-  {:else if sub === "prices"}
+  {:else if sub === "cost"}
     <div class="g lead">
       <CardSwitch items={[{ id: "rent", label: "Rent" }, { id: "value", label: "Home value" }]}>
         {#snippet children(k)}

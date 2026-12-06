@@ -36,8 +36,8 @@ test("the URL hash restores the area, view, year and tab", async ({ page }) => {
   await expect(page.locator("output")).toHaveText("2022");
   await expect(page.getByRole("tab", { name: "People" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { name: "Age and sex, 2022" })).toBeVisible();
-  await page.getByRole("tab", { name: "Jobs and economy" }).click();
-  await expect(page).toHaveURL(/tab=jobs/);
+  await page.getByRole("tab", { name: "Economy" }).click();
+  await expect(page).toHaveURL(/tab=economy/);
   expect(page.url()).toContain("cmp=49");
 });
 
@@ -129,7 +129,7 @@ test("the Sources panel says how each key figure was made", async ({ page }) => 
 });
 
 for (const scheme of ["light", "dark"] as const) {
-  for (const tab of ["overview", "people", "jobs"]) {
+  for (const tab of ["overview", "people", "economy"]) {
     test(`no axe violations on ${tab} in ${scheme} mode`, async ({ browser }) => {
       const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 900 } });
       await context.addInitScript(() => localStorage.setItem("wfrc-profiles-tour-off", "1")); // beforeEach does not reach its own context
@@ -150,7 +150,7 @@ for (const scheme of ["light", "dark"] as const) {
 test("every tab's panels keep a full screen of height at 1440 by 900, without sideways overflow", async ({ page }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const tab of ["overview", "people", "households", "housing", "income", "education", "jobs", "commute", "indicators", "map"]) {
+  for (const tab of ["overview", "people", "housing", "economy", "around", "indicators", "map"]) {
     await page.goto(`/#type=county&id=49035&cmp=49&tab=${tab}`);
     await ready(page).catch(() => page.waitForSelector(".screen"));
     await page.waitForFunction(() => !document.querySelector(".loading"));
@@ -173,12 +173,20 @@ test("on a phone the page scrolls as one column without sideways overflow", asyn
 test("each tab has topic sub-tabs, kept in the address, and the Commute flow map has its place", async ({ page }) => {
   await page.goto("/#type=county&id=49035&tab=people");
   await ready(page);
-  await page.getByRole("tab", { name: "Race, origin and moves" }).click();
-  await expect(page).toHaveURL(/sub=race/);
+  await page.getByRole("tab", { name: "Diversity" }).click();
+  await expect(page).toHaveURL(/sub=diversity/);
   const race = page.getByRole("region", { name: "Race", exact: true });
-  await page.getByRole("tab", { name: "Commute" }).click();
+  await page.getByRole("tab", { name: "Getting around" }).click();
   await page.getByRole("tab", { name: "Where they go" }).click();
   await expect(page.getByRole("region", { name: "Commute flow map" })).toBeVisible();
+});
+
+test("links made before the rail was regrouped open the same page", async ({ page }) => {
+  await page.goto("/#type=county&id=49035&tab=income&sub=poverty");
+  await ready(page);
+  await expect(page.getByRole("tab", { name: "Economy" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Poverty", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(/tab=economy&sub=poverty/);
 });
 
 test("the Commute flow map shows live-and-work, commute in and out, draws the lines and has a table", async ({ page }) => {
@@ -312,7 +320,7 @@ test("tour: Skip only closes it for the visit, Don't show this again is remember
   await ready(page);
   await expect(pop).toBeVisible({ timeout: 10_000 });
   // Walk to the topic tabs (this opens People), then on to the end; the tour returns to the overview.
-  for (let i = 0; i < 3; i++) await pop.getByRole("button", { name: "Next" }).click();
+  for (let i = 0; i < 2; i++) await pop.getByRole("button", { name: "Next" }).click(); // search and rail on the overview
   await expect(pop).toContainText("Topics within a category");
   await expect(page.getByRole("tab", { name: "People" })).toHaveAttribute("aria-selected", "true");
   await pop.getByRole("button", { name: "Don't show this again" }).click();

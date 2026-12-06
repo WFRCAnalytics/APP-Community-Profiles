@@ -6,7 +6,6 @@
   import FlowMap from "../components/FlowMap.svelte";
   import ModeToggle from "../components/ModeToggle.svelte";
   import ShareCard from "../components/ShareCard.svelte";
-  import SubTabs from "../components/SubTabs.svelte";
   import Tiles from "../components/Tiles.svelte";
   import TrendCard from "../components/TrendCard.svelte";
   import { app } from "../lib/app.svelte";
@@ -16,8 +15,8 @@
   import { fmtCompact, fmtInt, fmtPct } from "../lib/format";
   import { SPECS } from "../lib/specs";
 
-  const SUBS = [{ id: "travel", label: "How people travel" }, { id: "flows", label: "Where they go" }];
-  let sub = $state("travel");
+  // A content page: the parent tab owns the sub-tab strip and passes the page to show as `sub`.
+  let { sub }: { sub: string } = $props();
 
   const OD_TYPES = ["aog", "mpo", "rpo", "fws", "county", "place"];
   const lodes = $derived(Math.min(app.v, app.lodesLatest));
@@ -69,9 +68,8 @@
 </script>
 
 <div class="tab">
-  <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "travel"}
-    <Tiles wc={["walk_transit"]} ids={["drive_alone", "transit", "wfh", "walk_bike", "long_commute", "mean_travel"]} />
+    <Tiles wc={["walk_transit"]} ids={["drive_alone", "transit", "wfh", "long_commute", "mean_travel"]} />
   {:else}
     <Tiles ids={["mean_travel", "long_commute"]} jobs />
   {/if}

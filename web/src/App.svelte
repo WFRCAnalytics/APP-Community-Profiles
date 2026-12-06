@@ -12,13 +12,10 @@
   import SpreadDialog from "./components/SpreadDialog.svelte";
   import { app } from "./lib/app.svelte";
   import { autoStartTour } from "./lib/tour";
-  import Commute from "./tabs/Commute.svelte";
-  import Education from "./tabs/Education.svelte";
-  import Households from "./tabs/Households.svelte";
+  import Around from "./tabs/Around.svelte";
+  import Economy from "./tabs/Economy.svelte";
   import Housing from "./tabs/Housing.svelte";
-  import Income from "./tabs/Income.svelte";
   import Indicators from "./tabs/Indicators.svelte";
-  import Jobs from "./tabs/Jobs.svelte";
   import MapTab from "./tabs/Map.svelte";
   import Overview from "./tabs/Overview.svelte";
   import People from "./tabs/People.svelte";
@@ -51,12 +48,9 @@
         <div class="screen" id="screen" role="tabpanel" aria-labelledby="tab-{app.tab}">
           {#if app.tab === "overview"}<Overview />
           {:else if app.tab === "people"}<People />
-          {:else if app.tab === "households"}<Households />
           {:else if app.tab === "housing"}<Housing />
-          {:else if app.tab === "income"}<Income />
-          {:else if app.tab === "education"}<Education />
-          {:else if app.tab === "jobs"}<Jobs />
-          {:else if app.tab === "commute"}<Commute />
+          {:else if app.tab === "economy"}<Economy />
+          {:else if app.tab === "around"}<Around />
           {:else if app.tab === "map"}<MapTab />
           {:else}<Indicators />{/if}
         </div>

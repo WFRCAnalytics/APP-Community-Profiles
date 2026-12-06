@@ -2,7 +2,7 @@
   // "Across the region": one measure for every comparable area as a dot strip, the chosen area and the compared one marked and named,
   // the county, region and state as reference lines. No ranks: the distribution shows where an area sits. Hover a dot for its name.
   import { app, displayName } from "../lib/app.svelte";
-  import { GPI_TYPES, indicatorValues, jobsAt, pepByType, type Ref } from "../lib/data";
+  import { GPI_TYPES, indicatorValues, jobsAt, lodesTotals, pepByType, type Ref } from "../lib/data";
   import { FORMATS, fmtCompact, fmtInt, slug, toCsv } from "../lib/format";
   import { cardSvg, save, svgToPng } from "../lib/export";
   import { BY_ID } from "../lib/indicators";
@@ -25,6 +25,9 @@
     const s = app.spread;
     if (!s) return null;
     if (s.kind === "acs") { const ind = BY_ID[s.id]; return { label: ind.label, fmt: FORMATS[ind.format], source: `${app.acs} 5-year estimates` }; }
+    if (s.kind === "lodes") return s.id === "jobs"
+      ? { label: "Jobs located here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 workplace area characteristics (all jobs, C000)" }
+      : { label: "Jobs per resident worker", fmt: (x: number) => x.toFixed(2), source: "Census Bureau LEHD, LODES8: jobs located here (WAC) divided by workers who live here (RAC), all jobs" };
     if (s.kind === "jobs") return GPI_TYPES.has(app.selected?.type ?? "")
       ? { label: "Jobs", fmt: fmtInt, source: "Bureau of Economic Analysis, CAEMP25N line 10: total full- and part-time employment by place of work" }
       : { label: "Jobs located here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 workplace area characteristics (all jobs, C000)" };
@@ -45,7 +48,17 @@
     const extra: Ref[] = [...refIds.map((id) => ({ id, type: app.byId.get(id)?.geo_type ?? "county" })), ...marked.filter((r) => r.type !== peers.type)];
     const vals = new Map<string, number>();
     let year = v;
-    if (s.kind === "jobs") {
+    if (s.kind === "lodes") {
+      // LODES for the year shown (up to its latest), for the peers and the reference and marked areas.
+      year = Math.min(v, app.lodesLatest);
+      const refs: Ref[] = [...peers.ids.map((id) => ({ id, type: peers.type })), ...extra];
+      const t = await lodesTotals(db, refs, year);
+      for (const r of refs) {
+        const j = t.jobs.get(r.id), w = t.workers.get(r.id);
+        const x = s.id === "jobs" ? j : j != null && w ? j / w : undefined;
+        if (x != null) vals.set(r.id, x);
+      }
+    } else if (s.kind === "jobs") {
       // The figure's source and year: BEA's latest year up to the one shown (it ends in 2022), or LODES's (up to its latest).
       const ids = [...new Set([...peers.ids, ...marked.filter((r) => r.type === peers.type).map((r) => r.id)])];
       const j = await jobsAt(db, peers.type, ids, v, app.lodesLatest);

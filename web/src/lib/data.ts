@@ -243,6 +243,14 @@ export async function beaLines(h: Db, id: string) {
     FROM read_parquet('${dataUrl("bea/employment.parquet")}') WHERE geo_id = ${lit(id)} ORDER BY line, year`);
 }
 
+// LODES jobs located here (WAC) and workers who live here (RAC), all jobs, for many areas of any types, in one year: id -> count.
+// The place file leaves out areas with no jobs, so a missing area has no value rather than zero.
+export async function lodesTotals(h: Db, refs: Ref[], year: number) {
+  const [wac, rac] = await Promise.all([lodesValues(h, "wac", refs, year), lodesValues(h, "rac", refs, year)]);
+  const pick = (m: Map<string, number>) => new Map(refs.flatMap((r) => { const x = m.get(`${r.id}|C000`); return x == null ? [] : [[r.id, x] as const]; }));
+  return { jobs: pick(wac), workers: pick(rac) };
+}
+
 // Jobs for many areas of one type, as the jobs figure counts them: BEA total employment (latest year up to the one shown) for the
 // areas BEA covers, LODES jobs located here (WAC, all jobs) for the rest. For the jobs figure's peer strip and its pop-up.
 export async function jobsAt(h: Db, type: string, ids: string[], v: number, lodesLatest: number): Promise<{ year: number; source: "bea" | "lodes"; vals: Map<string, number> }> {

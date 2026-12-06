@@ -3,7 +3,7 @@
   // tab, so each tab still chooses its own figures). Each ACS figure has its margin, its change since the last 5-year period that does
   // not overlap (the Census Bureau's advice for comparing 5-year estimates), and where the area sits among its peers.
   import { app } from "../lib/app.svelte";
-  import { GPI_TYPES, beaJobsSeries, hasPep, huiRows, indicatorSeries, indicatorValues, jobsAt, lodesValues, pepByType } from "../lib/data";
+  import { GPI_TYPES, beaJobsSeries, hasPep, huiRows, indicatorSeries, indicatorValues, jobsAt, lodesTotals, lodesValues, pepByType } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
   import { isCount, peersOf, scaler, spreadable, useLog, type Spread } from "../lib/spread";
@@ -147,14 +147,29 @@
         spread: { kind: "acs", id }, strip: strips[i], source: fromIndicator(ind), fid: id,
       }];
     });
+    // LODES strips: every peer's jobs (a count, log scale, areas of the same kind only) and jobs per resident worker (linear).
+    const lodesPeers = wac && peers ? await lodesTotals(db, peers.ids.map((id) => ({ id, type: peers.type })), year).catch(() => null) : null;
+    const lodesStrip = (s: Spread, val: (id: string) => number | null): Strip | null => {
+      if (!lodesPeers || !peers || !spreadable(s, sel.type) || (isCount(s) && !peers.ids.includes(sel.id))) return null;
+      const vals = peers.ids.map(val).filter((x): x is number => x != null && Number.isFinite(x));
+      if (vals.length < 5) return null;
+      const log = useLog(s), lo = Math.min(...vals.filter((x) => !log || x > 0)), hi = Math.max(...vals), at = scaler(lo, hi, log);
+      const ownVal = (id: string) => { const j = wac!.get(`${id}|C000`), w = rac?.get(`${id}|C000`); return s.id === "jobs" ? j ?? null : j != null && w ? j / w : null; };
+      const pos = (x: number | null) => (x == null ? null : Math.min(100, Math.max(0, at(x) * 100)));
+      return { ticks: vals.map((x) => pos(x)!), sel: pos(ownVal(sel.id)), cmp: cmp ? pos(ownVal(cmp.id)) : null, n: vals.length, noun: peers.noun };
+    };
+    const peerJobs = (id: string) => lodesPeers?.jobs.get(id) ?? null;
+    const peerRatio = (id: string) => { const j = lodesPeers?.jobs.get(id), w = lodesPeers?.workers.get(id); return j != null && w ? j / w : null; };
     if (wac) out.push({
       label: "Jobs located here", value: fmtInt(wac.get(`${sel.id}|C000`)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Jobs located here", "Jobs counted where the job is (WAC)."), fid: "lodes:jobs",
       compare: cmp ? { label: cmp.label, value: fmtInt(wac.get(`${cmp.id}|C000`)) } : null,
+      spread: { kind: "lodes", id: "jobs" }, strip: lodesStrip({ kind: "lodes", id: "jobs" }, peerJobs),
     });
     if (rac) {
       const w = (id: string) => rac.get(`${id}|C000`) ?? 0, j = (id: string) => wac?.get(`${id}|C000`) ?? 0;
       if (workers) out.push({ label: "Workers who live here", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Workers who live here", "Workers counted where they live (RAC)."), fid: "lodes:workers", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null });
-      out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8 ${year}`, method: "derived", source: LODES("Jobs per resident worker", "Jobs located here (WAC) divided by workers who live here (RAC)."), fid: "lodes:jobs", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null });
+      out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8 ${year}`, method: "derived", source: LODES("Jobs per resident worker", "Jobs located here (WAC) divided by workers who live here (RAC)."), fid: "lodes:jobs", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null,
+        spread: { kind: "lodes", id: "ratio" }, strip: lodesStrip({ kind: "lodes", id: "ratio" }, peerRatio) });
     }
     // A projection sits right after the count it projects (Residents in 2050 after Population, Households in 2050 after Households);
     // the other Wasatch Choice measures lead the row.

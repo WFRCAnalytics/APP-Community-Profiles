@@ -9,12 +9,13 @@ import { BY_ID } from "./indicators";
 import { site } from "./site";
 
 // acs: an ACS indicator; wc: a Wasatch Choice progress measure; pep: the annual population estimate (GPI from 2020, the Census before);
-// jobs: the jobs figure (BEA total employment where BEA covers the area, LODES jobs located here elsewhere; data.jobsAt).
-export type Spread = { kind: "acs" | "wc" | "pep" | "jobs"; id: string };
+// jobs: the jobs figure (BEA total employment where BEA covers the area, LODES jobs located here elsewhere; data.jobsAt);
+// lodes: LODES jobs located here ("jobs") or jobs per resident worker ("ratio"), as on Economy.
+export type Spread = { kind: "acs" | "wc" | "pep" | "jobs" | "lodes"; id: string };
 
 // Counts (residents, households, housing units) only make sense among areas of the same kind: no region or state lines, and no
 // pop-up for an area that has no peers of its own kind (the AOG, MPO, an RPO, the state).
-export const isCount = (s: Spread) => (s.kind === "pep" || s.kind === "jobs" ? true : s.kind === "acs" ? BY_ID[s.id]?.type === "count" : s.id === "pop" || s.id === "hh");
+export const isCount = (s: Spread) => (s.kind === "pep" || s.kind === "jobs" ? true : s.kind === "lodes" ? s.id === "jobs" : s.kind === "acs" ? BY_ID[s.id]?.type === "count" : s.id === "pop" || s.id === "hh");
 export const SAME_KIND = ["place", "county", "fws"];
 export const spreadable = (s: Spread, type: string | undefined) => !!type && (!isCount(s) || SAME_KIND.includes(type));
 

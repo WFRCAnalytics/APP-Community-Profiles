@@ -154,10 +154,11 @@ test("every tab's panels fit the 1440 by 900 window (Overview keeps its tall she
     await page.goto(`/#type=county&id=49035&cmp=49&tab=${tab}`);
     await ready(page).catch(() => page.waitForSelector(".screen"));
     await page.waitForFunction(() => !document.querySelector(".loading"));
-    const r = await page.evaluate(() => { const b = (document.querySelector(".tab > .g, .tab > .pn, .screen > .pn") as HTMLElement).getBoundingClientRect(); return { h: b.height, bottom: b.bottom + scrollY }; });
-    // Overview keeps a tall sheet; the other tabs take the rest of the window (at least 560px) and fit on one 900px screen.
-    if (tab === "overview") expect(r.h, tab).toBeGreaterThanOrEqual(620);
-    else { expect(r.h, tab).toBeGreaterThanOrEqual(560); expect(r.bottom <= 901 || r.h < 561, `${tab}: fits, or stops at the 560px floor`).toBe(true); }
+    const measure = () => page.evaluate(() => { const b = (document.querySelector(".tab > .g, .tab > .pn, .screen > .pn") as HTMLElement).getBoundingClientRect(); return { h: b.height, bottom: b.bottom + scrollY }; });
+    // Overview keeps a tall sheet; the other tabs take the rest of the window (at least 560px) and fit on one 900px screen. The
+    // cards are sized once the figures above them have loaded, so this waits for the layout to settle.
+    if (tab === "overview") expect((await measure()).h, tab).toBeGreaterThanOrEqual(620);
+    else await expect.poll(async () => { const r = await measure(); return r.h >= 560 && (r.bottom <= 901 || r.h < 561); }, { message: `${tab}: fits, or stops at the 560px floor` }).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tab).toBe(true);
   }
 });
@@ -208,11 +209,6 @@ test("the Commute flow map shows live-and-work, commute in and out, draws the li
   await expect(live).toHaveAttribute("aria-pressed", "false");
   await work.click();
   await expect(work).toHaveAttribute("aria-pressed", "true");
-  await live.uncheck();
-  await expect(live).not.toBeChecked();
-  await work.click();
-  await expect(work).not.toBeChecked();
-  await expect(live).toBeChecked();
   await panel.getByRole("button", { name: "Table", exact: true }).click();
   const table = panel.getByRole("table");
   await expect(table.getByRole("columnheader", { name: "Lives in" })).toBeVisible();

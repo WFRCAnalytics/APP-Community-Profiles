@@ -6,6 +6,16 @@
   import { site } from "../lib/site";
   import type { Part } from "../lib/sources";
   import Icon from "./Icon.svelte";
+  import { acsTableUrl, censusGeo } from "../lib/registry";
+
+  // Table links open on data.census.gov for the areas shown.
+  let geo = $state("");
+  $effect(() => {
+    const db = app.db, refs = app.refs;
+    let live = true;
+    if (db) censusGeo(db, refs).then((g) => { if (live) geo = g; }).catch(() => {});
+    return () => { live = false; };
+  });
 
   let dlg: HTMLDialogElement | undefined = $state();
   let copied = $state(false);
@@ -75,7 +85,7 @@
               <h3>Table{d.tables.length > 1 ? "s" : ""}</h3>
               <ul class="tables">
                 {#each d.tables as [table, concept]}
-                  <li><a href="https://data.census.gov/table/{table.startsWith('S') ? 'ACSST5Y' : 'ACSDT5Y'}{d.vintage}.{table}" target="_blank" rel="noopener"><b>{table}</b></a> {sentence(concept ?? "")}</li>
+                  <li><a href={acsTableUrl(table, d.vintage, geo)} target="_blank" rel="noopener"><b>{table}</b></a> {sentence(concept ?? "")}</li>
                 {/each}
               </ul>
             </section>

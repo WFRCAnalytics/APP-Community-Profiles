@@ -22,3 +22,28 @@ export function datasetIds(s: Source, custom: boolean): string[] {
   const proj = !s.projection ? [] : s.projectionBy === "gpi" ? ["gpi-projections"] : s.projectionBy === "both" ? ["gpi-projections", "wfrc-projections"] : ["wfrc-projections"];
   return [...new Set([...(own[s.kind] ?? []), ...proj])];
 }
+
+// ---- data.census.gov links for one table, year and area -------------------------------------------------------------------
+
+import { areaCounties, type Ref } from "./data";
+import type { Db } from "./db";
+import { site } from "./site";
+
+// Census geography codes as data.census.gov takes them in `g`: state, county, place, tract.
+const PREFIX: Record<string, string> = { state: "0400000US", county: "0500000US", place: "1600000US", tract: "1400000US" };
+
+/** The `g` value for the areas shown: each Census area by its own code; an area WFRC builds from whole counties (the region,
+ *  Morgan RPO) by those counties; one that cuts across counties (workshop areas, the MPO), by the state. */
+export async function censusGeo(db: Db, refs: Ref[]): Promise<string> {
+  const codes: string[] = [];
+  for (const r of refs) {
+    if (PREFIX[r.type]) { codes.push(PREFIX[r.type] + r.id); continue; }
+    const counties = await areaCounties(db, r.id).catch(() => []);
+    codes.push(...(counties.length ? counties.map((c) => PREFIX.county + c) : [PREFIX.state + site.state.fips]));
+  }
+  return [...new Set(codes)].join(",");
+}
+
+/** A detailed (B, C) or subject (S) table of the ACS 5-year estimates on data.census.gov, for one year and the given areas. */
+export const acsTableUrl = (table: string, year: number, g = "") =>
+  `https://data.census.gov/table/${table.startsWith("S") ? "ACSST5Y" : "ACSDT5Y"}${year}.${table}${g ? `?g=${g}` : ""}`;

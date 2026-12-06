@@ -10,7 +10,7 @@
   import { site } from "../lib/site";
   import { STAND_IN } from "../lib/progress";
   import { METHODS } from "../lib/format";
-  import { datasetIds, datasets } from "../lib/registry";
+  import { acsTableUrl, censusGeo, datasetIds, datasets } from "../lib/registry";
   import Icon from "./Icon.svelte";
 
   let exp = $state<number | null>(null);
@@ -61,7 +61,15 @@
     return [...new Map(info.rows.map((r) => [r.table, r.concept])).entries()].sort(([a], [b]) => a.localeCompare(b)) as [string, string][];
   }
   const sentence = (s: string) => { const t = (s ?? "").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
-  const tableUrl = (t: string) => `https://data.census.gov/table/${t.startsWith("S") ? "ACSST5Y" : "ACSDT5Y"}${app.v}.${t}`;
+  // Each table opens on data.census.gov for the year shown and the areas shown (lib/registry censusGeo).
+  let geo = $state("");
+  $effect(() => {
+    const db = app.db, refs = app.refs;
+    let live = true;
+    if (db) censusGeo(db, refs).then((g) => { if (live) geo = g; }).catch(() => {});
+    return () => { live = false; };
+  });
+  const tableUrl = (t: string) => acsTableUrl(t, app.v, geo);
 
   function citeOf(s: Source) {
     if (s.kind === "hui") return "Wasatch Front Regional Council, Housing Unit Inventory (hui_for_web2_gdb).";

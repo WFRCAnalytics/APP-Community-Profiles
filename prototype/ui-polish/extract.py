@@ -1,8 +1,12 @@
 # Real data for the UI polish prototype: Layton (selected), Kaysville (compared), Davis County, the WFRC region, and the
 # WFRC cities and towns as peers for the position strips. Writes data.json beside this script.
-import json, sys, duckdb
+import json
+import sys
 from pathlib import Path
-from shapely.geometry import shape, Point, mapping
+
+import duckdb
+from shapely.geometry import Point, mapping, shape
+
 R = Path(sys.argv[1]); OUT = Path(__file__).with_name("data.json")
 app = json.loads((R / "data/meta/app.json").read_text())
 PEER_COUNTIES = app["peers"]["counties"]
@@ -45,7 +49,9 @@ for pid, g in places.items():
 # Contour rings: the selected area's boundary buffered outward in steps of 450 m (planar, longitude scaled by cos(latitude)),
 # drawn on the area plate like a topographic map.
 import math
+
 from shapely import affinity
+
 sel_g = places[SEL]
 k = math.cos(math.radians(sel_g.centroid.y))
 flat = affinity.scale(sel_g, xfact=k, yfact=1, origin=(0, 0))

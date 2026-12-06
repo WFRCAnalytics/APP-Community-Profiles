@@ -24,7 +24,28 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     # Imported here so `--help` stays fast and a missing key only matters for stages that need it.
-    from . import acs, aggregate, audit, boundaries, centers, county_measures, crosswalk, export, bea, geographies, gpi, hui, lodes, pep, progress, projections, qa, qcew, sources, wfrc
+    from . import (
+        acs,
+        aggregate,
+        audit,
+        bea,
+        boundaries,
+        centers,
+        county_measures,
+        crosswalk,
+        export,
+        geographies,
+        gpi,
+        hui,
+        lodes,
+        pep,
+        progress,
+        projections,
+        qa,
+        qcew,
+        sources,
+        wfrc,
+    )
 
     con = None
     if args.command in ("boundaries", "all"):

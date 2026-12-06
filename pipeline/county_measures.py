@@ -43,9 +43,7 @@ def _labels_ok(year: int, refresh: bool) -> dict[str, bool]:
         try:
             meta = get_json(f"{BASE}/{year}/acs/acs5/subject/variables/{v}E.json", cache=CACHE / f"label_{year}_{v}.json", refresh=refresh)
             ok[v] = bool(check(meta.get("label", "")))
-        except SystemExit:
-            raise
-        except Exception:
+        except (RuntimeError, ValueError):  # get_json: the variable is not published that year (404), or the reply is not JSON
             ok[v] = False
     return ok
 
@@ -77,7 +75,9 @@ def run(refresh: bool = False) -> None:
                 rows.setdefault("49" + x.get("county", ""), {}).update(x)
             for gid, r in rows.items():
                 gtype = "state" if gid == "49" else "county"
-                add = lambda m, v, e: records.append((gid, gtype, y, m, v, e)) if v is not None else None
+                def add(m, v, e, gid=gid, gtype=gtype, y=y):  # the loop's values bound now
+                    if v is not None:
+                        records.append((gid, gtype, y, m, v, e))
                 if ok["S2301_C01_021"] and ok["S2301_C02_021"]:
                     add("pop_2064", _num(r.get("S2301_C01_021E")), _num(r.get("S2301_C01_021M")))
                     p, pm = _num(r.get("S2301_C02_021E")), _num(r.get("S2301_C02_021M"))

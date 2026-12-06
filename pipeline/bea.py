@@ -20,7 +20,7 @@ import pandas as pd
 import requests
 
 from .db import connect, write_parquet
-from .paths import DATA, META, RAW, ROOT
+from .paths import DATA, META, RAW
 from .util import load_config, update_manifest
 
 ZIP = RAW / "bea" / "CAEMP25N.zip"

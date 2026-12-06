@@ -193,7 +193,7 @@
       <ol class="strip" aria-label="Pages of the report">
         {#each thumbs as t, k}
           {#each Array(t.n) as _, j}
-            <li class="th {orientation}" class:cover={t.cover} title={t.label}>
+            <li class="th {orientation}" class:cover={t.cover} data-hint={t.label}>
               <i></i><span>{j === 0 ? t.label : ""}</span>
             </li>
           {/each}

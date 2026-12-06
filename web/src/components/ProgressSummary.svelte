@@ -104,7 +104,7 @@
         {@const sel = app.selected}
         {@const cmp = app.compare}
         <div class="plist">
-          <div class="hd"><span></span><span class="t" title={view === "peers" && noun ? `Among ${noun}, ${app.v}` : undefined}>{view === "time" ? `${X0} to ${X1}` : !shown ? "" : noun ? `Low to high, ${app.v}` : "No comparable areas"}</span><span class="n">{app.v}</span><span class="n">2050</span></div>
+          <div class="hd"><span></span><span class="t" data-hint={view === "peers" && noun ? `Among ${noun}, ${app.v}` : undefined}>{view === "time" ? `${X0} to ${X1}` : !shown ? "" : noun ? `Low to high, ${app.v}` : "No comparable areas"}</span><span class="n">{app.v}</span><span class="n">2050</span></div>
           {#each GROUPS as g}
             <div class="gh">
               {#if g.tab}<button onclick={() => open(g.tab, g.sub)}>{g.label}<Icon name="chevron" size={13} /></button>{:else}<span>{g.label}</span>{/if}
@@ -119,7 +119,7 @@
               {@const now = s ? at(s, app.v) : null}
               {@const mark = sx(Math.min(Math.max(app.v, X0), X1))}
               <div class="row">
-                <span class="lab" title={m.note}>{id === "pop" ? "Residents" : id === "hh" ? "Households" : m.label}</span>
+                <span class="lab" data-hint={m.note}>{id === "pop" ? "Residents" : id === "hh" ? "Households" : m.label}</span>
                 {#if view === "time"}
                   <svg class="t" viewBox="0 0 {W} {H}" width={W} height={H} aria-hidden="true">
                     <line class="axis" x1="3" x2={W - 3} y1={H - 1.5} y2={H - 1.5} />
@@ -132,7 +132,7 @@
                 {:else}
                   {@const st = shown?.get(id)}
                   {#if st}
-                    <button class="t strip" onclick={() => (app.spread = { kind: "wc", id })} title="Among {st.n} {st.noun}, lowest to highest. Open the full view."
+                    <button class="t strip" onclick={() => (app.spread = { kind: "wc", id })} data-hint="Among {st.n} {st.noun}, lowest to highest. Open the full view."
                       aria-label="{m.label}: where {cmp ? "the two areas sit" : "this area sits"} among {st.n} {st.noun}. Open the full view.">
                       {#each st.ticks as t}<i style="left:{t}%"></i>{/each}
                       {#if st.cmp != null}<span class="dcmp" style="left:{st.cmp}%"></span>{/if}
@@ -140,7 +140,7 @@
                     </button>
                   {:else}<span class="t none">{shown ? "–" : ""}</span>{/if}
                 {/if}
-                <span class="n">{#if s && !w}<em title="American Community Survey 5-year estimate; WFRC does not publish this for {sel.label}">ACS</em>{/if}<b>{now ? m.fmt(now.y) : "–"}</b>{#if now && now.x !== app.v}<small> ({now.x})</small>{/if}
+                <span class="n">{#if s && !w}<em data-hint="American Community Survey 5-year estimate; WFRC does not publish this for {sel.label}">ACS</em>{/if}<b>{now ? m.fmt(now.y) : "–"}</b>{#if now && now.x !== app.v}<small> ({now.x})</small>{/if}
                   {#if cmp}<span class="c"><i class="dot cmp"></i>{c ? m.fmt(at(c, app.v).y) : "–"}</span>{/if}</span>
                 <span class="n"><b>{w && end(w) != null ? m.fmt(end(w)!) : "–"}</b>
                   {#if cmp}<span class="c"><i class="dot cmp"></i>{wc && end(wc) != null ? m.fmt(end(wc)!) : "–"}</span>{/if}</span>

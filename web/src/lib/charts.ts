@@ -693,7 +693,7 @@ export function donut({ rows, order, seriesOrder, pal, format, width, height, co
     sw.style.cssText = `width:10px;height:10px;border-radius:3px;background:${colour(i)};display:inline-block;`;
     const name = document.createElement("span");
     name.textContent = c;
-    name.title = c;
+    name.dataset.hint = c; // the full name, when it is cut short (lib/hints.ts)
     name.style.cssText = "min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);";
     row.append(sw, name);
     for (const s of rings) {

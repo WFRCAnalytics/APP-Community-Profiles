@@ -97,7 +97,7 @@ export function addViewControls(map: maplibregl.Map, reset: () => void, selected
   map.addControl(nav, "top-right");
   const compass = (nav as any)._container?.querySelector(".maplibregl-ctrl-compass") as HTMLButtonElement | null;
   if (compass) {
-    compass.title = "Reset the view, north and tilt";
+    compass.dataset.hint = "Reset the view, north and tilt";
     compass.setAttribute("aria-label", "Reset the view, north and tilt");
     compass.addEventListener("click", (e) => { e.stopImmediatePropagation(); reset(); }, true);
   }
@@ -113,7 +113,7 @@ export class ZoomToControl implements maplibregl.IControl {
     el.className = "maplibregl-ctrl maplibregl-ctrl-group ctrl-reset";
     const b = document.createElement("button");
     b.type = "button";
-    b.title = "Zoom to the selected area";
+    b.dataset.hint = "Zoom to the selected area";
     b.setAttribute("aria-label", "Zoom to the selected area");
     b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg>';
     b.addEventListener("click", this.onClick);

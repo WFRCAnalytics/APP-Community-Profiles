@@ -47,14 +47,14 @@
 <div class="tile" class:goes={!!target} role="group" aria-label={label} bind:this={node}>
   {#if target}<button class="go" aria-label="{label}: go to the chart {target.title}" onclick={jump}><Icon name="arrow-up-right" size={16} /></button>{/if}
   <!-- How the figure was made is in the Sources panel, not on the figure. -->
-  <div class="tile-label"><span title={hint ?? label}>{label}</span></div>
+  <div class="tile-label"><span data-hint={hint ?? label}>{label}</span></div>
   <div class="v"><span class="tile-number">{value}</span>{#if moe}<span class="moe">{moe}</span>{/if}</div>
   <div class="chg">
     {#if change}<b>{change.text}</b> {change.since}{:else if meta}{meta}{/if}
-    {#if caution}<span class="warn" title="The margin of error is more than 30 percent of the estimate">Use with caution</span>{/if}
+    {#if caution}<span class="warn" data-hint="The margin of error is more than 30 percent of the estimate">Use with caution</span>{/if}
   </div>
   {#if strip}
-    <button class="strip" onclick={onspread} disabled={!onspread} aria-label="{label}: where {compare ? "the two areas sit" : "this area sits"} among {strip.n} {strip.noun}. Open the full view." title="Among {strip.n} {strip.noun}, lowest to highest">
+    <button class="strip" onclick={onspread} disabled={!onspread} aria-label="{label}: where {compare ? "the two areas sit" : "this area sits"} among {strip.n} {strip.noun}. Open the full view." data-hint="Among {strip.n} {strip.noun}, lowest to highest">
       {#each strip.ticks as t}<i style="left:{t}%"></i>{/each}
       {#if strip.cmp != null}<span class="pc" style="left:{strip.cmp}%"></span>{/if}
       {#if strip.sel != null}<span class="ps" style="left:{strip.sel}%"></span>{/if}

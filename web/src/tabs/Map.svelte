@@ -46,7 +46,7 @@
     <div class="pn-head"><h3>{heading || BY_ID[mapVar].label} across {plural}</h3>
       <span class="acts">
       <span class="dl">
-        <button class="sq" onclick={() => (menu = !menu)} disabled={busy} aria-haspopup="menu" aria-expanded={menu} aria-label="Download the map" title={busy ? "Making the image…" : "Download"}><Icon name="download" size={14} /></button>
+        <button class="sq" onclick={() => (menu = !menu)} disabled={busy} aria-haspopup="menu" aria-expanded={menu} aria-label="Download the map" data-hint={busy ? "Making the image…" : "Download"}><Icon name="download" size={14} /></button>
         {#if menu}
           <div class="dl-menu" role="menu">
             <button role="menuitem" onclick={() => download("png")}>PNG <span>image, 300 dpi</span></button>
@@ -55,7 +55,7 @@
           </div>
         {/if}
       </span>
-      <button class="sq" data-tour="map-expand" onclick={() => (full = !full)} aria-label={full ? "Exit full screen" : "Expand the map to full screen"} title={full ? "Exit full screen" : "Full screen"}><Icon name={full ? "minimize" : "maximize"} size={14} /></button></span>
+      <button class="sq" data-tour="map-expand" onclick={() => (full = !full)} aria-label={full ? "Exit full screen" : "Expand the map to full screen"} data-hint={full ? "Exit full screen" : "Full screen"}><Icon name={full ? "minimize" : "maximize"} size={14} /></button></span>
     </div>
     <div class="pn-body"><div style="position:absolute;inset:0;border-radius:10px;overflow:hidden"><MapCard bind:this={mapCard} bind:idX={mapVar} bind:plural bind:heading bind:growth /></div></div>
     {#if growth && app.selected?.type !== "place"}

@@ -14,7 +14,7 @@
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area.
   let { ids, wc = [], jobs = false, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; cols?: number; style?: string } = $props();
 
-  interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; hint?: string; spread?: { kind: "acs" | "wc"; id: string }; strip?: Strip | null; source?: Source; fid?: string }
+  interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; hint?: string; spread?: { kind: "acs" | "wc" | "pep"; id: string }; strip?: Strip | null; source?: Source; fid?: string }
 
   // Moves the figures onto the plate, keeping them in the tab's component tree.
   function toPlate(node: HTMLElement) {
@@ -73,7 +73,7 @@
       }
       const cv = cmp ? (hasPep(cmp.type) ? annual.at(cmp.type, cmp.id, v) : maps[ids.indexOf("pop")].get(cmp.id)?.value) : null;
       return {
-        label: "Population", value: fmtInt(now), method: "direct", strip, source: PEP("Population"), fid: "pop",
+        label: "Population", value: fmtInt(now), method: "direct", strip, source: PEP("Population"), fid: "pop", spread: { kind: "pep", id: "pop" },
         change: pct == null ? undefined : { text: `${pct >= 0 ? "+" : "−"}${fmtPct(Math.abs(pct), 1)}`, since: `since July ${v - 5}` },
         meta: `July 1, ${v}`,
         compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null,

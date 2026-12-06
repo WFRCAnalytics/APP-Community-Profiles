@@ -2,8 +2,8 @@
   // "Across the region": one measure for every comparable area as a dot strip, the chosen area and the compared one marked and named,
   // the county, region and state as reference lines. No ranks: the distribution shows where an area sits. Hover a dot for its name.
   import { app, displayName } from "../lib/app.svelte";
-  import { indicatorValues, type Ref } from "../lib/data";
-  import { FORMATS, slug, toCsv } from "../lib/format";
+  import { indicatorValues, pepByType, type Ref } from "../lib/data";
+  import { FORMATS, fmtInt, slug, toCsv } from "../lib/format";
   import { cardSvg, save, svgToPng } from "../lib/export";
   import { BY_ID } from "../lib/indicators";
   import { MEASURES, SOURCE, at, progressData, seriesFor } from "../lib/progress";
@@ -25,6 +25,7 @@
     const s = app.spread;
     if (!s) return null;
     if (s.kind === "acs") { const ind = BY_ID[s.id]; return { label: ind.label, fmt: FORMATS[ind.format], source: `${app.acs} 5-year estimates` }; }
+    if (s.kind === "pep") return { label: `Population, July 1, ${app.v}`, fmt: fmtInt, source: app.v >= 2020 ? "Utah Population Committee estimates, Kem C. Gardner Policy Institute" : "Census Bureau population estimates" };
     const m = MEASURES[s.id];
     return { label: m.label, fmt: m.fmt, source: `${SOURCE}, ${m.fields}` };
   });
@@ -43,6 +44,11 @@
       const ind = BY_ID[s.id];
       const [all, more] = await Promise.all([indicatorValues(db, ind, null, v, peers.type), extra.length ? indicatorValues(db, ind, extra, v) : new Map()]);
       for (const [id, x] of [...all, ...more]) if (x?.value != null) vals.set(id, x.value);
+    } else if (s.kind === "pep") {
+      // The annual estimate as of July 1 of the year shown, for the peers and for the reference and marked areas of other kinds.
+      const types = [...new Set([peers.type, ...extra.map((r) => r.type)])];
+      const maps = await Promise.all(types.map((t) => pepByType(db, t, [v])));
+      for (const m of maps) for (const [key, x] of m) vals.set(key.split("|")[0], x);
     } else {
       const all = await progressData(db);
       for (const id of [...peers.ids, ...extra.map((r) => r.id)]) { const sr = seriesFor(all, id, s.id); if (sr) vals.set(id, at(sr, v).y); }

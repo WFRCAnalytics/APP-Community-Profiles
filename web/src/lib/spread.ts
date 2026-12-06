@@ -8,11 +8,12 @@ import type { Db } from "./db";
 import { BY_ID } from "./indicators";
 import { site } from "./site";
 
-export type Spread = { kind: "acs" | "wc"; id: string };
+// acs: an ACS indicator; wc: a Wasatch Choice progress measure; pep: the annual population estimate (GPI from 2020, the Census before).
+export type Spread = { kind: "acs" | "wc" | "pep"; id: string };
 
 // Counts (residents, households, housing units) only make sense among areas of the same kind: no region or state lines, and no
 // pop-up for an area that has no peers of its own kind (the AOG, MPO, an RPO, the state).
-export const isCount = (s: Spread) => (s.kind === "acs" ? BY_ID[s.id]?.type === "count" : s.id === "pop" || s.id === "hh");
+export const isCount = (s: Spread) => (s.kind === "pep" ? true : s.kind === "acs" ? BY_ID[s.id]?.type === "count" : s.id === "pop" || s.id === "hh");
 export const SAME_KIND = ["place", "county", "fws"];
 export const spreadable = (s: Spread, type: string | undefined) => !!type && (!isCount(s) || SAME_KIND.includes(type));
 

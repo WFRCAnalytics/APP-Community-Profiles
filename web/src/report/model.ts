@@ -1,7 +1,8 @@
 // Everything the report shows, loaded once from the same queries the dashboard uses and held as plain data. Nothing here reads
 // the app's live state: the caller freezes it in a `Ctx` first, so changing the area or year while a report builds cannot mix two
 // views in one document.
-import { areaCounties, centroids, registry, geojson, hasPep, indicatorSeries, indicatorValues, lodesSeries, lodesValues, odCountyFlows, odFlowsBy, pepSeries, qcewCodes, qcewIndustries } from "../lib/data";
+import { GPI_TYPES, areaCounties, beaJobsSeries, centroids, gpiProjectionSeries, registry, geojson, hasPep, huiRows, indicatorSeries, indicatorValues, lodesSeries, lodesValues, odCountyFlows, odFlowsBy, pepSeries, qcewCodes, qcewIndustries } from "../lib/data";
+import { MEASURES, figure, progressData, seriesFor } from "../lib/progress";
 import type { Db } from "../lib/db";
 import { site } from "../lib/site";
 import { peersOf, referencesFor } from "../lib/spread";
@@ -92,7 +93,8 @@ const check = (ctx: Ctx) => { if (ctx.signal?.aborted) throw new DOMException("R
 
 // ---- panels -------------------------------------------------------------------------------------------------------
 
-interface ShareOpts { as: "bars" | "donut" | "stacked" | "columns"; sort?: boolean; top?: number; max?: number }
+// `upright` draws categories that run in time (decades built) as columns; otherwise the form follows the app's rule (share()).
+interface ShareOpts { upright?: boolean; sort?: boolean; top?: number; max?: number }
 export type SpecSource = Spec | ((ctx: Ctx) => Promise<{ spec: Spec; categories: Category[] }>);
 
 const orderOf = (rows: ShareRow[], cats: string[], o: ShareOpts) => {
@@ -101,23 +103,26 @@ const orderOf = (rows: ShareRow[], cats: string[], o: ShareOpts) => {
   return order;
 };
 
-/** A share-of-total chart (one distribution from specs.ts) at its fixed print type. */
-export function share(source: SpecSource, o: ShareOpts): Loader {
+/** A share-of-total chart (one distribution from specs.ts), in the app's form (components/ShareCard.svelte): a whole of two to five
+ *  parts as a donut; ordered bands, longer lists and sorted lists as bars; decades built (`upright`) as columns. */
+export function share(source: SpecSource, o: ShareOpts = {}): Loader {
   return async (ctx) => {
     const { spec, categories } = typeof source === "function" ? await source(ctx) : { spec: source, categories: source.categories };
     const rows = await distribution(ctx.db, spec, ctx.refs, ctx.v, categories);
     if (!rows.length) return empty();
-    return { kind: o.as, rows, order: orderOf(rows, categories.map((c) => c.label), o), series: ctx.refs.map((r) => r.label), fmt: pct1 };
+    const order = orderOf(rows, categories.map((c) => c.label), o);
+    const kind = o.upright ? "columns" : o.sort || spec.ordered || order.length > 5 ? "bars" : "donut";
+    return { kind, rows, order, series: ctx.refs.map((r) => r.label), fmt: pct1 };
   };
 }
 
-/** A rate chart: the share of each group with some trait (disability by age). */
-export function rate(key: string, as: "bars" | "columns" = "bars"): Loader {
+/** A rate chart: the share of each group with some trait (disability by age), as bars, as in the app. */
+export function rate(key: string): Loader {
   return async (ctx) => {
     const spec = RATES[key];
     const rows = await rates(ctx.db, spec, ctx.refs, ctx.v);
     if (!rows.length) return empty();
-    return { kind: as, rows, order: spec.rates.map((r) => rateLabel(spec, r.label, ctx.v)), series: ctx.refs.map((r) => r.label), fmt: pct1 };
+    return { kind: "bars", rows, order: spec.rates.map((r) => rateLabel(spec, r.label, ctx.v)), series: ctx.refs.map((r) => r.label), fmt: pct1 };
   };
 }
 
@@ -192,13 +197,13 @@ export function languages(): Loader {
   };
 }
 
-/** Jobs (WAC) by one LODES breakdown. */
-export function jobsBy(group: string, o: { top?: number; sort?: boolean; as?: "bars" | "donut" | "columns" } = {}): Loader {
+/** Jobs (WAC) by one LODES breakdown, as bars, as in the app. */
+export function jobsBy(group: string, o: { top?: number; sort?: boolean } = {}): Loader {
   return async (ctx) => {
     const rows = await lodesDistribution(ctx.db, "wac", ctx.refs, ctx.lodes, group);
     if (!rows.length) return empty();
     const cats = [...new Set(rows.map((r) => r.category))];
-    return { kind: o.as ?? "bars", rows, order: o.sort ? sortByFirst(rows).slice(0, o.top ?? 99) : cats.slice(0, o.top ?? 99), series: ctx.refs.map((r) => r.label), fmt: pct1 };
+    return { kind: "bars", rows, order: o.sort ? sortByFirst(rows).slice(0, o.top ?? 99) : cats.slice(0, o.top ?? 99), series: ctx.refs.map((r) => r.label), fmt: pct1 };
   };
 }
 
@@ -210,8 +215,8 @@ export function lodesTrend(kind: "wac" | "rac"): Loader {
   };
 }
 
-/** Private-sector employment or pay by industry sector (BLS QCEW), for the areas it covers. */
-export function qcew(variable: "employment" | "avg_annual_pay"): Loader {
+/** Private-sector employment, establishments or pay by industry sector (BLS QCEW), for the areas it covers. */
+export function qcew(variable: "employment" | "estabs" | "avg_annual_pay"): Loader {
   return async (ctx) => {
     const codes = await qcewCodes(ctx.db);
     const label = new Map(codes.filter((c) => c.kind === "industry").map((c) => [c.code, c.label]));
@@ -224,32 +229,103 @@ export function qcew(variable: "employment" | "avg_annual_pay"): Loader {
       const v = rows.find((x) => x.industry === code)?.[variable];
       return typeof v === "number" ? [{ category: name(code), series: r.label, value: v }] : [];
     }));
-    return { kind: "bars", rows, order: order.map(name), series: ctx.refs.map((r) => r.label), fmt: variable === "employment" ? FMT.compact : num((v) => `$${fmtCompact(v)}`) };
+    return { kind: "bars", rows, order: order.map(name), series: ctx.refs.map((r) => r.label), fmt: variable === "avg_annual_pay" ? num((v) => `$${fmtCompact(v)}`) : variable === "estabs" ? FMT.int : FMT.compact };
   };
 }
 
 // ---- tiles --------------------------------------------------------------------------------------------------------
 
+// Key figures, from the same sources as the app's (components/Tiles.svelte). Most are the ACS indicator of that id; five follow the
+// app's order of sources instead:
+// - "pop": the annual estimate (GPI from 2020, the Census before) where there is one, the ACS otherwise;
+// - "housing_units": WFRC's Housing Unit Inventory for the latest year where it holds at least 90% of the ACS count, the ACS otherwise;
+// - "jobs": BEA total employment for the areas BEA covers, LODES jobs located here elsewhere;
+// - "proj:pop", "proj:hh": residents and households in 2050, GPI's baseline projection where GPI projects the area, WFRC's
+//   Wasatch Choice figures where it does not.
+export const SPECIAL = new Set(["jobs", "proj:pop", "proj:hh"]); // figures that are not ACS indicators
+
+async function specialTile(ctx: Ctx, id: string): Promise<Tile | null> {
+  const { db, sel, cmp, v } = ctx;
+  const refs = [sel, ...(cmp ? [cmp] : [])];
+  const pct = (now?: number | null, then?: number | null) => (now != null && then ? `${now >= then ? "+" : "−"}${fmtPct(Math.abs(now / then - 1), 1)}` : null);
+  if (id === "pop" && hasPep(sel.type)) {
+    const rows = await pepSeries(db, refs);
+    const of = (aid: string, y: number) => rows.find((r) => r.id === aid && r.year === y)?.value;
+    const now = of(sel.id, v);
+    if (now == null) return null;
+    const ch = pct(now, of(sel.id, v - 5)), cv = cmp ? of(cmp.id, v) : null;
+    return { label: "Population", value: fmtInt(now), meta: `July 1, ${v}`, method: null, change: ch ? { text: ch, since: `since July ${v - 5}` } : undefined,
+      spark: rows.filter((r) => r.id === sel.id && r.year <= v).map((r) => ({ x: r.year, y: r.value })),
+      compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null };
+  }
+  if (id === "housing_units" && v === ctx.latestVintage) {
+    const [rows, census] = await Promise.all([huiRows(db, refs), indicatorValues(db, BY_ID.housing_units, refs, v)]);
+    const units = (aid: string) => { const u = rows.filter((x) => x.id === aid).reduce((t, x) => t + x.units, 0), c = census.get(aid)?.value; return c && u / c >= 0.9 ? u : null; };
+    const mine = units(sel.id);
+    if (mine == null) return null;
+    const cv = cmp ? units(cmp.id) ?? census.get(cmp.id)?.value ?? null : null;
+    return { label: "Housing units", value: fmtInt(mine), meta: "WFRC inventory, mostly 2024", method: null, spark: [], compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null };
+  }
+  if (id === "jobs") {
+    if (GPI_TYPES.has(sel.type)) {
+      const rows = await beaJobsSeries(db, refs);
+      const of = (aid: string, y: number) => rows.find((r) => r.id === aid && r.year === y)?.value;
+      const last = Math.max(...rows.filter((r) => r.id === sel.id && r.year <= v).map((r) => r.year));
+      if (!Number.isFinite(last)) return null;
+      const ch = pct(of(sel.id, last), of(sel.id, last - 5)), cv = cmp && GPI_TYPES.has(cmp.type) ? of(cmp.id, last) : null;
+      return { label: "Jobs", value: fmtInt(of(sel.id, last)), meta: `BEA, ${last}`, method: "direct", change: ch ? { text: ch, since: `since ${last - 5}` } : undefined,
+        spark: rows.filter((r) => r.id === sel.id).map((r) => ({ x: r.year, y: r.value })), compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null };
+    }
+    const [now, then] = await Promise.all([lodesValues(db, "wac", refs, ctx.lodes), lodesValues(db, "wac", refs, ctx.lodes - 5).catch(() => new Map<string, number>())]);
+    const ch = pct(now.get(`${sel.id}|C000`), then.get(`${sel.id}|C000`));
+    return { label: "Jobs located here", value: fmtInt(now.get(`${sel.id}|C000`)), meta: `LODES8 ${ctx.lodes}`, method: "aggregated", change: ch ? { text: ch, since: `since ${ctx.lodes - 5}` } : undefined,
+      spark: [], compare: cmp ? { label: cmp.label, value: fmtInt(now.get(`${cmp.id}|C000`)) } : null };
+  }
+  if (id === "proj:pop" || id === "proj:hh") {
+    const m = id === "proj:pop" ? "pop" : "hh", label = m === "pop" ? "Residents in 2050" : "Households in 2050";
+    if (GPI_TYPES.has(sel.type)) {
+      const rows = await gpiProjectionSeries(db, m, refs);
+      const of = (aid: string, y: number) => rows.find((r) => r.id === aid && r.year === y)?.value;
+      const now = of(sel.id, 2050), base = of(sel.id, 2025);
+      if (now == null) return null;
+      const cv = cmp && GPI_TYPES.has(cmp.type) ? of(cmp.id, 2050) : null;
+      return { label, value: fmtInt(now), meta: base ? `${now >= base ? "+" : "−"}${fmtPct(Math.abs(now / base - 1), 0)} from 2025, GPI` : "GPI projection", method: null, spark: [],
+        compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null };
+    }
+    const prog = await progressData(db).catch(() => null);
+    const s = prog ? seriesFor(prog, sel.id, m) : null;
+    if (!prog || !s) return null;
+    const f = figure(MEASURES[m], s, v), c = cmp ? seriesFor(prog, cmp.id, m) : null;
+    return { label, value: f.value, meta: `${f.meta}, WFRC`, method: null, spark: [], compare: cmp ? { label: cmp.label, value: c ? figure(MEASURES[m], c, v).value : "–" } : null };
+  }
+  return null;
+}
+
 export async function loadTiles(ctx: Ctx, ids: string[], jobs = false): Promise<Tile[]> {
   const { db, sel, cmp, refs, v } = ctx;
   const years = new Set(ctx.years);
-  const [maps, wac, rac, hist] = await Promise.all([
-    Promise.all(ids.map((id) => indicatorValues(db, BY_ID[id], refs, v))),
+  const acs = ids.filter((id) => !SPECIAL.has(id));
+  const [maps, wac, rac, hist, special] = await Promise.all([
+    Promise.all(acs.map((id) => indicatorValues(db, BY_ID[id], refs, v))),
     jobs ? lodesValues(db, "wac", refs, ctx.lodes) : null,
     jobs ? lodesValues(db, "rac", refs, ctx.lodes) : null,
-    Promise.all(ids.map((id) => indicatorSeries(db, BY_ID[id], [sel]).catch(() => []))),
+    Promise.all(acs.map((id) => indicatorSeries(db, BY_ID[id], [sel]).catch(() => []))),
+    Promise.all(ids.map((id) => (SPECIAL.has(id) || id === "pop" || id === "housing_units" ? specialTile(ctx, id).catch(() => null) : null))),
   ]);
-  const out = ids.map((id, i): Tile => {
+  const out = ids.flatMap((id, k): Tile[] => {
+    if (special[k]) return [special[k]!];
+    if (SPECIAL.has(id)) return [];
+    const i = acs.indexOf(id);
     const ind = BY_ID[id], f = FORMATS[ind.format];
     const a = maps[i].get(sel.id), b = cmp ? maps[i].get(cmp.id) : null;
-    return {
+    return [{
       label: ind.label, value: a?.value == null ? "–" : f(a.value),
       meta: a?.moe != null ? `±${f(a.moe)}${lowReliability(a.value, a.moe) ? ", use with caution" : ""}` : String(v),
       change: changeSince(id, a?.value, hist[i].find((p) => p.vintage === v - 5)?.value, v),
       method: a?.value == null ? null : a.method,
       spark: hist[i].filter((p) => years.has(p.vintage) && p.vintage <= v).map((p) => ({ x: p.vintage, y: p.value! })),
       compare: cmp ? { label: cmp.label, value: b?.value == null ? "–" : f(b.value) } : null,
-    };
+    }];
   });
   if (wac && rac) {
     const jobsOf = (id: string) => wac.get(`${id}|C000`) ?? 0, workersOf = (id: string) => rac.get(`${id}|C000`) ?? 0;

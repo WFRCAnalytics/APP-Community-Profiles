@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BY_ID } from "../lib/indicators";
 import { flowFrame, flowViewFrame, tractsFor } from "./geo";
 import { placePanels } from "./layout";
-import { MAPS, empty, type Panel } from "./model";
+import { MAPS, SPECIAL, empty, type Panel } from "./model";
 import { GRID, posterRects } from "./posterBuild";
 import { PAGES } from "./plan";
 import { PRESETS, SECTIONS, pageCount } from "./sections";
@@ -64,7 +64,7 @@ describe("the curated plan", () => {
   const stub = (title: string, span?: Panel["span"]): Panel => ({ title, span, data: empty() });
 
   it("names only indicators that exist", () => {
-    for (const p of PAGES) for (const id of p.tiles?.ids ?? []) expect(BY_ID[id], `${p.id}: ${id}`).toBeDefined();
+    for (const p of PAGES) for (const id of p.tiles?.ids ?? []) expect(BY_ID[id] ?? SPECIAL.has(id), `${p.id}: ${id}`).toBeTruthy();
     for (const m of MAPS) { expect(BY_ID[m.id], m.id).toBeDefined(); expect(BY_ID[m.id].map, m.id).toBe(true); }
   });
 

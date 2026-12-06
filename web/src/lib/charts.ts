@@ -6,6 +6,7 @@
 // Colour grammar: one area draws in the theme accent; with a comparison the selected area is blue and the compared area
 // orange-brown, so the two can be told apart (`areaColors`). The population
 // pyramid keeps the industry convention instead: men blue on the left, women pink on the right.
+import { CATEGORY_COLORS } from "./palette";
 import * as Plot from "@observablehq/plot";
 import type { Method } from "./format";
 import type { Palette } from "./theme.svelte";
@@ -699,7 +700,7 @@ export function stacked100({ rows, order, seriesOrder, pal, format, width, heigh
 
 // Categories take their own colours (Okabe-Ito, minus the blue and orange that mean selected and compared area), so a ring is
 // told apart from the other ring by position, not by hue. Two areas are drawn as two rings: the outer is the selected area.
-export const CATEGORY_COLORS = ["#009E73", "#E69F00", "#56B4E9", "#CC79A7", "#8E6BB8", "#7A8497", "#B07A4B", "#4C7A6B", "#C9B21E", "#D1495B", "#3D5A80", "#98C1D9"];
+export { CATEGORY_COLORS } from "./palette";
 
 // An annular sector between radii r0 and r1, from angle a0 to a1 (radians, clockwise from 12 o'clock).
 export function arcPath(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number): string {

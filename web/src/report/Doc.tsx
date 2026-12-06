@@ -9,7 +9,7 @@ import logoWhite from "../assets/wfrc-white.png";
 import { TYPE_LABEL } from "../lib/indicators";
 import { plate } from "../lib/plate";
 import type { GridPage, Page as ReportPage, ReportModel, TablePage } from "./build";
-import { ColumnChart, DivergingChart, DotChart, TripleChart, LineChart, Pyramid, StackedChart } from "./charts";
+import { BarChart, ColumnChart, DivergingChart, DonutChart, TripleChart, LineChart, Pyramid, StackedChart } from "./charts";
 import { ChoroplethMap, FlowDiagram, FlowRouteMap } from "./maps";
 import { placePanels } from "./layout";
 import type { Orientation, Panel, PanelData, Tile } from "./model";
@@ -119,13 +119,13 @@ function Tiles({ tiles, w, top }: { tiles: Tile[]; w: number; top: number }): Re
 
 function Chart({ data, w, h }: { data: PanelData; w: number; h: number }): ReactElement | null {
   switch (data.kind) {
-    // Categories are a dot plot, as in the app; a part-of-a-whole with up to four parts is one 100% bar per area, in tones of
-    // the area's colour, and more parts fall back to the dot plot.
-    case "bars": return <DotChart rows={data.rows} order={data.order} series={data.series} w={w} h={h} fmt={data.fmt} />;
+    // The app's forms: a whole of two to five parts is a donut (a hue for each part, a compared area as the inner ring); ordered
+    // bands, longer and sorted lists are horizontal bars; categories that run in time (decades built) are columns.
+    case "bars": return <BarChart rows={data.rows} order={data.order} series={data.series} w={w} h={h} fmt={data.fmt} />;
     case "columns": return <ColumnChart rows={data.rows} order={data.order} series={data.series} w={w} h={h} fmt={data.fmt} />;
-    case "donut": return new Set(data.rows.map((r) => r.category)).size <= 4
-      ? <StackedChart rows={data.rows} order={data.order} series={data.series} w={w} h={Math.min(h, 40 + data.series.length * 46)} fmt={data.fmt} />
-      : <DotChart rows={data.rows} order={data.order} series={data.series} w={w} h={h} fmt={data.fmt} />;
+    case "donut": return new Set(data.rows.map((r) => r.category)).size <= 5
+      ? <DonutChart rows={data.rows} order={data.order} series={data.series} w={w} h={h} fmt={data.fmt} />
+      : <BarChart rows={data.rows} order={data.order} series={data.series} w={w} h={h} fmt={data.fmt} />;
     case "stacked": return <StackedChart rows={data.rows} order={data.order} series={data.series} w={w} h={h} fmt={data.fmt} plain={data.plain} />;
     case "line": return <LineChart series={data.series} w={w} h={h} fmt={data.fmt} tick={data.tick} highlight={data.highlight} zero={data.zero} />;
     case "pyramid": return <Pyramid rows={data.rows} other={data.other} ages={data.ages} w={w} h={h} otherLabel={data.otherLabel} />;

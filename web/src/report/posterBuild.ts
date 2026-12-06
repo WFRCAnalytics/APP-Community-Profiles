@@ -28,7 +28,7 @@ export interface PosterModel {
   mapYear: number;
 }
 
-const TILES = ["pop", "households", "median_age", "age65", "median_income", "poverty", "bachelors", "unemployment", "renters", "median_rent", "median_value", "wfh"];
+const TILES = ["pop", "households", "housing_units", "jobs", "median_age", "median_income", "poverty", "bachelors", "unemployment", "renters", "median_rent", "median_value"];
 
 type Rect = [number, number, number, number];   // column, row, columns, rows
 interface Slot { title: string; note?: string; source?: Source; load: Loader; at: Partial<Record<Orientation, Rect>> }
@@ -39,16 +39,16 @@ const SLOTS: Slot[] = [
   { title: "Age and sex", note: "Share of the population in each 5-year age group.", load: pyramid(), at: { portrait: [0, 0, 1, 2], landscape: [0, 0, 2, 2] } },
   { title: "Population over time", source: "pep", load: populationTrend(), at: { portrait: [1, 0, 1, 1], landscape: [2, 0, 1, 1] } },
   { title: "Median household income", load: trend("median_income"), at: { portrait: [2, 0, 1, 1], landscape: [3, 0, 1, 1] } },
-  { title: "Race and Hispanic origin", load: share(SPECS.raceEthnicity, { as: "bars", sort: true, top: 6 }), at: { portrait: [1, 1, 1, 1], landscape: [4, 0, 1, 1] } },
-  { title: "Own or rent", load: share(SPECS.tenure, { as: "donut" }), at: { portrait: [2, 1, 1, 1], landscape: [5, 0, 1, 1] } },
-  { title: "Household income", note: "Dollars of each year.", load: share(SPECS.income, { as: "bars" }), at: { portrait: [0, 2, 1, 1], landscape: [5, 2, 1, 1] } },
+  { title: "Race and Hispanic origin", load: share(SPECS.raceEthnicity, { sort: true, top: 6 }), at: { portrait: [1, 1, 1, 1], landscape: [4, 0, 1, 1] } },
+  { title: "Own or rent", load: share(SPECS.tenure), at: { portrait: [2, 1, 1, 1], landscape: [5, 0, 1, 1] } },
+  { title: "Household income", note: "Dollars of each year.", load: share(SPECS.income), at: { portrait: [0, 2, 1, 1], landscape: [5, 2, 1, 1] } },
   { title: "Jobs by industry", source: "lodes", note: "Share of jobs located here.", load: jobsBy("industry", { sort: true, top: 8 }), at: { portrait: [0, 3, 1, 1], landscape: [4, 2, 1, 1] } },
-  { title: "How workers get to work", load: share(SPECS.commuteMode, { as: "donut" }), at: { portrait: [0, 4, 1, 1], landscape: [0, 2, 1, 1] } },
-  { title: "Educational attainment (25 and over)", load: share(SPECS.education, { as: "donut" }), at: { portrait: [0, 5, 1, 1], landscape: [1, 2, 1, 1] } },
+  { title: "How workers get to work", load: share(SPECS.commuteMode), at: { portrait: [0, 4, 1, 1], landscape: [0, 2, 1, 1] } },
+  { title: "Educational attainment (25 and over)", load: share(SPECS.education), at: { portrait: [0, 5, 1, 1], landscape: [1, 2, 1, 1] } },
 ];
 // Shown only where the commute flows cannot be mapped: they fill the 2 by 2 block in the flow map's place.
 const FALLBACK: Slot[] = [
-  { title: "Travel time to work", load: share(SPECS.travelTime, { as: "columns" }), at: { portrait: [1, 4, 1, 1], landscape: [2, 1, 1, 1] } },
+  { title: "Travel time to work", load: share(SPECS.travelTime), at: { portrait: [1, 4, 1, 1], landscape: [2, 1, 1, 1] } },
   { title: "Median gross rent", load: trend("median_rent"), at: { portrait: [2, 4, 1, 1], landscape: [3, 1, 1, 1] } },
   { title: "Poverty by age", note: "Share of each age group below the poverty level.", load: rate("povertyByAge"), at: { portrait: [1, 5, 1, 1], landscape: [2, 2, 1, 1] } },
   { title: "Vehicles available", note: "Share of all households.", load: vehicleBars(), at: { portrait: [2, 5, 1, 1], landscape: [3, 2, 1, 1] } },

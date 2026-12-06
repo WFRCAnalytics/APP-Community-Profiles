@@ -1,6 +1,7 @@
 // The report's charts, drawn straight with react-pdf's vector primitives (so they are crisp at any zoom and their text is real
 // text). Each takes the size of the cell it fills in points and draws inside it. Colour grammar as in the app: lake blue is the
-// selected area, brine red the compared one, and the parts of a whole are tones of the area's own colour.
+// selected area, brine red the compared one, and the parts of a whole (donut slices) a hue each, from the app's category palette.
+import { CATEGORY_COLORS } from "../lib/palette";
 import { Circle, G, Line, Path, Rect, Svg, Text } from "@react-pdf/renderer";
 import type { ReactElement } from "react";
 import { C, F, tones } from "./theme";
@@ -113,45 +114,6 @@ export function BarChart({ rows, order, series, w, h, fmt, max }: { rows: Row[];
   );
 }
 
-/** A dot plot, the app's form for categories: one row per category on a shared axis from zero, the selected area as a filled dot and
- * the compared area as a ring, joined by a line; the values in a column at the right in each area's colour. */
-export function DotChart({ rows, order, series, w, h, fmt, max }: { rows: Row[]; order: string[]; series: string[]; w: number; h: number; fmt: Fmt; max?: number }): ReactElement {
-  const cats = order.filter((c) => rows.some((r) => r.category === c));
-  const n = Math.max(1, cats.length), ns = series.length;
-  const top = ns > 1 ? LEGEND_H : 4;
-  const pitch = Math.min(22, (h - top - 10) / n);
-  const fs = Math.max(5.4, Math.min(6.8, pitch * 0.4 + 1.4));
-  const lw = Math.min(w * 0.42, Math.max(40, Math.max(0, ...cats.map((c) => labelW(c, fs))) + 10));
-  const valW = ns > 1 ? 58 : 30;
-  const x0 = lw, x1 = w - valW - 6;
-  const peak = max ?? Math.max(1e-9, ...rows.map((r) => r.value));
-  const X = (v: number) => x0 + (Math.max(0, v) / peak) * (x1 - x0);
-  const r = Math.max(2, Math.min(3.4, pitch * 0.22));
-  const val = (cat: string, s: string) => rows.find((x) => x.category === cat && x.series === s)?.value;
-  return (
-    <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-      {ns > 1 && <Legend y={8} items={series.map((s, i) => ({ label: s, color: seriesColors(2)[i] }))} />}
-      {[0, 0.5, 1].map((t) => <Line key={t} x1={n2(x0 + t * (x1 - x0))} x2={n2(x0 + t * (x1 - x0))} y1={top} y2={top + n * pitch} stroke={C.grid} strokeWidth={0.6} />)}
-      {cats.map((cat, i) => {
-        const y = top + i * pitch + pitch / 2;
-        const a = val(cat, series[0]), b = ns > 1 ? val(cat, series[1]) : undefined;
-        return (
-          <G key={cat}>
-            <Txt x={lw - 6} y={y + fs * 0.35} s={fit(cat, lw - 8, fs)} size={fs} fill={C.ink} anchor="end" />
-            <Line x1={x0} x2={x1} y1={n2(y)} y2={n2(y)} stroke={C.grid} strokeWidth={0.6} />
-            {a != null && b != null && <Line x1={n2(X(a))} x2={n2(X(b))} y1={n2(y)} y2={n2(y)} stroke={C.faint} strokeWidth={1} />}
-            {b != null && <Circle cx={n2(X(b))} cy={n2(y)} r={r} fill={C.white} stroke={C.cmp} strokeWidth={1.3} />}
-            {a != null && <Circle cx={n2(X(a))} cy={n2(y)} r={r} fill={C.sel} />}
-            {a != null && <Txt x={ns > 1 ? w - 30 : w} y={y + 2.2} s={fmt(a)} size={6.4} fill={C.sel} weight={700} anchor="end" />}
-            {b != null && <Txt x={w} y={y + 2.2} s={fmt(b)} size={6.4} fill={C.cmp} weight={700} anchor="end" />}
-          </G>
-        );
-      })}
-    </Svg>
-  );
-}
-
-/** Words wrapped onto at most `max` lines of about `chars` characters, the last one shortened with an ellipsis if it still overflows. */
 function wrapWords(text: string, chars: number, max = 3): string[] {
   const lines: string[] = [];
   let line = "";
@@ -332,7 +294,9 @@ export function DonutChart({ rows, order, series, w, h, fmt }: { rows: Row[]; or
   const r = Math.max(10, Math.min((h - top) / 2 - 1, w * 0.22, 66));
   const cx = r + 1, cy = top + (h - top) / 2;
   const val = (cat: string, s: string) => rows.find((x) => x.category === cat && x.series === s)?.value ?? 0;
-  const colors = tones(C.sel, cats.length);
+  // A hue for each part, as in the app; men and women keep the pyramid's colours, as the app's sex donut does.
+  const sexes = cats.length === 2 && cats[0] === "Men" && cats[1] === "Women";
+  const colors = sexes ? [C.male, C.female] : cats.map((_, i) => CATEGORY_COLORS[i % CATEGORY_COLORS.length]);
   const lx = 2 * r + 14;
   const colA = w, colB = w - 30;
   // A long label wraps onto a second line (the legend is taller, not cut short); with many labels it falls back to one line each.

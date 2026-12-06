@@ -440,6 +440,11 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
   const Y = (y: number) => T + (h - T - B) - ((y - lo) / (hi - lo || 1)) * (h - T - B);
   const years = [...new Set(xs)].sort((a, b) => a - b);
   const want = Math.max(2, Math.min(6, Math.floor((w - L) / 38)));
+  // Each line is marked at its point at (or the latest before) the year to mark, as in the app; with no limit (the latest year shown,
+  // model.ts mark) every line marks its own latest point and the guide stands at the latest of them.
+  const markOf = (pts: LineSeries["points"]) => (highlight == null ? pts[pts.length - 1] : pts.filter((p) => p.x <= highlight).pop() ?? pts[0]);
+  const guide = highlight == null ? null : Number.isFinite(highlight) ? highlight
+    : Math.max(...series.filter((s) => !s.ref && s.points.length).map((s) => markOf([...s.points].sort((a, b) => a.x - b.x)).x));
   const shown = years.filter((_, i) => i === years.length - 1 || i % Math.max(1, Math.ceil(years.length / want)) === 0).filter((x, _i, a) => x === a[a.length - 1] || a[a.length - 1] - x >= (x1 - x0) / (want * 1.6));
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
@@ -451,7 +456,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
         </G>
       ))}
       {shown.map((x) => <Txt key={x} x={X(x)} y={h - 3} s={String(x)} size={6} fill={C.faint} anchor="middle" />)}
-      {highlight != null && highlight >= x0 && highlight <= x1 && <Line x1={n2(X(highlight))} x2={n2(X(highlight))} y1={T} y2={h - B} stroke={C.faint} strokeWidth={0.6} strokeDasharray="2 2" />}
+      {guide != null && guide >= x0 && guide <= x1 && <Line x1={n2(X(guide))} x2={n2(X(guide))} y1={T} y2={h - B} stroke={C.faint} strokeWidth={0.6} strokeDasharray="2 2" />}
       {series.map((s) => {
         const pts = [...s.points].sort((a, b) => a.x - b.x);
         if (!pts.length) return null;
@@ -459,8 +464,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
         if (s.ref) return pts.length > 1 ? <Path key={s.label} d={d} stroke={s.color} strokeWidth={1.1} strokeDasharray={s.dash ? "3 2" : undefined} fill="none" strokeLinejoin="round" /> : null;
         const banded = pts.every((p) => p.lo != null && p.hi != null) && pts.length > 1;
         const band = banded ? `${pts.map((p, i) => `${i ? "L" : "M"}${n2(X(p.x))},${n2(Y(p.hi!))}`).join("")}${[...pts].reverse().map((p) => `L${n2(X(p.x))},${n2(Y(p.lo!))}`).join("")}Z` : "";
-        const last = pts[pts.length - 1];
-        const mark = highlight != null ? pts.find((p) => p.x === highlight) ?? last : last;
+        const mark = markOf(pts);
         const before = pts[pts.indexOf(mark) - 1];
         const falling = !!before && mark.y < before.y;
         return (

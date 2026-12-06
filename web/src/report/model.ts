@@ -134,7 +134,7 @@ export function trend(id: string, zero = false): Loader {
       points: data.filter((d) => d.id === r.id).map((d) => ({ x: d.vintage, y: d.value!, lo: d.moe == null ? null : d.value! - d.moe, hi: d.moe == null ? null : d.value! + d.moe })),
     })).filter((s) => s.points.length);
     if (!series.length) return empty();
-    return { kind: "line", series, fmt: num(FORMATS[ind.format]), tick: tickFor(ind), highlight: ctx.v, zero };
+    return { kind: "line", series, fmt: num(FORMATS[ind.format]), tick: tickFor(ind), highlight: mark(ctx), zero };
   };
 }
 
@@ -160,7 +160,7 @@ export function populationTrend(): Loader {
     if (ctx.refs.every((r) => hasPep(r.type))) {
       const rows = await pepSeries(ctx.db, ctx.refs);
       const series: LineSeries[] = ctx.refs.map((r, i) => ({ label: r.label, color: i === 0 ? C.sel : C.cmp, points: rows.filter((p) => p.id === r.id).map((p) => ({ x: p.year, y: p.value })) })).filter((s) => s.points.length);
-      if (series.length) return { kind: "line", series, fmt: FMT.int, tick: FMT.compact, highlight: Math.min(ctx.v, Math.max(...series.flatMap((s) => s.points.map((p) => p.x)))), note: "Annual estimates; they differ a little from the 5-year survey figure in the tiles." };
+      if (series.length) return { kind: "line", series, fmt: FMT.int, tick: FMT.compact, highlight: mark(ctx, Math.min(ctx.v, Math.max(...series.flatMap((s) => s.points.map((p) => p.x))))), note: "Annual estimates; they differ a little from the 5-year survey figure in the tiles." };
     }
     return trend("pop")(ctx);
   };
@@ -206,7 +206,7 @@ export function lodesTrend(kind: "wac" | "rac"): Loader {
   return async (ctx) => {
     const rows = await lodesSeries(ctx.db, kind, ctx.refs);
     const series: LineSeries[] = ctx.refs.map((r, i) => ({ label: r.label, color: i === 0 ? C.sel : C.cmp, points: rows.filter((p) => p.id === r.id).map((p) => ({ x: p.year, y: p.value })) })).filter((s) => s.points.length);
-    return series.length ? { kind: "line", series, fmt: FMT.int, tick: FMT.compact, highlight: Math.min(ctx.v, ctx.lodes) } : empty();
+    return series.length ? { kind: "line", series, fmt: FMT.int, tick: FMT.compact, highlight: mark(ctx, Math.min(ctx.v, ctx.lodes)) } : empty();
   };
 }
 
@@ -266,6 +266,9 @@ export async function loadTiles(ctx: Ctx, ids: string[], jobs = false): Promise<
 export interface MapBase { area: Feature; tracts: Feature[]; label: string; context: Feature[] }
 
 /** ACS tracts were redrawn in 2020, so a map for an earlier vintage uses the newest one. */
+// The year a line chart marks, as in the app (app.mark): the year shown, capped at a source's own years (`y`); when the year shown
+// is the latest, every line marks its own latest point.
+export const mark = (ctx: Ctx, y: number = ctx.v) => (ctx.v >= ctx.latestVintage ? Infinity : y);
 export const tractYear = (ctx: Ctx) => (ctx.v >= 2021 ? ctx.v : ctx.latestVintage);
 
 export async function mapBases(ctx: Ctx): Promise<MapBase[]> {

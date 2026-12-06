@@ -19,18 +19,20 @@
   "place": "4967000",
   "state": "49"
  },
- "organization": "WFRC",
- "outside_id": "other-ut",
- "peers": {
+ "listed": {
   "counties": [
-   "49003",
    "49011",
    "49029",
    "49035",
    "49045",
    "49057"
-  ],
-  "label": "WFRC region"
+  ]
+ },
+ "organization": "WFRC",
+ "outside_id": "other-ut",
+ "peers": {
+  "counties": [],
+  "label": ""
  },
  "region_labels": {
   "aog-wfrc": "WFRC region"

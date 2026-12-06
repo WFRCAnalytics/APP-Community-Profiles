@@ -14,11 +14,13 @@ export interface Site {
   outside_id: string;
   state: { abbr: string; fips: string; name: string };
   peers: { counties: string[]; label: string };
+  listed: { counties: string[] };
 }
 
 export const site: Site = {
   title: "Community Profiles", organization: "", default_type: "state", defaults: {}, benchmarks: [], region_labels: {},
   custom_types: [], custom_since: 0, outside_id: "other", state: { abbr: "", fips: "", name: "" }, peers: { counties: [], label: "" },
+  listed: { counties: [] },
 };
 
 export async function loadSite(): Promise<void> {

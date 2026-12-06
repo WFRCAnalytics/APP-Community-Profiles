@@ -3,13 +3,13 @@
   // tab, so each tab still chooses its own figures). Each ACS figure has its margin, its change since the last 5-year period that does
   // not overlap (the Census Bureau's advice for comparing 5-year estimates), and where the area sits among its peers.
   import { app } from "../lib/app.svelte";
-  import { GPI_TYPES, beaJobsSeries, hasPep, indicatorSeries, indicatorValues, jobsAt, lodesValues, pepByType } from "../lib/data";
+  import { GPI_TYPES, beaJobsSeries, hasPep, huiRows, indicatorSeries, indicatorValues, jobsAt, lodesValues, pepByType } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
   import { isCount, peersOf, scaler, spreadable, useLog, type Spread } from "../lib/spread";
   import { MEASURES, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
-  import { BEA, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
+  import { BEA, HUI, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
 
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area. "jobs" in ids is the one jobs figure
   // (BEA total employment where BEA publishes the area, as the growth chart's history; LODES jobs located here elsewhere).
@@ -39,6 +39,18 @@
       peersOf(db, sel.type, geo?.kind === "CDP", (id) => app.byId.get(id)?.kind).catch(() => null),
       ids.includes("jobs") ? jobsFigure(db, sel, cmp, v, year).catch(() => null) : null,
     ]);
+    // Housing units: WFRC's Housing Unit Inventory (every residential parcel, mostly as of 2024) for the latest year, where it covers
+    // the area (at least 90% of the units the ACS counts, the Housing tab's rule); the ACS estimate otherwise and for earlier years.
+    // The strip stays on the ACS, which covers every peer.
+    const hui = ids.includes("housing_units") && v === app.latestVintage ? await (async () => {
+      const refs = [sel, ...(cmp ? [cmp] : [])], rows = await huiRows(db, refs), census = maps[acs.indexOf("housing_units")];
+      const out = new Map<string, number>();
+      for (const r of refs) {
+        const units = rows.filter((x) => x.id === r.id).reduce((a, x) => a + x.units, 0), c = census.get(r.id)?.value;
+        if (c && units / c >= 0.9) out.set(r.id, units);
+      }
+      return out;
+    })().catch(() => null) : null;
     // The jobs figure's strip: every peer's jobs from the figure's own source and year, on a log scale (a count, so only among
     // areas of the same kind).
     if (jobsFig && peers && peers.ids.includes(sel.id) && spreadable({ kind: "jobs", id: "jobs" }, sel.type)) {
@@ -112,6 +124,14 @@
       if (id === "pop") { const t = annualTile(); if (t) return [t]; }
       const ind = BY_ID[id], f = FORMATS[ind.format];
       const a = maps[i].get(sel.id), b = cmp ? maps[i].get(cmp.id) : null;
+      if (id === "housing_units" && hui?.has(sel.id)) {
+        const cv = cmp ? (hui.get(cmp.id) ?? b?.value) : null;
+        return [{ label: ind.label, value: fmtInt(hui.get(sel.id)), meta: "WFRC inventory, mostly 2024", method: "aggregated",
+          compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null,
+          hint: "Counted from WFRC's Housing Unit Inventory, every residential parcel. The strip and its pop-up use the ACS estimate, which covers every area.",
+          spread: { kind: "acs", id }, strip: strips[i], fid: id,
+          source: HUI(ind.label, "Every residential parcel with its unit count, summed by the parcel's centre point; mostly as of 2024. Used where it holds at least 90% of the units the ACS counts.") }];
+      }
       const then = hist[i].find((p) => p.vintage === v - 5)?.value;
       return [{
         label: ind.label, value: fmtFlagged(f, a?.value, a?.flag),

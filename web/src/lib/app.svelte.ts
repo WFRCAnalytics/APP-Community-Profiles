@@ -3,7 +3,7 @@ import { tick } from "svelte";
 import { geojson, lodesYears, qcewYears, registry, acsVintages, type Geography } from "./data";
 import { openDb, type Db } from "./db";
 import { formatHash, parseHash } from "./hash";
-import type { Spread } from "./spread";
+import { peersOf, type Spread } from "./spread";
 import { GEO_TYPES, type GeoType } from "./indicators";
 import { loadSite, site } from "./site";
 import type { AreaRef } from "./specs";
@@ -60,6 +60,27 @@ class App {
   acs = $derived(`${this.v - 4}–${this.v} American Community Survey`);
   names = $derived(new Map(this.geos.map((g) => [g.geo_id, g.geo_name])));
 
+  // The areas the picker lists (site.listed): the listed counties, the places inside them and every area that is not a county or
+  // a place. Others are built and open from their address only. Null until the places' counties are known.
+  listed = $state.raw<Set<string> | null>(null);
+  isListed(id: string): boolean {
+    const g = this.byId.get(id);
+    if (!g) return false;
+    if (g.geo_type !== "place" && g.geo_type !== "county") return true;
+    return this.listed?.has(id) ?? false;
+  }
+  private async loadListed() {
+    const db = this.db!, counties = new Set(site.listed?.counties ?? []), all = !counties.size;
+    const kindOf = (id: string) => this.byId.get(id)?.kind;
+    const [cities, cdps] = await Promise.all([peersOf(db, "place", false, kindOf), peersOf(db, "place", true, kindOf)]);
+    const out = new Set<string>();
+    for (const g of this.geos) {
+      if (g.geo_type === "county" && (all || counties.has(g.geo_id))) out.add(g.geo_id);
+      if (g.geo_type === "place") { const c = cities.countyOf.get(g.geo_id) ?? cdps.countyOf.get(g.geo_id); if (c && (all || counties.has(c))) out.add(g.geo_id); }
+    }
+    this.listed = out;
+  }
+
   // Load steps finished so far, shown on the splash screen.
   loaded = $state<string[]>([]);
 
@@ -83,6 +104,7 @@ class App {
       this.readHash();
       window.addEventListener("hashchange", () => this.readHash());
       geojson("state"); // warm the cache for the area map in the context bar
+      this.loadListed().catch((e) => console.error("Could not work out which areas to list:", e));
     } catch (e) {
       this.error = e instanceof Error ? e.message : String(e);
     }

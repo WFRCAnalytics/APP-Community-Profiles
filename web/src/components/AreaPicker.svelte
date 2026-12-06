@@ -42,7 +42,8 @@
 
   const rows = $derived.by((): Row[] => {
     const q = query.trim().toLowerCase();
-    const everything = app.geos.filter((g) => g.geo_id !== (mode === "compare" ? app.id : ""));
+    // Only the listed areas (app.isListed); the rest of the state's counties and places open from their address.
+    const everything = app.geos.filter((g) => g.geo_id !== (mode === "compare" ? app.id : "") && app.isListed(g.geo_id));
     if (q) {
       const starts: Geography[] = [], inside: Geography[] = [];
       for (const g of everything) {

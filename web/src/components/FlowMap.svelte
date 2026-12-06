@@ -128,7 +128,7 @@
     c.update({
       places, flows: l.flows, selId: d.id, shapes: d.shapes, focus, rest: d.rest, tip, animate: moving,
       fitKey: `${type}|${d.id}`, // not the direction or route count: changing those keeps the view the reader has framed
-      onSelect: (id) => app.select(id),
+      onSelect: (id) => { if (app.isListed(id)) app.select(id); }, // areas outside the listed ones open from their address only
     });
   });
 

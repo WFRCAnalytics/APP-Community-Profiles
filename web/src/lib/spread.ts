@@ -1,6 +1,6 @@
 // The areas an area is shown among in the "across the region" pop-up, and the reference areas drawn as lines.
-// - A city, town or metro township: every one inside the peer counties (site.peers), found by the county that contains its
-//   centroid. A Census-designated place (unincorporated) is shown among the CDPs there instead.
+// - A city, town or metro township: every one inside the peer counties (site.peers; all of the state's when the list is empty),
+//   found by the county that contains its centroid. A Census-designated place (unincorporated) is shown among the CDPs there instead.
 // - A county: every county in the state. A workshop area: every workshop area.
 // - The AOG, MPO, an RPO or the state: every county, with the area itself as a reference line.
 import { centroids, geojson } from "./data";
@@ -57,14 +57,16 @@ export function peersOf(db: Db, type: string, cdp = false, kindOf: (id: string) 
   if (!cache.has(key)) cache.set(key, (async (): Promise<Peers> => {
     if (base === "place") {
       const [pts, counties] = await Promise.all([centroids(db, "place"), geojson("county")]);
-      const peer = counties.features.filter((f: any) => site.peers.counties.includes(f.properties.id));
+      const all = !site.peers.counties.length;
+      const peer = counties.features.filter((f: any) => all || site.peers.counties.includes(f.properties.id));
+      const where = all ? site.state.name : `the ${site.peers.label}`;
       const countyOf = new Map<string, string>();
       for (const [id, p] of pts) {
         if (id.startsWith("other") || (kindOf(id) === "CDP") !== cdp) continue;
         const c = peer.find((f: any) => inside(f.geometry, p.lon, p.lat));
         if (c) countyOf.set(id, c.properties.id);
       }
-      return { type: "place", ids: [...countyOf.keys()], noun: cdp ? `unincorporated communities (CDPs) in the ${site.peers.label}` : `cities and towns in the ${site.peers.label}`, countyOf };
+      return { type: "place", ids: [...countyOf.keys()], noun: cdp ? `unincorporated communities (CDPs) in ${where}` : `cities and towns in ${where}`, countyOf };
     }
     const fc = await geojson(base);
     const ids = fc.features.map((f: any) => f.properties.id as string).filter((id: string) => !id.startsWith("other"));

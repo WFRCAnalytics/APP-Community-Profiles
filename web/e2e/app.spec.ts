@@ -45,8 +45,14 @@ test("search picks an area and the compare picker suggests areas of the same kin
   await page.goto("/#type=county&id=49035");
   await ready(page);
   await page.getByRole("button", { name: /Search or browse areas/ }).click();
+  // Places outside the five WFRC counties (config app.listed) are not listed, but open from their address.
   await page.getByRole("combobox", { name: "Search for an area" }).fill("provo");
-  await page.getByRole("option", { name: /^Provo/ }).first().click();
+  await expect(page.locator("#picker-list").getByRole("option")).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Search for an area" }).fill("layton");
+  await page.getByRole("option", { name: /^Layton/ }).first().click();
+  await expect(page.getByRole("heading", { level: 2 })).toContainText("Layton");
+  await page.goto("/#type=place&id=4962470");
+  await ready(page);
   await expect(page.getByRole("heading", { level: 2 })).toContainText("Provo");
   await page.goto("/#type=county&id=49035");
   await ready(page);

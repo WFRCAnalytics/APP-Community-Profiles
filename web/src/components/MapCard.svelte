@@ -129,7 +129,7 @@
           names: app.names, format: signed, label: `${G_MEASURES.find((q) => q.id === g.m)!.label}, change ${FROM} to ${TO}`,
           bounds: sel.type === "state" ? STATE : frameOf(focusFeatures, STATE),
           fitKey: `${type}|${sel.id}|${cmp?.id ?? ""}`,
-          onSelect: (id, shift) => (shift && id !== app.id ? (app.cmp = id) : app.select(id)),
+          onSelect: (id, shift) => (!app.isListed(id) ? undefined : shift && id !== app.id ? (app.cmp = id) : app.select(id)),
         });
       })().catch((e) => console.error(e));
       return;
@@ -177,7 +177,7 @@
         format: FORMATS[x.format], label: y ? `${x.label} and ${y.label}` : x.label,
         bounds: sel.type === "state" ? STATE : frameOf(focusFeatures, STATE),
         fitKey: `${type}|${sel.id}|${cmp?.id ?? ""}`,
-        onSelect: tracts ? undefined : (id, shift) => (shift && id !== app.id ? (app.cmp = id) : app.select(id)),
+        onSelect: tracts ? undefined : (id, shift) => (!app.isListed(id) ? undefined : shift && id !== app.id ? (app.cmp = id) : app.select(id)),
       };
       c.update(view);
       // The trend line for the hover tooltip (one variable only) joins in when its history has loaded.

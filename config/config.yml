@@ -38,8 +38,12 @@ app:
   benchmarks: ["49", aog-wfrc, mpo-wfrc]
   region_labels: { aog-wfrc: WFRC region }
   custom_types: [aog, mpo, rpo, fws]   # areas built from block groups: ACS history starts at the first block-group vintage
-  # The places a city or town is shown among in the "across the region" view: those inside these counties.
-  peers: { counties: ["49003", "49011", "49029", "49035", "49045", "49057"], label: WFRC region }
+  # The places a city or town is shown among in the "across the region" view and the figures' strips: those inside these
+  # counties (by centroid). An empty list means every county in the state.
+  peers: { counties: [], label: "" }
+  # What the area picker lists: these counties, the cities, towns and CDPs inside them (by centroid), and every area that is not
+  # a county or a place. Every other county and place is still built and opens from its address (#type=place&id=...).
+  listed: { counties: ["49011", "49029", "49035", "49045", "49057"] }
 
 # The area the QA checks reconcile against its member counties (a geo_id from the arcgis layers).
 qa:

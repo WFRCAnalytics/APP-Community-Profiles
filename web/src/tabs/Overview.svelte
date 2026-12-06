@@ -9,7 +9,7 @@
 </script>
 
 <div class="tab">
-  <Tiles ids={["pop", "households", "median_age", "median_income", "median_rent", "median_value"]} />
+  <Tiles ids={["pop", "households", "housing_units", "jobs", "median_age", "median_income"]} />
   <div class="g" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
     <ProgressSummary />
     <CardSwitch items={[{ id: "pop", label: "Residents" }, { id: "hh", label: "Households" }, { id: "jobs", label: "Jobs" }]}>

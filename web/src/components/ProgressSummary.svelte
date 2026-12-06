@@ -1,11 +1,14 @@
 <script lang="ts">
   // The overview's summary: every Wasatch Choice progress measure for the area, grouped by theme. Each row has the value for the year
   // shown and for 2050, and a small line on one shared 2019 to 2050 axis, so the rows read as one timeline. Group names open their tab.
+  // "Among peers" swaps every row's line for a strip of the same measure across the area's peers (the area and the compared one
+  // marked), loaded only when asked for; a strip opens the Across the region pop-up for its measure.
   import { app } from "../lib/app.svelte";
   import { GROUPS, MEASURES, STAND_IN, at, progressData, seriesFor, type Point } from "../lib/progress";
   import Icon from "./Icon.svelte";
   import { layer } from "../lib/layer.svelte";
   import { WFRC } from "../lib/sources";
+  import { isCount, peersOf, scaler, spreadable, useLog } from "../lib/spread";
 
   // One entry in the Sources panel for the whole block: every field it shows.
   let el: HTMLElement | undefined = $state();
@@ -24,6 +27,37 @@
     return { d: s.map((q, i) => `${i ? "L" : "M"}${sx(q.x).toFixed(1)},${sy(q.y).toFixed(1)}`).join(""), cx: sx(p.x), cy: sy(p.y), one: s.length < 2 };
   }
   const end = (s: Point[] | null) => (s && s.at(-1)!.x === 2050 ? s.at(-1)!.y : null);
+  // Over time (the default) or among peers.
+  let view = $state<"time" | "peers">("time");
+  type PStrip = { ticks: number[]; sel: number | null; cmp: number | null; n: number; noun: string };
+  const strips = $derived.by(async () => {
+    if (view !== "peers") return null;
+    const db = app.db, sel = app.selected, cmp = app.compare, v = app.v;
+    if (!db || !sel) return null;
+    const [all, peers] = await Promise.all([progressData(db), peersOf(db, sel.type, app.selectedGeo?.kind === "CDP", (id) => app.byId.get(id)?.kind)]);
+    const out = new Map<string, PStrip>();
+    for (const g of GROUPS) for (const id of g.ids) {
+      const s = { kind: "wc" as const, id };
+      // A count compares only with areas of its own kind, as on the figures.
+      if (!spreadable(s, sel.type) || (isCount(s) && !peers.ids.includes(sel.id))) continue;
+      const val = (a: string) => { const sr = seriesFor(all, a, id); return sr ? at(sr, v).y : null; };
+      const vals = peers.ids.map(val).filter((x): x is number => x != null);
+      if (vals.length < 3) continue; // the four counties WFRC models still make a strip
+      const log = useLog(s), lo = Math.min(...vals.filter((x) => !log || x > 0)), hi = Math.max(...vals), f = scaler(lo, hi, log);
+      const pos = (x: number | null) => (x == null ? null : Math.min(100, Math.max(0, f(x) * 100)));
+      out.set(id, { ticks: vals.map((x) => pos(x)!), sel: pos(val(sel.id)), cmp: cmp ? pos(val(cmp.id)) : null, n: vals.length, noun: peers.noun });
+    }
+    return out;
+  });
+  let shown = $state.raw<Map<string, PStrip> | null>(null);
+  $effect(() => {
+    const p = strips;
+    let live = true;
+    p.then((m) => { if (live) shown = m; }).catch(() => { if (live) shown = new Map(); });
+    return () => { live = false; };
+  });
+  const noun = $derived(shown ? [...shown.values()][0]?.noun : null);
+
   function open(tab?: string, sub?: string) {
     if (!tab) return;
     app.go(tab, sub);
@@ -31,7 +65,12 @@
 </script>
 
 <section class="pn" aria-label="Wasatch Choice progress measures" style="grid-row:1 / span 2" bind:this={el}>
-  <div class="pn-head"><h3>Wasatch Choice progress</h3></div>
+  <div class="pn-head"><h3>Wasatch Choice progress</h3>
+    <div class="seg" role="group" aria-label="Show each measure">
+      <button aria-pressed={view === "time"} onclick={() => (view = "time")}>Over time</button>
+      <button aria-pressed={view === "peers"} onclick={() => (view = "peers")}>Among peers</button>
+    </div>
+  </div>
   <div class="pn-body">
     {#await data then all}
       {#if all && app.selected}
@@ -42,7 +81,7 @@
           <p class="empty">WFRC publishes these measures for the cities and towns in its model area, Davis, Salt Lake, Utah and Weber counties, the WFRC MPO planning area and the workshop areas. {sel.label} is not one of them.</p>
         {:else}
           <div class="ps">
-            <div class="hd"><span></span><span class="t">{X0} to {X1}</span><span class="n">{app.v}</span><span class="n">2050</span></div>
+            <div class="hd"><span></span><span class="t" title={view === "peers" && noun ? `Among ${noun}, ${app.v}` : undefined}>{view === "time" ? `${X0} to ${X1}` : !shown ? "" : noun ? `Low to high, ${app.v}` : "No comparable areas"}</span><span class="n">{app.v}</span><span class="n">2050</span></div>
             {#each GROUPS as g}
               <div class="gh">
                 {#if g.tab}<button onclick={() => open(g.tab, g.sub)}>{g.label}<Icon name="chevron" size={13} /></button>{:else}<span>{g.label}</span>{/if}
@@ -57,12 +96,24 @@
                   {@const mark = sx(Math.min(Math.max(app.v, X0), X1))}
                   <div class="row">
                     <span class="lab" title={m.note}>{id === "pop" ? "Residents" : id === "hh" ? "Households" : m.label}</span>
-                    <svg class="t" viewBox="0 0 {W} {H}" width={W} height={H} aria-hidden="true">
-                      <line class="axis" x1="3" x2={W - 3} y1={H - 1.5} y2={H - 1.5} />
-                      <line class="now" x1={mark} x2={mark} y1="1" y2={H - 1.5} />
-                      {#if !sp.one}<path d={sp.d} />{/if}
-                      <circle cx={sp.cx} cy={sp.cy} r="2.4" />
-                    </svg>
+                    {#if view === "time"}
+                      <svg class="t" viewBox="0 0 {W} {H}" width={W} height={H} aria-hidden="true">
+                        <line class="axis" x1="3" x2={W - 3} y1={H - 1.5} y2={H - 1.5} />
+                        <line class="now" x1={mark} x2={mark} y1="1" y2={H - 1.5} />
+                        {#if !sp.one}<path d={sp.d} />{/if}
+                        <circle cx={sp.cx} cy={sp.cy} r="2.4" />
+                      </svg>
+                    {:else}
+                      {@const st = shown?.get(id)}
+                      {#if st}
+                        <button class="t strip" onclick={() => (app.spread = { kind: "wc", id })} title="Among {st.n} {st.noun}, lowest to highest. Open the full view."
+                          aria-label="{m.label}: where {cmp ? "the two areas sit" : "this area sits"} among {st.n} {st.noun}. Open the full view.">
+                          {#each st.ticks as t}<i style="left:{t}%"></i>{/each}
+                          {#if st.cmp != null}<span class="pc" style="left:{st.cmp}%"></span>{/if}
+                          {#if st.sel != null}<span class="ps" style="left:{st.sel}%"></span>{/if}
+                        </button>
+                      {:else}<span class="t none">{shown ? "–" : ""}</span>{/if}
+                    {/if}
                     <span class="n"><b>{m.fmt(now.y)}</b>{#if now.x !== app.v}<small> ({now.x})</small>{/if}
                       {#if cmp}<span class="c"><i class="dot cmp"></i>{c ? m.fmt(at(c, app.v).y) : "–"}</span>{/if}</span>
                     <span class="n"><b>{end(s) == null ? "–" : m.fmt(end(s)!)}</b>
@@ -102,6 +153,16 @@
   svg circle { fill: var(--sel); }
   svg .axis { stroke: var(--border); stroke-width: 1; }
   svg .now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+  .strip { position: relative; display: block; width: 144px; height: 28px; border: 0; background: transparent; padding: 0; cursor: pointer; border-radius: 6px; animation: strip-in 0.25s ease-out backwards; }
+  .strip i { position: absolute; top: 9px; width: 1.5px; height: 10px; background: var(--border); transform: translateX(-50%); }
+  .strip:hover i { background: var(--muted); }
+  .strip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .strip .ps, .strip .pc { position: absolute; top: 7px; width: 14px; height: 14px; border-radius: 50%; transform: translateX(-50%); }
+  .strip .ps { background: var(--sel); box-shadow: 0 0 0 2px var(--surface); }
+  .strip .pc { border: 3px solid var(--cmp); background: var(--surface); }
+  .none { color: var(--muted); text-align: center; }
+  @keyframes strip-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .strip { animation: none; } }
   .empty { color: var(--muted); font-size: 15px; max-width: 46ch; }
   @media (max-width: 600px) { .hd, .row { grid-template-columns: minmax(0, 1fr) 84px 76px; } .t { display: none; } }
 </style>

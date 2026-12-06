@@ -27,7 +27,8 @@
     if (s.kind === "acs") { const ind = BY_ID[s.id]; return { label: ind.label, fmt: FORMATS[ind.format], source: `${app.acs} 5-year estimates` }; }
     if (s.kind === "pep") return { label: `Population, July 1, ${app.v}`, fmt: fmtInt, source: app.v >= 2020 ? "Utah Population Committee estimates, Kem C. Gardner Policy Institute" : "Census Bureau population estimates" };
     const m = MEASURES[s.id];
-    return { label: m.label, fmt: m.fmt, source: `${SOURCE}, ${m.fields}` };
+    // The overview's rows show residents and households for the year shown, so the pop-up is titled for that year, not 2050.
+    return { label: m.lead === "2050" ? m.label.replace(/ in 2050$/, "") : m.label, fmt: m.fmt, source: `${SOURCE}, ${m.fields}` };
   });
 
   const name = (id: string) => { const g = app.byId.get(id); return g ? displayName(g) : id; };

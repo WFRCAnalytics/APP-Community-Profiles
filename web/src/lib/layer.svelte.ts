@@ -109,5 +109,6 @@ export const TARGETS: Record<string, Target> = {
   // Wasatch Choice measures all lead to the summary on Overview.
   ...Object.fromEntries(["wc:pop", "wc:hh", "wc:ht_share", "wc:h_cost", "wc:t_cost", "wc:jobs_auto", "wc:jobs_transit", "wc:walk_transit"].map((k) => [k, T("overview", undefined, undefined, "Wasatch Choice progress")])),
   "lodes:jobs": T("jobs", "jobs", "jobs", "Jobs over time"),
+  "bea:jobs": T("jobs", "jobs", "proj", "Jobs to"),
   "lodes:workers": T("jobs", "jobs", "workers", "Workers who live here"),
 };

@@ -3,15 +3,16 @@
   // tab, so each tab still chooses its own figures). Each ACS figure has its margin, its change since the last 5-year period that does
   // not overlap (the Census Bureau's advice for comparing 5-year estimates), and where the area sits among its peers.
   import { app } from "../lib/app.svelte";
-  import { hasPep, indicatorSeries, indicatorValues, lodesValues, pepByType } from "../lib/data";
+  import { GPI_TYPES, beaJobsSeries, hasPep, indicatorSeries, indicatorValues, lodesValues, pepByType } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
   import { isCount, peersOf, scaler, spreadable, useLog } from "../lib/spread";
   import { MEASURES, STAND_IN, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
-  import { LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
+  import { BEA, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
 
-  // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area.
+  // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area. "jobs" in ids is the one jobs figure
+  // (BEA total employment where BEA publishes the area, as the growth chart's history; LODES jobs located here elsewhere).
   let { ids, wc = [], jobs = false, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; cols?: number; style?: string } = $props();
 
   interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; hint?: string; spread?: { kind: "acs" | "wc" | "pep"; id: string }; strip?: Strip | null; source?: Source; fid?: string }
@@ -28,16 +29,18 @@
     const refs = app.refs, v = app.v, db = app.db!, sel = app.selected, cmp = app.compare, year = Math.min(v, app.lodesLatest);
     if (!sel) return [];
     const geo = app.selectedGeo;
-    const [maps, wac, rac, hist, prog, peers] = await Promise.all([
-      Promise.all(ids.map((id) => indicatorValues(db, BY_ID[id], refs, v))),
+    const acs = ids.filter((id) => id !== "jobs");
+    const [maps, wac, rac, hist, prog, peers, jobsFig] = await Promise.all([
+      Promise.all(acs.map((id) => indicatorValues(db, BY_ID[id], refs, v))),
       jobs ? lodesValues(db, "wac", refs, year) : null,
       jobs ? lodesValues(db, "rac", refs, year) : null,
-      Promise.all(ids.map((id) => indicatorSeries(db, BY_ID[id], [sel]).catch(() => []))),
+      Promise.all(acs.map((id) => indicatorSeries(db, BY_ID[id], [sel]).catch(() => []))),
       wc.length ? progressData(db).catch(() => null) : null,
       peersOf(db, sel.type, geo?.kind === "CDP", (id) => app.byId.get(id)?.kind).catch(() => null),
+      ids.includes("jobs") ? jobsFigure(db, sel, cmp, v, year).catch(() => null) : null,
     ]);
     // Every peer's value, for the strip under each figure.
-    const strips = await Promise.all(ids.map(async (id): Promise<Strip | null> => {
+    const strips = await Promise.all(acs.map(async (id): Promise<Strip | null> => {
       const s = { kind: "acs" as const, id };
       if (!peers || !spreadable(s, sel.type) || (isCount(s) && !peers.ids.includes(sel.id))) return null;
       const all = await indicatorValues(db, BY_ID[id], null, v, peers.type).catch(() => null);
@@ -74,7 +77,7 @@
           strip = { ticks: vals.map((x) => pos(x)!), sel: pos(now), cmp: cmp && hasPep(cmp.type) ? pos(annual.at(cmp.type, cmp.id, v)) : null, n: vals.length, noun: peers.noun };
         }
       }
-      const cv = cmp ? (hasPep(cmp.type) ? annual.at(cmp.type, cmp.id, v) : maps[ids.indexOf("pop")].get(cmp.id)?.value) : null;
+      const cv = cmp ? (hasPep(cmp.type) ? annual.at(cmp.type, cmp.id, v) : maps[acs.indexOf("pop")].get(cmp.id)?.value) : null;
       return {
         label: "Population", value: fmtInt(now), method: "direct", strip, source: PEP("Population"), fid: "pop", spread: { kind: "pep", id: "pop" },
         change: pct == null ? undefined : { text: `${pct >= 0 ? "+" : "−"}${fmtPct(Math.abs(pct), 1)}`, since: `since July ${v - 5}` },
@@ -91,19 +94,21 @@
         hint: `${m.note}${STAND_IN[sel.id] ? " " + STAND_IN[sel.id].note : ""}`, source: WFRC(m.label, [m.fields], m.note),
         compare: cmp ? { label: cmp.label, value: c ? figure(m, c, v).value : "–" } : null });
     }
-    const out = ids.map((id, i): T => {
-      if (id === "pop") { const t = annualTile(); if (t) return t; }
+    const out = ids.flatMap((id): T[] => {
+      if (id === "jobs") return jobsFig ? [jobsFig] : [];
+      const i = acs.indexOf(id);
+      if (id === "pop") { const t = annualTile(); if (t) return [t]; }
       const ind = BY_ID[id], f = FORMATS[ind.format];
       const a = maps[i].get(sel.id), b = cmp ? maps[i].get(cmp.id) : null;
       const then = hist[i].find((p) => p.vintage === v - 5)?.value;
-      return {
+      return [{
         label: ind.label, value: fmtFlagged(f, a?.value, a?.flag),
         moe: a?.moe != null ? `±${f(a.moe)}` : undefined, caution: lowReliability(a?.value, a?.moe),
         change: change(id, a?.value, then),
         method: a?.value == null ? null : a.method, // shown in the Sources panel, not on the figure
         compare: cmp ? { label: cmp.label, value: fmtFlagged(f, b?.value, b?.flag) } : null,
         spread: { kind: "acs", id }, strip: strips[i], source: fromIndicator(ind), fid: id,
-      };
+      }];
     });
     if (wac) out.push({
       label: "Jobs located here", value: fmtInt(wac.get(`${sel.id}|C000`)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Jobs located here", "Jobs counted where the job is (WAC)."), fid: "lodes:jobs",
@@ -116,6 +121,32 @@
     }
     return [...lead, ...out];
   });
+  // The jobs figure: BEA total employment (full- and part-time jobs, wage and salary plus self-employed; ends 2022) for the areas BEA
+  // covers, matching the history on the growth chart; LODES jobs located here (wage and salary jobs) for cities and places. The change
+  // is over five years of the same source.
+  async function jobsFigure(db: NonNullable<typeof app.db>, sel: NonNullable<typeof app.selected>, cmp: typeof app.compare, v: number, lodesYear: number): Promise<T | null> {
+    const pct = (now?: number, then?: number) => (now != null && then ? { text: `${now >= then ? "+" : "−"}${fmtPct(Math.abs(now / then - 1), 1)}`, since: "" } : undefined);
+    if (GPI_TYPES.has(sel.type)) {
+      const rows = await beaJobsSeries(db, [sel, ...(cmp ? [cmp] : [])]);
+      const of = (id: string, y: number) => rows.find((r) => r.id === id && r.year === y)?.value;
+      const last = Math.max(...rows.filter((r) => r.id === sel.id && r.year <= v).map((r) => r.year));
+      if (!Number.isFinite(last)) return null;
+      const ch = pct(of(sel.id, last), of(sel.id, last - 5));
+      const cv = cmp ? (GPI_TYPES.has(cmp.type) ? of(cmp.id, last) : null) : null;
+      return { label: "Jobs", value: fmtInt(of(sel.id, last)), meta: `BEA, ${last}`, method: "direct", fid: "bea:jobs",
+        source: BEA("Jobs", "Total full- and part-time employment by place of work, wage and salary plus self-employed (CAEMP25N line 10)."),
+        change: ch && { ...ch, since: `since ${last - 5}` },
+        compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null };
+    }
+    const refs = [sel, ...(cmp ? [cmp] : [])];
+    const [now, then] = await Promise.all([lodesValues(db, "wac", refs, lodesYear), lodesValues(db, "wac", refs, lodesYear - 5).catch(() => new Map<string, number>())]);
+    const ch = pct(now.get(`${sel.id}|C000`), then.get(`${sel.id}|C000`));
+    return { label: "Jobs located here", value: fmtInt(now.get(`${sel.id}|C000`)), meta: `LODES8 ${lodesYear}`, method: "aggregated", fid: "lodes:jobs",
+      source: LODES("Jobs located here", "Jobs counted where the job is (WAC)."),
+      change: ch && { ...ch, since: `since ${lodesYear - 5}` },
+      compare: cmp ? { label: cmp.label, value: fmtInt(now.get(`${cmp.id}|C000`)) } : null };
+  }
+
   // Keep the figures on screen while the next year loads, so Play does not flash a skeleton on every step.
   let list = $state.raw<T[] | null>(null);
   let failed = $state("");

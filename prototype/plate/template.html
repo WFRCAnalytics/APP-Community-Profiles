@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plate map options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300..800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Overpass,"Segoe UI",system-ui,sans-serif}
+.art{display:block;width:100%;height:auto;overflow:visible;-webkit-mask-image:radial-gradient(farthest-side,#000 70%,transparent);mask-image:radial-gradient(farthest-side,#000 70%,transparent)}
+</style>
+</helmet>
+<div style="width:1400px;box-sizing:border-box;background:#10313f;color:#ffffff;padding:40px 44px 48px;display:flex;flex-direction:column;gap:28px">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="lift" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000000" flood-opacity="0.45"/></filter></defs></svg>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <h1 style="margin:0;font-size:30px;font-weight:700">The map on the Overview plate</h1>
+    <p style="margin:0;font-size:15px;color:#c3d2d9;max-width:80ch;line-height:1.45">Four treatments, each drawn from the real boundaries of a county, a city and a workshop area, at the size they appear on the plate.</p>
+  </div>
+  <sc-for list="{{rows}}" as="row" hint-placeholder-count="4">
+    <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;border-top:1px solid rgba(255,255,255,0.12);padding-top:18px">
+      <div style="grid-column:1 / -1;display:flex;align-items:baseline;gap:16px">
+        <h2 style="margin:0;font-size:19px;font-weight:700;flex:none">{{row.title}}</h2>
+        <p style="margin:0;font-size:14px;color:#c3d2d9;line-height:1.45">{{row.desc}}</p>
+      </div>
+      <sc-for list="{{row.tiles}}" as="t" hint-placeholder-count="3">
+        <figure style="margin:0;display:flex;flex-direction:column;gap:4px">
+          <svg class="art" viewBox="0 0 560 250" role="img" aria-label="{{t.aria}}">
+            <sc-for list="{{t.paths}}" as="p" hint-placeholder-count="3"><path d="{{p.d}}" stroke="{{p.s}}" stroke-opacity="{{p.so}}" stroke-width="{{p.sw}}" fill="{{p.f}}" stroke-linejoin="round"></path></sc-for>
+            <sc-for list="{{t.dots}}" as="c" hint-placeholder-count="0"><circle cx="{{c.cx}}" cy="{{c.cy}}" r="{{c.r}}" fill="#ffffff" fill-opacity="0.5"></circle></sc-for>
+            <path d="{{t.shape}}" fill="{{t.shapeFill}}" stroke="#ffffff" stroke-opacity="0.95" stroke-width="2" stroke-linejoin="round" filter="{{t.filter}}"></path>
+          </svg>
+          <figcaption style="font-size:12.5px;color:#a9bcc5">{{t.name}}</figcaption>
+        </figure>
+      </sc-for>
+    </section>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":1240}}'>
+const DATA = __DATA__;
+class Component extends DCLogic {
+  renderVals() {
+    const ROWS = [
+      ["A", "Refined rings", "Seven rings instead of fourteen, spaced wider as they go out, like contour lines on a slope, and fading fast. No heavier fourth line."],
+      ["B", "Halftone", "A field of dots that shrink with distance from the boundary: a glow made of the same dots as the strips under the figures."],
+      ["C", "Raised tile", "No rings. The neighbouring areas are faint tiles; the selected one sits raised above them with a soft shadow."],
+      ["D", "Echo", "Three close outlines that ripple just beyond the boundary, then nothing: a quiet halo."],
+    ];
+    const rows = ROWS.map(([k, title, desc]) => ({
+      title, desc,
+      tiles: DATA.map((a) => ({
+        name: a.name, aria: a.name + ", " + title,
+        paths: a[k].paths, dots: a[k].dots || [], shape: a.shape,
+        shapeFill: k === "C" ? "#2c5262" : "rgba(255,255,255,0.08)",
+        filter: k === "C" ? "url(#lift)" : "",
+      })),
+    }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

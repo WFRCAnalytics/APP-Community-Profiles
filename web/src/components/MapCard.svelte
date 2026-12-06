@@ -6,7 +6,8 @@
   import { BIVARIATE } from "../lib/classes";
   import { frameOf } from "../lib/extent";
   import { GPI_TYPES, geojson, gpiProjectionSeries, gpiProjectionsByType, indicatorHistory, indicatorValues, projectionSeries, projectionsByType } from "../lib/data";
-  import { FORMATS, fmtCompact, fmtInt, fmtPct, tractName, type FormatId } from "../lib/format";
+  import { FORMATS, fmtCompact, fmtInt, fmtPct, toCsv, tractName, type FormatId } from "../lib/format";
+  import type { ExportImage } from "../lib/export";
   import { BY_ID, INDICATORS } from "../lib/indicators";
   import { MapController, type Legend, type MapView } from "../lib/map";
   import { theme } from "../lib/theme.svelte";
@@ -57,6 +58,24 @@
     if (!controller) return new Map();
     const { canvas, url } = await controller.snapshot(ratio);
     return new Map([[canvas, url]]);
+  }
+  // For an SVG export: the map's canvas replaced by its areas as vector shapes (no basemap).
+  export function vector(): Map<Element, ExportImage> {
+    if (!controller) return new Map();
+    return new Map([[controller.map.getCanvas(), { svg: controller.vector() }]]);
+  }
+  // For a CSV export: every area shown, with its value (and the second variable's on a two-variable map), unrounded.
+  export function csv(): string {
+    const v = controller?.view;
+    if (!v) return "";
+    const when = v.period ? `, ${(v.periodLabel ?? ((x: number) => `${x - 4}–${x}`))(v.period)}` : "";
+    const cols = ["area", "id", "a", ...(v.values2 ? ["b"] : [])];
+    const heads = ["Area", "ID", `${v.bi?.x.label ?? v.label}${when}`, ...(v.values2 ? [`${v.bi?.y.label ?? ""}${when}`] : [])];
+    const rows = v.shapes.features.map((f) => {
+      const id = String(f.properties?.id);
+      return { area: v.names.get(id) ?? id, id, a: v.values.get(id) ?? "", b: v.values2?.get(id) ?? "" };
+    }).sort((x, y) => String(x.area).localeCompare(String(y.area)));
+    return toCsv(rows, cols, heads);
   }
 
   onMount(() => {

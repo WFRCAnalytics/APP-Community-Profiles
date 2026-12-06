@@ -6,7 +6,7 @@ import { makeTooltip, type TipData } from "./charts";
 import { FLOW_RAMPS, HIGHLIGHT, SELECTED, type Mode } from "./classes";
 import type { MapFlow } from "./flows";
 import { flowViewFrame } from "../report/geo";
-import { BLANK, STYLES, addViewControls, boundsOf, snapshotMap } from "./map";
+import { BLANK, STYLES, addViewControls, boundsOf, geoPath, snapshotMap, xmlEscape } from "./map";
 
 export interface FlowPlace { id: string; name: string; lon: number; lat: number }
 export interface FlowTotals { incoming: number; outgoing: number; within: number }
@@ -195,6 +195,59 @@ export class FlowMapController {
       }
     }
     return out;
+  }
+
+  // The map as vector shapes in the container's pixels, for an SVG export: the area outlines, the rest of the state (dashed), the
+  // selected area, and each route as a straight line from where workers live to where they work, its width and colour growing with
+  // the number of workers on the same ramp the map uses; places are circles sized by the workers they send and receive. The
+  // basemap is a raster drawing and is left out.
+  vector(): string {
+    const view = this.view, map = this.map;
+    if (!view) return "";
+    const dark = this.mode === "dark", ramp = FLOW_RAMPS[this.mode];
+    const out: string[] = [];
+    const paths = (fc: GeoJSON.FeatureCollection) => fc.features.map((f) => geoPath(map, f.geometry)).join("");
+    const rest = paths(view.rest);
+    if (rest) out.push(`<path d="${rest}" fill="${dark ? "#5b7184" : "#aab7c4"}" fill-opacity="${dark ? 0.2 : 0.28}" stroke="${dark ? "#9db2c4" : "#5d7188"}" stroke-width="1.6" stroke-dasharray="4.8 3.2" fill-rule="evenodd"/>`);
+    const areas = paths(view.shapes);
+    if (areas) out.push(`<path d="${areas}" fill="none" stroke="${dark ? "#5b7184" : "#aab7c4"}" stroke-width="0.7" stroke-opacity="0.7"/>`);
+    const focus = paths(view.focus);
+    if (focus) out.push(`<path d="${focus}" fill="${SELECTED[this.mode]}" fill-opacity="${dark ? 0.2 : 0.14}" stroke="${SELECTED[this.mode]}" stroke-width="2.2" stroke-linejoin="round" fill-rule="evenodd"/>`);
+    const at = new Map(view.places.map((p) => [p.id, map.project([p.lon, p.lat])]));
+    const name = new Map(view.places.map((p) => [p.id, p.name]));
+    const max = Math.max(1, ...view.flows.map((f) => f.count));
+    out.push(`<g stroke-linecap="round">`);
+    for (const f of [...view.flows].sort((a, b) => a.count - b.count)) {
+      const a = at.get(f.origin), b = at.get(f.dest);
+      if (!a || !b || f.origin === f.dest) continue;
+      const t = Math.sqrt(f.count / max);
+      out.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${ramp[Math.min(ramp.length - 1, Math.floor(t * ramp.length))]}" stroke-width="${(1 + 9 * t).toFixed(2)}" stroke-opacity="0.85"><title>${xmlEscape(`${name.get(f.origin) ?? f.origin} to ${name.get(f.dest) ?? f.dest}: ${f.count.toLocaleString("en-US")}`)}</title></line>`);
+    }
+    out.push("</g>");
+    const total = new Map<string, number>();
+    for (const f of view.flows) { total.set(f.origin, (total.get(f.origin) ?? 0) + f.count); total.set(f.dest, (total.get(f.dest) ?? 0) + f.count); }
+    const tmax = Math.max(1, ...total.values());
+    out.push(`<g stroke="${dark ? "#0A1F2E" : "#FFFFFF"}" stroke-width="1.2">`);
+    for (const [id, n] of total) {
+      const p = at.get(id);
+      if (p) out.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(2.5 + 7 * Math.sqrt(n / tmax)).toFixed(2)}" fill="${id === view.selId ? SELECTED[this.mode] : ramp[ramp.length - 1]}"><title>${xmlEscape(name.get(id) ?? id)}</title></circle>`);
+    }
+    out.push("</g>");
+    return out.join("");
+  }
+
+  /** The routes drawn, for a CSV: where the workers live, where they work, and how many (LODES origin-destination, all jobs). */
+  rows(): { lives: string; works: string; workers: number }[] {
+    const view = this.view;
+    if (!view) return [];
+    const name = new Map(view.places.map((p) => [p.id, p.name]));
+    return [...view.flows].sort((a, b) => b.count - a.count).map((f) => ({ lives: name.get(f.origin) ?? f.origin, works: name.get(f.dest) ?? f.dest, workers: f.count }));
+  }
+
+  /** The canvases the map draws on: MapLibre's (basemap and outlines) and deck.gl's (the routes), for an export to replace. */
+  canvases(): HTMLCanvasElement[] {
+    const deck = this.overlay?._deck;
+    return [this.map.getCanvas(), ...(deck?.getCanvas?.() ?? deck?.canvas ? [deck.getCanvas?.() ?? deck.canvas] : [])];
   }
 
   destroy() {

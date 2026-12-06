@@ -15,8 +15,8 @@
   import DataTable from "./DataTable.svelte";
   import Dropdown from "./Dropdown.svelte";
   import Icon from "./Icon.svelte";
-  import { EXPORT_DPI, cardSvg, save, svgToPng } from "../lib/export";
-  import { slug } from "../lib/format";
+  import { EXPORT_DPI, cardSvg, save, svgToPng, type ExportImage } from "../lib/export";
+  import { slug, toCsv } from "../lib/format";
 
   let { style = "" }: { style?: string } = $props();
 
@@ -150,16 +150,27 @@
     direction === "work" ? `${fmtInt(u.work)} out` : direction === "live" ? `${fmtInt(u.live)} in` : `${fmtInt(u.work)} out, ${fmtInt(u.live)} in`;
   const net = $derived(summary ? summary.net : 0);
 
-  // A PNG of the panel as shown (title, figures, map with its routes, legend, scale, attribution, source), the map drawn afresh at 300 dpi.
+  // Downloads of the panel as shown (title, figures, map with its routes, legend, scale, attribution, source): a PNG with the map
+  // drawn afresh at 300 dpi; an SVG with the outlines, routes and places as vector shapes and no basemap; or the routes as CSV.
   let panel: HTMLElement | undefined = $state();
   let busy = $state(false);
-  async function download() {
+  let menu = $state(false);
+  async function download(kind: "png" | "svg" | "csv") {
+    menu = false;
     if (!panel || !controller) return;
+    const name = slug(`commute flows ${sel?.label ?? ""} ${lodes}`);
+    if (kind === "csv") {
+      save(new Blob([toCsv(controller.rows(), ["lives", "works", "workers"], ["Lives in", "Works in", `Workers, ${lodes}`])], { type: "text/csv;charset=utf-8" }), `${name}.csv`);
+      return;
+    }
     busy = true;
     try {
-      const images = await controller.snapshot(EXPORT_DPI / 96);
-      const { svg, width, height } = await cardSvg(panel, `${sel?.label ?? ""}. WFRC Community Profiles.`, images);
-      save(await svgToPng(svg, width, height), `${slug(`commute flows ${sel?.label ?? ""} ${lodes}`)}.png`);
+      const c = controller;
+      const images: Map<Element, ExportImage> = kind === "png" ? await c.snapshot(EXPORT_DPI / 96)
+        : new Map(c.canvases().map((cv, i) => [cv, { svg: i === 0 ? c.vector() : "" }] as [Element, ExportImage]));
+      if (kind === "svg") panel.classList.add("no-basemap"); // no basemap, so no basemap credit
+      const { svg, width, height } = await cardSvg(panel, `${sel?.label ?? ""}. WFRC Community Profiles.${kind === "svg" ? " Basemap not included." : ""}`, images).finally(() => panel?.classList.remove("no-basemap"));
+      save(kind === "png" ? await svgToPng(svg, width, height) : new Blob([svg], { type: "image/svg+xml" }), `${name}.${kind}`);
     } catch (e) {
       console.error(e);
       alert(`Could not make the image: ${e instanceof Error ? e.message : e}`);
@@ -168,6 +179,8 @@
     }
   }
 </script>
+
+<svelte:window onclick={(e) => { if (menu && !(e.target as Element).closest?.(".dl")) menu = false; }} onkeydown={(e) => { if (e.key === "Escape" && menu) menu = false; }} />
 
 <section class="pn fm-flow" aria-label="Commute flow map" {style} bind:this={panel}>
   <div class="pn-head">
@@ -184,7 +197,16 @@
           <button class="mini-btn" aria-pressed={animate} data-hint={calm ? "Your device is set to reduce motion, so this is off until you turn it on. It moves dashes along the routes to show direction" : "Show moving dashes along the routes, which makes the direction easier to see"} onclick={() => (animate = !animate)}>Animate</button>
         {/if}
         {#if view === "map"}
-          <button class="mini-btn fm-dl" onclick={download} disabled={busy || alone} aria-label="Download the map as a PNG image" data-hint={busy ? "Making the image…" : "Download as PNG (300 dpi)"} data-hint-at="end"><Icon name="download" size={12} /></button>
+          <span class="dl">
+            <button class="mini-btn fm-dl" onclick={() => (menu = !menu)} disabled={busy || alone} aria-haspopup="menu" aria-expanded={menu} aria-label="Download the map" data-hint={busy ? "Making the image…" : "Download"} data-hint-at="end"><Icon name="download" size={12} /></button>
+            {#if menu}
+              <div class="dl-menu" role="menu">
+                <button role="menuitem" onclick={() => download("png")}>PNG <span>image, 300 dpi</span></button>
+                <button role="menuitem" onclick={() => download("svg")}>SVG <span>routes as shapes, no basemap</span></button>
+                <button role="menuitem" onclick={() => download("csv")}>CSV <span>the routes drawn</span></button>
+              </div>
+            {/if}
+          </span>
         {/if}
         <button class="mini-btn" aria-pressed={view === "table"} onclick={() => (view = view === "table" ? "map" : "table")}>{view === "table" ? "Map" : "Table"}</button>
       </div>

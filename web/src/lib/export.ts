@@ -14,7 +14,10 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const clear = (c: string) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
 const firstFamily = (stack: string) => stack.split(",")[0].replace(/["']/g, "").trim();
 
-interface Ctx { ox: number; oy: number; out: string[]; families: Set<string>; measure: CanvasRenderingContext2D; bottom: number; images?: Map<Element, string> }
+// What replaces a canvas in an export: a picture (a data URL), or vector markup in the canvas's own pixels ({ svg }), drawn clipped
+// to the canvas's box; empty markup leaves the canvas out.
+export type ExportImage = string | { svg: string };
+interface Ctx { ox: number; oy: number; out: string[]; families: Set<string>; measure: CanvasRenderingContext2D; bottom: number; images?: Map<Element, ExportImage> }
 
 // Distance from the top of a line box to the baseline, for the font a text node is set in.
 function ascent(c: Ctx, cs: CSSStyleDeclaration, lineH: number): number {
@@ -160,10 +163,16 @@ function walk(el: Element, c: Ctx, root = false) {
   if (el instanceof SVGSVGElement) { c.out.push(inlineSvg(el, c)); return; }
   // A canvas (a map) goes in as a picture: the one the caller rendered for the export, or what the canvas holds now.
   if (el instanceof HTMLCanvasElement) {
-    let href = c.images?.get(el);
-    if (!href) { try { href = el.toDataURL("image/png"); } catch { return; } }
+    const given = c.images?.get(el);
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) return;
+    if (given && typeof given === "object") {
+      if (given.svg) c.out.push(`<svg x="${r.left - c.ox}" y="${r.top - c.oy}" width="${r.width}" height="${r.height}" viewBox="0 0 ${r.width} ${r.height}" overflow="hidden">${given.svg}</svg>`);
+      c.bottom = Math.max(c.bottom, r.bottom - c.oy);
+      return;
+    }
+    let href = given;
+    if (!href) { try { href = el.toDataURL("image/png"); } catch { return; } }
     c.out.push(`<image x="${r.left - c.ox}" y="${r.top - c.oy}" width="${r.width}" height="${r.height}" preserveAspectRatio="none" href="${href}"/>`);
     c.bottom = Math.max(c.bottom, r.bottom - c.oy);
     return;
@@ -211,7 +220,7 @@ async function fontCss(families: Set<string>): Promise<string> {
 }
 
 // The card as a standalone SVG document, with `foot` set as a line of small text under it.
-export async function cardSvg(card: HTMLElement, foot: string, images?: Map<Element, string>): Promise<{ svg: string; width: number; height: number }> {
+export async function cardSvg(card: HTMLElement, foot: string, images?: Map<Element, ExportImage>): Promise<{ svg: string; width: number; height: number }> {
   // Controls marked data-export-skip are taken out of the layout while the card is read, so nothing leaves a gap where they were.
   card.classList.add("exporting");
   try {
@@ -222,7 +231,7 @@ export async function cardSvg(card: HTMLElement, foot: string, images?: Map<Elem
   }
 }
 
-async function drawCard(card: HTMLElement, foot: string, images?: Map<Element, string>): Promise<{ svg: string; width: number; height: number }> {
+async function drawCard(card: HTMLElement, foot: string, images?: Map<Element, ExportImage>): Promise<{ svg: string; width: number; height: number }> {
   const r = card.getBoundingClientRect();
   const cs = getComputedStyle(card);
   const c: Ctx = { ox: r.left, oy: r.top, out: [], families: new Set(), measure: document.createElement("canvas").getContext("2d")!, bottom: 0, images };

@@ -126,6 +126,23 @@ export class ZoomToControl implements maplibregl.IControl {
   }
 }
 
+// ---- vector export ---------------------------------------------------------------------------------------------------
+
+// A GeoJSON geometry as an SVG path in the map container's pixels, projected exactly as the map draws it.
+export function geoPath(map: maplibregl.Map, g: any): string {
+  if (!g) return "";
+  const pt = (c: number[]) => { const p = map.project(c as [number, number]); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; };
+  const ring = (r: number[][]) => `M${r.map(pt).join("L")}Z`;
+  const line = (l: number[][]) => `M${l.map(pt).join("L")}`;
+  if (g.type === "Polygon") return g.coordinates.map(ring).join("");
+  if (g.type === "MultiPolygon") return g.coordinates.flatMap((p: number[][][]) => p.map(ring)).join("");
+  if (g.type === "LineString") return line(g.coordinates);
+  if (g.type === "MultiLineString") return g.coordinates.map(line).join("");
+  if (g.type === "GeometryCollection") return g.geometries.map((x: any) => geoPath(map, x)).join("");
+  return "";
+}
+export const xmlEscape = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
 export class MapController {
   map: maplibregl.Map;
   mode: Mode;
@@ -331,6 +348,38 @@ export class MapController {
   }
 
   private shapeKey = "";
+  private colours = new Map<string, string>();
+
+  // The map as vector shapes in the container's pixels, for an SVG export: the shaded areas (or tracts), the centers when shown,
+  // and the selected and compared outlines, each area titled with its name. The basemap (streets, terrain, labels) is a raster
+  // drawing and is left out.
+  vector(): string {
+    const view = this.view, map = this.map;
+    if (!view) return "";
+    const mode = this.mode, areas = view.layer === "areas", line = mode === "dark" ? "#0A1F2E" : "#FFFFFF";
+    const out: string[] = [`<g fill-rule="evenodd" stroke="${line}" stroke-width="${areas ? 0.8 : 0.4}" stroke-linejoin="round">`];
+    for (const f of view.shapes.features) {
+      const id = String(f.properties?.id), d = geoPath(map, f.geometry);
+      if (d) out.push(`<path d="${d}" fill="${this.colours.get(id) ?? NO_DATA[mode]}"${this.centers ? ' fill-opacity="0.45"' : ""}><title>${xmlEscape(view.names.get(id) ?? id)}</title></path>`);
+    }
+    out.push("</g>");
+    if (this.centers) {
+      out.push(`<g stroke="${mode === "dark" ? "#0A1F2E" : "#3a3a3a"}" stroke-width="0.6" stroke-opacity="0.7">`);
+      for (const f of this.centers.features) {
+        const p = f.properties as { name?: string; type?: string }, d = geoPath(map, f.geometry);
+        if (d) out.push(`<path d="${d}" fill="${CENTER_TYPES.find((t) => t.type === p.type)?.color ?? "#b2b2b2"}" fill-opacity="0.92"><title>${xmlEscape(p.name || p.type || "")}</title></path>`);
+      }
+      out.push("</g>");
+    }
+    for (const f of view.focus.features) {
+      const d = geoPath(map, f.geometry), cmp = f.properties?.role === "cmp";
+      if (!d) continue;
+      out.push(`<path d="${d}" fill="none" stroke="${line}" stroke-width="8" stroke-linejoin="round"/>`);
+      out.push(`<path d="${d}" fill="none" stroke="${cmp ? COMPARED[mode] : SELECTED[mode]}" stroke-width="${cmp ? 3 : 3.4}" stroke-linejoin="round"${cmp ? ' stroke-dasharray="6 3.6"' : ""}/>`);
+    }
+    return out.join("");
+  }
+
   private render() {
     const view = this.view, map = this.map;
     if (!view || !map.getSource("areas")) return;
@@ -349,9 +398,9 @@ export class MapController {
       (map.getSource("tracts") as maplibregl.GeoJSONSource).setData(areas ? EMPTY : view.shapes);
       (map.getSource("focus") as maplibregl.GeoJSONSource).setData(view.focus);
     }
+    this.colours = new Map(ids.map((id) => [id, bi ? biColour(view.values.get(id), view.values2!.get(id), cuts, cuts2, mode) : colourFor(view.values.get(id), cuts, mode)]));
     if (ids.length) {
-      map.setPaintProperty(areas ? "areas-fill" : "tracts-fill", "fill-color",
-        ["match", ["get", "id"], ...ids.flatMap((id) => [id, bi ? biColour(view.values.get(id), view.values2!.get(id), cuts, cuts2, mode) : colourFor(view.values.get(id), cuts, mode)]), NO_DATA[mode]] as any);
+      map.setPaintProperty(areas ? "areas-fill" : "tracts-fill", "fill-color", ["match", ["get", "id"], ...ids.flatMap((id) => [id, this.colours.get(id)!]), NO_DATA[mode]] as any);
     }
     if (view.fitKey !== this.fitted && (view.bounds || view.focus.features.length)) {
       this.fitted = view.fitKey;

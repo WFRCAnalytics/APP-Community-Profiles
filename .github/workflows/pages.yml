@@ -1,9 +1,9 @@
 name: Deploy to GitHub Pages
 
+# Deploys only on a push to main (no manual runs), so the live site is always main.
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read

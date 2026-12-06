@@ -1,6 +1,9 @@
 name: CI
 
+# Checks every push to dev and every pull request; it never deploys (pages.yml does, on a push to main only).
 on:
+  push:
+    branches: [dev]
   pull_request:
   workflow_dispatch:
 

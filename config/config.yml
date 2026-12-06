@@ -156,7 +156,7 @@ pep:
   base: https://www2.census.gov/programs-surveys/popest/datasets
   files:
     - { vintage: 2019, years: [2010, 2019], counties: 2010-2019/counties/totals/co-est2019-alldata.csv, places: "2010-2019/cities/totals/sub-est2019_{fips}.csv" }
-    - { vintage: 2024, years: [2020, 2024], counties: 2020-2024/counties/totals/co-est2024-alldata.csv, places: "2020-2024/cities/totals/sub-est2024_{fips}.csv" }
+    - { vintage: 2025, years: [2020, 2025], counties: 2020-2025/counties/totals/co-est2025-alldata.csv, places: "2020-2025/cities/totals/sub-est2025_{fips}.csv" }
 
 # Kem C. Gardner Policy Institute. GPI publishes only Excel workbooks, and its site turns away automated downloads, so each
 # workbook is downloaded by hand into data/source/gpi/ and kept there. The pipeline checks every file against this record before using it:

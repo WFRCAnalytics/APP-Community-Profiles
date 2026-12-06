@@ -88,7 +88,7 @@
     "publisher": "U.S. Census Bureau",
     "urls": [
       "https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/",
-      "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/"
+      "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/"
     ],
     "page": "https://www.census.gov/programs-surveys/popest.html",
     "local": "raw/pep/",
@@ -102,8 +102,8 @@
         "url": "https://www.census.gov/programs-surveys/popest.html"
       },
       {
-        "label": "Data files, 2020-2024",
-        "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/"
+        "label": "Data files, 2020-2025",
+        "url": "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/"
       },
       {
         "label": "Data files, 2010-2019",

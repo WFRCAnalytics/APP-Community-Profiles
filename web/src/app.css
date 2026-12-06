@@ -112,6 +112,11 @@ button { cursor: pointer; }
 .rail .more { display: none; }
 .work { display: flex; flex-direction: column; min-width: 0; }
 .screen { flex: 1; min-width: 0; background: var(--surface); border-radius: 22px 0 0 0; padding: 6px 0 0; }
+/* When the app takes over from the loading screen (which has the same rail, plate and grid), only the new parts fade in: the key
+   figures and the panels' contents. The same fade answers a change of tab. */
+.shell-body:not(.sp) .screen > *, .shell-body:not(.sp) .plate-figs > * { animation: fade-in 0.45s ease-out both; }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .shell-body:not(.sp) .screen > *, .shell-body:not(.sp) .plate-figs > * { animation: none; } }
 .foot { flex: none; display: flex; align-items: center; gap: 8px; padding: 14px 28px 22px; font-size: 13px; color: var(--muted); background: var(--surface); border-top: 1px solid var(--border); }
 .foot b { color: var(--text); font-weight: 700; }
 

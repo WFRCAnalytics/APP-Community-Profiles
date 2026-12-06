@@ -58,10 +58,28 @@ function dataPlugin(): Plugin {
   };
 }
 
+// In the build, a preload hint for DuckDB's WebAssembly engine (the "eh" bundle every current browser picks), so the browser starts
+// fetching the largest file of the load while the app's own scripts are still arriving. The file name carries a hash, so the hint
+// is written from the bundle rather than by hand.
+function preloadEngine(): Plugin {
+  return {
+    name: "profiles-preload-engine",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        const wasm = Object.keys(ctx.bundle ?? {}).find((f) => /duckdb-eh.*\.wasm$/.test(f));
+        if (!wasm) return html;
+        return { html, tags: [{ tag: "link", attrs: { rel: "preload", href: `./${wasm}`, as: "fetch", type: "application/wasm", crossorigin: "anonymous" }, injectTo: "head" }] };
+      },
+    },
+  };
+}
+
 // BASE is configurable for the Pages deploy (e.g. /APP-Community-Profiles/). The default "./" keeps every URL relative.
 export default defineConfig({
   base: process.env.BASE ?? "./",
-  plugins: [svelte(), dataPlugin()],
+  plugins: [svelte(), dataPlugin(), preloadEngine()],
   server: { port: 5173, host: true, fs: { allow: [".."] } }, // host: true listens on IPv4 and IPv6, so both localhost and 127.0.0.1 work
   preview: { port: 4173, host: true },
   build: { target: "es2022", chunkSizeWarningLimit: 1500 },

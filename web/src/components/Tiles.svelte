@@ -62,7 +62,9 @@
       const then = annual.at(sel.type, sel.id, v - 5);
       const pct = then ? now / then - 1 : null;
       let strip: Strip | null = null;
-      if (peers && annual.peerType) {
+      // A count compares only with areas of its own kind (as for the ACS figures): the region's population against counties would
+      // put its dot off the scale.
+      if (peers && annual.peerType && peers.ids.includes(sel.id)) {
         const vals = peers.ids.map((p) => annual.at(annual.peerType!, p, v)).filter((x): x is number => x != null);
         if (vals.length >= 5) {
           const lo = Math.min(...vals), hi = Math.max(...vals), pos = (x: number | null) => (x == null ? null : ((x - lo) / (hi - lo || 1)) * 100);

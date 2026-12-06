@@ -126,6 +126,7 @@ for (const scheme of ["light", "dark"] as const) {
   for (const tab of ["overview", "people", "jobs"]) {
     test(`no axe violations on ${tab} in ${scheme} mode`, async ({ browser }) => {
       const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 900 } });
+      await context.addInitScript(() => localStorage.setItem("wfrc-profiles-tour-off", "1")); // beforeEach does not reach its own context
       const page = await context.newPage();
       const errors = watchErrors(page);
       await page.goto(`/#type=county&id=49035&cmp=49&tab=${tab}`);
@@ -155,6 +156,7 @@ test("every tab's panels keep a full screen of height at 1440 by 900, without si
 
 test("on a phone the page scrolls as one column without sideways overflow", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.addInitScript(() => localStorage.setItem("wfrc-profiles-tour-off", "1")); // beforeEach does not reach its own context
   const page = await context.newPage();
   await page.goto("/");
   await ready(page);
@@ -202,6 +204,7 @@ test("the Commute flow map says so for areas without commute flows", async ({ pa
 for (const scheme of ["light", "dark"] as const) {
   test(`no axe violations on the Commute flow map in ${scheme} mode`, async ({ browser }) => {
     const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 900 } });
+    await context.addInitScript(() => localStorage.setItem("wfrc-profiles-tour-off", "1")); // beforeEach does not reach its own context
     const page = await context.newPage();
     const errors = watchErrors(page);
     await page.goto("/#type=county&id=49035&tab=commute&sub=flows");
@@ -256,6 +259,8 @@ test("the report panel adds, removes and reorders sections", async ({ page }) =>
 for (const scheme of ["light", "dark"] as const) {
   test(`no axe violations on the PDF report panel in ${scheme} mode`, async ({ browser }) => {
     const context = await browser.newContext({ colorScheme: scheme, viewport: { width: 1440, height: 900 } });
+    // Its own context, so the opt-out in beforeEach does not reach it: without this the tour can open mid-test on a slow run.
+    await context.addInitScript(() => localStorage.setItem("wfrc-profiles-tour-off", "1"));
     const page = await context.newPage();
     await page.goto("/#type=county&id=49035");
     await ready(page);

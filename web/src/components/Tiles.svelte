@@ -240,14 +240,26 @@
   {#if failed}
     <p class="error" role="alert">Could not load the key figures: {failed}</p>
   {:else if !list}
-    {#each Array(n) as _}<div class="tile"><div class="sk"></div></div>{/each}
+    {#each Array(n) as _}<div class="tile sk" aria-hidden="true"><b></b><i></i><s></s><u></u></div>{/each}
   {:else}
     {#each list as t (t.label)}<Tile {...t} onspread={t.spread && spreadable(t.spread, app.selected?.type) ? () => (app.spread = t.spread!) : undefined} />{/each}
   {/if}
 </div>
 
 <style>
-  .sk { height: 120px; border-radius: 8px; background: var(--salt-4); margin: 14px 0 4px; }
+  /* While the figures load: each placeholder has a figure's rows (label, value, change, peer strip) at their heights, so nothing
+     moves when the figures arrive. One soft sweep crosses the whole row: the gradient is fixed to the window, not to each bar. */
+  .sk { display: grid; grid-template-rows: 18px 34px 22px auto; row-gap: 2px; align-items: center; padding: 14px 18px 6px; min-width: 0; }
+  .sk b, .sk i, .sk s { display: block; height: 11px; border-radius: 6px; background: linear-gradient(100deg, var(--salt-4) 40%, rgb(255 255 255 / 20%) 50%, var(--salt-4) 60%) fixed; background-size: 200vw 100%; animation: sweep 1.6s linear infinite; }
+  .sk b { width: 58%; }
+  .sk i { width: 46%; height: 24px; }
+  .sk s { width: 70%; }
+  /* the strip's ticks, faint and without the area's dot */
+  .sk u { display: block; height: 10px; margin: 16px 0 10px; background: repeating-linear-gradient(90deg, var(--salt-4) 0 1.5px, transparent 1.5px 14px); }
+  :global(.ctx:not(.full)) .sk { padding-top: 10px; padding-bottom: 2px; }
+  :global(.ctx:not(.full)) .sk u { margin: 12px 0 8px; }
+  @keyframes sweep { from { background-position: 100vw 0; } to { background-position: -100vw 0; } }
+  @media (prefers-reduced-motion: reduce) { .sk b, .sk i, .sk s { animation: none; } }
   .error { color: var(--brine-on-frame); }
   @media (max-width: 1240px) and (min-width: 1001px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 </style>

@@ -151,8 +151,15 @@ button { cursor: pointer; }
 .plate-who { padding-top: 6px; min-width: 0; }
 .plate-cmp { margin-top: 14px; }
 .plate-art { position: relative; min-height: 220px; pointer-events: none; }
-.plate-art svg { position: absolute; inset: -8px 0 -14px; width: 100%; height: calc(100% + 22px); overflow: visible; -webkit-mask-image: radial-gradient(farthest-side, #000 70%, transparent); mask-image: radial-gradient(farthest-side, #000 70%, transparent); }
-.plate-art path { fill: none; }
+/* The map fills its column: the neighbours run to the edges at full strength. The left edge fades where the map meets the name and
+   controls; the other edges get only a slight softening so neighbours are not cut hard. */
+.plate-art svg { position: absolute; inset: -8px 0 -14px; width: 100%; height: calc(100% + 22px);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 80%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 22%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 80%, transparent); mask-composite: intersect; }
+.plate-art path { fill: none; stroke-linejoin: round; }
+.plate-art .nbr { fill: rgb(255 255 255 / 11%); stroke: var(--frame); stroke-width: 1.6; }
+.plate-art .cmp-tile { fill: rgb(255 154 140 / 14%); stroke: var(--brine-on-frame); stroke-opacity: 0.9; stroke-width: 1.5; }
+.plate-art .tile { fill: color-mix(in srgb, var(--sel) 34%, var(--frame)); stroke: #fff; stroke-opacity: 0.95; stroke-width: 2; }
 .plate-art .cmp-name { font: 700 12px var(--f-body); fill: var(--brine-on-frame); paint-order: stroke; stroke: var(--frame); stroke-width: 4px; stroke-linejoin: round; }
 /* The compact bar: held at the top of the window. On Overview it is a copy that slides in once the plate has scrolled away. */
 .ctx-bar { position: sticky; top: 0; z-index: 25; height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 28px 0 8px; background: var(--frame); color: var(--salt); }

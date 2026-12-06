@@ -18,13 +18,16 @@
     const sel = app.selected, cmp = app.compare;
     let live = true;
     if (!sel) { pic = null; return; }
-    Promise.all([geojson(sel.type), cmp && cmp.type !== "state" ? geojson(cmp.type) : null]).then(([shapes, others]) => {
+    // Areas of one or two polygons (the region, the MPO, the RPOs) sit among the counties, as on the map.
+    const wide = ["aog", "mpo", "rpo"].includes(sel.type);
+    Promise.all([geojson(sel.type), cmp && cmp.type !== "state" ? geojson(cmp.type) : null, wide ? geojson("county") : null]).then(([shapes, others, counties]) => {
       if (!live) return;
       const one = (fc: any, id: string) => fc?.features.find((f: any) => f.properties.id === id) ?? null;
       const shape = one(shapes, sel.id);
       // Neighbours of the same kind, except the catch-all "rest of" areas and anything too fine to read (block groups, tracts).
-      const neighbours = ["place", "county", "fws", "center"].includes(sel.type) ? shapes.features.filter((f: any) => f.properties.id !== sel.id && !String(f.properties.id).startsWith("other")).map((f: any) => f.geometry) : [];
-      pic = shape ? plate({ shape: shape.geometry, neighbours, compare: cmp ? one(others, cmp.id)?.geometry : null, width: 560, height: 250, fill: 0.5, step: 11, count: 14 }) : null;
+      const neighbours = wide ? counties.features.map((f: any) => f.geometry)
+        : ["place", "county", "fws", "center"].includes(sel.type) ? shapes.features.filter((f: any) => f.properties.id !== sel.id && !String(f.properties.id).startsWith("other")).map((f: any) => f.geometry) : [];
+      pic = shape ? plate({ shape: shape.geometry, neighbours, compare: cmp ? one(others, cmp.id)?.geometry : null, width: 720, height: 250, fill: 0.66, count: 0 }) : null;
     }).catch(() => { if (live) pic = null; });
     return () => { live = false; };
   });
@@ -184,11 +187,14 @@
       <!-- The map has its own space, so nothing sits over it; it is fitted whole and fades out at its edge. -->
       <div class="plate-art" aria-hidden="true">
         {#if pic}
-          <svg viewBox="0 0 {pic.width} {pic.height}" preserveAspectRatio="xMidYMid meet" focusable="false">
-            {#each pic.rings as r}<path d={r.d} stroke="#fff" stroke-opacity={Math.max(0.05, 0.24 - r.i * 0.012).toFixed(3)} stroke-width={r.i % 4 === 3 ? 1.3 : 0.75} />{/each}
-            {#each pic.others as d}<path {d} stroke="#fff" stroke-opacity="0.15" stroke-width="0.8" />{/each}
-            {#if pic.compare}<path d={pic.compare} style="fill:rgb(255 154 140 / 12%)" stroke="#ff9a8c" stroke-opacity="0.9" stroke-width="1.5" />{/if}
-            <path d={pic.shape} style="fill:rgb(255 255 255 / 8%)" stroke="#fff" stroke-opacity="0.92" stroke-width="2" stroke-linejoin="round" />
+          <!-- A raised tile: the neighbours are faint tiles parted by thin gaps of the frame colour, the area itself a solid tile lifted
+               above them on a soft shadow. -->
+          <!-- Drawn wide enough to fill its column (slice crops a little top or bottom rather than leave empty sides). -->
+          <svg viewBox="0 0 {pic.width} {pic.height}" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <defs><filter id="plate-lift" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity="0.45" /></filter></defs>
+            {#each pic.others as d}<path {d} class="nbr" />{/each}
+            {#if pic.compare}<path d={pic.compare} class="cmp-tile" />{/if}
+            <path d={pic.shape} class="tile" filter="url(#plate-lift)" />
             {#if cmpLabel && app.compare}<text x={cmpLabel.x} y={cmpLabel.y} class="cmp-name">{app.compare.label}</text>{/if}
           </svg>
         {/if}

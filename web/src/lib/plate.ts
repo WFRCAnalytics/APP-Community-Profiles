@@ -1,12 +1,15 @@
-// The picture on the area plate: the area's own boundary, contour rings around it (lines of equal distance from the boundary, like an
-// elevation map), the neighbouring areas of the same kind, and the compared area. The rings are traced from a distance field with
-// d3-contour, so they follow the area's real shape at any size, from a town to the region.
+// The picture on the area plate: the area's own boundary, the neighbouring areas of the same kind, and the compared area, fitted to
+// the plate. Contour rings around the boundary (lines of equal distance, traced from a distance field with d3-contour) are still
+// available with `count`, but the plate now draws none: it shows the area as a raised tile among its neighbours.
 import { contours } from "d3-contour";
 
 type Ring = number[][];
 const ringsOf = (g: any): Ring[] => (!g ? [] : g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : []);
 
-export interface Plate { width: number; height: number; rings: { d: string; i: number }[]; shape: string; others: string[]; compare: string | null }
+// `near`, one per neighbour in `others`: 1 for a neighbour touching the area, falling to 0 for one far from it (about one area-size
+// away), so the context thins out around the area's own shape instead of at the picture's edge.
+// `size`: the area's larger side on screen, for scaling effects around it (the plate's halo).
+export interface Plate { width: number; height: number; rings: { d: string; i: number }[]; shape: string; others: string[]; near: number[]; compare: string | null; size: number }
 
 export function plate({ shape, neighbours = [], compare = null, width = 640, height = 270, fill = 0.66, step = 11, count = 14 }: {
   shape: any; neighbours?: any[]; compare?: any; width?: number; height?: number; fill?: number; step?: number; count?: number;
@@ -22,7 +25,27 @@ export function plate({ shape, neighbours = [], compare = null, width = 640, hei
   const X = (lon: number) => width / 2 + (lon - cx) * k * s, Y = (lat: number) => height / 2 - (lat - cy) * s;
   const path = (rs: Ring[]) => rs.map((r) => "M" + r.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("L") + "Z").join("");
 
-  // Distance from every cell of a coarse grid to the boundary (zero inside), then contours of it at equal steps.
+  // Distance from every cell of a coarse grid to the boundary (zero inside), then contours of it at equal steps. Skipped with no rings.
+  // How near each neighbour comes to the area: its closest point to the area's box on screen, against the area's size.
+  const bx0 = X(lon0), bx1 = X(lon1), by0 = Y(lat1), by1 = Y(lat0), size = Math.max(bx1 - bx0, by1 - by0);
+  const nearness = (rs: Ring[]) => {
+    let best = Infinity;
+    for (const r of rs) for (const p of r) { const x = X(p[0]), y = Y(p[1]); const dx = Math.max(bx0 - x, 0, x - bx1), dy = Math.max(by0 - y, 0, y - by1); best = Math.min(best, Math.hypot(dx, dy)); }
+    return Math.max(0, 1 - best / (size * 0.9));
+  };
+  // In view when its bounding box overlaps the picture: a large, simple shape (a rural county) can cover the picture with every corner
+  // outside it, so testing its points alone would drop it.
+  const visible = (rs: Ring[]) => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const r of rs) for (const p of r) { const x = X(p[0]), y = Y(p[1]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return x1 > -20 && x0 < width + 20 && y1 > -20 && y0 < height + 20;
+  };
+  const kept = neighbours.map(ringsOf).filter((rs) => rs.length && visible(rs));
+  const nbrPaths = kept.map(path), near = kept.map(nearness);
+  if (count <= 0) {
+    const cmp0 = ringsOf(compare);
+    return { width, height, rings: [], shape: path(own), others: nbrPaths, near, compare: cmp0.length && visible(cmp0) ? path(cmp0) : null, size };
+  }
   const cell = 4, nx = Math.ceil(width / cell), ny = Math.ceil(height / cell);
   const segs: number[][] = [];
   for (const r of own) {
@@ -56,8 +79,6 @@ export function plate({ shape, neighbours = [], compare = null, width = 640, hei
   }));
 
   // Neighbours: only those that reach into the picture.
-  const inView = (rs: Ring[]) => rs.some((r) => r.some((p) => { const x = X(p[0]), y = Y(p[1]); return x > -20 && x < width + 20 && y > -20 && y < height + 20; }));
-  const others = neighbours.map(ringsOf).filter((rs) => rs.length && inView(rs)).map(path);
   const cmp = ringsOf(compare);
-  return { width, height, rings, shape: path(own), others, compare: cmp.length && inView(cmp) ? path(cmp) : null };
+  return { width, height, rings, shape: path(own), others: nbrPaths, near, compare: cmp.length && visible(cmp) ? path(cmp) : null, size };
 }

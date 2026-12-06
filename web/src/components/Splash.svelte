@@ -1,6 +1,6 @@
 <script lang="ts">
-  // The loading screen, drawn as the app it is about to become: the rail, an area plate for the WFRC region (its outline with contour
-  // rings that draw outward once, its counties behind) and the white sheet with the panels still to come. The load steps are ticks,
+  // The loading screen, drawn as the app it is about to become: the rail, an area plate for the WFRC region (drawn as on the Overview
+  // plate: the region a raised tile among the counties, its outline drawing once while the counties fade in) and the white sheet with the panels still to come. The load steps are ticks,
   // like the year timeline, and the line under them names the step under way.
   import { onMount } from "svelte";
   import { app } from "../lib/app.svelte";
@@ -24,7 +24,7 @@
     const t = setInterval(() => (i = (i + 1) % WORDS.length), 1800);
     Promise.all([geojson("aog"), geojson("county")]).then(([aog, counties]) => {
       const region = aog.features.find((f: any) => f.properties.id === "aog-wfrc") ?? aog.features[0];
-      if (region) pic = plate({ shape: region.geometry, neighbours: counties.features.map((f: any) => f.geometry), width: 760, height: 360, fill: 0.78, step: 12, count: 16 });
+      if (region) pic = plate({ shape: region.geometry, neighbours: counties.features.map((f: any) => f.geometry), width: 760, height: 360, fill: 0.78, count: 0 });
     }).catch(() => {});
     return () => clearInterval(t);
   });
@@ -38,8 +38,11 @@
     <section class="sp-plate">
       {#if pic}
         <svg class="rings" viewBox="0 0 {pic.width} {pic.height}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true" focusable="false">
-          {#each pic.others as d}<path {d} class="county" />{/each}
-          {#each pic.rings as r}<path d={r.d} pathLength="1" class="ring" style="--i:{r.i};stroke-opacity:{(0.22 - r.i * 0.011).toFixed(3)};stroke-width:{r.i % 4 === 3 ? 1.4 : 0.8}" />{/each}
+          <defs>
+            <filter id="sp-lift" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="8" flood-color="#000" flood-opacity="0.45" /></filter>
+          </defs>
+          <g class="nbrs">{#each pic.others as d}<path {d} class="county" />{/each}</g>
+          <path d={pic.shape} class="tile" />
           <path d={pic.shape} pathLength="1" class="shape" />
         </svg>
       {/if}
@@ -70,11 +73,15 @@
 
   .sp-plate { position: relative; isolation: isolate; overflow: hidden; padding: 30px 28px 34px 8px; color: var(--salt); min-height: 300px; }
   .rings { position: absolute; right: 24px; top: 0; width: min(58%, 760px); height: 100%; overflow: visible; z-index: -1; -webkit-mask-image: linear-gradient(to right, transparent, #000 34%); mask-image: linear-gradient(to right, transparent, #000 34%); }
-  .rings path { fill: none; stroke: #fff; }
-  .county { stroke-opacity: 0.14; stroke-width: 0.8; }
-  .ring { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; animation-delay: calc(var(--i) * 90ms + 250ms); }
-  .shape { fill: rgb(255 255 255 / 6%); stroke-opacity: 0.9; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
+  /* One entrance: the outline draws, then the tile fills and lifts while the counties fade in around it. */
+  .rings path { stroke-linejoin: round; }
+  .county { fill: rgb(255 255 255 / 11%); stroke: var(--frame); stroke-width: 1.6; }
+  .nbrs { opacity: 0; animation: appear 0.9s ease-out 0.9s forwards; }
+  .tile { fill: color-mix(in srgb, var(--sel) 34%, var(--frame)); stroke: none; opacity: 0; animation: lift 0.8s ease-out 0.8s forwards; }
+  .shape { fill: none; stroke: #fff; stroke-opacity: 0.95; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes appear { to { opacity: 1; } }
+  @keyframes lift { from { opacity: 0; filter: none; } to { opacity: 1; filter: url(#sp-lift); } }
 
   .hl { margin: 0; display: flex; flex-direction: column; gap: 6px; color: var(--salt); }
   .lead { font: 400 clamp(18px, 2vw, 22px)/1.2 var(--f-body); color: var(--salt-2); letter-spacing: 0; }
@@ -104,7 +111,9 @@
     .stack { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ring, .shape { animation: none; stroke-dashoffset: 0; }
+    .shape { animation: none; stroke-dashoffset: 0; }
+    .nbrs, .tile { animation: none; opacity: 1; }
+    .tile { filter: url(#sp-lift); }
     .word, .steps i.now, .pane .block { animation: none; }
   }
 </style>

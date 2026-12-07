@@ -69,19 +69,25 @@
 
 <div class="tab">
   {#if sub === "travel"}
-    <Tiles wc={["walk_transit"]} ids={["drive_alone", "transit", "wfh", "long_commute", "mean_travel"]} />
+    <Tiles wc={["walk_transit"]} ids={["drive_alone", "transit", "walk_bike", "wfh", "mean_travel"]} />
   {:else}
     <Tiles ids={["mean_travel", "long_commute"]} jobs />
   {/if}
   {#if sub === "travel"}
     <div class="g lead">
       <ShareCard title="How workers get to work" spec={SPECS.commuteMode} basis={MODE} note={BASIS_NOTE} />
-      <ShareCard title="Travel time to work" spec={SPECS.travelTime} basis={TIME} note={BASIS_NOTE} />
-      <CardSwitch items={[{ id: "mean", label: "Average commute" }, { id: "wfh", label: "From home" }, { id: "transit", label: "Transit" }, { id: "long", label: "45 minutes or more" }]}>
+      <CardSwitch items={[{ id: "time", label: "Travel time" }, { id: "leave", label: "Leaving home" }]}>
+        {#snippet children(k)}
+          {#if k === "time"}<ShareCard title="Travel time to work" spec={SPECS.travelTime} basis={TIME} note={BASIS_NOTE} />
+          {:else}<ShareCard title="When workers leave home" spec={SPECS.leaveTime} counts="workers" upright note="Workers who live here and do not work from home, by the hour they leave for work." />{/if}
+        {/snippet}
+      </CardSwitch>
+      <CardSwitch items={[{ id: "mean", label: "Average commute" }, { id: "wfh", label: "From home" }, { id: "transit", label: "Transit" }, { id: "walk", label: "Walk or bike" }, { id: "long", label: "45+ minutes" }]}>
         {#snippet children(k)}
           {#if k === "mean"}<TrendCard title="Average commute (minutes)" id="mean_travel" />
           {:else if k === "wfh"}<TrendCard title="Workers who work from home" id="wfh" />
           {:else if k === "transit"}<TrendCard title="Workers who take transit" id="transit" />
+          {:else if k === "walk"}<TrendCard title="Workers who walk or bike" id="walk_bike" />
           {:else}<TrendCard title="Workers commuting 45 minutes or more" id="long_commute" />{/if}
         {/snippet}
       </CardSwitch>

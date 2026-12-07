@@ -56,6 +56,9 @@ export const INDICATORS: Indicator[] = [
   { id: "avg_hh_size", label: "Average household size", topic: "households", type: "share", ratio: true, num: v("B25008", 1), den: v("B25003", 1), format: "one", map: true, group: H },
   { id: "living_alone", label: "One-person households", topic: "households", type: "share", since: 2019, num: v("B11012", 9, 14), den: v("B11012", 1), format: "pct", map: true, group: H },
   { id: "renters", label: "Renter households", topic: "households", type: "share", num: v("B25003", 3), den: v("B25003", 1), format: "pct", map: true, group: H },
+  // Households with at least one worker and fewer vehicles than workers (B08203): 1 worker and none; 2 workers and 0 or 1; 3 or more
+  // workers and 0 to 2. The top band is "3 or more workers", so 3 or more workers with 3 vehicles are left out: a slight undercount.
+  { id: "fewer_vehicles", label: "Households with fewer vehicles than workers", topic: "households", type: "share", since: 2010, num: v("B08203", 14, 20, 21, 26, 27, 28), den: v("B08203", 13, 19, 25), format: "pct", map: true, group: H },
   { id: "no_vehicle", label: "Households with no vehicle", topic: "households", type: "share", num: [...v("B25044", 3), ...v("B25044", 10)], den: v("B25044", 1), format: "pct", map: true, group: H },
   { id: "no_internet", label: "Households with no internet access", topic: "social", type: "share", num: v("B28002", 13), den: v("B28002", 1), format: "pct", map: true, group: H },
   { id: "housing_units", label: "Housing units", topic: "housing", type: "count", num: v("B25002", 1), format: "int", map: true, group: H },
@@ -63,9 +66,14 @@ export const INDICATORS: Indicator[] = [
   { id: "multifamily", label: "Homes in buildings of 2+ units", topic: "housing", type: "share", num: range("B25024", 4, 9), den: v("B25024", 1), format: "pct", map: true, group: H },
   { id: "mobile_home", label: "Mobile homes", topic: "housing", type: "share", num: v("B25024", 10), den: v("B25024", 1), format: "pct", map: true, group: H },
   { id: "crowded", label: "Homes with more than 1 person per room", topic: "housing", type: "share", num: v("B25014", 5, 6, 7, 11, 12, 13), den: v("B25014", 1), format: "pct", map: true, group: H },
+  // The Census's vacancy rates (as published in DP04): for rent over renter-occupied plus for rent plus rented, not occupied; for sale
+  // over owner-occupied plus for sale plus sold, not occupied. The occupied counts by tenure come from B25106 (its totals equal B25003).
+  { id: "rental_vacancy", label: "Rental vacancy rate", topic: "housing", type: "share", since: 2010, num: v("B25004", 2), den: [...v("B25106", 24), ...v("B25004", 2, 3)], format: "pct", map: true, group: H },
+  { id: "owner_vacancy", label: "Homeowner vacancy rate", topic: "housing", type: "share", since: 2010, num: v("B25004", 4), den: [...v("B25106", 2), ...v("B25004", 4, 5)], format: "pct", map: true, group: H },
   { id: "vacant", label: "Vacant housing units", topic: "housing", type: "share", num: v("B25002", 3), den: v("B25002", 1), format: "pct", map: true, group: H },
   { id: "median_rent", label: "Median gross rent", topic: "housing", type: "median", num: v("B25064", 1), format: "money", map: true, group: H },
   { id: "median_value", label: "Median home value", topic: "housing", type: "median", num: v("B25077", 1), format: "money", map: true, group: H },
+  { id: "severe_rent_burden", label: "Renters paying 50%+ of income", topic: "housing", type: "share", num: v("B25070", 10), den: v("B25070", 1), minus: v("B25070", 11), format: "pct", map: true, group: H },
   { id: "rent_burden", label: "Renters paying 30%+ of income", topic: "housing", type: "share", num: range("B25070", 7, 10), den: v("B25070", 1), minus: v("B25070", 11), format: "pct", map: true, group: H },
   { id: "owner_burden", label: "Owners paying 30%+ of income", topic: "housing", type: "share", num: [...v("B25091", 8, 9, 10, 11), ...v("B25091", 19, 20, 21, 22)], den: v("B25091", 1), minus: v("B25091", 12, 23), format: "pct", map: true, group: H },
   { id: "median_income", label: "Median household income", topic: "income", type: "median", num: v("B19013", 1), format: "money", map: true, group: I },

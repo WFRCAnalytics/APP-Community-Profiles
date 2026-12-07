@@ -163,6 +163,11 @@ export const SPECS: Record<string, Spec> = {
     { label: "Under 10 minutes", vars: codes("B08303", 2, 3) }, { label: "10 to 19", vars: codes("B08303", 4, 5) },
     { label: "20 to 29", vars: codes("B08303", 6, 7) }, { label: "30 to 44", vars: codes("B08303", 8, 9, 10) },
     { label: "45 to 59", vars: codes("B08303", 11) }, { label: "60 minutes or more", vars: codes("B08303", 12, 13) }] },
+  // When workers who do not work from home leave for work (B08302), the Census's half-hour bands merged into hours, in time order.
+  leaveTime: { ordered: true, topic: "commute", den: codes("B08302", 1), categories: [
+    { label: "Before 5", vars: codes("B08302", 2) }, { label: "5 a.m.", vars: codes("B08302", 3, 4) }, { label: "6 a.m.", vars: codes("B08302", 5, 6) },
+    { label: "7 a.m.", vars: codes("B08302", 7, 8) }, { label: "8 a.m.", vars: codes("B08302", 9, 10) }, { label: "9–11 a.m.", vars: codes("B08302", 11, 12, 13) },
+    { label: "Noon+", vars: codes("B08302", 14, 15) }] },
 };
 
 // The Census also publishes means of transportation (B08601) and travel time (B08603) by where people work, with the
@@ -355,6 +360,10 @@ export const RATES: Record<string, RateSpec> = {
   veteransByAge: { topic: "population", since: 2010, rates: ageRates("B21001", [
     ["18 to 34", [8], [26], [7], [25]], ["35 to 54", [11], [29], [10], [28]], ["55 to 64", [14], [32], [13], [31]],
     ["65 to 74", [17], [35], [16], [34]], ["75 and over", [20], [38], [19], [37]]]) },
+  // Households paying 30 percent or more of income, owners and renters together, in each household income band (B25106). Households
+  // with zero or negative income, and renters paying no cash rent, are in no band, so they are left out, as the Census does.
+  costBurdenByIncome: { topic: "housing", since: 2010, rates: ([[3, 25, "Under $20,000"], [7, 29, "$20,000 to $34,999"], [11, 33, "$35,000 to $49,999"], [15, 37, "$50,000 to $74,999"], [19, 41, "$75,000 or more"]] as const).map(([o, r, label]) => ({
+    label, num: codes("B25106", o + 3, r + 3), den: codes("B25106", o, r) })) },
   costBurden: { topic: "housing", rates: [
     { label: "Renters", num: codes("B25070", 7, 8, 9, 10), den: span("B25070", 2, 10) },
     { label: "Owners with a mortgage", num: codes("B25091", 8, 9, 10, 11), den: span("B25091", 3, 11) },

@@ -118,6 +118,9 @@ acs:
     B27001: { topic: social, label: Health insurance coverage, weight: pop, unit: tract }
     B21001: { topic: population, label: Veteran status, weight: pop }
     B12001: { topic: population, label: Marital status, weight: pop }
+    B08203: { topic: households, label: Number of workers in household by vehicles available, weight: hh }
+    B08302: { topic: commute, label: Time leaving home to go to work (by residence), weight: pop }
+    B25106: { topic: housing, label: Tenure by housing costs as a share of income, by household income, weight: hh }
     B25014: { topic: housing, label: Occupants per room (crowding), weight: hh }
     B19313: { topic: income, label: Aggregate income, weight: pop }
     B19058: { topic: income, label: Public assistance or SNAP, weight: hh }

@@ -22,11 +22,11 @@
 <div class="tab">
   <SubTabs items={SUBS} bind:active={sub} />
   {#if sub === "supply"}
-    <Tiles ids={["housing_units", "vacant", "single_family", "multifamily", "crowded"]} />
+    <Tiles ids={["housing_units", "rental_vacancy", "owner_vacancy", "single_family", "multifamily", "crowded"]} />
   {:else if sub === "cost"}
     <Tiles wc={["h_cost", "t_cost"]} ids={["median_rent", "median_value", "median_income"]} />
   {:else}
-    <Tiles wc={["ht_share"]} ids={["rent_burden", "owner_burden", "renters"]} />
+    <Tiles wc={["ht_share"]} ids={["rent_burden", "severe_rent_burden", "owner_burden", "renters"]} />
   {/if}
   {#if sub === "supply"}
     <div class="g lead">
@@ -68,13 +68,19 @@
   {:else}
     <div class="g lead">
       <!-- The trend takes the tall slot; the three-group chart and the bands fit the half slots. -->
-      <CardSwitch items={[{ id: "rent", label: "Renters" }, { id: "own", label: "Owners" }]}>
+      <CardSwitch items={[{ id: "rent", label: "Renters" }, { id: "severe", label: "Renters 50%+" }, { id: "own", label: "Owners" }]}>
         {#snippet children(k)}
           {#if k === "rent"}<TrendCard title="Renters paying 30 percent or more" id="rent_burden" />
+          {:else if k === "severe"}<TrendCard title="Renters paying 50 percent or more" id="severe_rent_burden" />
           {:else}<TrendCard title="Owners paying 30 percent or more" id="owner_burden" />{/if}
         {/snippet}
       </CardSwitch>
-      <RateCard title="Households paying 30 percent or more of income" spec="costBurden" note="Share of households in each group." />
+      <CardSwitch items={[{ id: "tenure", label: "By tenure" }, { id: "income", label: "By income" }]}>
+        {#snippet children(k)}
+          {#if k === "tenure"}<RateCard title="Households paying 30 percent or more of income" spec="costBurden" note="Share of households in each group." />
+          {:else}<RateCard title="Households paying 30 percent or more of income" spec="costBurdenByIncome" note="Owners and renters in each household income band; households with no income and renters paying no cash rent are left out. Published from 2010." />{/if}
+        {/snippet}
+      </CardSwitch>
       <CardSwitch items={[{ id: "rent", label: "Renters" }, { id: "own", label: "Owners" }]}>
         {#snippet children(k)}
           {#if k === "rent"}<ShareCard title="Renters by share of income paid" spec={SPECS.rentBurden} />

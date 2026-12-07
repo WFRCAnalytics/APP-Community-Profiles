@@ -14,7 +14,7 @@ src = (root / "web/src/lib/specs.ts").read_text(encoding="utf-8") + (root / "web
 tables = sorted(set(re.findall(r'"([BC]\d{5})"', src)))
 con = duckdb.connect()
 out: dict[str, dict[str, float]] = {}
-for topic_dir in sorted((root / "data/acs").iterdir()):
+for topic_dir in sorted(d for d in (root / "data/acs").iterdir() if (d / "state.parquet").exists()):
     rows = con.execute(
         f"SELECT vintage, variable, estimate FROM read_parquet('{(topic_dir / 'state.parquet').as_posix()}') "
         f"WHERE geo_id = '49' AND estimate IS NOT NULL AND left(variable, 6) IN ({', '.join(repr(t) for t in tables)})"

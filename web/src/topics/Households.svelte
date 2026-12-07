@@ -25,7 +25,7 @@
   {#if sub === "types"}
     <Tiles wc={["hh"]} ids={["households", "avg_hh_size", "living_alone", "married", "renters"]} />
   {:else}
-    <Tiles ids={["households", "no_vehicle", "no_internet"]} />
+    <Tiles ids={["households", "no_vehicle", "fewer_vehicles", "no_internet"]} />
   {/if}
   {#if sub === "types"}
     <!-- The tall slot holds the trends, which use its height; the donut and the 100% bar sit in the half slots. -->
@@ -77,9 +77,10 @@
           {:else}<ShareCard title="Type of internet subscription" spec={SPECS.internetType} note="Published from 2017." />{/if}
         {/snippet}
       </CardSwitch>
-      <CardSwitch items={[{ id: "veh", label: "No vehicle" }, { id: "net", label: "No internet" }]}>
+      <CardSwitch items={[{ id: "veh", label: "No vehicle" }, { id: "fewer", label: "Fewer than workers" }, { id: "net", label: "No internet" }]}>
         {#snippet children(k)}
           {#if k === "veh"}<TrendCard title="Households with no vehicle" id="no_vehicle" />
+          {:else if k === "fewer"}<TrendCard title="Households with fewer vehicles than workers" id="fewer_vehicles" />
           {:else}<TrendCard title="Households with no internet access" id="no_internet" />{/if}
         {/snippet}
       </CardSwitch>

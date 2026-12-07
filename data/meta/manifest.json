@@ -2,24 +2,24 @@
   "acs": {
     "files": {
       "commute/block_group": {
-        "bytes": 163332,
-        "rows": 143420
+        "bytes": 235683,
+        "rows": 173720
       },
       "commute/county": {
-        "bytes": 125617,
-        "rows": 31958
+        "bytes": 152121,
+        "rows": 38918
       },
       "commute/place": {
-        "bytes": 857529,
-        "rows": 360658
+        "bytes": 1052919,
+        "rows": 438958
       },
       "commute/state": {
-        "bytes": 7488,
-        "rows": 1102
+        "bytes": 8727,
+        "rows": 1342
       },
       "commute/tract": {
-        "bytes": 1280567,
-        "rows": 690012
+        "bytes": 1749907,
+        "rows": 839352
       },
       "education/block_group": {
         "bytes": 98258,
@@ -62,44 +62,44 @@
         "rows": 856744
       },
       "households/block_group": {
-        "bytes": 189988,
-        "rows": 76760
+        "bytes": 207914,
+        "rows": 137360
       },
       "households/county": {
-        "bytes": 59954,
-        "rows": 15312
+        "bytes": 108477,
+        "rows": 28362
       },
       "households/place": {
-        "bytes": 515314,
-        "rows": 172348
+        "bytes": 889861,
+        "rows": 320158
       },
       "households/state": {
-        "bytes": 4697,
-        "rows": 528
+        "bytes": 7219,
+        "rows": 978
       },
       "households/tract": {
-        "bytes": 891101,
-        "rows": 331472
+        "bytes": 1641544,
+        "rows": 615272
       },
       "housing/block_group": {
-        "bytes": 448284,
-        "rows": 274720
+        "bytes": 451255,
+        "rows": 367640
       },
       "housing/county": {
-        "bytes": 229026,
-        "rows": 62060
+        "bytes": 287111,
+        "rows": 82070
       },
       "housing/place": {
-        "bytes": 1568557,
-        "rows": 698388
+        "bytes": 2022165,
+        "rows": 925030
       },
       "housing/state": {
-        "bytes": 12665,
-        "rows": 2140
+        "bytes": 16243,
+        "rows": 2830
       },
       "housing/tract": {
-        "bytes": 2747484,
-        "rows": 1333400
+        "bytes": 3629771,
+        "rows": 1768560
       },
       "income/block_group": {
         "bytes": 194392,
@@ -171,7 +171,9 @@
       "B05002",
       "B07003",
       "B08013",
+      "B08203",
       "B08301",
+      "B08302",
       "B08303",
       "B08601",
       "B08603",
@@ -201,6 +203,7 @@
       "B25075",
       "B25077",
       "B25091",
+      "B25106",
       "B26001",
       "B27001",
       "B28002",
@@ -281,20 +284,20 @@
   },
   "aggregate": {
     "commute/aog": {
-      "bytes": 5109,
-      "rows": 444
+      "bytes": 6218,
+      "rows": 624
     },
     "commute/fws": {
-      "bytes": 30214,
-      "rows": 3552
+      "bytes": 40689,
+      "rows": 4992
     },
     "commute/mpo": {
-      "bytes": 5972,
-      "rows": 444
+      "bytes": 7346,
+      "rows": 624
     },
     "commute/rpo": {
-      "bytes": 10158,
-      "rows": 1546
+      "bytes": 12731,
+      "rows": 1966
     },
     "education/aog": {
       "bytes": 4665,
@@ -329,36 +332,36 @@
       "rows": 2450
     },
     "households/aog": {
-      "bytes": 4604,
-      "rows": 384
+      "bytes": 7171,
+      "rows": 744
     },
     "households/fws": {
-      "bytes": 23856,
-      "rows": 3072
+      "bytes": 24010,
+      "rows": 5952
     },
     "households/mpo": {
-      "bytes": 5265,
-      "rows": 384
+      "bytes": 5558,
+      "rows": 744
     },
     "households/rpo": {
-      "bytes": 7187,
-      "rows": 912
+      "bytes": 9851,
+      "rows": 1722
     },
     "housing/aog": {
-      "bytes": 12763,
-      "rows": 1620
+      "bytes": 16386,
+      "rows": 2172
     },
     "housing/fws": {
-      "bytes": 92468,
-      "rows": 12960
+      "bytes": 92626,
+      "rows": 17376
     },
     "housing/mpo": {
-      "bytes": 15025,
-      "rows": 1620
+      "bytes": 15198,
+      "rows": 2172
     },
     "housing/rpo": {
-      "bytes": 21114,
-      "rows": 3760
+      "bytes": 24223,
+      "rows": 5002
     },
     "income/aog": {
       "bytes": 8882,

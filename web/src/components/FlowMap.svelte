@@ -312,6 +312,14 @@
   .fm-row { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
   .fm-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fm-row b { color: var(--text); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* A wide, short window (a 16:9 screen at 125 to 150 percent): the figures drop their small print and the map keeps a height of its
+     own, the panel scrolling a little for the source note, so the map is not squeezed away. */
+  @media (min-width: 1001px) and (max-height: 899px) {
+    .fm-m { display: none; }
+    .fm-fig { padding: 5px 12px; }
+    .fm-flow { overflow-y: auto; }
+    .fm-flow :global(.pn-body) { flex: none; height: 240px; }
+  }
   @media (max-width: 1000px) {
     /* One column on a phone: the panel is as tall as its contents, so the map is given a height of its own. */
     .fm-flow :global(.pn-body) { min-height: 380px; flex: none; }

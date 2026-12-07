@@ -93,7 +93,7 @@
       </CardSwitch>
     </div>
   {:else}
-    <div class="g" style="grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
+    <div class="g map2" style="grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)">
       <FlowMap style="grid-row:1 / span 2" />
       <ChartCard
         title="Commute balance, {lodes}"

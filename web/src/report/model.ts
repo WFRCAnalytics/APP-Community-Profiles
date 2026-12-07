@@ -44,6 +44,8 @@ export interface Ctx {
 
 export interface Tile {
   label: string; value: string; meta: string; method: Method | null;
+  /** A shorter label, used where the full one does not fit a narrow key figure. */
+  short?: string;
   /** The change since the last non-overlapping 5-year estimate, when both are published. */
   change?: { text: string; since: string };
   compare: { label: string; value: string } | null;
@@ -361,7 +363,7 @@ export async function loadTiles(ctx: Ctx, ids: string[], jobs = false): Promise<
     const ind = BY_ID[id], f = FORMATS[ind.format];
     const a = maps[i].get(sel.id), b = cmp ? maps[i].get(cmp.id) : null;
     return [{
-      label: ind.label, value: a?.value == null ? "–" : f(a.value),
+      label: ind.label, short: ind.short, value: a?.value == null ? "–" : f(a.value),
       meta: a?.moe != null ? `±${f(a.moe)}${lowReliability(a.value, a.moe) ? ", use with caution" : ""}` : String(v),
       change: changeSince(id, a?.value, hist[i].find((p) => p.vintage === v - 5)?.value, v),
       method: a?.value == null ? null : a.method,

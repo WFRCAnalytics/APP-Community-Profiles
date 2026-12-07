@@ -128,11 +128,34 @@ export function TileView({ t, w, h, big = false, rule = true }: { t: Tile; w: nu
   const moe = t.meta.startsWith("±") ? t.meta : "";
   const meta = moe ? "" : t.meta;
   const max = big ? 30 : 18;
+  // The label gets two lines, broken here and drawn one Text each: react-pdf adds an ellipsis after the first line whenever maxLines
+  // is set, and drops the second line of a Text broken with a newline. Greedy word wrap at 0.56 em a character (as Overpass semibold measures) in the width beside
+  // the method chip. A label that needs a third line at the usual size is set smaller, down to 6.2 pt, and only then cut at a word.
+  const wrap = (pt: number, text: string) => {
+    const per = Math.max(1, Math.floor((w - 12) / (pt * 0.56)));
+    const out: string[] = [];
+    for (const word of text.split(" ")) {
+      const last = out.length ? out[out.length - 1] : "";
+      if (out.length && last.length + 1 + word.length <= per) out[out.length - 1] = `${last} ${word}`;
+      else out.push(word);
+    }
+    return out;
+  };
+  // The short label, where there is one, stands in when the full one would need a third line even at the smallest size.
+  const text = t.short && wrap(6.2, t.label).length > 2 ? t.short : t.label;
+  let labelPt = big ? 8.4 : 7.4;
+  while (labelPt > 6.2 && wrap(labelPt, text).length > 2) labelPt -= 0.2;
+  let labelLines = wrap(labelPt, text);
+  if (labelLines.length > 2) {
+    const words = text.split(" ");
+    while (words.length > 1 && wrap(labelPt, words.join(" ") + "…").length > 2) words.pop();
+    labelLines = wrap(labelPt, words.join(" ") + "…");
+  }
   const size = Math.max(10, Math.min(max, (w - 4) / (t.value.length * 0.6 + (moe ? moe.length * 0.24 : 0) + 0.4)));
   return (
     <View style={{ width: w, height: h, ...(rule ? { borderTopWidth: big ? 1.2 : 0, borderTopColor: C.frame, paddingTop: big ? 6 : 0 } : {}) }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 4, height: big ? 13 : 19 }}>
-        <Text style={body(big ? 8.4 : 7.4, { color: C.muted, fontWeight: 600, lineHeight: 1.2, maxLines: 2, textOverflow: "ellipsis", flex: 1 })}>{t.label}</Text>
+        <View style={{ flex: 1 }}>{labelLines.map((l, i) => <Text key={i} style={body(labelPt, { color: C.muted, fontWeight: 600, lineHeight: 1.2 })}>{l}</Text>)}</View>
         <MethodChip method={t.method} />
       </View>
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 3, marginTop: big ? 3 : 1 }}>

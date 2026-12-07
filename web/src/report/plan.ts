@@ -86,7 +86,7 @@ export const PAGES: GridPageDef[] = [
   },
   {
     id: "households", section: "Households", kicker: "Households", title: "Households and cars",
-    tiles: { ids: ["households", "proj:hh", "avg_hh_size", "living_alone", "married", "renters"] },
+    tiles: { ids: ["households", "proj:hh", "avg_hh_size", "living_alone", "renters", "fewer_vehicles"] },
     panels: [
       { title: "Household types", note: "Published from 2019.", load: share(SPECS.householdType) },
       { title: "Own or rent", load: share(SPECS.tenure) },
@@ -98,7 +98,7 @@ export const PAGES: GridPageDef[] = [
   },
   {
     id: "housing-stock", section: "Housing", kicker: "Housing", title: "Homes",
-    tiles: { ids: ["housing_units", "vacant", "single_family", "multifamily", "crowded"] },
+    tiles: { ids: ["housing_units", "rental_vacancy", "owner_vacancy", "single_family", "multifamily", "crowded"] },
     panels: [
       { title: "Units in structure", load: share(SPECS.structure) },
       { title: "When homes were built", note: "Categories follow the Census definitions for this year.", load: share(builtCategories, { upright: true }) },
@@ -110,11 +110,11 @@ export const PAGES: GridPageDef[] = [
   },
   {
     id: "housing-prices", section: "Housing", kicker: "Housing", title: "Rents, values and cost burden",
-    tiles: { ids: ["median_rent", "median_value", "median_income", "rent_burden", "owner_burden"] },
+    tiles: { ids: ["median_rent", "median_value", "median_income", "rent_burden", "severe_rent_burden", "owner_burden"] },
     panels: [
       { title: "Monthly gross rent", note: "Renter households paying cash rent. Published from 2015.", load: share(SPECS.rentBands) },
       { title: "Home value", note: "Owner-occupied homes, as the owner estimates it.", load: share(SPECS.valueBands) },
-      { title: "Households paying 30% or more of income", note: "Share of households in each group.", load: rate("costBurden") },
+      { title: "Paying 30% or more of income, by household income", note: "Owners and renters; households with no income and renters paying no cash rent are left out. Published from 2010.", load: rate("costBurdenByIncome") },
       { title: "Median gross rent", load: trend("median_rent") },
       { title: "Median home value", load: trend("median_value") },
       { title: "Renters paying 30% or more", load: trend("rent_burden") },
@@ -166,7 +166,7 @@ export const PAGES: GridPageDef[] = [
   },
   {
     id: "commute", section: "Commute", kicker: "Commute", title: "How people travel to work",
-    tiles: { ids: ["drive_alone", "transit", "wfh", "long_commute", "mean_travel"] },
+    tiles: { ids: ["drive_alone", "transit", "walk_bike", "wfh", "mean_travel"] },
     panels: [
       { title: "How workers get to work, from here", note: "Workers who live in the area, wherever they work.", load: share(SPECS.commuteMode) },
       { title: "How workers get to work, to here", note: "Workers whose job is in the area, wherever they live; published for the state, counties and cities.", load: share(SPECS.commuteModeWork),
@@ -175,7 +175,7 @@ export const PAGES: GridPageDef[] = [
       { title: "Travel time to work, to here", note: "Workers whose job is in the area, wherever they live; published for the state, counties and cities.", load: share(SPECS.travelTimeWork),
         instead: { title: "Commuting 45 minutes or more", load: trend("long_commute") } },
       { title: "Average commute (minutes)", load: trend("mean_travel") },
-      { title: "Workers who work from home", load: trend("wfh") },
+      { title: "When workers leave home", note: "Workers who live in the area and do not work from home, by the hour they leave.", load: share(SPECS.leaveTime, { upright: true }) },
     ],
   },
 ];

@@ -334,12 +334,16 @@ export function stacked({ rows, order, seriesOrder, pal, colors, format, tickFor
 
 // ---- population pyramid ----------------------------------------------------------------------------------
 
-export interface PyramidRow { age: string; sex: "Male" | "Female"; value: number }
+// value: what the bar shows; count, moe and share: the number of people, its margin of error and the share, for the tooltip.
+export interface PyramidRow { age: string; sex: "Male" | "Female"; value: number; count?: number; moe?: number | null; share?: number }
 
 // Shares of the population by age and sex: men blue on the left, women pink on the right (the usual convention). A compared
 // area is a dashed outline on each bar, so it never competes with the sex colours.
-export function pyramid({ rows, compare, ages, pal, format, tickFormat = format, label, compareLabel, width, height }: {
+// `detail` adds a line under each value in the tooltip (the other measure: the count when bars are shares, the share when they are
+// counts); `foot` says what the bars are.
+export function pyramid({ rows, compare, ages, pal, format, tickFormat = format, label, compareLabel, width, height, detail, foot = "Share of the population" }: {
   rows: PyramidRow[]; compare?: PyramidRow[] | null; ages: string[]; pal: Palette; format: Fmt; tickFormat?: Fmt; label: string; compareLabel?: string; width: number; height?: number;
+  detail?: (r: PyramidRow) => string | undefined; foot?: string;
 }) {
   const max = Math.max(...rows.map((r) => r.value), ...(compare ?? []).map((r) => r.value), 0.001) * 1.1;
   const signed = (d: PyramidRow) => (d.sex === "Male" ? -d.value : d.value);
@@ -369,11 +373,14 @@ export function pyramid({ rows, compare, ages, pal, format, tickFormat = format,
   // Hovering a bar shows men and women for that age band; the area names only appear when two areas are compared.
   const tipFor = (mark: string, i: number): TipData => {
     const age = (mark === "c" ? compare![i] : rows[i]).age;
-    const pair = (set: PyramidRow[], who: string | null) => (["Male", "Female"] as const).map((sex) => ({
-      label: who ? `${who}, ${sex === "Male" ? "men" : "women"}` : sex === "Male" ? "Men" : "Women",
-      value: format(set.find((r) => r.age === age && r.sex === sex)?.value), color: sex === "Male" ? pal.male : pal.female,
-    }));
-    return { title: `Ages ${age}`, rows: [...pair(rows, compare ? label : null), ...(compare ? pair(compare, compareLabel ?? "Compared") : [])], foot: "Share of the population" };
+    const pair = (set: PyramidRow[], who: string | null) => (["Male", "Female"] as const).map((sex) => {
+      const r = set.find((x) => x.age === age && x.sex === sex);
+      return {
+        label: who ? `${who}, ${sex === "Male" ? "men" : "women"}` : sex === "Male" ? "Men" : "Women",
+        value: format(r?.value), color: sex === "Male" ? pal.male : pal.female, sub: r && detail ? detail(r) : undefined,
+      };
+    });
+    return { title: `Ages ${age}`, rows: [...pair(rows, compare ? label : null), ...(compare ? pair(compare, compareLabel ?? "Compared") : [])], foot };
   };
   if (!compare) return tipOverMarks(wrapPlain(chart), chart, tipFor);
   const wrap = legend([{ label: "Men", color: pal.male }, { label: "Women", color: pal.female }, { label: `${compareLabel} (outline)`, color: pal.ink }], "rect");

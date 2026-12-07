@@ -246,15 +246,17 @@ export async function vehicles(handle: Db, refs: AreaRef[], vintage: number) {
 }
 
 // Pyramid rows (shares of the area's population) for one area.
-export async function pyramidRows(handle: Db, ref: AreaRef, vintage: number): Promise<{ age: string; sex: "Male" | "Female"; value: number }[]> {
+// Each row: the share of the population (`value`), the number of people (`count`) and its margin of error (`moe`, null where none).
+export async function pyramidRows(handle: Db, ref: AreaRef, vintage: number): Promise<{ age: string; sex: "Male" | "Female"; value: number; count: number; moe: number | null }[]> {
   const vars = AGE_GROUPS.flatMap(([, m, f]) => [...m.map((n) => code("B01001", n)), ...f.map((n) => code("B01001", n))]);
   const map = await acsVariables(handle, "population", [ref], vintage, [...vars, code("B01001", 1)]);
   const total = sumOf(map, ref.id, codes("B01001", 1)).value;
   if (!total) return [];
-  return AGE_GROUPS.flatMap(([age, m, f]) => [
-    { age, sex: "Male" as const, value: (sumOf(map, ref.id, m.map((n) => code("B01001", n))).value ?? 0) / total },
-    { age, sex: "Female" as const, value: (sumOf(map, ref.id, f.map((n) => code("B01001", n))).value ?? 0) / total },
-  ]);
+  const row = (age: string, sex: "Male" | "Female", nums: number[]) => {
+    const s = sumOf(map, ref.id, nums.map((n) => code("B01001", n)));
+    return { age, sex, value: (s.value ?? 0) / total, count: s.value ?? 0, moe: s.moe };
+  };
+  return AGE_GROUPS.flatMap(([age, m, f]) => [row(age, "Male", m), row(age, "Female", f)]);
 }
 
 // Year-built categories change between vintages, so they are read from that vintage's variable labels

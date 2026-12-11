@@ -113,8 +113,8 @@ export function LiveWorkDiagram(p: LiveWorkProps): ReactElement {
       <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         <Diagram {...p} h={top} />
         <Line x1={0} x2={w} y1={n2(top + 4)} y2={n2(top + 4)} stroke={C.border} strokeWidth={0.6} />
-        <Ranked x={0} y={top + 12} w={colW} h={listH} title="Top 5 destinations" sub="where residents work elsewhere" colour={OUT_COLOUR} rows={dests} fmt={fmt} />
-        <Ranked x={colW + 24} y={top + 12} w={colW} h={listH} title="Top 5 origins" sub="where workers live elsewhere" colour={IN_COLOUR} rows={origins} fmt={fmt} />
+        <Ranked x={0} y={top + 12} w={colW} h={listH} title="Top 5 destinations" sub="where residents work" colour={OUT_COLOUR} rows={dests} fmt={fmt} />
+        <Ranked x={colW + 24} y={top + 12} w={colW} h={listH} title="Top 5 origins" sub="where workers live" colour={IN_COLOUR} rows={origins} fmt={fmt} />
       </Svg>
     );
   }
@@ -123,8 +123,8 @@ export function LiveWorkDiagram(p: LiveWorkProps): ReactElement {
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       <Diagram {...p} w={cw} />
       <Line x1={n2(cw + 6)} x2={n2(cw + 6)} y1={2} y2={h - 2} stroke={C.border} strokeWidth={0.6} />
-      <Ranked x={cw + 12} y={0} w={listW} h={rows} title="Top 5 destinations" sub="where residents work elsewhere" colour={OUT_COLOUR} rows={dests} fmt={fmt} />
-      <Ranked x={cw + 12} y={rows + 6} w={listW} h={rows} title="Top 5 origins" sub="where workers live elsewhere" colour={IN_COLOUR} rows={origins} fmt={fmt} />
+      <Ranked x={cw + 12} y={0} w={listW} h={rows} title="Top 5 destinations" sub="where residents work" colour={OUT_COLOUR} rows={dests} fmt={fmt} />
+      <Ranked x={cw + 12} y={rows + 6} w={listW} h={rows} title="Top 5 origins" sub="where workers live" colour={IN_COLOUR} rows={origins} fmt={fmt} />
     </Svg>
   );
 }

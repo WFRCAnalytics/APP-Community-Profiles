@@ -446,7 +446,11 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
   const over = ends.length ? ends[ends.length - 1].y + 8 - (h - B) : 0;
   if (over > 0) ends.forEach((e) => (e.y -= over));
-  const taken = new Map<string, { p: { x: number; y: number }; x: number }[]>();
+  // Each label sits on its own point, directly above it, and never slides sideways (at the left or right edge it starts or ends at the point
+  // and runs inward). Where two would touch the less important one is left out, not moved. A faint line from each labelled point down to the
+  // axis, and that year's bold tick and name, tie the figure to its year. A history point is a solid dot, a projected point a hollow one.
+  const taken = new Map<string, { a: number; b: number }[]>();
+  const axisAt: number[] = []; // where the bold year names stand on the axis: two never closer than 19pt
   const pointLabels = (s: LineSeries, pts: LineSeries["points"], mark: LineSeries["points"][number] | null, dash: boolean) => {
     const lastX = pts[pts.length - 1].x;
     const endShown = named && !early(s) && (atEnd || dash); // the end label already carries the last value
@@ -458,17 +462,35 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
     }).sort((a, b) => a.pri - b.pri || b.p.x - a.p.x);
     const placed = taken.get(s.color) ?? [];
     taken.set(s.color, placed); // a history and its projection share one colour and one set of labels
+    const out: { p: LineSeries["points"][number]; x: number; y: number; anchor: "start" | "middle" | "end" }[] = [];
+    if (endShown) axisAt.push(X(lastX));
+    if (mark) axisAt.push(X(mark.x));
     for (const c of cand) {
-      const half = fmt(c.p.y).length * 6.4 * 0.28 + 3;
-      const x = Math.min(w - 6 - half, Math.max(L + 2 + half, X(c.p.x)));
-      if (placed.every((q) => Math.abs(q.x - x) >= half + fmt(q.p.y).length * 6.4 * 0.28 + 3)) placed.push({ p: c.p, x });
+      const wd = fmt(c.p.y).length * 3.6 + 2, cx = X(c.p.x);
+      if (c.p !== mark && axisAt.some((q) => Math.abs(q - cx) < 19)) continue;
+      let anchor: "start" | "middle" | "end" = "middle", tx = cx, a = cx - wd / 2, b = cx + wd / 2;
+      if (a < L - 1) { anchor = "start"; tx = cx - 3; a = tx; b = tx + wd; }
+      else if (b > w - 2) { anchor = "end"; tx = cx + 3; b = tx; a = tx - wd; }
+      if (placed.every((q) => b + 3 <= q.a || a - 3 >= q.b)) { placed.push({ a, b }); axisAt.push(cx); out.push({ p: c.p, x: tx, y: Math.max(T + 6, Y(c.p.y) - 6), anchor }); }
     }
-    return placed.filter((q) => cand.some((c) => c.p === q.p)).map(({ p, x }) => {
-      const i = pts.indexOf(p), before = pts[i - 1];
-      const falling = !!before && p.y < before.y;
-      return { p, x, y: falling ? Math.min(h - B - 2, Y(p.y) + 9) : Math.max(T + 6, Y(p.y) - 5) };
-    });
+    return out;
   };
+  const plan = series.map((s) => {
+    if (s.ref || !s.points.length) return null;
+    const pts = [...s.points].sort((a, b) => a.x - b.x), dash = !!s.dash, mark = dash ? null : markOf(pts);
+    const labels = pointLabels(s, pts, mark, dash);
+    const last = pts[pts.length - 1];
+    // Points that carry a dot and a drop line: the labelled ones, the mark, and the end of a line whose value sits in its end label.
+    const dots = new Map<number, LineSeries["points"][number]>();
+    labels.forEach((l) => dots.set(l.p.x, l.p));
+    if (mark) dots.set(mark.x, mark);
+    if (named && !early(s) && (atEnd || dash)) dots.set(last.x, last);
+    return { s, pts, dash, mark, labels, dots };
+  });
+  const hl = series.filter((s) => !s.ref).length === 1 ? series.find((s) => !s.ref)!.color : C.ink;
+  const stemYears = new Set(plan.flatMap((p) => (p ? [...p.dots.keys()] : [])));
+  const ticksAt = new Set([...fives, ...stemYears]);
+  const names = [...new Set([...shown.filter((x) => ![...stemYears].some((y) => Math.abs(X(y) - X(x)) < 22)), ...stemYears])];
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       {two && <Legend y={8} items={series.map((s) => ({ label: s.label, color: s.color, line: s.ref ? (s.dash ? ("dash" as const) : ("solid" as const)) : undefined }))} />}
@@ -478,9 +500,12 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
           <Txt x={L - 3} y={Y(t) + 2.2} s={tf(t)} size={6} fill={C.faint} anchor="end" />
         </G>
       ))}
-      {shown.map((x) => <Txt key={x} x={X(x)} y={h - 3} s={String(x)} size={6} fill={C.faint} anchor="middle" />)}
+      {[...ticksAt].map((x) => <Line key={`t${x}`} x1={n2(X(x))} x2={n2(X(x))} y1={h - B} y2={h - B + (stemYears.has(x) ? 3.4 : 2)} stroke={stemYears.has(x) ? hl : C.faint} strokeWidth={stemYears.has(x) ? 1.1 : 0.6} />)}
+      {names.map((x) => <Txt key={x} x={X(x)} y={h - 2} s={String(x)} size={6} fill={stemYears.has(x) ? hl : C.faint} weight={stemYears.has(x) ? 800 : 400} anchor="middle" />)}
       {guide != null && guide >= x0 && guide <= x1 && <Line x1={n2(X(guide))} x2={n2(X(guide))} y1={T} y2={h - B} stroke={C.faint} strokeWidth={0.6} strokeDasharray="2 2" />}
-      {series.map((s) => {
+      {plan.flatMap((pl) => (pl ? [...pl.dots.values()].filter((p) => p.x !== guide).map((p) => <Line key={`s${pl.s.label}${p.x}`} x1={n2(X(p.x))} x2={n2(X(p.x))} y1={n2(Y(p.y) + 3)} y2={h - B} stroke={pl.s.color} strokeOpacity={0.4} strokeWidth={0.6} strokeDasharray="1.5 1.5" />) : []))}
+      {series.map((s, si) => {
+        const pl = plan[si];
         const pts = [...s.points].sort((a, b) => a.x - b.x);
         if (!pts.length) return null;
         const d = pts.map((p, i) => `${i ? "L" : "M"}${n2(X(p.x))},${n2(Y(p.y))}`).join("");
@@ -490,25 +515,22 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
         const banded = bp.length > 1;
         const band = banded ? `${bp.map((p, i) => `${i ? "L" : "M"}${n2(X(p.x))},${n2(Y(p.hi!))}`).join("")}${[...bp].reverse().map((p) => `L${n2(X(p.x))},${n2(Y(p.lo!))}`).join("")}Z` : "";
         if (s.dash) {
-          const e = pts[pts.length - 1];
           return (
             <G key={s.label}>
               {banded && <Path d={band} fill={s.color} fillOpacity={0.1} />}
               {pts.length > 1 ? <Path d={d} stroke={s.color} strokeWidth={1.5} strokeDasharray="4 3" fill="none" strokeLinejoin="round" /> : null}
-              <Circle cx={n2(X(e.x))} cy={n2(Y(e.y))} r={2} fill={s.color} />
-              {pointLabels(s, pts, null, true).map((l) => <Txt key={`v${l.p.x}`} x={l.x} y={l.y} s={fmt(l.p.y)} size={6.4} fill={s.color} weight={700} anchor="middle" halo />)}
+              {[...pl!.dots.values()].map((p) => <Circle key={`d${p.x}`} cx={n2(X(p.x))} cy={n2(Y(p.y))} r={2.3} fill={C.white} stroke={s.color} strokeWidth={1.3} />)}
+              {pl!.labels.map((l) => <Txt key={`v${l.p.x}`} x={l.x} y={l.y} s={fmt(l.p.y)} size={6.4} fill={s.color} weight={700} anchor={l.anchor} halo />)}
             </G>
           );
         }
-        const mark = markOf(pts);
-        const before = pts[pts.indexOf(mark) - 1];
-        const falling = !!before && mark.y < before.y;
+        const mark = pl!.mark!;
         return (
           <G key={s.label}>
             {banded && <Path d={band} fill={s.color} fillOpacity={0.13} />}
             {pts.length > 1 ? <Path d={d} stroke={s.color} strokeWidth={1.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
-            <Circle cx={n2(X(mark.x))} cy={n2(Y(mark.y))} r={2.5} fill={C.white} stroke={s.color} strokeWidth={1.4} />
-            {pointLabels(s, pts, mark, false).map((l) => <Txt key={`v${l.p.x}`} x={l.x} y={l.y} s={fmt(l.p.y)} size={6.4} fill={s.color} weight={700} anchor="middle" halo />)}
+            {[...pl!.dots.values()].map((p) => <Circle key={`d${p.x}`} cx={n2(X(p.x))} cy={n2(Y(p.y))} r={p === mark ? 2.7 : 2.2} fill={s.color} stroke={C.white} strokeWidth={p === mark ? 1.1 : 0.8} />)}
+            {pl!.labels.map((l) => <Txt key={`v${l.p.x}`} x={l.x} y={l.y} s={fmt(l.p.y)} size={6.4} fill={s.color} weight={700} anchor={l.anchor} halo />)}
           </G>
         );
       })}

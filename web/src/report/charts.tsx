@@ -542,7 +542,9 @@ export function Sparkline({ points, w, h }: { points: { x: number; y: number }[]
 
 export interface PyramidRow { age: string; sex: "Male" | "Female"; value: number }
 
-export function Pyramid({ rows, other, ages, w, h, otherLabel }: { rows: PyramidRow[]; other: PyramidRow[] | null; ages: string[]; w: number; h: number; otherLabel?: string }): ReactElement {
+export function Pyramid({ rows, other, ages: youngFirst, w, h, otherLabel }: { rows: PyramidRow[]; other: PyramidRow[] | null; ages: string[]; w: number; h: number; otherLabel?: string }): ReactElement {
+  // The ages arrive youngest first; a pyramid has the youngest at the bottom and the oldest on top, as in the app.
+  const ages = [...youngFirst].reverse();
   const val = (rs: PyramidRow[], age: string, sex: string) => rs.find((r) => r.age === age && r.sex === sex)?.value ?? 0;
   const peak = Math.max(0.001, ...ages.flatMap((a) => [val(rows, a, "Male"), val(rows, a, "Female"), other ? val(other, a, "Male") : 0, other ? val(other, a, "Female") : 0]));
   const step = peak > 0.06 ? 0.02 : peak > 0.03 ? 0.01 : 0.005;

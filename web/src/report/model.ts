@@ -15,8 +15,8 @@ import {
   type AreaRef, type Category, type ShareRow, type Spec,
 } from "../lib/specs";
 import type { Fmt, LineSeries, PyramidRow, Row } from "./charts";
-import { flowFrame, tractsFor, type Frame } from "./geo";
-import type { Segment } from "./maps";
+import { tractsFor } from "./geo";
+import type { Segment } from "./livework";
 import { C } from "./theme";
 
 type Feature = GeoJSON.Feature<GeoJSON.Geometry, any>;
@@ -59,8 +59,7 @@ export type PanelData =
   | { kind: "map"; uid: string; tracts: Feature[]; values: Map<string, number | null>; cuts: number[]; area: Feature; tick: Fmt; summary: string; context: Feature[]; names: Map<string, string> }
   | { kind: "triple"; rows: { group: string; label: string; out: number; here: number; inn: number }[]; fmt: Fmt }
   | { kind: "diverging"; rows: { label: string; group?: string; left: number; right: number }[]; leftLabel: string; rightLabel: string; fmt: Fmt }
-  | { kind: "flowsum"; out: Segment[]; inn: Segment[]; outTitle: string; innTitle: string; fmt: Fmt; outside: string }
-  | { kind: "flow"; uid: string; frame: Frame; context: Feature[]; shapes: Feature[]; focusId: string; places: Map<string, { lon: number; lat: number }>; flows: { origin: string; dest: string; count: number }[]; names: Map<string, string>; fmt: Fmt; outside: string }
+  | { kind: "livework"; area: Feature | null; fmt: Fmt; live: number; inflow: number; outflow: number; liveSub: string; inSub: string; outSub: string; origins: Segment[]; dests: Segment[] }
   | { kind: "empty"; text: string };
 
 export interface Panel {
@@ -486,9 +485,6 @@ export async function loadFlows(ctx: Ctx): Promise<FlowPage | null> {
       unmapped = [...hidden.values()].sort((a, b) => b.work + b.live - (a.work + a.live));
     }
   }
-  const frame = flowFrame(flows, mapPlaces, sel.id, area);
-  const outside = unmapped.slice(0, 3).map((u) => `${name(u.id)} ${fmtCompact(u.work + u.live)}`).join(" · ");
-
   // Commute in and out with each area, side by side: residents who work there on the left, workers who live there on the right.
   const sides = new Map<string, { out: number; inn: number }>();
   const side = (id: string) => sides.get(id) ?? sides.set(id, { out: 0, inn: 0 }).get(id)!;
@@ -507,35 +503,17 @@ export async function loadFlows(ctx: Ctx): Promise<FlowPage | null> {
   const mixRows = MIX.flatMap(([group, list]) => list.map(([k, label]) => ({ group, label, out: share(sums.out, list, k), here: share(sums.here, list, k), inn: share(sums.inn, list, k) })));
   const mix: PanelData = mixRows.some((r) => r.out + r.here + r.inn > 0) ? { kind: "triple", rows: mixRows, fmt: pct0 } : empty();
 
-  let map: PanelData = empty("Commute flows are not available for this area.");
-  if (frame && flows.length && mapPlaces.size >= 4) {
-    const countyFc = await geojson("county");
-    // Draw the routes the frame reaches; a route whose far end is off the frame is clipped by the map edge.
-    const inside = feats.filter((f) => { const b = boxOfFeature(f); return b.w <= frame.e && b.e >= frame.w && b.s <= frame.n && b.n >= frame.s; });
-    // Both directions are kept in view: the 25 busiest routes in and the 15 busiest out (a city's inflow would otherwise hide its outflow).
-    const byCount = [...flows].sort((a, b) => b.count - a.count);
-    const drawn = [...byCount.filter((f) => f.dest === sel.id).slice(0, 25), ...byCount.filter((f) => f.origin === sel.id).slice(0, 15)];
-    map = { kind: "flow", uid: "", frame, context: countyFc.features, shapes: inside, focusId: sel.id, places: mapPlaces, flows: drawn, names: new Map([...mapPlaces.keys()].map((id) => [id, id === sel.id ? sel.label : name(id)])), fmt: FMT.compact,
-            outside: `${frame.beyond.routes ? `${frame.beyond.routes} smaller routes lie beyond the frame (${fmtCompact(frame.beyond.jobs)} jobs). ` : ""}${outside ? `Not on the map: ${outside}.` : ""}`.trim() };
-  } else {
-    // Too few neighbouring areas to draw lines between: show where the numbers go as two bars instead.
-    const split = (side: "origin_id" | "dest_id", own: string): Segment[] => {
-      const mine = rows.filter((r) => r.origin_id === sel.id && r.dest_id === sel.id).reduce((t, r) => t + r.jobs, 0);
-      const rest = rows.filter((r) => !(r.origin_id === sel.id && r.dest_id === sel.id) && (side === "origin_id" ? r.dest_id === sel.id : r.origin_id === sel.id)).sort((a, b) => b.jobs - a.jobs);
-      const named = rest.slice(0, 3).map((r) => ({ label: name(r[side]), value: r.jobs }));
-      const others = rest.slice(3).reduce((t, r) => t + r.jobs, 0);
-      return [{ label: own, value: mine }, ...named, ...(others > 0 ? [{ label: "Other areas", value: others }] : [])].filter((x) => x.value > 0);
-    };
-    map = { kind: "flowsum", out: split("dest_id", "Live and work here"), inn: split("origin_id", "Residents who work here"), outTitle: "Where residents work", innTitle: "Who holds the jobs here", fmt: FMT.compact, outside: "" };
-  }
+  // Live and work: the three numbers of the inflow/outflow diagram and the five areas most residents work in and most workers live in.
+  // The two rest-of-the-world buckets are not places, so they are left out of the lists.
+  const places5 = (side: "origin_id" | "dest_id"): Segment[] => rows
+    .filter((r) => !(r.origin_id === sel.id && r.dest_id === sel.id) && (side === "dest_id" ? r.origin_id === sel.id : r.dest_id === sel.id) && r[side] !== ctx.outsideId && r[side] !== "out-of-state" && r.jobs > 0)
+    .sort((a, b) => b.jobs - a.jobs).slice(0, 5).map((r) => ({ label: name(r[side]), value: r.jobs }));
+  const map: PanelData = {
+    kind: "livework", area, fmt: FMT.int, live: s.both, inflow: s.inflow, outflow: s.outflow,
+    liveSub: `${pct(s.liveShare)} of resident workers`, inSub: `${pct(s.inShare)} of jobs here`, outSub: `${pct(s.outShare)} of resident workers`,
+    origins: places5("origin_id"), dests: places5("dest_id"),
+  };
   return { tiles, map, byArea, mix };
-}
-
-function boxOfFeature(f: Feature) {
-  const b = { w: Infinity, s: Infinity, e: -Infinity, n: -Infinity };
-  const walk = (c: any) => (typeof c[0] === "number" ? (b.w = Math.min(b.w, c[0]), b.e = Math.max(b.e, c[0]), b.s = Math.min(b.s, c[1]), b.n = Math.max(b.n, c[1])) : c.forEach(walk));
-  walk((f.geometry as any).coordinates);
-  return b;
 }
 
 // ---- indicator table ----------------------------------------------------------------------------------------------

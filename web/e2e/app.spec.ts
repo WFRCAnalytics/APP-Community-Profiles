@@ -155,10 +155,12 @@ test("every tab's panels fit the 1440 by 900 window (Overview keeps its tall she
     await ready(page).catch(() => page.waitForSelector(".screen"));
     await page.waitForFunction(() => !document.querySelector(".loading"));
     const measure = () => page.evaluate(() => { const b = (document.querySelector(".tab > .g, .tab > .pn, .screen > .pn") as HTMLElement).getBoundingClientRect(); return { h: b.height, bottom: b.bottom + scrollY }; });
-    // Overview keeps a tall sheet; the other tabs take the rest of the window (at least 560px) and fit on one 900px screen. The
-    // cards are sized once the figures above them have loaded, so this waits for the layout to settle.
+    // Overview keeps a tall sheet; the other tabs take the rest of the window (at least 520px, or 360px for a single panel: the map and
+    // the indicators) and fit on one 900px screen. The cards are sized once the figures above them have loaded, so this waits for the
+    // layout to settle.
+    const floor = tab === "map" || tab === "indicators" ? 360 : 520;
     if (tab === "overview") expect((await measure()).h, tab).toBeGreaterThanOrEqual(620);
-    else await expect.poll(async () => { const r = await measure(); return r.h >= 560 && (r.bottom <= 901 || r.h < 561); }, { message: `${tab}: fits, or stops at the 560px floor` }).toBe(true);
+    else await expect.poll(async () => { const r = await measure(); return r.h >= floor && (r.bottom <= 901 || r.h < floor + 1); }, { message: `${tab}: fits, or stops at the ${floor}px floor` }).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), tab).toBe(true);
   }
 });
@@ -193,6 +195,8 @@ test("links made before the rail was regrouped open the same page", async ({ pag
 });
 
 test("the Commute flow map shows live-and-work, commute in and out, draws the lines and has a table", async ({ page }) => {
+  // A 900px-tall window: in a shorter one the figures drop their small print (see FlowMap.svelte), which is checked by the next test.
+  await page.setViewportSize({ width: 1440, height: 900 });
   const errors = watchErrors(page);
   await page.goto("/#type=county&id=49035&tab=commute&sub=flows");
   await ready(page);

@@ -37,8 +37,8 @@ const TILES = ["pop", "households", "housing_units", "jobs", "median_age", "medi
 type Rect = [number, number, number, number];   // column, row, columns, rows
 interface Slot { title: string; topic: string; note?: string; source?: Source; load: Loader; at: Partial<Record<Orientation, Rect>> }
 
-// The fixed layout: where each panel sits in the 3 by 6 (portrait) or 6 by 3 (landscape) grid. The 2 by 2 block holds the commute flow
-// map, or four charts in its place for an area whose commute flows cannot be mapped.
+// The fixed layout: where each panel sits in the 3 by 6 (portrait) or 6 by 3 (landscape) grid. The 2 by 2 block holds the live and work
+// diagram, or four charts in its place for an area without commute data.
 const SLOTS: Slot[] = [
   { title: "Age and sex", topic: "People", note: "Share of the population in each 5-year age group.", load: pyramid(), at: { portrait: [0, 0, 1, 2], landscape: [0, 0, 2, 2] } },
   { title: "Residents to 2065", topic: "People", source: "growth", load: growth("pop"), at: { portrait: [1, 0, 1, 1], landscape: [2, 0, 1, 1] } },
@@ -50,7 +50,7 @@ const SLOTS: Slot[] = [
   { title: "How workers get to work", topic: "Commute", load: share(SPECS.commuteMode), at: { portrait: [0, 4, 1, 1], landscape: [0, 2, 1, 1] } },
   { title: "Educational attainment (25 and over)", topic: "Education", load: share(SPECS.education), at: { portrait: [0, 5, 1, 1], landscape: [1, 2, 1, 1] } },
 ];
-// Shown only where the commute flows cannot be mapped: they fill the 2 by 2 block in the flow map's place.
+// Shown only where there is no commute data: they fill the 2 by 2 block in the diagram's place.
 const FALLBACK: Slot[] = [
   { title: "Travel time to work", topic: "Commute", load: share(SPECS.travelTime), at: { portrait: [1, 4, 1, 1], landscape: [2, 1, 1, 1] } },
   { title: "Median gross rent", topic: "Housing", load: trend("median_rent"), at: { portrait: [2, 4, 1, 1], landscape: [3, 1, 1, 1] } },
@@ -64,12 +64,12 @@ const MAP_SLOTS: { id: string; at: Record<Orientation, Rect> }[] = [
 ];
 const FLOW_AT: Record<Orientation, Rect> = { portrait: [1, 4, 2, 2], landscape: [2, 1, 2, 2] };
 
-/** Every panel's place in the grid for one orientation, with or without the flow map (pure, so the layout is unit tested). */
+/** Every panel's place in the grid for one orientation, with or without the live and work diagram (pure, so the layout is unit tested). */
 export function posterRects(o: Orientation, withFlow: boolean): { title: string; col: number; row: number; cs: number; rs: number }[] {
   const rect = (title: string, a: Rect) => ({ title, col: a[0], row: a[1], cs: a[2], rs: a[3] });
   return [
     ...SLOTS.flatMap((s) => (s.at[o] ? [rect(s.title, s.at[o]!)] : [])),
-    ...(withFlow ? [rect("Commute flows", FLOW_AT[o])] : FALLBACK.map((s) => rect(s.title, s.at[o]!))),
+    ...(withFlow ? [rect("Live and work", FLOW_AT[o])] : FALLBACK.map((s) => rect(s.title, s.at[o]!))),
     ...MAP_SLOTS.map((m) => rect(m.id, m.at[o])),
   ];
 }
@@ -90,7 +90,7 @@ export async function buildPoster(ctx: Ctx, { orientation, progress }: { orienta
   // Charts.
   aborted();
   const flow = await loadFlows(ctx).catch((e) => { console.error("poster: flows", e); return null; });
-  const withFlow = flow?.map.kind === "flow";
+  const withFlow = flow?.map.kind === "livework";
   const slots = [...SLOTS.filter((s) => s.at[orientation]), ...(withFlow ? [] : FALLBACK)];
   const made = await Promise.all(slots.map(async (s) => {
     const data = await s.load(ctx).catch((e) => lost(s.title, e));
@@ -100,14 +100,14 @@ export async function buildPoster(ctx: Ctx, { orientation, progress }: { orienta
   for (const { s, panel } of made) add(panel, s.at[orientation]!, s.topic);
   tick("Charts");
 
-  // The flow map, in the 2 by 2 block.
-  if (flow && flow.map.kind === "flow") {
+  // The live and work diagram, in the 2 by 2 block.
+  if (flow && flow.map.kind === "livework") {
     add({
-      title: "Commute flows", note: `Routes carrying most of the jobs between ${ctx.sel.label} and the areas where its workers live and work. Source: LEHD LODES8, ${ctx.lodes}.`,
-      data: { ...flow.map, uid: "poster-flow" },
+      title: "Live and work", note: `Jobs: workers who live elsewhere and work in ${ctx.sel.label} (commute in), people who live and work there, and residents who work elsewhere (commute out), with the top 5 destinations of residents and top 5 origins of workers. The lists leave out people who live and work in ${ctx.sel.label} and the rest of the state and other states, which are not single places. Source: LEHD LODES8, ${ctx.lodes}.`,
+      data: flow.map,
     }, FLOW_AT[orientation], "Commute");
   }
-  tick("Commute flows");
+  tick("Live and work");
 
   // Tract maps of the selected area only (a comparison is carried by the charts and figures).
   aborted();

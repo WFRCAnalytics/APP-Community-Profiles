@@ -22,7 +22,7 @@ export const SECTIONS: SectionDef[] = [
   { id: "jobs-workforce", label: "Workforce", group: "Jobs and economy", pages: one },
   { id: "jobs-industries", label: "Workers and employers", group: "Jobs and economy", pages: one },
   { id: "commute", label: "How people travel to work", group: "Commute", pages: one },
-  { id: "commute-flows", label: "Where people commute", group: "Commute", pages: one },
+  { id: "commute-flows", label: "Live and Work", group: "Commute", pages: one },
   { id: "maps", label: "Neighborhood maps", group: "Maps", pages: (_o, areas) => 2 * areas },
   { id: "indicators", label: "Every indicator, as a table", group: "Appendix", pages: (o) => (o === "portrait" ? 2 : 3) },
 ];

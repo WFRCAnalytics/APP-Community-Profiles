@@ -16,7 +16,8 @@ import { TYPE_LABEL } from "../lib/indicators";
 import { site } from "../lib/site";
 import type { GridPage, ReportModel, TablePage } from "./build";
 import { BarChart, ColumnChart, DivergingChart, DonutChart, TripleChart, LineChart, Pyramid, StackedChart } from "./charts";
-import { ChoroplethMap, FlowDiagram, FlowRouteMap, mapFrame } from "./maps";
+import { ChoroplethMap, mapFrame } from "./maps";
+import { LiveWorkDiagram } from "./livework";
 import { placePanels } from "./layout";
 import type { Orientation, Panel, PanelData, Tile } from "./model";
 import { SECTIONS } from "./sections";
@@ -207,10 +208,9 @@ function Chart({ data, w, h }: { data: PanelData; w: number; h: number }): React
     case "line": return <LineChart series={data.series} w={w} h={h} fmt={data.fmt} tick={data.tick} highlight={data.highlight} zero={data.zero} />;
     case "pyramid": return <Pyramid rows={data.rows} other={data.other} ages={data.ages} w={w} h={h} otherLabel={data.otherLabel} />;
     case "map": return <ChoroplethMap w={w} h={h - 9} uid={data.uid} tracts={data.tracts} values={data.values} cuts={data.cuts} area={data.area} tick={data.tick} context={data.context} names={data.names} />;
-    case "flow": return <FlowRouteMap w={w} h={h - (data.outside ? 16 : 0)} uid={data.uid || "flow"} frame={data.frame} context={data.context} shapes={data.shapes} focusId={data.focusId} places={data.places} flows={data.flows} names={(id) => data.names.get(id) ?? id} fmt={data.fmt} />;
     case "triple": return <TripleChart rows={data.rows} w={w} h={h} fmt={data.fmt} />;
     case "diverging": return <DivergingChart rows={data.rows} w={w} h={h} leftLabel={data.leftLabel} rightLabel={data.rightLabel} fmt={data.fmt} />;
-    case "flowsum": return <FlowDiagram w={w} h={h} out={data.out} inn={data.inn} outTitle={data.outTitle} innTitle={data.innTitle} fmt={data.fmt} />;
+    case "livework": return <LiveWorkDiagram w={w} h={h} area={data.area} fmt={data.fmt} live={data.live} inflow={data.inflow} outflow={data.outflow} liveSub={data.liveSub} inSub={data.inSub} outSub={data.outSub} origins={data.origins} dests={data.dests} />;
     default: return null;
   }
 }
@@ -223,7 +223,7 @@ export function PanelView({ panel, w, h, fig, color = C.ink, kicker }: { panel: 
   const lines = noteLines(panel.note, w);
   const noteH = lines ? lines * 7.6 + 4 : 0;
   const d = panel.data;
-  const extra = d.kind === "map" ? d.summary : d.kind === "flow" || d.kind === "flowsum" ? d.outside : "";
+  const extra = d.kind === "map" ? d.summary : "";
   const label = kicker ?? (fig ? `Figure ${fig}` : "");
   // A title too long for the line beside its number goes below it, on up to two lines of its own, rather than being cut short.
   const room = Math.floor((w - (label ? label.length * 4.6 + 8 : 0)) / 5.6);
@@ -243,7 +243,7 @@ export function PanelView({ panel, w, h, fig, color = C.ink, kicker }: { panel: 
       ) : (
         <Chart data={d} w={w} h={chartH} />
       )}
-      {extra ? <Text style={body(6, { color: C.muted, marginTop: 1 })}>{extra.length * 3 > w * (d.kind === "flow" ? 2 : 1) ? `${extra.slice(0, Math.floor((w * (d.kind === "flow" ? 2 : 1)) / 3) - 1)}…` : extra}</Text> : null}
+      {extra ? <Text style={body(6, { color: C.muted, marginTop: 1 })}>{extra.length * 3 > w ? `${extra.slice(0, Math.floor(w / 3) - 1)}…` : extra}</Text> : null}
       {panel.note ? <Text style={body(6, { color: C.faint, lineHeight: 1.3, position: "absolute", left: 0, right: 0, bottom: 0 })}>{panel.note}</Text> : null}
     </View>
   );

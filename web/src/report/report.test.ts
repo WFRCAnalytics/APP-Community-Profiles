@@ -93,7 +93,7 @@ describe("the curated plan", () => {
 
 describe("the poster layout", () => {
   for (const o of ["portrait", "landscape"] as const) for (const flow of [true, false]) {
-    it(`fills the ${o} grid exactly, with${flow ? "" : "out"} the flow map`, () => {
+    it(`fills the ${o} grid exactly, with${flow ? "" : "out"} the live and work diagram`, () => {
       const { cols, rows } = GRID[o];
       const seen = new Set<string>();
       for (const r of posterRects(o, flow)) {

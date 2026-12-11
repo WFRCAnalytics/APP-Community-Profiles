@@ -5,7 +5,7 @@ import { INDICATORS } from "../lib/indicators";
 import { PAGES, SOURCES, type GridPageDef } from "./plan";
 import { SECTIONS } from "./sections";
 import {
-  EMPTY_TEXT, MAPS, empty, loadFlows, lodesTrend, loadIndicatorRows, loadMap, loadTiles, mapBases, tractYear,
+  EMPTY_TEXT, MAPS, empty, loadFlows, loadIndicatorRows, loadMap, loadTiles, mapBases, tractYear,
   type Ctx, type IndicatorRow, type Orientation, type Panel, type Tile,
 } from "./model";
 
@@ -62,30 +62,19 @@ export async function buildReport(ctx: Ctx, { orientation, sections, progress }:
     pages.push({ type: "grid", id: def.id, section: def.section, kicker: def.kicker, title: def.title, tiles, panels });
   };
 
-  // Commute flows (areas with LODES origin-destination data).
+  // Live and Work (areas with LODES origin-destination data).
   const flows = async () => {
     const flow = await loadFlows(ctx).catch((e) => { console.error("report: flows", e); return null; });
     if (!flow) return;
-    const summary = flow.map.kind === "flowsum";
-    // A mapped area gets a big map; one too large to map gets the two-bar diagram in a single row, and the jobs and workers series fill the rest.
-    const span: Panel["span"] = summary ? { portrait: [2, 1], landscape: [2, 1] } : { portrait: [2, 2], landscape: [2, 2] };
     const lodesNote = (what: string) => `${what} Source: LEHD LODES8, ${ctx.lodes}.`;
-    const extra: Panel[] = summary
-      ? await Promise.all([
-          lodesTrend("wac")(ctx).catch((e) => lost("jobs", e)).then((data): Panel => ({ title: "Jobs located here over time", note: lodesNote("Jobs by place of work, all jobs."), data })),
-          lodesTrend("rac")(ctx).catch((e) => lost("workers", e)).then((data): Panel => ({ title: "Resident workers over time", note: lodesNote("Workers by place of residence, all jobs."), data })),
-        ])
-      : [];
     const only = ctx.cmp ? ` ${ctx.sel.label} only.` : "";
     pages.push({
-      type: "grid", id: "commute-flows", section: "Commute", kicker: "Commute", title: "Where people commute", tiles: flow.tiles,
+      type: "grid", id: "commute-flows", section: "Commute", kicker: "Commute", title: "Live and Work", tiles: flow.tiles,
       panels: [
-        { title: "Commute flows", span, note: summary
-          ? lodesNote(`Where ${ctx.sel.label}'s resident workers have their jobs, and who holds the jobs located there.`)
-          : lodesNote(`Each flow runs from where workers live to where they work, with an arrow at the job end; colour and thickness show the number of jobs.`), data: flow.map },
+        { title: "Live and work", span: { portrait: [2, 2], landscape: [2, 2] },
+          note: lodesNote(`Jobs: workers who live elsewhere and work in ${ctx.sel.label} (commute in), people who live and work there, and residents who work elsewhere (commute out), with the top 5 destinations of residents and top 5 origins of workers. The lists leave out people who live and work in ${ctx.sel.label} and the rest of the state and other states, which are not single places.`), data: flow.map },
         { title: "Commute balance", note: lodesNote(`Jobs: residents who work in each area (left) and workers who live there and work here (right), top 8.${only}`), data: flow.byArea },
         { title: "Commute mix", note: lodesNote(`Share of each group's jobs by worker earnings, industry class and age: residents who work elsewhere (commute out), people who live and work here, and workers who live elsewhere (commute in).${only}`), data: flow.mix },
-        ...extra,
       ],
     });
   };

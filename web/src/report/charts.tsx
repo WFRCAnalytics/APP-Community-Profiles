@@ -429,7 +429,16 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
     : marked.length ? Math.max(...marked.map((s) => markOf([...s.points].sort((a, b) => a.x - b.x)).x)) : null;
   // A line that stops well short of the right edge (the history before a projection) carries its value at its mark, not at the edge.
   const early = (s: LineSeries) => Math.max(...s.points.map((p) => p.x)) < x1 - (x1 - x0) * 0.04;
-  const shown = years.filter((_, i) => i === years.length - 1 || i % Math.max(1, Math.ceil(years.length / want)) === 0).filter((x, _i, a) => x === a[a.length - 1] || a[a.length - 1] - x >= (x1 - x0) / (want * 1.6));
+  // The x axis carries multiples of 5 only (thinned to multiples of 10, then 20, when the width cannot hold them); a range with none keeps the old spread.
+  const fives: number[] = [];
+  for (let y = Math.ceil(x0 / 5) * 5; y <= x1; y += 5) fives.push(y);
+  let step = 1;
+  while (fives.length / step > 1 && (w - L - R) / Math.ceil(fives.length / step) < 26) step *= 2;
+  const shown = fives.length ? fives.filter((_, i) => i % step === 0) : years.filter((_, i) => i === years.length - 1 || i % Math.max(1, Math.ceil(years.length / want)) === 0).filter((x, _i, a) => x === a[a.length - 1] || a[a.length - 1] - x >= (x1 - x0) / (want * 1.6));
+  // Data labels: the census years, the latest observed year, the projection's multiples of 5 and its final year (and the marked year). Where two
+  // would touch, the more important one stays: the mark, the end of a line and the latest year first, then census years, then the 5s.
+  const CENSUS = new Set([1990, 2000, 2010, 2020]);
+  const lastHistX = Math.max(...series.filter((s) => !s.dash && !s.ref).flatMap((s) => s.points.map((p) => p.x)), -Infinity);
   // End labels: each named line's name and last value beside its end, pushed apart (17pt per label) and kept inside the plot. When the
   // marked year is each line's last, the value sits in the end label; otherwise the value stays at the mark and the end shows the name.
   const atEnd = guide == null || !Number.isFinite(highlight ?? NaN) || marked.every((s) => markOf([...s.points].sort((a, b) => a.x - b.x)).x === Math.max(...s.points.map((p) => p.x)));
@@ -437,6 +446,29 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 17) ends[i].y = ends[i - 1].y + 17;
   const over = ends.length ? ends[ends.length - 1].y + 8 - (h - B) : 0;
   if (over > 0) ends.forEach((e) => (e.y -= over));
+  const taken = new Map<string, { p: { x: number; y: number }; x: number }[]>();
+  const pointLabels = (s: LineSeries, pts: LineSeries["points"], mark: LineSeries["points"][number] | null, dash: boolean) => {
+    const lastX = pts[pts.length - 1].x;
+    const endShown = named && !early(s) && (atEnd || dash); // the end label already carries the last value
+    const cand = pts.flatMap((p) => {
+      if (dash && p.x <= lastHistX) return []; // the history already labels the join
+      const pri = p === mark || p.x === lastX || (!dash && p.x === lastHistX) ? 0 : CENSUS.has(p.x) ? 1 : dash && p.x % 5 === 0 ? 2 : -1;
+      if (pri < 0 || (endShown && p.x === lastX)) return [];
+      return [{ p, pri }];
+    }).sort((a, b) => a.pri - b.pri || b.p.x - a.p.x);
+    const placed = taken.get(s.color) ?? [];
+    taken.set(s.color, placed); // a history and its projection share one colour and one set of labels
+    for (const c of cand) {
+      const half = fmt(c.p.y).length * 6.4 * 0.28 + 3;
+      const x = Math.min(w - 6 - half, Math.max(L + 2 + half, X(c.p.x)));
+      if (placed.every((q) => Math.abs(q.x - x) >= half + fmt(q.p.y).length * 6.4 * 0.28 + 3)) placed.push({ p: c.p, x });
+    }
+    return placed.filter((q) => cand.some((c) => c.p === q.p)).map(({ p, x }) => {
+      const i = pts.indexOf(p), before = pts[i - 1];
+      const falling = !!before && p.y < before.y;
+      return { p, x, y: falling ? Math.min(h - B - 2, Y(p.y) + 9) : Math.max(T + 6, Y(p.y) - 5) };
+    });
+  };
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       {two && <Legend y={8} items={series.map((s) => ({ label: s.label, color: s.color, line: s.ref ? (s.dash ? ("dash" as const) : ("solid" as const)) : undefined }))} />}
@@ -464,6 +496,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
               {banded && <Path d={band} fill={s.color} fillOpacity={0.1} />}
               {pts.length > 1 ? <Path d={d} stroke={s.color} strokeWidth={1.5} strokeDasharray="4 3" fill="none" strokeLinejoin="round" /> : null}
               <Circle cx={n2(X(e.x))} cy={n2(Y(e.y))} r={2} fill={s.color} />
+              {pointLabels(s, pts, null, true).map((l) => <Txt key={`v${l.p.x}`} x={l.x} y={l.y} s={fmt(l.p.y)} size={6.4} fill={s.color} weight={700} anchor="middle" halo />)}
             </G>
           );
         }
@@ -475,7 +508,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
             {banded && <Path d={band} fill={s.color} fillOpacity={0.13} />}
             {pts.length > 1 ? <Path d={d} stroke={s.color} strokeWidth={1.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
             <Circle cx={n2(X(mark.x))} cy={n2(Y(mark.y))} r={2.5} fill={C.white} stroke={s.color} strokeWidth={1.4} />
-            {(!named || !atEnd || early(s)) && <Txt x={X(mark.x) - 4} y={falling ? Math.min(h - B - 2, Y(mark.y) + 9) : Math.max(T + 6, Y(mark.y) - 5)} s={fmt(mark.y)} size={6.4} fill={s.color} weight={700} anchor="end" />}
+            {pointLabels(s, pts, mark, false).map((l) => <Txt key={`v${l.p.x}`} x={l.x} y={l.y} s={fmt(l.p.y)} size={6.4} fill={s.color} weight={700} anchor="middle" halo />)}
           </G>
         );
       })}
@@ -509,7 +542,9 @@ export function Sparkline({ points, w, h }: { points: { x: number; y: number }[]
 
 export interface PyramidRow { age: string; sex: "Male" | "Female"; value: number }
 
-export function Pyramid({ rows, other, ages, w, h, otherLabel }: { rows: PyramidRow[]; other: PyramidRow[] | null; ages: string[]; w: number; h: number; otherLabel?: string }): ReactElement {
+export function Pyramid({ rows, other, ages: youngFirst, w, h, otherLabel }: { rows: PyramidRow[]; other: PyramidRow[] | null; ages: string[]; w: number; h: number; otherLabel?: string }): ReactElement {
+  // The ages arrive youngest first; a pyramid has the youngest at the bottom and the oldest on top, as in the app.
+  const ages = [...youngFirst].reverse();
   const val = (rs: PyramidRow[], age: string, sex: string) => rs.find((r) => r.age === age && r.sex === sex)?.value ?? 0;
   const peak = Math.max(0.001, ...ages.flatMap((a) => [val(rows, a, "Male"), val(rows, a, "Female"), other ? val(other, a, "Male") : 0, other ? val(other, a, "Female") : 0]));
   const step = peak > 0.06 ? 0.02 : peak > 0.03 ? 0.01 : 0.005;

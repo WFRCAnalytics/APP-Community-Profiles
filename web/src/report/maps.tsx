@@ -1,7 +1,7 @@
 // Vector maps for the report, drawn with d3-geo into react-pdf shapes: a tract choropleth of one area. There is no basemap, so a map is crisp at any zoom, works offline and has no tile
 // licence to carry. A quiet ground of neighbouring counties gives each map its place, the way a basemap would.
 import { Circle, ClipPath, Defs, G, Path, Rect, Svg } from "@react-pdf/renderer";
-import { geoArea, geoCentroid, geoMercator, geoPath, type GeoProjection } from "d3-geo";
+import { geoCentroid, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import type { ReactElement } from "react";
 import { NO_DATA, RAMPS, colourFor } from "../lib/classes";
 import { Txt, fit, type Fmt } from "./charts";
@@ -36,29 +36,16 @@ function countyLabels(context: Feature[], names: Map<string, string>, project: G
   return out;
 }
 
-/** What a tract map is fitted to: where people live. A tract far larger than the typical one (more than eight times the median: a lake,
- *  a mountain range, open range with a town at one edge) would shrink every other tract to a speck, so the frame can leave such tracts
- *  out and let them run past the edge. It takes the tighter of that and the area's outline; with no outsized tract, or fewer than
- *  three left, it is the area's outline. */
-export function mapFrame(area: Feature, tracts: Feature[]): Feature | GeoJSON.FeatureCollection {
-  if (tracts.length < 4) return area;
-  const sizes = tracts.map((t) => geoArea(t as any)), med = [...sizes].sort((a, b) => a - b)[Math.floor(sizes.length / 2)];
-  const rest = tracts.filter((_, i) => sizes[i] <= med * 8);
-  if (rest.length === tracts.length || rest.length < 3) return area;
-  // Whichever is tighter: the area's own outline (a city, whose tracts reach past its limits) or the typical tracts (a county
-  // that takes in part of a lake).
-  const fc: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: rest as any };
-  const path = geoPath(geoMercator().fitExtent([[0, 0], [1000, 1000]], area as any));
-  const box = (f: any) => { const [[x0, y0], [x1, y1]] = path.bounds(f); return (x1 - x0) * (y1 - y0); };
-  return box(fc) < box(area) ? fc : area;
-}
+/** What a tract map is fitted to: the area's own outline, so the whole area is always on the map. (An earlier rule left outsized tracts out of
+ *  the frame to keep the town's tracts large; it cropped counties such as Tooele to a few percent of their extent.) */
+export const mapFrame = (area: Feature): Feature => area;
 
 export function ChoroplethMap({ w, h, uid, tracts, values, cuts, area, tick, context, names }: {
   w: number; h: number; uid: string; tracts: Feature[]; values: Map<string, number | null>; cuts: number[]; area: Feature; tick: Fmt;
   context: Feature[]; names: Map<string, string>;
 }): ReactElement {
   const mh = h - LEG;
-  const main = geoMercator().fitExtent([[6, 6], [w - 6, mh - 6]], mapFrame(area, tracts) as any);
+  const main = geoMercator().fitExtent([[6, 6], [w - 6, mh - 6]], mapFrame(area) as any);
   const draw = (project: GeoProjection, outline: number) => {
     const path = geoPath(project);
     return (

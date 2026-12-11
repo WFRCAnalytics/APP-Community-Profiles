@@ -249,7 +249,7 @@ export function PanelView({ panel, w, h, fig, color = C.ink, kicker }: { panel: 
   );
 }
 
-/** Whether a map's frame (where people live, maps.ts mapFrame) is taller than it is wide, for a map page's grid. */
+/** Whether a map's frame (the area's outline, maps.tsx mapFrame) is taller than it is wide, for a map page's grid. */
 function tall(frame: Feature | GeoJSON.FeatureCollection): boolean {
   const [[x0, y0], [x1, y1]] = geoPath(geoMercator().fitExtent([[0, 0], [1000, 1000]], frame as any)).bounds(frame as any);
   return y1 - y0 > (x1 - x0) * 1.15;
@@ -259,7 +259,7 @@ function GridPageView({ p, m, index, num, first }: { p: GridPage; m: ReportModel
   const g0 = GEO[m.orientation];
   // A map page of a tall area (a county strung along the Wasatch Front) in portrait takes three narrow columns of taller maps.
   const mapArea = p.panels.map((x) => x.data).find((d) => d.kind === "map");
-  const grid = mapArea && mapArea.kind === "map" && m.orientation === "portrait" && tall(mapFrame(mapArea.area, mapArea.tracts)) ? { cols: 3, rows: 2 } : undefined;
+  const grid = mapArea && mapArea.kind === "map" && m.orientation === "portrait" && tall(mapFrame(mapArea.area)) ? { cols: 3, rows: 2 } : undefined;
   const g = grid ? { ...g0, ...grid, gap: 16 } : g0;
   const bw = g.W - g.L - g.R;
   const color = sectionColor(p.section);

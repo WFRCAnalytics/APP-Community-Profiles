@@ -70,8 +70,6 @@ export function boundsOf(fc: GeoJSON.FeatureCollection): maplibregl.LngLatBounds
 
 const ICON = (paths: string) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
-// Zoom, compass and a zoom-to-selected button at the top right of every map. The compass needle tilts with the map; clicking it
-// resets the view as well as north and tilt, so there is one control for getting back.
 // Render a MapLibre map at a higher pixel ratio, wait until its tiles are drawn, and read the canvas in the same task as a final
 // redraw (a WebGL canvas can only be read right after it is drawn). The cap keeps the canvas inside what browsers allow.
 export async function snapshotMap(map: maplibregl.Map, ratio: number): Promise<{ canvas: HTMLCanvasElement; url: string }> {
@@ -92,14 +90,15 @@ export async function snapshotMap(map: maplibregl.Map, ratio: number): Promise<{
   }
 }
 
-export function addViewControls(map: maplibregl.Map, reset: () => void, selected: () => void) {
+// Zoom, compass and a zoom-to-selected button at the top right of every map. The compass needle tilts with the map; clicking it
+// turns the map back to north and level, and leaves the zoom and the place alone (zooming to the selected area is the button below it).
+export function addViewControls(map: maplibregl.Map, selected: () => void) {
   const nav = new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true });
   map.addControl(nav, "top-right");
   const compass = (nav as any)._container?.querySelector(".maplibregl-ctrl-compass") as HTMLButtonElement | null;
   if (compass) {
-    compass.dataset.hint = "Reset the view, north and tilt";
-    compass.setAttribute("aria-label", "Reset the view, north and tilt");
-    compass.addEventListener("click", (e) => { e.stopImmediatePropagation(); reset(); }, true);
+    compass.dataset.hint = "Face north and level the tilt";
+    compass.setAttribute("aria-label", "Face north and level the tilt");
   }
   map.addControl(new ZoomToControl(selected), "top-right");
 }
@@ -149,10 +148,10 @@ export class MapController {
   view: MapView | null = null;
   onLegend: (l: Legend | null) => void = () => {};
   private fitted = "";
-  private lastFit: { bounds: maplibregl.LngLatBounds; padding: number } | null = null;
   private tooltip: ReturnType<typeof makeTooltip>;
   private styleToken = 0;
   private handlersBound = false;
+  private onMouseUp?: (e: MouseEvent) => void;
 
   constructor(container: HTMLElement, mode: Mode) {
     this.mode = mode;
@@ -161,7 +160,7 @@ export class MapController {
     });
     this.tooltip = makeTooltip(this.map.getContainer());
     this.map.getContainer().append(this.tooltip.tip);
-    addViewControls(this.map, () => this.resetView(), () => this.zoomToSelected());
+    addViewControls(this.map, () => this.zoomToSelected());
     this.map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "imperial" }), "bottom-left");
     this.map.on("error", (e) => console.warn("map:", e.error?.message ?? e));
     new ResizeObserver(() => this.map.resize()).observe(container);
@@ -260,6 +259,22 @@ export class MapController {
         if (layer === "areas" && this.view?.onSelect && e.features?.[0]) this.view.onSelect(String(e.features[0].properties.id), e.originalEvent.shiftKey);
       });
     }
+    // Shift-drag draws a zoom box, and MapLibre swallows the click that a Shift-click would make, so a Shift-click (a press and a
+    // release in nearly the same place) is read here and compares the area under it. Both paths set the same area, so a click that
+    // does get through is harmless.
+    const surface = map.getCanvasContainer();
+    let down: { x: number; y: number } | null = null;
+    surface.addEventListener("mousedown", (e) => { down = e.shiftKey && e.button === 0 ? { x: e.clientX, y: e.clientY } : null; }, true);
+    this.onMouseUp = (e) => {
+      const from = down;
+      down = null;
+      if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) >= 4 || this.view?.layer !== "areas" || !this.view.onSelect) return;
+      const r = surface.getBoundingClientRect(), point: [number, number] = [e.clientX - r.left, e.clientY - r.top];
+      if (centerAt(point)) return;
+      const f = map.queryRenderedFeatures(point, { layers: ["areas-fill"] })[0];
+      if (f) this.view.onSelect(String(f.properties?.id), true);
+    };
+    window.addEventListener("mouseup", this.onMouseUp);
   }
 
   // Beyond the number: how far the area is from the typical one and where it sits among all of them, and its trend against the median area.
@@ -409,7 +424,6 @@ export class MapController {
       if (view.bounds) bounds.extend(view.bounds[0]).extend(view.bounds[1]);
       else view.focus.features.forEach((f) => extend((f.geometry as any).coordinates));
       map.resize();
-      this.lastFit = { bounds, padding: view.bounds ? 12 : 56 };
       map.fitBounds(bounds, { padding: view.bounds ? 12 : 56, duration: 500, maxZoom: 12 });
     }
     map.setLayoutProperty("areas-label", "visibility", areas ? "visible" : "none");
@@ -434,12 +448,6 @@ export class MapController {
     return snapshotMap(this.map, ratio);
   }
 
-  // Back to the extent the map was last fitted to, facing north.
-  resetView() {
-    if (!this.lastFit) return;
-    this.map.fitBounds(this.lastFit.bounds, { padding: this.lastFit.padding, duration: 500, maxZoom: 12, bearing: 0, pitch: 0 });
-  }
-
   // Close on the selected areas (not the compared ones), whatever extent the map was fitted to.
   zoomToSelected() {
     const focus = this.view?.focus;
@@ -450,6 +458,7 @@ export class MapController {
   }
 
   destroy() {
+    if (this.onMouseUp) window.removeEventListener("mouseup", this.onMouseUp);
     this.map.remove();
   }
 }

@@ -349,3 +349,60 @@ test("tour: Skip only closes it for the visit, Don't show this again is remember
   await page.keyboard.press("Escape");
   await expect(pop).toHaveCount(0);
 });
+
+// On the map, a click picks an area and a Shift-click compares it with the open one (MapLibre's Shift-drag zoom box once swallowed
+// the Shift-click). Tooele County sits at the left of the Wasatch Front frame when Salt Lake County is open.
+test("on the map a click selects an area and a Shift-click compares it", async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await page.goto("/#type=county&id=49035&tab=map");
+  const canvas = page.locator("canvas.maplibregl-canvas").first();
+  await expect(canvas).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(4000); // the shapes are drawn and the first fit has settled
+  const box = (await canvas.boundingBox())!;
+  const at = { x: box.width * 0.15, y: box.height * 0.3 };
+  await canvas.click({ position: at, modifiers: ["Shift"] });
+  await expect(page).toHaveURL(/id=49035&cmp=49045/);
+  await page.goto("/#type=county&id=49035&tab=map");
+  await page.waitForTimeout(1500);
+  await canvas.click({ position: at });
+  await expect(page).toHaveURL(/id=49045/);
+  expect(page.url()).not.toContain("cmp=");
+});
+
+// The compass faces north and levels the tilt; it does not move the zoom (the button below it zooms to the selected area).
+test("the map's compass leaves the zoom alone", async ({ page }) => {
+  await page.goto("/#type=county&id=49035&tab=map");
+  const scale = page.locator(".maplibregl-ctrl-scale").first();
+  await expect(scale).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(4000);
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.waitForTimeout(1200);
+  const zoomed = await scale.textContent();
+  await page.getByRole("button", { name: "Face north and level the tilt" }).click();
+  await page.waitForTimeout(1200);
+  expect(await scale.textContent()).toBe(zoomed);
+  await page.getByRole("button", { name: "Zoom to the selected area" }).click();
+  await page.waitForTimeout(1200);
+  expect(await scale.textContent()).not.toBe(zoomed);
+});
+
+// A Shift-drag on the map zooms to the box that was drawn.
+test("on the map a Shift-drag zooms to the box", async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await page.goto("/#type=county&id=49035&tab=map");
+  const canvas = page.locator("canvas.maplibregl-canvas").first();
+  const scale = page.locator(".maplibregl-ctrl-scale").first();
+  await expect(canvas).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(4000);
+  const before = await scale.textContent();
+  const box = (await canvas.boundingBox())!;
+  await page.keyboard.down("Shift");
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.4);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6, { steps: 8 });
+  await page.mouse.up();
+  await page.keyboard.up("Shift");
+  await page.waitForTimeout(1500);
+  expect(await scale.textContent()).not.toBe(before);
+  expect(page.url()).not.toContain("cmp=");
+});

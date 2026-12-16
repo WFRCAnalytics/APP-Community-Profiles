@@ -1,0 +1,79 @@
+name: Deploy
+
+# dev  -> GitHub Pages: the unreleased development site.
+# main -> FTP:          the official release site, wfrc.utah.gov/apps/community-profiles/ (merging dev into main is the release).
+# Secrets for FTP: FTP_HOST (host name only, no path), FTP_USERNAME, FTP_PASSWORD.
+on:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # The app and data/ (the folders in web/vite.config.ts PUBLISHED: acs, bea, gpi, lodes, pep, qcew, meta, web, wfrc) are published
+      # together; BASE is the Pages sub-path.
+      - run: npm run build
+        env:
+          BASE: /${{ github.event.repository.name }}/
+      - run: touch dist/.nojekyll
+      # include-hidden-files keeps dist/.nojekyll, which v4 and later leave out by default
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+          include-hidden-files: true
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  ftp:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ftp
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      # No BASE: the default "./" keeps every URL relative, so the build works from any folder (as the commuter-flows FTP build does).
+      - run: npm run build
+      - uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: web/dist/
+          # Relative to the FTP account's login folder, which is the site's apps/ folder.
+          server-dir: community-profiles/
+          dangerous-clean-slate: false

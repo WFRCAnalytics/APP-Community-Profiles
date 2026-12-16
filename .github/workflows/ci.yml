@@ -1,6 +1,6 @@
 name: CI
 
-# Checks every push to dev and every pull request; it never deploys (pages.yml does, on a push to main only).
+# Checks every push to dev and every pull request; it never deploys (deploy.yml does: dev to GitHub Pages, main to FTP).
 on:
   push:
     branches: [dev]

@@ -449,7 +449,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .dtip .tr.solo .tv { margin-left: 0; padding-left: 0; font-size: 18px; line-height: 1.15; }
 .dtip .ts { font-size: 11px; color: var(--muted); }
 .dtip .tb { margin-left: 4px; padding: 0 5px; font-size: 0.66rem; line-height: 1.4; cursor: default; align-self: center; }
-.draft { flex: none; font: 600 13px/1 var(--f-body); padding: 0.42em 9px; border-radius: 999px; border: 1px solid var(--salt-3); color: var(--salt-2); background: transparent; }
+.draft { flex: none; font: 600 13px/1 var(--f-body); padding: 0.42em 9px; border-radius: 999px; border: 1px solid #febc46; color: #1a1a1a; background: #febc46; }
 .dtip .tf { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
 .dtip .tt + .tf { margin-top: 0; padding-top: 0; border-top: 0; }
 .dtip[hidden] { display: none; }

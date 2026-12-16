@@ -76,10 +76,20 @@ function preloadEngine(): Plugin {
   };
 }
 
+// Which site this build is for: "release" (the official site, built by the FTP deploy) or anything else (the development site on GitHub
+// Pages, and local runs). Only a release build can be indexed by search engines; every other build tells them to stay away.
+// (The same VITE_CHANNEL reaches the app as import.meta.env.VITE_CHANNEL; see lib/release.ts.)
+function channel(): Plugin {
+  return {
+    name: "profiles-channel",
+    transformIndexHtml: () => (process.env.VITE_CHANNEL === "release" ? [] : [{ tag: "meta", attrs: { name: "robots", content: "noindex, nofollow" }, injectTo: "head" }]),
+  };
+}
+
 // BASE is configurable for the Pages deploy (e.g. /APP-Community-Profiles/). The default "./" keeps every URL relative.
 export default defineConfig({
   base: process.env.BASE ?? "./",
-  plugins: [svelte(), dataPlugin(), preloadEngine()],
+  plugins: [svelte(), dataPlugin(), preloadEngine(), channel()],
   server: { port: 5173, host: true, fs: { allow: [".."] } }, // host: true listens on IPv4 and IPv6, so both localhost and 127.0.0.1 work
   preview: { port: 4173, host: true },
   build: { target: "es2022", chunkSizeWarningLimit: 1500 },

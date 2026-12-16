@@ -67,7 +67,11 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       # No BASE: the default "./" keeps every URL relative, so the build works from any folder (as the commuter-flows FTP build does).
+      # VITE_CHANNEL=release makes this the official build: indexable by search engines, and the Draft tag follows RELEASE_IS_DRAFT
+      # in web/src/lib/release.ts. The development build (Pages) is never indexed and always shows the tag.
       - run: npm run build
+        env:
+          VITE_CHANNEL: release
       - uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_HOST }}

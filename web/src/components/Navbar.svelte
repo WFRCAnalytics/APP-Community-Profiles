@@ -8,6 +8,7 @@
   import ReportButton from "./ReportButton.svelte";
   import { layer } from "../lib/layer.svelte";
   import { replayTour } from "../lib/tour";
+  import { showDraft } from "../lib/release";
 
   const themeName = $derived(theme.pref === "system" ? "Auto" : theme.pref === "light" ? "Light" : "Dark");
   const themeIcon = $derived(theme.pref === "system" ? "monitor" : theme.pref === "light" ? "sun" : "moon");
@@ -27,8 +28,10 @@
 <header class="nav">
   <img class="wfrc-logo" src={logoWhite} alt="Wasatch Front Regional Council" width="53" height="30" />
   <h1 class="brand">Community profiles</h1>
+  {#if showDraft}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <span class="draft" tabindex="0" role="note" data-hint="Not every number has been checked yet" aria-label="Draft: not every number has been checked yet">Draft</span>
+  {/if}
   <button class="field-btn" id="area-field" aria-keyshortcuts="/" data-tour="search" aria-haspopup="dialog" aria-expanded={app.picker === "area"} onclick={() => (app.picker = app.picker === "area" ? null : "area")}>
     <Icon name="search" size={18} />
     <span class="grow">Search or browse areas</span>

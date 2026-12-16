@@ -1,7 +1,7 @@
 name: Deploy
 
 # dev  -> GitHub Pages: the unreleased development site.
-# main -> FTP:          the official release site, wfrc.utah.gov/maps/community-profiles/ (merging dev into main is the release).
+# main -> FTP:          the official release site, wfrc.utah.gov/apps/community-profiles/ (merging dev into main is the release).
 # Secrets for FTP: FTP_HOST (host name only, no path), FTP_USERNAME, FTP_PASSWORD.
 on:
   push:
@@ -74,6 +74,6 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: web/dist/
-          # Relative to the FTP account's login folder, which is the site's maps/ folder (as for housing-site-evaluator and regional-commuter-flows).
+          # Relative to the FTP account's login folder, which is the site's apps/ folder.
           server-dir: community-profiles/
           dangerous-clean-slate: false

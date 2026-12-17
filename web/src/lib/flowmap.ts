@@ -45,7 +45,7 @@ export class FlowMapController {
   constructor(container: HTMLElement, mode: Mode) {
     this.mode = mode;
     this.map = new maplibregl.Map({ container, style: BLANK(mode) as any, center: [-111.9, 40.7], zoom: 7, attributionControl: { compact: true } });
-    addViewControls(this.map, () => this.fit(true), () => this.zoomToSelected());
+    addViewControls(this.map, () => this.zoomToSelected());
     this.map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "imperial" }), "bottom-left");
     this.map.on("error", (e) => console.warn("flow map:", e.error?.message ?? e));
     // The panel is laid out after the map is made (figures, legend), so the frame fitted at first is stale once the box settles:

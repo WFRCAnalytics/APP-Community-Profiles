@@ -44,7 +44,7 @@
   $effect(() => {
     const fields = GROUPS.flatMap((g) => g.ids.map((id) => MEASURES[id].fields));
     const note = usesAcs ? `Residents and households for ${app.selected?.label}: American Community Survey 5-year estimates (tables B01001 and B25003), since WFRC does not publish them for this area; no 2050 value.` : undefined;
-    return layer.add({ title: "Wasatch Choice progress", group: "chart", note, source: WFRC("Wasatch Choice progress", fields, "Modelled by WFRC. Projections run to 2050; housing and transportation costs to 2024."), el: () => el }).remove;
+    return layer.add({ title: "Wasatch Choice progress", group: "chart", note, source: WFRC("Wasatch Choice progress", fields, "Modeled by WFRC. Projections run to 2050; housing and transportation costs to 2024."), el: () => el }).remove;
   });
   const sx = (x: number) => 3 + ((x - X0) / (X1 - X0)) * (W - 6);
   function spark(s: Point[], year: number) {

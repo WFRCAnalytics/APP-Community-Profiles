@@ -69,7 +69,7 @@
       addEventListener("resize", set);
       return () => removeEventListener("resize", set);
     }
-    // The same picture the Overview plate draws for the area (lib/plate.ts areaPlate): same size, fit and neighbours.
+    // The same picture the Overview plate draws for the area (lib/plate.ts areaPlate): same size, fit and neighbors.
     found.then((a) => a && areaPlate(a)).then((p) => (pic = p ?? null)).catch(() => {});
   });
 

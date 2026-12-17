@@ -178,7 +178,7 @@
           compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null,
           hint: "Counted from WFRC's Housing Unit Inventory, every residential parcel. The strip and its pop-up use the ACS estimate, which covers every area.",
           spread: { kind: "acs", id }, strip: strips[i], fid: id,
-          source: HUI(ind.label, "Every residential parcel with its unit count, summed by the parcel's centre point; mostly as of 2024. Used where it holds at least 90% of the units the ACS counts.") }];
+          source: HUI(ind.label, "Every residential parcel with its unit count, summed by the parcel's center point; mostly as of 2024. Used where it holds at least 90% of the units the ACS counts.") }];
       }
       const then = hist[i].find((p) => p.vintage === v - 5)?.value;
       return [{

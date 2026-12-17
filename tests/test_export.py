@@ -35,7 +35,7 @@ def test_rest_point_uses_the_largest_piece_and_handles_no_areas():
     assert export.rest_point(state, [], margin=2) is not None
 
 
-def test_rest_point_prefers_the_weighted_centre_but_not_in_a_gap():
+def test_rest_point_prefers_the_weighted_center_but_not_in_a_gap():
     import numpy as np
     from shapely.geometry import box
     state = box(0, 0, 100, 100)

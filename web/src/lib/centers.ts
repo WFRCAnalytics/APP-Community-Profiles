@@ -1,6 +1,6 @@
-// Wasatch Choice centers and districts. The colours are WFRC's own: the renderer of CenterType on the
+// Wasatch Choice centers and districts. The colors are WFRC's own: the renderer of CenterType on the
 // WCV_Centers_and_Regional_Land_Uses layer (services1.arcgis.com/taguadKoI1XFwivx, FeatureServer/0). The WFRC brand file agrees on
-// the four centers and has no colours for the retail, education and special districts, so the layer is the record.
+// the four centers and has no colors for the retail, education and special districts, so the layer is the record.
 import { dataUrl } from "./db";
 
 export const CENTER_TYPES: { type: string; color: string; group: "Centers" | "Districts" }[] = [

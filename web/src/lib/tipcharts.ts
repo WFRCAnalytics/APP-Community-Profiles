@@ -1,6 +1,6 @@
 // Sections for the map tooltips. Every section has the same grammar: a muted label on the left and the figure that matters on
 // the right, then one quiet graphic: a rail that places an area among all of them, a line against the median area, two bars,
-// or a bar split in two. Marks are thin, lines are solid, colour is the theme accent against neutral grey.
+// or a bar split in two. Marks are thin, lines are solid, color is the theme accent against neutral gray.
 export type Pt = { x: number; y: number };
 type Head = [string, string?];
 export type TipVisual =
@@ -116,7 +116,7 @@ function bivar({ metrics, cell, colors }: Extract<TipVisual, { kind: "bivar" }>)
   return box;
 }
 
-// This area's line (accent, 2px) over the median area's (solid grey) on one scale; the dot marks the period the map shows.
+// This area's line (accent, 2px) over the median area's (solid gray) on one scale; the dot marks the period the map shows.
 function trend({ head, points, typical, at, key }: Extract<TipVisual, { kind: "trend" }>) {
   const H = 46, pad = 4;
   const all = [...points, ...(typical ?? [])];

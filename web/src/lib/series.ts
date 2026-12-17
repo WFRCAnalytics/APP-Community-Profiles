@@ -1,4 +1,4 @@
-// Helpers shared by the line-chart cards: build series from rows, and colour them: one series in the theme accent, two by role (selected blue, compared brick).
+// Helpers shared by the line-chart cards: build series from rows, and color them: one series in the theme accent, two by role (selected blue, compared brick).
 import type { LineSeries, Point } from "./charts";
 import type { Palette } from "./theme.svelte";
 import type { AreaRef } from "./specs";

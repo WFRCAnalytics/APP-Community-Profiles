@@ -9,7 +9,7 @@ Decided with the maintainer after reviewing layout prototypes (canvas "Community
 - **Map workspace** (left, about 390px, balanced: neither a thumbnail nor the whole page): a map of any variable, an optional second variable for a **bivariate map** (3 by 3 palette), a legend, the area pickers (kind, area, compare) and a short key to the method labels. This replaces the list of counties.
 - **Content** (right): an area header with the compare switch and a **period slider with Play**, then the tab's screen.
 - **Every tab is one screen**: no page scroll at 1440 by 900; panels are fixed grids that scale. Narrow screens stack and may scroll.
-- A regional atlas plate (redesign, December 2026; see docs/planning/UI-POLISH-2026-12.md): one deep basin-coloured frame (`#10313f`) holds the top bar, a labelled rail and the area header: on Overview the full plate (the name, compared area and year on the left; the area's boundary with contour rings on the right, in its own space), on every other tab a compact bar held at the top of the window (a small map of Utah, the name, compared area and year), followed by the key figures; the data sits on one white sheet, panels divided by fine rules rather than boxed. Overpass for every word (800 for names and figures), Lucide icons. Colour is for the data.
+- A regional atlas plate (redesign, December 2026; see docs/planning/UI-POLISH-2026-12.md): one deep basin-colored frame (`#10313f`) holds the top bar, a labeled rail and the area header: on Overview the full plate (the name, compared area and year on the left; the area's boundary with contour rings on the right, in its own space), on every other tab a compact bar held at the top of the window (a small map of Utah, the name, compared area and year), followed by the key figures; the data sits on one white sheet, panels divided by fine rules rather than boxed. Overpass for every word (800 for names and figures), Lucide icons. Color is for the data.
 
 ## Choosing areas
 
@@ -31,17 +31,17 @@ Decided with the maintainer after reviewing layout prototypes (canvas "Community
 
 ## Method chips
 
-Published, Aggregate and Estimate are colour-tinted chips (green, blue, amber; separate dark-mode tints) and the explanation appears on hover or focus on the chip itself. No separate key or legend elsewhere.
+Published, Aggregate and Estimate are color-tinted chips (green, blue, amber; separate dark-mode tints) and the explanation appears on hover or focus on the chip itself. No separate key or legend elsewhere.
 
-## Colour grammar
+## Color grammar
 
-- Selected area lake blue (`--sel`: `#1E5B8A`, `#8EC5EA` in dark mode), compared area brine red (`--cmp`: `#C2453D`, `#F08B7E` in dark mode), every other area sage, everywhere on screen including the map outlines and the figures on the plate. Categories are not coloured: dot plots on one axis, and parts of a whole as one 100% bar per area in tones of the area's colour. Exceptions: the age pyramid (men and women) and trend views with many category lines (Okabe-Ito). The PDF report follows the same grammar, set in Overpass, with the cover drawn as the area plate. Separate light and dark steps.
+- Selected area lake blue (`--sel`: `#1E5B8A`, `#8EC5EA` in dark mode), compared area brine red (`--cmp`: `#C2453D`, `#F08B7E` in dark mode), every other area sage, everywhere on screen including the map outlines and the figures on the plate. Categories are not colored: dot plots on one axis, and parts of a whole as one 100% bar per area in tones of the area's color. Exceptions: the age pyramid (men and women) and trend views with many category lines (Okabe-Ito). The PDF report follows the same grammar, set in Overpass, with the cover drawn as the area plate. Separate light and dark steps.
 - **Population pyramid uses the industry convention:** males blue on the left, females pink (`#CC79A7`) on the right. A compared area is a dashed outline.
 - Map data ramp is yellow to green (ColorBrewer YlGn) and a standard 3 by 3 bivariate palette, never the accent or orange used for selection.
 
 ## The period control
 
-The chosen ACS period (a slider labelled by end year, with Play) drives the whole screen: the pyramid and sex split redraw for that period, every trend chart highlights that period (ringed point, value label, guide), and the key figures show that period. A profile is always "as of" one period.
+The chosen ACS period (a slider labeled by end year, with Play) drives the whole screen: the pyramid and sex split redraw for that period, every trend chart highlights that period (ringed point, value label, guide), and the key figures show that period. A profile is always "as of" one period.
 
 ## Chart gallery to build (richer than the prototype)
 

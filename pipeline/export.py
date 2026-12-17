@@ -5,14 +5,14 @@ GeoParquet stays the stored format; browsers read GeoJSON, so this stage derives
 
 It also writes meta/centroids.parquet (geo_id, geo_type, lon, lat): a point inside each area of a type that
 has commute flows, where the flow map anchors its lines, and web/rest-<geo_type>.geojson with the shape of each type's remainder.
-An area's point is the centre of its own jobs and resident workers (latest LODES year) when that lies inside the area, so the lines
+An area's point is the center of its own jobs and resident workers (latest LODES year) when that lies inside the area, so the lines
 start where its people are. Otherwise it is a point on the surface, not the plain centroid, which falls outside crescent or split areas.
 
 For each of those types it also writes a row for the pseudo-area `other-ut` ("Rest of Utah"): the commuters whose other end is a
 Utah block outside every area of the type. Its geometry is the state minus the union of the areas, and its point is the pole of
 inaccessibility of the largest piece of that remainder, shrunk by `export.rest_margin_m` so the point never sits on an area's edge.
-When the block files are on disk the point is instead the centre of the jobs and resident workers in those blocks (latest LODES
-year), provided that centre lies inside the shrunk remainder; otherwise it is the nearest point of the shrunk remainder to that centre
+When the block files are on disk the point is instead the center of the jobs and resident workers in those blocks (latest LODES
+year), provided that center lies inside the shrunk remainder; otherwise it is the nearest point of the shrunk remainder to that center
 (or, with no block files, the pole of inaccessibility).
 """
 from __future__ import annotations
@@ -47,19 +47,19 @@ def collection(con, query: str, names: dict[str, str] | None = None) -> bytes:
 
 def centroids(con, sources: dict[str, str], geo_types: list[str], weighted: bool = False):
     """One row per area of the given types: a point guaranteed to lie inside it. With `weighted` (the block_geo and block_xy tables
-    from block_weights) it is the centre of the area's jobs and resident workers when that lies inside the area, so the lines of a
-    sprawling or crescent-shaped area start where its people are; otherwise, or when that centre is outside, a point on the surface."""
+    from block_weights) it is the center of the area's jobs and resident workers when that lies inside the area, so the lines of a
+    sprawling or crescent-shaped area start where its people are; otherwise, or when that center is outside, a point on the surface."""
     parts = []
     for t in geo_types:
         if weighted:
-            centre = f"""LEFT JOIN (SELECT g.geo_id, sum(x.lon * x.jobs) / sum(x.jobs) AS clon, sum(x.lat * x.jobs) / sum(x.jobs) AS clat
+            center = f"""LEFT JOIN (SELECT g.geo_id, sum(x.lon * x.jobs) / sum(x.jobs) AS clon, sum(x.lat * x.jobs) / sum(x.jobs) AS clat
                                     FROM block_geo g JOIN block_xy x USING (block) WHERE g.geo_type = '{t}' GROUP BY g.geo_id) w
                          ON w.geo_id = a.geo_id"""
             pick = "CASE WHEN w.clon IS NOT NULL AND ST_Contains(a.g, ST_Point(w.clon, w.clat)) THEN ST_Point(w.clon, w.clat) ELSE ST_PointOnSurface(a.g) END"
         else:
-            centre, pick = "", "ST_PointOnSurface(a.g)"
+            center, pick = "", "ST_PointOnSurface(a.g)"
         parts.append(f"""SELECT geo_id, '{t}' AS geo_type, ST_X(p) AS lon, ST_Y(p) AS lat FROM (
-            SELECT a.geo_id, {pick} AS p FROM (SELECT geo_id, geometry::GEOMETRY AS g FROM ({sources[t]})) a {centre})""")
+            SELECT a.geo_id, {pick} AS p FROM (SELECT geo_id, geometry::GEOMETRY AS g FROM ({sources[t]})) a {center})""")
     return " UNION ALL ".join(parts)
 
 
@@ -91,7 +91,7 @@ def rest_point(state, areas: list, margin: float, weighted: tuple | None = None)
 
 def rest_shape(state, areas: list, margin: float):
     """The part of `state` outside every one of `areas`, opened by a fifth of the margin so slivers left by boundaries that do not
-    quite match (a few hundred metres wide) are dropped. Empty when nothing is left."""
+    quite match (a few hundred meters wide) are dropped. Empty when nothing is left."""
     rest = state.difference(shapely.union_all(areas)) if areas else state
     return rest.buffer(-margin / 5).buffer(margin / 5)
 

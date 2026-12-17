@@ -23,7 +23,7 @@
         ask -= over;
         box.replaceChildren(draw(w, ask, pal));
       }
-      // The wrapper is the one labelled image; the drawing inside is presentational (the numbers are in the table view).
+      // The wrapper is the one labeled image; the drawing inside is presentational (the numbers are in the table view).
       for (const svg of box.querySelectorAll("svg")) svg.setAttribute("aria-hidden", "true");
       for (const n of box.querySelectorAll("[aria-label]")) n.removeAttribute("aria-label");
     } catch (e) {

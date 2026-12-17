@@ -198,7 +198,7 @@ export class FlowMapController {
   }
 
   // The map as vector shapes in the container's pixels, for an SVG export: the area outlines, the rest of the state (dashed), the
-  // selected area, and each route as a straight line from where workers live to where they work, its width and colour growing with
+  // selected area, and each route as a straight line from where workers live to where they work, its width and color growing with
   // the number of workers on the same ramp the map uses; places are circles sized by the workers they send and receive. The
   // basemap is a raster drawing and is left out.
   vector(): string {

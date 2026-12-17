@@ -1,9 +1,9 @@
 // Vector maps for the report, drawn with d3-geo into react-pdf shapes: a tract choropleth of one area. There is no basemap, so a map is crisp at any zoom, works offline and has no tile
-// licence to carry. A quiet ground of neighbouring counties gives each map its place, the way a basemap would.
+// licence to carry. A quiet ground of neighboring counties gives each map its place, the way a basemap would.
 import { Circle, ClipPath, Defs, G, Path, Rect, Svg } from "@react-pdf/renderer";
 import { geoCentroid, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import type { ReactElement } from "react";
-import { NO_DATA, RAMPS, colourFor } from "../lib/classes";
+import { NO_DATA, RAMPS, colorFor } from "../lib/classes";
 import { Txt, fit, type Fmt } from "./charts";
 import { C } from "./theme";
 
@@ -12,7 +12,7 @@ const n2 = (n: number) => Math.round(n * 100) / 100;
 const LEG = 24;
 
 const GROUND = "#eef1f5";   // the map's page, a little cooler than the panel
-const LAND = "#f8f9fb";     // neighbouring counties
+const LAND = "#f8f9fb";     // neighboring counties
 const LAND_LINE = "#cbd2dc";
 const LABEL = "#7b8596";
 
@@ -53,7 +53,7 @@ export function ChoroplethMap({ w, h, uid, tracts, values, cuts, area, tick, con
         {context.map((f) => { const d = path(f as any); return d ? <Path key={f.properties.id} d={d} fill={LAND} stroke={LAND_LINE} strokeWidth={0.4} /> : null; })}
         {tracts.map((t) => {
           const v = values.get(t.properties.id), d = path(t as any);
-          return d ? <Path key={t.properties.id} d={d} fill={v == null ? NO_DATA.light : colourFor(v, cuts, "light")} stroke={C.white} strokeWidth={0.09} /> : null;
+          return d ? <Path key={t.properties.id} d={d} fill={v == null ? NO_DATA.light : colorFor(v, cuts, "light")} stroke={C.white} strokeWidth={0.09} /> : null;
         })}
         <Path d={path(area as any) ?? ""} fill="none" stroke={C.white} strokeWidth={outline + 0.7} strokeLinejoin="round" />
         <Path d={path(area as any) ?? ""} fill="none" stroke={C.sel} strokeWidth={outline} strokeLinejoin="round" />

@@ -136,7 +136,7 @@ Mappable variables (a single list in `web/src/lib/indicators.ts`): the 20 indica
 
 ## 8. Jobs and economy
 
-Two sources, kept apart and labelled: **LEHD LODES8** counts jobs by workplace and workers by residence; **BLS QCEW** gives employment, establishments and wages (counties, the state and whole-county WFRC areas).
+Two sources, kept apart and labeled: **LEHD LODES8** counts jobs by workplace and workers by residence; **BLS QCEW** gives employment, establishments and wages (counties, the state and whole-county WFRC areas).
 
 | Panel | Chart | Variables | Status |
 |---|---|---|---|

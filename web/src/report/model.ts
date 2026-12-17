@@ -90,7 +90,7 @@ function tickFor(ind: Indicator): Fmt {
   }
 }
 
-const check = (ctx: Ctx) => { if (ctx.signal?.aborted) throw new DOMException("Report cancelled", "AbortError"); };
+const check = (ctx: Ctx) => { if (ctx.signal?.aborted) throw new DOMException("Report canceled", "AbortError"); };
 
 // ---- panels -------------------------------------------------------------------------------------------------------
 
@@ -462,7 +462,7 @@ export async function loadFlows(ctx: Ctx): Promise<FlowPage | null> {
   let mapPlaces = places;
   const feats: Feature[] = shapes.features;
   const area = feats.find((f) => f.properties.id === sel.id) ?? null;
-  // An area made of whole counties (the region) has no neighbours of its own kind to draw lines to, so its flows are drawn between the
+  // An area made of whole counties (the region) has no neighbors of its own kind to draw lines to, so its flows are drawn between the
   // area and the counties around it, summed from the county flow file.
   if (places.size < 4 && ["aog", "mpo", "rpo", "fws"].includes(sel.type)) {
     const members = new Set(await areaCounties(db, sel.id).catch(() => [] as string[]));

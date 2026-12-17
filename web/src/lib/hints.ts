@@ -41,10 +41,10 @@ export function installHints(): void {
     const w = box.offsetWidth, h = box.offsetHeight;
     const below = r.bottom + gap + h <= innerHeight - edge || r.top - gap - h < edge;
     const top = below ? r.bottom + gap : r.top - gap - h;
-    // Centred on the element, then kept inside the window.
+    // Centered on the element, then kept inside the window.
     const left = Math.max(edge, Math.min(innerWidth - w - edge, r.left + r.width / 2 - w / 2));
     box.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
-    // the pointer at the element's centre, kept clear of the rounded corners
+    // the pointer at the element's center, kept clear of the rounded corners
     box.style.setProperty("--nx", `${Math.round(Math.max(12, Math.min(w - 12, r.left + r.width / 2 - left)))}px`);
     box.dataset.side = below ? "below" : "above";
   }

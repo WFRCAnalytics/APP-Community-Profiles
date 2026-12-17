@@ -45,7 +45,7 @@ describe("data helpers", () => {
     const v = summarize(BY_ID.mean_travel, { num: 100, num_moe: 20, den: 50, den_moe: 2, minus_: 0, minus_moe: 0, rank: 0, flag: null });
     expect(v.moe).toBeCloseTo(ratioMoe(100, 50, 20, 2)!);
   });
-  it("summarises a share indicator, subtracting `minus` from the denominator", () => {
+  it("summarizes a share indicator, subtracting `minus` from the denominator", () => {
     const v = summarize(BY_ID.rent_burden, { num: 30, num_moe: 4, den: 110, den_moe: 5, minus_: 10, minus_moe: 0, rank: 1, flag: null });
     expect(v.value).toBeCloseTo(0.3);
     expect(v.method).toBe("aggregated");

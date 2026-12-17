@@ -37,7 +37,7 @@ export interface Unmapped { id: string; work: number; live: number }   // work: 
 
 // The lines to draw for one area. A row whose other end has no point on the map (the rest of the state, other states) is
 // not drawn; it comes back in `unmapped` so it is still shown as a number. Only the `limit` largest routes are kept (0 keeps all). The area's
-// flow to itself is not a line, and drawn it would swamp every other route in size and colour, so it is left out too.
+// flow to itself is not a line, and drawn it would swamp every other route in size and color, so it is left out too.
 export function buildFlows(rows: OdRow[], id: string, direction: Direction, limit: number, known: Set<string>): { flows: MapFlow[]; unmapped: Unmapped[] } {
   const flows: MapFlow[] = [];
   const hidden = new Map<string, Unmapped>();

@@ -12,8 +12,8 @@ import { makeTooltip, type TipData } from "./charts";
 import { change, median, type TipVisual } from "./tipcharts";
 import type { Method } from "./format";
 import { CENTER_TYPES } from "./centers";
-import { BIVARIATE, COMPARED, NO_DATA, RAMPS, SELECTED, biColour, colourFor, quantileBreaks, type Mode } from "./classes";
-export { BIVARIATE, COMPARED, SELECTED, RAMPS, colourFor, quantileBreaks };
+import { BIVARIATE, COMPARED, NO_DATA, RAMPS, SELECTED, biColor, colorFor, quantileBreaks, type Mode } from "./classes";
+export { BIVARIATE, COMPARED, SELECTED, RAMPS, colorFor, quantileBreaks };
 export type { Mode };
 
 export const BLANK = (mode: Mode) => ({
@@ -26,13 +26,13 @@ export interface Legend {
   title: string;
   items: { color: string; text: string }[];
   edges: number[]; // class boundaries, min first and max last
-  colors: string[]; // one colour per class
+  colors: string[]; // one color per class
   bi?: { cutsA: number[]; cutsB: number[]; rows: string[][] }; // set for a bivariate map
 }
 
 export interface MapView {
   layer: "areas" | "tracts";
-  shapes: GeoJSON.FeatureCollection; // the polygons being coloured
+  shapes: GeoJSON.FeatureCollection; // the polygons being colored
   focus: GeoJSON.FeatureCollection; // the selected (role "sel") and compared (role "cmp") areas
   values: Map<string, number | null>;
   values2?: Map<string, number | null>; // a second variable draws a bivariate map
@@ -212,12 +212,12 @@ export class MapController {
     add({ id: "areas-line", type: "line", source: "areas", paint: { "line-color": line, "line-width": 0.8, "line-opacity": 0.9 } });
     add({ id: "tracts-fill", type: "fill", source: "tracts", paint: { "fill-color": NO_DATA[mode], "fill-opacity": this.centers ? 0.45 : 0.88, "fill-color-transition": { duration: 600, delay: 0 } } });
     add({ id: "tracts-line", type: "line", source: "tracts", paint: { "line-color": line, "line-width": 0.4, "line-opacity": 0.8 } });
-    // Wasatch Choice centers and districts over the shading, in WFRC's colours by type.
+    // Wasatch Choice centers and districts over the shading, in WFRC's colors by type.
     const vis = this.centers ? "visible" : "none";
     const byType: any = ["match", ["get", "type"], ...CENTER_TYPES.flatMap((t) => [t.type, t.color]), "#b2b2b2"];
     add({ id: "centers-fill", type: "fill", source: "centers", layout: { visibility: vis }, paint: { "fill-color": byType, "fill-opacity": 0.92 } });
     add({ id: "centers-line", type: "line", source: "centers", layout: { visibility: vis }, paint: { "line-color": mode === "dark" ? "#0A1F2E" : "#3a3a3a", "line-width": 0.6, "line-opacity": 0.7 } });
-    // Selected: a surface-coloured casing under an accent-coloured line. Compared: a dashed brick line.
+    // Selected: a surface-colored casing under an accent-colored line. Compared: a dashed brick line.
     add({ id: "focus-casing", type: "line", source: "focus", paint: { "line-color": line, "line-width": 8, "line-opacity": 1 }, layout: { "line-join": "round" } });
     add({ id: "focus-cmp", type: "line", source: "focus", filter: ["==", ["get", "role"], "cmp"], paint: { "line-color": COMPARED[mode], "line-width": 3, "line-dasharray": [2, 1.2] }, layout: { "line-join": "round" } });
     add({ id: "focus-sel", type: "line", source: "focus", filter: ["==", ["get", "role"], "sel"], paint: { "line-color": SELECTED[mode], "line-width": 3.4 }, layout: { "line-join": "round" } });
@@ -363,7 +363,7 @@ export class MapController {
   }
 
   private shapeKey = "";
-  private colours = new Map<string, string>();
+  private colors = new Map<string, string>();
 
   // The map as vector shapes in the container's pixels, for an SVG export: the shaded areas (or tracts), the centers when shown,
   // and the selected and compared outlines, each area titled with its name. The basemap (streets, terrain, labels) is a raster
@@ -375,7 +375,7 @@ export class MapController {
     const out: string[] = [`<g fill-rule="evenodd" stroke="${line}" stroke-width="${areas ? 0.8 : 0.4}" stroke-linejoin="round">`];
     for (const f of view.shapes.features) {
       const id = String(f.properties?.id), d = geoPath(map, f.geometry);
-      if (d) out.push(`<path d="${d}" fill="${this.colours.get(id) ?? NO_DATA[mode]}"${this.centers ? ' fill-opacity="0.45"' : ""}><title>${xmlEscape(view.names.get(id) ?? id)}</title></path>`);
+      if (d) out.push(`<path d="${d}" fill="${this.colors.get(id) ?? NO_DATA[mode]}"${this.centers ? ' fill-opacity="0.45"' : ""}><title>${xmlEscape(view.names.get(id) ?? id)}</title></path>`);
     }
     out.push("</g>");
     if (this.centers) {
@@ -405,7 +405,7 @@ export class MapController {
     const cuts2 = bi ? quantileBreaks([...view.values2!.values()], 3) : [];
     this.biCuts = bi ? { a: cuts, b: cuts2 } : null;
     const ids = view.shapes.features.map((f) => String(f.properties?.id));
-    // The shapes only change with the layer, the extent or the selection; a new year only changes the colours, which fade.
+    // The shapes only change with the layer, the extent or the selection; a new year only changes the colors, which fade.
     const key = `${view.layer}|${ids.length}|${ids[0]}|${ids.at(-1)}|${view.focus.features.map((f) => `${f.properties?.id}${f.properties?.role}`).join()}`;
     if (key !== this.shapeKey) {
       this.shapeKey = key;
@@ -413,9 +413,9 @@ export class MapController {
       (map.getSource("tracts") as maplibregl.GeoJSONSource).setData(areas ? EMPTY : view.shapes);
       (map.getSource("focus") as maplibregl.GeoJSONSource).setData(view.focus);
     }
-    this.colours = new Map(ids.map((id) => [id, bi ? biColour(view.values.get(id), view.values2!.get(id), cuts, cuts2, mode) : colourFor(view.values.get(id), cuts, mode)]));
+    this.colors = new Map(ids.map((id) => [id, bi ? biColor(view.values.get(id), view.values2!.get(id), cuts, cuts2, mode) : colorFor(view.values.get(id), cuts, mode)]));
     if (ids.length) {
-      map.setPaintProperty(areas ? "areas-fill" : "tracts-fill", "fill-color", ["match", ["get", "id"], ...ids.flatMap((id) => [id, this.colours.get(id)!]), NO_DATA[mode]] as any);
+      map.setPaintProperty(areas ? "areas-fill" : "tracts-fill", "fill-color", ["match", ["get", "id"], ...ids.flatMap((id) => [id, this.colors.get(id)!]), NO_DATA[mode]] as any);
     }
     if (view.fitKey !== this.fitted && (view.bounds || view.focus.features.length)) {
       this.fitted = view.fitKey;

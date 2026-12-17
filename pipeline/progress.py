@@ -1,7 +1,7 @@
 """Wasatch Choice progress measures by area, from WFRC's published progress-measure layer (ArcGIS item a7274c, layer 0).
 
 Reads raw/wfrc/progress.json (downloaded by `profiles wfrc`) and writes data/wfrc/progress.parquet with one row per area, measure and
-year: geo_id, geo_type, measure, year, value. Only the layer's own modelled and published fields are kept; its copies of Census
+year: geo_id, geo_type, measure, year, value. Only the layer's own modeled and published fields are kept; its copies of Census
 figures (median income, poverty, bachelor's degrees, commute mode, travel time, median age) are left out, since the app shows those
 from the ACS tables directly.
 
@@ -10,7 +10,7 @@ Areas are matched by name:
   population are skipped, and so are WFRC's unincorporated model areas, which are not Census places.
 - County rows to counties, except Box Elder: WFRC's model covers only the south of that county, so its row is not the county.
 - Small Area rows to the matching workshop areas ("Davis County - Northern" is Northern Davis Co.); Utah County's have no match.
-- "Wasatch Front Regional Council Region" to the WFRC MPO planning area: it is the sum of the modelled parts of Box Elder, Davis,
+- "Wasatch Front Regional Council Region" to the WFRC MPO planning area: it is the sum of the modeled parts of Box Elder, Davis,
   Salt Lake and Weber counties, not the whole AOG (which also takes in Tooele and Morgan counties).
 
 Measures (shares are 0-1):

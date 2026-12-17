@@ -18,7 +18,7 @@ const STEPS: Step[] = [
   { tab: "people", target: '[data-tour="report"]', title: "Download a PDF report", text: "A designed profile of the chosen area, as a letter-size document or a 24 × 36 in poster.", side: "bottom" },
   { tab: "map", target: '[data-tour="map"]', title: "The map", text: "Every area of the same kind, shaded by one variable. Hover for the value and its trend, click to select, hold Shift and click to compare.", side: "right" },
   { tab: "map", target: '[data-tour="map-layer"]', title: "Census tracts", text: "This is not a geography filter. Turn it on to draw the same variable for the small census tracts instead of whole counties or cities, for a finer look.", side: "bottom" },
-  { tab: "map", target: '[data-tour="map-vars"]', title: "Change what it shows", text: "Choose the variable that colours the map. Add a second one to see where two things overlap.", side: "top" },
+  { tab: "map", target: '[data-tour="map-vars"]', title: "Change what it shows", text: "Choose the variable that colors the map. Add a second one to see where two things overlap.", side: "top" },
   { tab: "map", target: '[data-tour="map-expand"]', title: "Expand the map", text: "Open the map full screen for a closer look. Press Esc or the same button to come back.", side: "left" },
 ];
 

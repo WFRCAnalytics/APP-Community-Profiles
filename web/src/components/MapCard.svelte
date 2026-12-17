@@ -250,7 +250,7 @@
     </div>
     {:else}
     <div class="vars" data-tour="map-vars" data-export-skip>
-      <div class="vr"><span>Colour by</span><Dropdown bind:value={idX} options={mapInds.map((i) => ({ id: i.id, label: i.label }))} label="Colour the map by" /></div>
+      <div class="vr"><span>Color by</span><Dropdown bind:value={idX} options={mapInds.map((i) => ({ id: i.id, label: i.label }))} label="Color the map by" /></div>
       <div class="vr"><span>and</span><Dropdown bind:value={idY} options={[{ id: "", label: "No second variable" }, ...mapInds.filter((i) => i.id !== idX).map((i) => ({ id: i.id, label: i.label }))]} label="Add a second variable for a bivariate map" /></div>
     </div>
     {/if}
@@ -258,8 +258,8 @@
       {#if legend.bi}
         <div class="bi">
           <div class="grid" style:opacity={showCenters ? 0.55 : 1}>
-            {#each legend.bi.rows as row, r}{#each row as colour, c}
-              <i style="background:{colour}" class:sel={selCell?.[0] === r && selCell?.[1] === c} class:cmp={cmpCell?.[0] === r && cmpCell?.[1] === c}></i>
+            {#each legend.bi.rows as row, r}{#each row as color, c}
+              <i style="background:{color}" class:sel={selCell?.[0] === r && selCell?.[1] === c} class:cmp={cmpCell?.[0] === r && cmpCell?.[1] === c}></i>
             {/each}{/each}
           </div>
           <span class="ax y">{indY?.label} →</span>

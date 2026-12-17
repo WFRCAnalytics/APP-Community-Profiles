@@ -1,5 +1,5 @@
 // Names and defaults from data/meta/app.json (written by the pipeline's export step from config/config.yml), so nothing here is
-// specific to one state or organisation. The values below are only what shows before that file loads.
+// specific to one state or organization. The values below are only what shows before that file loads.
 import { dataUrl } from "./db";
 
 export interface Site {

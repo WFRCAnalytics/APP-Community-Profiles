@@ -1,5 +1,5 @@
 // The report's charts, drawn straight with react-pdf's vector primitives (so they are crisp at any zoom and their text is real
-// text). Each takes the size of the cell it fills in points and draws inside it. Colour grammar as in the app: lake blue is the
+// text). Each takes the size of the cell it fills in points and draws inside it. Color grammar as in the app: lake blue is the
 // selected area, brine red the compared one, and the parts of a whole (donut slices) a hue each, from the app's category palette.
 import { CATEGORY_COLORS } from "../lib/palette";
 import { Circle, G, Line, Path, Rect, Svg, Text } from "@react-pdf/renderer";
@@ -34,7 +34,7 @@ export function Txt({ x, y, s, size = 6.8, fill = C.ink, anchor = "start", weigh
 
 export const seriesColors = (n: number) => (n > 1 ? [C.sel, C.cmp] : [C.sel]);
 
-/** A row of colour keys; returns the elements and the width used. */
+/** A row of color keys; returns the elements and the width used. */
 /** Where each key of a legend goes when the row is wrapped to `width`: the row it falls on and its x. */
 function legendLayout(items: { label: string }[], width: number): { x: number; row: number }[] {
   let cx = 0, row = 0;
@@ -48,7 +48,7 @@ function legendLayout(items: { label: string }[], width: number): { x: number; r
 }
 export const legendRows = (items: { label: string }[], width: number) => 1 + Math.max(0, ...legendLayout(items, width).map((p) => p.row));
 
-/** A row of colour keys, wrapped onto more rows when `width` is given and they do not fit. */
+/** A row of color keys, wrapped onto more rows when `width` is given and they do not fit. */
 /** A row of keys: a swatch for each area or part, a second swatch for the compared area's tone, or a short line for a reference line. */
 export function Legend({ items, x = 0, y, width = Infinity }: { items: { label: string; color: string; second?: string; line?: "solid" | "dash" }[]; x?: number; y: number; width?: number }): ReactElement {
   const where = legendLayout(items.map((it) => ({ label: it.second ? `${it.label}  ` : it.label })), width);
@@ -77,7 +77,7 @@ export function BarChart({ rows, order, series, w, h, fmt, max }: { rows: Row[];
   const cats = order.filter((c) => rows.some((r) => r.category === c));
   const n = Math.max(1, cats.length), ns = series.length;
   const avail = h - top;
-  // Rows keep a natural pitch instead of stretching over the cell: a few bars stay slim and sit together (a little above centre),
+  // Rows keep a natural pitch instead of stretching over the cell: a few bars stay slim and sit together (a little above center),
   // many bars share the height and shrink to fit.
   const pitch = Math.min(ns > 1 ? 32 : 26, avail / n);
   const block = pitch * n;
@@ -172,10 +172,10 @@ export function ColumnChart({ rows, order, series, w, h, fmt, max }: { rows: Row
 
 // ---- diverging bars ------------------------------------------------------------------------------------------------
 
-// Commute out is violet, in is teal, and live and work here is grey: three hues that stay apart, and none is the blue or brick of the selected and compared areas.
-export const OUT_COLOUR = "#8e6bb8", IN_COLOUR = "#3f97a6";
+// Commute out is violet, in is teal, and live and work here is gray: three hues that stay apart, and none is the blue or brick of the selected and compared areas.
+export const OUT_COLOR = "#8e6bb8", IN_COLOR = "#3f97a6";
 
-/** Two directions on one axis: `left` bars run left from a centre line and `right` bars run right, on one scale. Rows may carry a `group`
+/** Two directions on one axis: `left` bars run left from a center line and `right` bars run right, on one scale. Rows may carry a `group`
  * heading (earnings, industry, age). */
 export function DivergingChart({ rows, w, h, leftLabel, rightLabel, fmt }: { rows: { label: string; group?: string; left: number; right: number }[]; w: number; h: number; leftLabel: string; rightLabel: string; fmt: Fmt }): ReactElement {
   const fs = 6.4;
@@ -191,10 +191,10 @@ export function DivergingChart({ rows, w, h, leftLabel, rightLabel, fmt }: { row
   let y = top;
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-      <Rect x={0} y={1.5} width={6.5} height={6.5} rx={1.5} fill={OUT_COLOUR} />
+      <Rect x={0} y={1.5} width={6.5} height={6.5} rx={1.5} fill={OUT_COLOR} />
       <Txt x={10} y={7.4} s={`${leftLabel}`} size={6.6} fill={C.muted} />
       <Txt x={w - 2} y={7.4} s={`${rightLabel}`} size={6.6} fill={C.muted} anchor="end" />
-      <Rect x={w - 4 - textW(rightLabel, 6.6) - 10} y={1.5} width={6.5} height={6.5} rx={1.5} fill={IN_COLOUR} />
+      <Rect x={w - 4 - textW(rightLabel, 6.6) - 10} y={1.5} width={6.5} height={6.5} rx={1.5} fill={IN_COLOR} />
       <Line x1={n2(x0)} x2={n2(x0)} y1={top - 3} y2={n2(h)} stroke={C.grid} strokeWidth={0.8} />
       {rows.map((r, i) => {
         const head = r.group && r.group !== rows[i - 1]?.group;
@@ -206,8 +206,8 @@ export function DivergingChart({ rows, w, h, leftLabel, rightLabel, fmt }: { row
           <G key={`${r.group}|${r.label}`}>
             {head && <Txt x={0} y={cy - pitch * 0.62} s={r.group!.toUpperCase()} size={5.4} fill={C.navy} weight={700} />}
             <Txt x={0} y={cy + fs * 0.35} s={fit(r.label, lw - 6, fs)} size={fs} />
-            <Rect x={n2(x0 - lenL)} y={n2(cy - th / 2)} width={n2(Math.max(0.6, lenL))} height={th} rx={Math.min(1.6, th / 2)} fill={OUT_COLOUR} />
-            <Rect x={n2(x0)} y={n2(cy - th / 2)} width={n2(Math.max(0.6, lenR))} height={th} rx={Math.min(1.6, th / 2)} fill={IN_COLOUR} />
+            <Rect x={n2(x0 - lenL)} y={n2(cy - th / 2)} width={n2(Math.max(0.6, lenL))} height={th} rx={Math.min(1.6, th / 2)} fill={OUT_COLOR} />
+            <Rect x={n2(x0)} y={n2(cy - th / 2)} width={n2(Math.max(0.6, lenR))} height={th} rx={Math.min(1.6, th / 2)} fill={IN_COLOR} />
             <Txt x={x0 - lenL - 2.5} y={cy + 2.1} s={fmt(r.left)} size={5.8} fill={C.muted} weight={600} anchor="end" />
             <Txt x={x0 + lenR + 2.5} y={cy + 2.1} s={fmt(r.right)} size={5.8} fill={C.muted} weight={600} />
           </G>
@@ -217,7 +217,7 @@ export function DivergingChart({ rows, w, h, leftLabel, rightLabel, fmt }: { row
   );
 }
 
-export const HERE_COLOUR = "#8a93a5";
+export const HERE_COLOR = "#8a93a5";
 
 /** Three aligned columns of bars (commute out, live and work here, commute in) for the same classes, each bar a share of its own group, so
  * groups of very different size compare. Rows may carry a `group` heading (earnings, industry, age). */
@@ -232,13 +232,13 @@ export function TripleChart({ rows, w, h, fmt }: { rows: { group: string; label:
   const top = 14;
   const pitch = Math.min(18, (h - top) / (rows.length + heads * 0.9));
   const th = Math.max(3, Math.min(9, pitch * 0.56));
-  const cols: { key: "out" | "here" | "inn"; label: string; colour: string }[] = [
-    { key: "out", label: "Commute out", colour: OUT_COLOUR }, { key: "here", label: "Live & work", colour: HERE_COLOUR }, { key: "inn", label: "Commute in", colour: IN_COLOUR },
+  const cols: { key: "out" | "here" | "inn"; label: string; color: string }[] = [
+    { key: "out", label: "Commute out", color: OUT_COLOR }, { key: "here", label: "Live & work", color: HERE_COLOR }, { key: "inn", label: "Commute in", color: IN_COLOR },
   ];
   let y = top;
   return (
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-      {cols.map((c, i) => <Txt key={c.key} x={lw + i * (colW + gap)} y={7.4} s={fit(c.label, colW, 6.4)} size={6.4} fill={c.colour} weight={700} />)}
+      {cols.map((c, i) => <Txt key={c.key} x={lw + i * (colW + gap)} y={7.4} s={fit(c.label, colW, 6.4)} size={6.4} fill={c.color} weight={700} />)}
       {rows.map((r, i) => {
         const head = r.group !== rows[i - 1]?.group;
         if (head) y += pitch * 0.9;
@@ -252,7 +252,7 @@ export function TripleChart({ rows, w, h, fmt }: { rows: { group: string; label:
               const v = r[c.key], x0 = lw + k * (colW + gap), len = (v / peak) * room;
               return (
                 <G key={c.key}>
-                  <Rect x={n2(x0)} y={n2(cy - th / 2)} width={n2(Math.max(0.6, len))} height={th} rx={Math.min(1.6, th / 2)} fill={c.colour} />
+                  <Rect x={n2(x0)} y={n2(cy - th / 2)} width={n2(Math.max(0.6, len))} height={th} rx={Math.min(1.6, th / 2)} fill={c.color} />
                   <Txt x={x0 + len + 2.5} y={cy + 2.1} s={fmt(v)} size={5.8} fill={C.muted} weight={600} />
                 </G>
               );
@@ -296,7 +296,7 @@ export function DonutChart({ rows, order, series, w, h, fmt }: { rows: Row[]; or
   const r = Math.max(10, Math.min((h - top) / 2 - 1, w * 0.26, 74));
   const cx = r + 1, cy = top + (h - top) / 2;
   const val = (cat: string, s: string) => rows.find((x) => x.category === cat && x.series === s)?.value ?? 0;
-  // A hue for each part, as in the app; men and women keep the pyramid's colours, as the app's sex donut does.
+  // A hue for each part, as in the app; men and women keep the pyramid's colors, as the app's sex donut does.
   const sexes = cats.length === 2 && cats[0] === "Men" && cats[1] === "Women";
   const colors = sexes ? [C.male, C.female] : cats.map((_, i) => CATEGORY_COLORS[i % CATEGORY_COLORS.length]);
   const lx = 2 * r + 14;
@@ -447,7 +447,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
   const over = ends.length ? ends[ends.length - 1].y + 8 - (h - B) : 0;
   if (over > 0) ends.forEach((e) => (e.y -= over));
   // Each label sits on its own point, directly above it, and never slides sideways (at the left or right edge it starts or ends at the point
-  // and runs inward). Where two would touch the less important one is left out, not moved. A faint line from each labelled point down to the
+  // and runs inward). Where two would touch the less important one is left out, not moved. A faint line from each labeled point down to the
   // axis, and that year's bold tick and name, tie the figure to its year. A history point is a solid dot, a projected point a hollow one.
   const taken = new Map<string, { a: number; b: number }[]>();
   const axisAt: number[] = []; // where the bold year names stand on the axis: two never closer than 19pt
@@ -461,7 +461,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
       return [{ p, pri }];
     }).sort((a, b) => a.pri - b.pri || b.p.x - a.p.x);
     const placed = taken.get(s.color) ?? [];
-    taken.set(s.color, placed); // a history and its projection share one colour and one set of labels
+    taken.set(s.color, placed); // a history and its projection share one color and one set of labels
     const out: { p: LineSeries["points"][number]; x: number; y: number; anchor: "start" | "middle" | "end" }[] = [];
     if (endShown) axisAt.push(X(lastX));
     if (mark) axisAt.push(X(mark.x));
@@ -480,7 +480,7 @@ export function LineChart({ series, w, h, fmt, tick, highlight, zero }: { series
     const pts = [...s.points].sort((a, b) => a.x - b.x), dash = !!s.dash, mark = dash ? null : markOf(pts);
     const labels = pointLabels(s, pts, mark, dash);
     const last = pts[pts.length - 1];
-    // Points that carry a dot and a drop line: the labelled ones, the mark, and the end of a line whose value sits in its end label.
+    // Points that carry a dot and a drop line: the labeled ones, the mark, and the end of a line whose value sits in its end label.
     const dots = new Map<number, LineSeries["points"][number]>();
     labels.forEach((l) => dots.set(l.p.x, l.p));
     if (mark) dots.set(mark.x, mark);

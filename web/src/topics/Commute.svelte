@@ -82,9 +82,9 @@
           {:else}<ShareCard title="When workers leave home" spec={SPECS.leaveTime} counts="workers" upright note="Workers who live here and do not work from home, by the hour they leave for work." />{/if}
         {/snippet}
       </CardSwitch>
-      <CardSwitch items={[{ id: "mean", label: "Average commute" }, { id: "wfh", label: "From home" }, { id: "transit", label: "Transit" }, { id: "walk", label: "Walk or bike" }, { id: "long", label: "45+ minutes" }]}>
+      <CardSwitch items={[{ id: "mean", label: "Avg commute time" }, { id: "wfh", label: "From home" }, { id: "transit", label: "Transit" }, { id: "walk", label: "Walk or bike" }, { id: "long", label: "45+ minutes" }]}>
         {#snippet children(k)}
-          {#if k === "mean"}<TrendCard title="Average commute (minutes)" id="mean_travel" />
+          {#if k === "mean"}<TrendCard title="Avg commute time (min)" id="mean_travel" />
           {:else if k === "wfh"}<TrendCard title="Workers who work from home" id="wfh" />
           {:else if k === "transit"}<TrendCard title="Workers who take transit" id="transit" />
           {:else if k === "walk"}<TrendCard title="Workers who walk or bike" id="walk_bike" />

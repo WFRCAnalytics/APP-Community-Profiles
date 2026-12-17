@@ -94,7 +94,7 @@ export const TARGETS: Record<string, Target> = {
   median_income: T("economy", "income", undefined, "Median household income"),
   low_income: T("economy", "income", "low", "Households under $25,000"),
   high_income: T("economy", "income", "high", "Households at $100,000"),
-  avg_hh_size: T("people", "households", "avg_hh_size", "Average household size"),
+  avg_hh_size: T("people", "households", "avg_hh_size", "Avg household size"),
   living_alone: T("people", "households", "living_alone", "One-person households"),
   married: T("people", "households", "types", "Household types"),
   renters: T("people", "households", undefined, "Own or rent"),

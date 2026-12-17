@@ -146,7 +146,7 @@ Two sources, kept apart and labelled: **LEHD LODES8** counts jobs by workplace a
 | Firm age and size | bars | WAC `CFA*`, `CFS*` | Ready |
 | Worker population | the same breakdowns for residents | RAC | Ready |
 | Employment by industry | bars | QCEW `employment`, private ownership | Ready |
-| Average annual pay by industry | bars | QCEW `avg_annual_pay` | Ready |
+| Avg annual pay by industry | bars | QCEW `avg_annual_pay` | Ready |
 | Establishments by industry | bars and trend | QCEW `estabs` | Ready |
 | Employment status of residents | bars; unemployment rate over time | `B23025` (from 2011) | Ready |
 | Labor force participation | line, men and women | `B23001`, `B23025` | Derive, New |

@@ -33,7 +33,7 @@
       <CardSwitch items={[{ id: "households", label: "Households" }, { id: "avg_hh_size", label: "Household size" }, { id: "living_alone", label: "One-person" }]}>
         {#snippet children(k)}
           {#if k === "households"}<GrowthCard measure="hh" title="Households to 2050" />
-          {:else if k === "avg_hh_size"}<TrendCard title="Average household size" id="avg_hh_size" />
+          {:else if k === "avg_hh_size"}<TrendCard title="Avg household size" id="avg_hh_size" />
           {:else}<TrendCard title="One-person households" id="living_alone" />{/if}
         {/snippet}
       </CardSwitch>

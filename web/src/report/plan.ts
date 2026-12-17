@@ -93,7 +93,7 @@ export const PAGES: GridPageDef[] = [
       { title: "Vehicles available", note: "Share of all households.", load: vehicleBars() },
       { title: "Internet access", note: "Published from 2017.", load: share(SPECS.internet) },
       { title: "Households to 2065", source: "growth", load: growth("hh") },
-      { title: "Average household size", load: trend("avg_hh_size") },
+      { title: "Avg household size", load: trend("avg_hh_size") },
     ],
   },
   {
@@ -161,7 +161,7 @@ export const PAGES: GridPageDef[] = [
       { title: "Jobs by worker education", source: "lodes", note: "Workers 30 and older.", load: jobsBy("education") },
       { title: "Industry of employed residents", span: TALL, note: "Where residents work, wherever the job is.", load: share(SPECS.residentIndustry, { sort: true, top: 12 }) },
       { title: "Establishments by industry", source: "qcew", note: "Private sector, each worksite counted once; the eight industries with the most.", load: qcew("estabs") },
-      { title: "Average annual pay by industry", source: "qcew", note: "Private sector; the eight best-paid industries.", load: qcew("avg_annual_pay") },
+      { title: "Avg annual pay by industry", source: "qcew", note: "Private sector; the eight best-paid industries.", load: qcew("avg_annual_pay") },
     ],
   },
   {
@@ -174,7 +174,7 @@ export const PAGES: GridPageDef[] = [
       { title: "Travel time to work, from here", note: "Workers who live in the area, wherever they work.", load: share(SPECS.travelTime) },
       { title: "Travel time to work, to here", note: "Workers whose job is in the area, wherever they live; published for the state, counties and cities.", load: share(SPECS.travelTimeWork),
         instead: { title: "Commuting 45 minutes or more", load: trend("long_commute") } },
-      { title: "Average commute (minutes)", load: trend("mean_travel") },
+      { title: "Avg commute time (min)", load: trend("mean_travel") },
       { title: "When workers leave home", note: "Workers who live in the area and do not work from home, by the hour they leave.", load: share(SPECS.leaveTime, { upright: true }) },
     ],
   },

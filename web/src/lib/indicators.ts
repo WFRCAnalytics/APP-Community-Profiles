@@ -92,7 +92,7 @@ export const INDICATORS: Indicator[] = [
   { id: "mean_travel", label: "Avg commute time (min)", topic: "commute", type: "share", ratio: true, num: v("B08013", 1), den: v("B08301", 1), minus: v("B08301", 21), format: "one", map: true, group: C },
   { id: "drive_alone", label: "Workers who drive alone", topic: "commute", type: "share", num: v("B08301", 3), den: v("B08301", 1), format: "pct", map: true, group: C },
   { id: "transit", label: "Workers who take transit", topic: "commute", type: "share", num: v("B08301", 10), den: v("B08301", 1), format: "pct", map: true, group: C },
-  { id: "wfh", label: "Workers who work from home", topic: "commute", type: "share", num: v("B08301", 21), den: v("B08301", 1), format: "pct", map: true, group: C },
+  { id: "wfh", label: "Workers who work at home", topic: "commute", type: "share", num: v("B08301", 21), den: v("B08301", 1), format: "pct", map: true, group: C },
   { id: "long_commute", label: "Workers commuting 45+ minutes", short: "Commuting 45+ min", topic: "commute", type: "share", num: v("B08303", 11, 12, 13), den: v("B08303", 1), format: "pct", map: true, group: C },
   { id: "walk_bike", label: "Workers who walk or bike", topic: "commute", type: "share", num: v("B08301", 18, 19), den: v("B08301", 1), format: "pct", map: true, group: C },
 ];

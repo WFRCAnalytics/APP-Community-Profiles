@@ -414,7 +414,7 @@ export const MAPS: MapDef[] = [
   { id: "under18", title: "Under 18" },
   { id: "foreign_born", title: "Foreign-born residents" },
   { id: "no_vehicle", title: "Households with no vehicle" },
-  { id: "wfh", title: "Workers who work from home" },
+  { id: "wfh", title: "Workers who work at home" },
 ];
 
 /** One map per area, all classed on the same breaks (taken from every tract shown) so two areas compare fairly. */

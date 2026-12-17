@@ -144,7 +144,7 @@ Two sources, kept apart and labelled: **LEHD LODES8** counts jobs by workplace a
 | Jobs by industry | bars, 20 sectors | WAC `CNS01` to `CNS20` | Ready |
 | Who holds the jobs | switcher: age, earnings, education, race, ethnicity, sex | WAC `CA*`, `CE*`, `CD*`, `CR*`, `CT*`, `CS*` | Ready |
 | Firm age and size | bars | WAC `CFA*`, `CFS*` | Ready |
-| Workers who live here | the same breakdowns for residents | RAC | Ready |
+| Worker population | the same breakdowns for residents | RAC | Ready |
 | Employment by industry | bars | QCEW `employment`, private ownership | Ready |
 | Average annual pay by industry | bars | QCEW `avg_annual_pay` | Ready |
 | Establishments by industry | bars and trend | QCEW `estabs` | Ready |

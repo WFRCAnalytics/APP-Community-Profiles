@@ -119,5 +119,5 @@ export const TARGETS: Record<string, Target> = {
   ...Object.fromEntries(["wc:pop", "wc:hh", "wc:ht_share", "wc:h_cost", "wc:t_cost", "wc:jobs_auto", "wc:jobs_transit", "wc:walk_transit"].map((k) => [k, T("overview", undefined, undefined, "Wasatch Choice progress")])),
   "lodes:jobs": T("economy", "jobs", "jobs", "Jobs over time"),
   "bea:jobs": T("economy", "jobs", "proj", "Jobs to"),
-  "lodes:workers": T("economy", "jobs", "workers", "Workers who live here"),
+  "lodes:workers": T("economy", "jobs", "workers", "Worker population"),
 };

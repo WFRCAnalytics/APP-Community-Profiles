@@ -374,7 +374,7 @@ export async function loadTiles(ctx: Ctx, ids: string[], jobs = false): Promise<
     const jobsOf = (id: string) => wac.get(`${id}|C000`) ?? 0, workersOf = (id: string) => rac.get(`${id}|C000`) ?? 0;
     const per = (id: string) => (workersOf(id) ? (jobsOf(id) / workersOf(id)).toFixed(2) : "–");
     const t = (label: string, f: (id: string) => string, method: Method): Tile => ({ label, value: f(sel.id), meta: `LODES8 ${ctx.lodes}`, method, spark: [], compare: cmp ? { label: cmp.label, value: f(cmp.id) } : null });
-    out.push(t("Jobs located here", (id) => fmtInt(jobsOf(id)), "aggregated"), t("Workers who live here", (id) => fmtInt(workersOf(id)), "aggregated"), t("Jobs per resident worker", per, "derived"));
+    out.push(t("Jobs located here", (id) => fmtInt(jobsOf(id)), "aggregated"), t("Worker population", (id) => fmtInt(workersOf(id)), "aggregated"), t("Jobs per resident worker", per, "derived"));
   }
   return out;
 }

@@ -149,7 +149,7 @@ export const PAGES: GridPageDef[] = [
     panels: [
       { title: "Jobs by industry", source: "lodes", span: TALL, note: "Share of jobs located here.", load: jobsBy("industry", { sort: true, top: 12 }) },
       { title: "Jobs to 2065", source: "growth", load: growth("jobs") },
-      { title: "Workers who live here over time", source: "lodes", note: "Workers by place of residence, all jobs.", load: lodesTrend("rac") },
+      { title: "Worker population over time", source: "lodes", note: "Workers by place of residence, all jobs.", load: lodesTrend("rac") },
       { title: "Employment status (16 and over)", note: "Published from 2011.", load: share(SPECS.employment) },
       { title: "Jobs by monthly earnings", source: "lodes", load: jobsBy("earnings") },
     ],

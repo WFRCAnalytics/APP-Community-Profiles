@@ -28,7 +28,7 @@
     if (s.kind === "lodes") return s.id === "jobs"
       ? { label: "Jobs located here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 workplace area characteristics (all jobs, C000)" }
       : s.id === "workers"
-      ? { label: "Workers who live here", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 residence area characteristics (all jobs, C000)" }
+      ? { label: "Worker population", fmt: fmtInt, source: "Census Bureau LEHD, LODES8 residence area characteristics (all jobs, C000)" }
       : { label: "Jobs per resident worker", fmt: (x: number) => x.toFixed(2), source: "Census Bureau LEHD, LODES8: jobs located here (WAC) divided by workers who live here (RAC), all jobs" };
     if (s.kind === "jobs") return GPI_TYPES.has(app.selected?.type ?? "")
       ? { label: "Jobs", fmt: fmtInt, source: "Bureau of Economic Analysis, CAEMP25N line 10: total full- and part-time employment by place of work" }

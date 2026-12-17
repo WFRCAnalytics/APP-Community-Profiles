@@ -23,11 +23,11 @@
   <Tiles wc={["jobs_auto", "jobs_transit"]} ids={["unemployment", "labor_force"]} jobs workers={false} />
   {#if sub === "jobs"}
     <div class="g lead">
-      <CardSwitch items={[{ id: "jobs", label: "Jobs located here" }, { id: "proj", label: "Projected jobs" }, { id: "workers", label: "Workers who live here" }]}>
+      <CardSwitch items={[{ id: "jobs", label: "Jobs located here" }, { id: "proj", label: "Projected jobs" }, { id: "workers", label: "Worker population" }]}>
         {#snippet children(k)}
           {#if k === "jobs"}<SeriesCard kind="jobs" title="Jobs over time" />
           {:else if k === "proj"}<GrowthCard measure="jobs" title="Jobs to 2050" />
-          {:else}<SeriesCard kind="workers" title="Workers who live here over time" />{/if}
+          {:else}<SeriesCard kind="workers" title="Worker population over time" />{/if}
         {/snippet}
       </CardSwitch>
       <LodesCard id="a" initial="age" />

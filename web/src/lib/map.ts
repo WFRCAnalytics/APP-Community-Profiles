@@ -12,6 +12,7 @@ import { makeTooltip, type TipData } from "./charts";
 import { change, median, type TipVisual } from "./tipcharts";
 import type { Method } from "./format";
 import { CENTER_TYPES } from "./centers";
+import { labelPoints } from "./labelpoint";
 import { BIVARIATE, COMPARED, NO_DATA, RAMPS, SELECTED, biColor, colorFor, quantileBreaks, type Mode } from "./classes";
 export { BIVARIATE, COMPARED, SELECTED, RAMPS, colorFor, quantileBreaks };
 export type { Mode };
@@ -202,6 +203,8 @@ export class MapController {
     const before = layers.slice(lastShape + 1).find((l) => l.type === "symbol")?.id;
     for (const id of ["areas", "tracts", "focus"]) map.addSource(id, { type: "geojson", data: EMPTY, promoteId: "id" });
     map.addSource("centers", { type: "geojson", data: this.centers ?? EMPTY });
+    map.addSource("area-labels", { type: "geojson", data: EMPTY });
+    this.baseFilters.clear(); // a new style has new label layers, with their own original filters
     if (mode === "dark") {
       // A scrim over the dark basemap keeps its roads and labels quiet so the data reads first.
       map.addLayer({ id: "scrim", type: "background", paint: { "background-color": "#0A1F2E", "background-opacity": 0.38 } }, before);
@@ -221,10 +224,12 @@ export class MapController {
     add({ id: "focus-casing", type: "line", source: "focus", paint: { "line-color": line, "line-width": 8, "line-opacity": 1 }, layout: { "line-join": "round" } });
     add({ id: "focus-cmp", type: "line", source: "focus", filter: ["==", ["get", "role"], "cmp"], paint: { "line-color": COMPARED[mode], "line-width": 3, "line-dasharray": [2, 1.2] }, layout: { "line-join": "round" } });
     add({ id: "focus-sel", type: "line", source: "focus", filter: ["==", ["get", "role"], "sel"], paint: { "line-color": SELECTED[mode], "line-width": 3.4 }, layout: { "line-join": "round" } });
-    // County and place names sit above everything else.
+    // County and place names sit above everything else. They come from one point per area (area-labels), not from the outlines: a
+    // symbol layer on polygons labels every piece of every tile an area crosses, so an area drawn in several pieces (islands) or over
+    // several tiles was named several times. Larger areas win when two names collide.
     map.addLayer({
-      id: "areas-label", type: "symbol", source: "areas",
-      layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11.5, "text-max-width": 6, "text-allow-overlap": false },
+      id: "areas-label", type: "symbol", source: "area-labels",
+      layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Regular"], "text-size": 11.5, "text-max-width": 6, "text-allow-overlap": false, "symbol-sort-key": ["get", "rank"] },
       paint: { "text-color": mode === "dark" ? "#E8ECF3" : "#131A27", "text-halo-color": mode === "dark" ? "#0A1F2E" : "#FFFFFF", "text-halo-width": 1.6 },
     });
     this.bindHandlers();
@@ -410,6 +415,21 @@ export class MapController {
     return out.join("");
   }
 
+  // The basemap names towns, villages and cities itself. Where one has the name of an area the map is already labelling (Morgan
+  // County and the town of Morgan, a city shown as an area), the area's name is the one kept and the basemap's twin is hidden, so a
+  // name is never drawn twice. With no area names (tracts) the basemap's own filters are restored.
+  private baseFilters = new Map<string, any>();
+  private hideBasemapDuplicates(names: string[]) {
+    const map = this.map, layers = map.getStyle()?.layers ?? [];
+    for (const l of layers) {
+      if (l.type !== "symbol" || (l as any)["source-layer"] !== "place") continue;
+      if (!this.baseFilters.has(l.id)) this.baseFilters.set(l.id, (l as any).filter ?? null);
+      const orig = this.baseFilters.get(l.id);
+      const own = ["!", ["in", ["coalesce", ["get", "name_en"], ["get", "name"]], ["literal", [...new Set(names)]]]];
+      map.setFilter(l.id, names.length ? (orig ? ["all", orig, own] : own) as any : orig);
+    }
+  }
+
   private render() {
     const view = this.view, map = this.map;
     if (!view || !map.getSource("areas")) return;
@@ -425,6 +445,8 @@ export class MapController {
     if (key !== this.shapeKey) {
       this.shapeKey = key;
       (map.getSource("areas") as maplibregl.GeoJSONSource).setData(areas ? view.shapes : EMPTY);
+      (map.getSource("area-labels") as maplibregl.GeoJSONSource).setData(areas ? labelPoints(view.shapes) : EMPTY);
+      this.hideBasemapDuplicates(areas ? view.shapes.features.map((f) => String(f.properties?.name ?? "")).filter(Boolean) : []);
       (map.getSource("tracts") as maplibregl.GeoJSONSource).setData(areas ? EMPTY : view.shapes);
       (map.getSource("focus") as maplibregl.GeoJSONSource).setData(view.focus);
     }

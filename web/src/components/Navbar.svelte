@@ -26,7 +26,7 @@
 }} />
 
 <header class="nav">
-  <img class="wfrc-logo" src={logoWhite} alt="Wasatch Front Regional Council" width="53" height="30" />
+  <a class="logo-link" href="https://wfrc.utah.gov" aria-label="Wasatch Front Regional Council (wfrc.utah.gov)"><img class="wfrc-logo" src={logoWhite} alt="" width="53" height="30" /></a>
   <h1 class="brand">Community profiles</h1>
   {#if showDraft}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
@@ -53,6 +53,8 @@
 </header>
 
 <style>
+  .logo-link { flex: none; display: block; border-radius: 4px; }
+  .logo-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   .kbd { flex: none; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid var(--salt-3); color: var(--salt-2); font: 600 12px/1 var(--f-body); }
   @media (max-width: 1000px) { .kbd { display: none; } }
   .help { position: relative; flex: none; }

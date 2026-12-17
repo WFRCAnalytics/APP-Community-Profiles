@@ -10,7 +10,7 @@
   import type { Method } from "../lib/format";
   import Icon from "./Icon.svelte";
   import { TARGETS, layer } from "../lib/layer.svelte";
-  import type { Source } from "../lib/sources";
+  import { LODES_COVERAGE, type Source } from "../lib/sources";
 
   interface Props {
     label: string;
@@ -50,7 +50,7 @@
   <div class="tile-label"><span data-hint={hint ?? label}>{label}</span></div>
   <div class="v"><span class="tile-number">{value}</span>{#if moe}<span class="moe">{moe}</span>{/if}</div>
   <div class="chg">
-    {#if change}<b>{change.text}</b> {change.since}{:else if meta}{meta}{/if}
+    {#if change}<b>{change.text}</b> {change.since}{:else if meta}{#if meta.includes("*")}<span data-hint="{LODES_COVERAGE} See Sources.">{meta}</span>{:else}{meta}{/if}{/if}
     {#if caution}<span class="warn" data-hint="The margin of error is more than 30 percent of the estimate">Use with caution</span>{/if}
   </div>
   {#if strip}

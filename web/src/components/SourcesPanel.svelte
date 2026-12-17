@@ -6,7 +6,7 @@
   import { app, TABS } from "../lib/app.svelte";
   import { variableInfo } from "../lib/data";
   import { layer, type Entry } from "../lib/layer.svelte";
-  import { tablesOf, type Part, type Source } from "../lib/sources";
+  import { LODES_COVERAGE, LODES_COVERAGE_URL, tablesOf, type Part, type Source } from "../lib/sources";
   import { site } from "../lib/site";
   import { STAND_IN } from "../lib/progress";
   import { METHODS } from "../lib/format";
@@ -150,6 +150,7 @@
                     <p class="muted">Shown where the inventory holds at least 90% of the homes the ACS counts in every area shown; elsewhere this chart uses the American Community Survey.</p>
                   {:else if s.kind === "lodes"}
                     <p><a href="https://lehd.ces.census.gov/data/#lodes" target="_blank" rel="noopener">LEHD Origin-Destination Employment Statistics</a> version 8, {lodesYear}, U.S. Census Bureau. All jobs, summed from census blocks.</p>
+                    <p class="muted">{LODES_COVERAGE} <a href={LODES_COVERAGE_URL} target="_blank" rel="noopener">How federal jobs are counted</a></p>
                     {#if s.note}<p class="muted">{s.note}</p>{/if}
                   {:else if s.kind === "qcew"}
                     <p><a href="https://www.bls.gov/cew/" target="_blank" rel="noopener">Quarterly Census of Employment and Wages</a>, {qcewYear}, U.S. Bureau of Labor Statistics. County annual averages.</p>

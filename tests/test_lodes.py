@@ -51,7 +51,7 @@ def test_jobs_part_sums_blocks_and_drops_zero_rows_for_listed_types(con, tmp_pat
     assert not any(t == "place" and j == 0 for (_, t, _), j in got.items())
 
 
-def test_jobs_part_rejects_unlabelled_columns(con, tmp_path):
+def test_jobs_part_rejects_unlabeled_columns(con, tmp_path):
     src = _csv(tmp_path / "wac.csv.gz", "w_geocode,C000,ZZZ9\n490350001001001,1,1\n")
     with pytest.raises(RuntimeError, match="ZZZ9"):
         lodes.jobs_part(con, "wac", 2022, src, drop_zero=[])

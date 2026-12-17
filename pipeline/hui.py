@@ -9,7 +9,7 @@ be fetched again the same way (`profiles hui --refresh`).
 Each parcel is placed in every app area whose boundary contains its point (data/web/*.geojson: state, counties, places, WFRC
 areas, tracts) and the units are summed by housing subtype and decade built:
   data/wfrc/housing_units.parquet  geo_id, geo_type, subtype, decade, units, parcels
-The inventory covers the Wasatch Front and some neighbouring counties, each at its own vintage (most 2024); the manifest lists
+The inventory covers the Wasatch Front and some neighboring counties, each at its own vintage (most 2024); the manifest lists
 the counties and vintages. Areas outside it have no rows, and the app falls back to the Census for them.
 """
 from __future__ import annotations

@@ -4,7 +4,7 @@
   import { app } from "../lib/app.svelte";
   import { variableInfo } from "../lib/data";
   import { site } from "../lib/site";
-  import type { Part } from "../lib/sources";
+  import { LODES_COVERAGE, LODES_COVERAGE_URL, type Part } from "../lib/sources";
   import Icon from "./Icon.svelte";
   import { acsTableUrl, censusGeo } from "../lib/registry";
 
@@ -122,6 +122,7 @@
           <h3>Dataset</h3>
           <p><a href="https://lehd.ces.census.gov/data/#lodes" target="_blank" rel="noopener">LEHD Origin-Destination Employment Statistics (LODES)</a> version 8, U.S. Census Bureau, {lodesYear}. Jobs are counted where the job is (workplace area characteristics, WAC) or where the worker lives (residence area characteristics, RAC); commute flows come from the origin-destination files (OD). All jobs (JT00), summed from census blocks to each area.</p>
           {#if s.note}<p>{s.note}</p>{/if}
+          <p>{LODES_COVERAGE} <a href={LODES_COVERAGE_URL} target="_blank" rel="noopener">How federal jobs are counted</a></p>
           <p>Block counts have noise added by the Census to protect workers' privacy, so small areas are approximate.</p>
         </section>
         <section class="cite"><h3>Cite</h3><p>{citation([], app.v)}</p><button class="mini-btn" onclick={() => copy(citation([], app.v))}>{copied ? "Copied" : "Copy citation"}</button></section>

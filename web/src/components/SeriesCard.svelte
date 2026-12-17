@@ -17,7 +17,7 @@
     const refs = app.refs;
     return seriesFrom(refs, (await lodesSeries(app.db!, kind === "jobs" ? "wac" : "rac", refs)).map((p) => ({ id: p.id, x: p.year, y: p.value })));
   }
-  const source = $derived(`Source: LEHD LODES8, ${kind === "jobs" ? "jobs by place of work" : "workers by place of residence"}, all jobs, 2002 to ${app.lodesLatest}. Block counts carry noise, so small areas are rough.`);
+  const source = $derived(`Source: LEHD LODES8, ${kind === "jobs" ? "jobs by place of work" : "workers by place of residence"}, all jobs, 2002 to ${app.lodesLatest}. Block counts carry noise, so small areas are rough. LODES leaves out military, the self-employed and some federal and farm jobs.`);
 </script>
 
 {#if kind === "pop"}

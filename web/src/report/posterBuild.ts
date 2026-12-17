@@ -19,7 +19,7 @@ export const CANVAS: Record<Orientation, { W: number; H: number }> = {
 };
 export const GRID: Record<Orientation, { cols: number; rows: number }> = { portrait: { cols: 3, rows: 6 }, landscape: { cols: 6, rows: 3 } };
 
-/** A panel in its place, with the topic it belongs to (a section of the document, for its colour and its label). */
+/** A panel in its place, with the topic it belongs to (a section of the document, for its color and its label). */
 export interface PosterCell { panel: Panel; col: number; row: number; cs: number; rs: number; topic: string }
 export interface PosterModel {
   ctx: Ctx;
@@ -29,7 +29,7 @@ export interface PosterModel {
   cells: PosterCell[];
   mapYear: number;
   /** The header's locator: the state's counties, the area lit and the compared area outlined (as on the document's cover). */
-  locator: { state: Feature | null; area: Feature | null; cmp: Feature | null; neighbours: Feature[]; counties: Feature[] };
+  locator: { state: Feature | null; area: Feature | null; cmp: Feature | null; neighbors: Feature[]; counties: Feature[] };
 }
 
 const TILES = ["pop", "households", "housing_units", "jobs", "median_age", "median_income", "poverty", "bachelors", "unemployment", "renters", "median_rent", "median_value"];
@@ -75,7 +75,7 @@ export function posterRects(o: Orientation, withFlow: boolean): { title: string;
 }
 
 export async function buildPoster(ctx: Ctx, { orientation, progress }: { orientation: Orientation; progress?: (done: number, total: number, label: string) => void }): Promise<PosterModel> {
-  const aborted = () => { if (ctx.signal?.aborted) throw new DOMException("Report cancelled", "AbortError"); };
+  const aborted = () => { if (ctx.signal?.aborted) throw new DOMException("Report canceled", "AbortError"); };
   let done = 0;
   const total = 5;
   const tick = (label: string) => progress?.(++done, total, label);
@@ -129,7 +129,7 @@ export async function buildPoster(ctx: Ctx, { orientation, progress }: { orienta
     ctx.cmp ? geojson(ctx.cmp.type).catch(() => null) : null, geojson("county").catch(() => null),
   ]);
   const pick = (fc: GeoJSON.FeatureCollection | null, id: string): Feature | null => fc?.features.find((f: Feature) => f.properties.id === id) ?? null;
-  const locator = { state: state?.features?.[0] ?? null, area: pick(areas, ctx.sel.id), cmp: ctx.cmp ? pick(cmpAreas, ctx.cmp.id) : null, neighbours: [], counties: (countyFc?.features ?? []) as Feature[] };
+  const locator = { state: state?.features?.[0] ?? null, area: pick(areas, ctx.sel.id), cmp: ctx.cmp ? pick(cmpAreas, ctx.cmp.id) : null, neighbors: [], counties: (countyFc?.features ?? []) as Feature[] };
 
   tick("Finishing");
   return { ctx, orientation, tiles, cells, mapYear, locator, generated: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) };

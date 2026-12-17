@@ -92,7 +92,7 @@ function inside(g: any, x: number, y: number): boolean {
 }
 
 // Reference lines for an area: its county (for a place), the region and the state. An area that is not among the peers (the AOG
-// among counties) is drawn as a marked dot on the strip's centre line instead.
+// among counties) is drawn as a marked dot on the strip's center line instead.
 export function referencesFor(p: Peers, id: string, counts: boolean): string[] {
   const out: string[] = [];
   if (counts) return out;

@@ -1,5 +1,5 @@
-/* WFRC community profiles. A regional atlas plate: one deep basin-coloured frame (top bar, rail, area plate) holds a white sheet of
-   data. One typeface, Overpass (the open descendant of US highway-sign lettering). Colour means which area, everywhere: lake blue the
+/* WFRC community profiles. A regional atlas plate: one deep basin-colored frame (top bar, rail, area plate) holds a white sheet of
+   data. One typeface, Overpass (the open descendant of US highway-sign lettering). Color means which area, everywhere: lake blue the
    selected area, brine red (the Great Salt Lake's north arm) the compared one, sage every other area. Light and dark are separate steps. */
 
 :root {
@@ -30,7 +30,7 @@
   --focus: #1e5b8a;
   --shadow: 0 1px 2px rgb(8 25 33 / 8%), 0 14px 34px rgb(8 25 33 / 16%);
 
-  /* colour grammar: lake for the selected area, brine for the compared area, sage for every other area */
+  /* color grammar: lake for the selected area, brine for the compared area, sage for every other area */
   --sel: #1e5b8a;
   --cmp: #c2453d;
   --sage: #a4aea7;
@@ -160,8 +160,8 @@ button { cursor: pointer; }
 .plate-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px; }
 .plate-sub .cmp-pill { margin: 0; }
 .plate-art { position: relative; min-height: 200px; pointer-events: none; }
-/* The map fills its column: the neighbours run to the edges at full strength. The left edge fades where the map meets the name and
-   controls; the other edges get only a slight softening so neighbours are not cut hard. */
+/* The map fills its column: the neighbors run to the edges at full strength. The left edge fades where the map meets the name and
+   controls; the other edges get only a slight softening so neighbors are not cut hard. */
 .plate-art svg { position: absolute; inset: -8px 0 -14px; width: 100%; height: calc(100% + 22px);
   -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 80%, transparent);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 22%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 80%, transparent); mask-composite: intersect; }
@@ -199,7 +199,7 @@ button { cursor: pointer; }
 }
 .ctx-name { font: 800 clamp(40px, 5vw, 68px)/0.96 var(--f-display); letter-spacing: -0.03em; color: var(--salt); }
 .ctx-kind { font: 400 16px/1.3 var(--f-body); color: var(--salt-2); }
-/* text-box trims Overpass's tall ascent to its capitals, so the label sits visually centred in the pill, not low. */
+/* text-box trims Overpass's tall ascent to its capitals, so the label sits visually centered in the pill, not low. */
 .cmp-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 14px; border: 0; border-radius: 99px; background: var(--frame-2); color: var(--salt); font-size: 15px; line-height: 1; text-box: trim-both cap alphabetic; margin-bottom: 4px; }
 button.cmp-pill { padding: 0 16px 0 12px; cursor: pointer; color: var(--salt-2); }
 button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
@@ -344,7 +344,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 :root[data-theme="dark"] .chip-aggregated { --chip-bg: #12354d; --chip-ink: #8fcbe6; --chip-line: #2a6286; }
 :root[data-theme="dark"] .chip-allocated, :root[data-theme="dark"] .chip-derived { --chip-bg: #3d2f10; --chip-ink: #f0cf86; --chip-line: #7a6021; }
 /* Pills: Overpass sits high in its line box, so the text box is trimmed to the capital height and the baseline; equal padding
-   above and below then centres the label. */
+   above and below then centers the label. */
 .chip, .draft { text-box: trim-both cap alphabetic; }
 
 /* The one hint of the app (lib/hints.ts), for everything but chart and map data: drawn on its own layer above everything, so nothing
@@ -375,7 +375,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .maplibregl-popup-content { background: var(--surface) !important; color: var(--text) !important; font: 400 0.8rem/1.4 var(--f-body); padding: 7px 10px !important; border-radius: 8px !important; box-shadow: var(--shadow) !important; }
 .maplibregl-popup-tip { display: none; }
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib.maplibregl-compact-show { background-color: color-mix(in srgb, var(--surface) 92%, transparent) !important; color: var(--muted) !important; font-size: 0.68rem; border: 1px solid var(--border); }
-/* The attribution toggle keeps no background of its own, so the collapsed and expanded boxes are the same colour; its icon is lightened in dark mode. */
+/* The attribution toggle keeps no background of its own, so the collapsed and expanded boxes are the same color; its icon is lightened in dark mode. */
 .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button, .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button { background-color: transparent !important; }
 :root[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1) brightness(1.2); }
 .maplibregl-ctrl-attrib a { color: var(--text) !important; }
@@ -436,7 +436,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 }
 
 
-/* The tooltip on every chart and map: a bold title, then rows of label and value, the value in the series colour (--c). */
+/* The tooltip on every chart and map: a bold title, then rows of label and value, the value in the series color (--c). */
 .dtip { position: absolute; z-index: 5; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 11px 9px; font: 400 12px/1.35 var(--f-body); color: var(--muted); max-width: 340px; min-width: 96px; width: max-content; }
 .dtip::before { content: ""; position: absolute; top: -6px; left: calc(var(--nx, 19px) - 4.5px); width: 9px; height: 9px; background: var(--surface); border-left: 1px solid var(--border); border-top: 1px solid var(--border); transform: rotate(45deg); }
 .dtip.above::before { top: auto; bottom: -6px; border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -464,7 +464,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .pn-body > .chart { display: flex; flex-direction: column; }
 .pn-body > .chart > * { margin-block: auto; flex: none; }
 
-/* The dividers between the zoom buttons are drawn on the group, not as button borders: in dark mode the buttons are colour-inverted
+/* The dividers between the zoom buttons are drawn on the group, not as button borders: in dark mode the buttons are color-inverted
    (to light the icons), which turned their borders white. */
 .maplibregl-ctrl-group button + button { border-top: 1px solid transparent !important; }
 .maplibregl-ctrl-group { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 29px, var(--border) 29px, var(--border) 30px) !important; }
@@ -544,7 +544,7 @@ button.cmp-pill:hover { background: var(--frame-3); color: var(--salt); }
 .dtip .bkey i { border-radius: 3px; }
 .dtip .bkey i.on { outline: 2px solid var(--text); outline-offset: 1px; }
 
-/* ---------- guided tour (Driver.js), in the app's colours. Driver.js's stylesheet loads after this one, so the rules are prefixed with
+/* ---------- guided tour (Driver.js), in the app's colors. Driver.js's stylesheet loads after this one, so the rules are prefixed with
    `body` to win over it in both themes. ---------- */
 body .driver-popover { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); font-family: var(--f-body); padding: 14px 16px; max-width: min(340px, calc(100vw - 24px)); }
 body .driver-popover-title { font: 700 1rem/1.2 var(--f-display); color: var(--text); }

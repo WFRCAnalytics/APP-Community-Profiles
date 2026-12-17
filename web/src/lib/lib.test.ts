@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { arcPath, thinTicks } from "./charts";
 import { formatHash, parseHash } from "./hash";
-import { classOf, colourFor, quantileBreaks, RAMPS } from "./classes";
+import { classOf, colorFor, quantileBreaks, RAMPS } from "./classes";
 import { silhouette } from "./place";
 import { colorize, seriesFrom } from "./series";
 import { fillZeroYears } from "./data";
@@ -38,12 +38,12 @@ describe("map classes", () => {
     expect(quantileBreaks([5, 5, 5, 5, 5, 5])).toEqual([5]);
     expect(quantileBreaks([null, undefined])).toEqual([]);
   });
-  it("colours the lowest and highest class with the ends of the ramp, and gaps with the no-data colour", () => {
+  it("colors the lowest and highest class with the ends of the ramp, and gaps with the no-data color", () => {
     const cuts = quantileBreaks([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(classOf(1, cuts)).toBe(0);
-    expect(colourFor(1, cuts, "light")).toBe(RAMPS.light[0]);
-    expect(colourFor(10, cuts, "light")).toBe(RAMPS.light[4]);
-    expect(colourFor(null, cuts, "dark")).not.toBe(RAMPS.dark[0]);
+    expect(colorFor(1, cuts, "light")).toBe(RAMPS.light[0]);
+    expect(colorFor(10, cuts, "light")).toBe(RAMPS.light[4]);
+    expect(colorFor(null, cuts, "dark")).not.toBe(RAMPS.dark[0]);
   });
 });
 
@@ -68,7 +68,7 @@ describe("chart data", () => {
     expect(fillZeroYears([{ id: "p", year: 2002, value: 5 }, { id: "p", year: 2004, value: 7 }], [2002, 2003, 2004])).toEqual([
       { id: "p", year: 2002, value: 5 }, { id: "p", year: 2003, value: 0 }, { id: "p", year: 2004, value: 7 }]);
   });
-  it("colours by area id, so two places with one name stay apart", () => {
+  it("colors by area id, so two places with one name stay apart", () => {
     const two = [{ id: "1", label: "Enterprise", points: [], color: "" }, { id: "2", label: "Enterprise", points: [], color: "" }];
     const pal = { accent: "a", selected: "s", compare: "c" } as never;
     expect(colorize(two, "1", pal).map((x) => x.color)).toEqual(["s", "c"]);
@@ -118,7 +118,7 @@ describe("commute flows", () => {
   it("has no shares for an area with no flows", () => {
     expect(summarizeFlows([], "a").liveShare).toBeNull();
   });
-  it("draws only places that have a point, keeps the rest as numbers, and honours direction and the route limit", () => {
+  it("draws only places that have a point, keeps the rest as numbers, and honors direction and the route limit", () => {
     const known = new Set(["a", "b", "c"]);
     const all = buildFlows(rows, "a", "both", 0, known);
     expect(all.flows.map((f) => `${f.origin}>${f.dest}`).sort()).toEqual(["a>b", "a>c", "b>a"]);

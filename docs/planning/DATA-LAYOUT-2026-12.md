@@ -2,7 +2,7 @@
 
 **Status:** draft for review · **Date:** 2026-12-05 · **Branch:** `dev`
 **Builds on:** Version 1 as the base (`FEEDBACK-2026-12.md`, D1), the earlier plan (`f5f02de:docs/planning/PLAN.md`, sections 2 and 5), the WFEDD workbook study (`f5f02de:docs/planning/case-studies/01-wfeed-metrics.md`), and the WFEDD CEDS 2023–2028 (its evaluation framework and Appendix III metric list).
-**Scope:** which charts and figures go on which page, and the rules that size them. Not the app chrome (rail, plate, colours), which stays as built.
+**Scope:** which charts and figures go on which page, and the rules that size them. Not the app chrome (rail, plate, colors), which stays as built.
 
 | § | Section | What you get |
 |---|---|---|

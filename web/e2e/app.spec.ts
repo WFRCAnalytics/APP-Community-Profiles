@@ -406,3 +406,16 @@ test("on the map a Shift-drag zooms to the box", async ({ page }) => {
   expect(await scale.textContent()).not.toBe(before);
   expect(page.url()).not.toContain("cmp=");
 });
+
+// The legend box has a Transparency slider that fades the shading so the basemap beneath can be read; it starts at 0%.
+test("the map legend's Transparency slider fades the shading", async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 950 });
+  await page.goto("/#type=county&id=49035&tab=map");
+  await expect(page.locator("canvas.maplibregl-canvas").first()).toBeVisible({ timeout: 60_000 });
+  const slider = page.getByRole("slider", { name: "Transparency" });
+  await expect(slider).toHaveValue("0");
+  await slider.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveValue("20");
+  await expect(page.locator(".mapcard output")).toHaveText("20%");
+});

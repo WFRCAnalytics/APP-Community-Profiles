@@ -60,7 +60,7 @@ A floating icon rail switches between ten screens (Overview, Map, People, Househ
 | `components/` | Navbar, area picker, rail, context bar, panels (`ChartCard`, `ShareCard`, `TrendCard`, `PyramidCard`, `SeriesCard`), tiles, map card |
 | `tabs/` | One file per screen |
 
-Colour grammar, everywhere: **the selected area takes the interface accent (navy, pale blue-grey in dark mode) and the compared area is orange-brown**; the population pyramid keeps the usual men blue, women pink. Method chips are tinted (green published, blue aggregate, amber estimate) and explain themselves on hover. The map's data ramp is yellow to green (ColorBrewer YlGn) and the bivariate map a 3 by 3 palette, never the selection colours.
+Color grammar, everywhere: **the selected area takes the interface accent (navy, pale blue-gray in dark mode) and the compared area is orange-brown**; the population pyramid keeps the usual men blue, women pink. Method chips are tinted (green published, blue aggregate, amber estimate) and explain themselves on hover. The map's data ramp is yellow to green (ColorBrewer YlGn) and the bivariate map a 3 by 3 palette, never the selection colors.
 
 ## Run the pipeline
 
@@ -116,5 +116,5 @@ one (no diff in `data/`).
   maintainer's machine; it may test 2.0.0 and bump the pin if `LOAD spatial` works.
 - Current boundaries are used for every period. MAG boundaries are filtered out through `arcgis.organizations` in the config and
   deferred to a later phase.
-- Windows with CRLF line endings: `.gitattributes` normalises text to LF.
+- Windows with CRLF line endings: `.gitattributes` normalizes text to LF.
 - The Census API key lives in `.env` (gitignored). Never print or commit it.

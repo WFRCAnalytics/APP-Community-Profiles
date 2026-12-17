@@ -18,7 +18,7 @@
   const NO_QCEW = "BLS publishes this only for counties, the state, the WFRC region and Morgan RPO, and from 2014.";
   const fmt = $derived(count ? fmtInt : fmtMoney);
   const tick = (x: number | null | undefined) => (count ? fmtCompact(x) : `$${fmtCompact(x)}`);
-  const what = $derived(variable === "employment" ? "Employment" : variable === "estabs" ? "Establishments" : "Average annual pay");
+  const what = $derived(variable === "employment" ? "Employment" : variable === "estabs" ? "Establishments" : "Avg annual pay");
   const NOTE = { employment: "average annual employment", estabs: "establishments (each worksite counted once, as an annual average)", avg_annual_pay: "wages per job" } as const;
   const SOURCE_NOTE = { employment: "Private sector, average annual employment.", estabs: "Private sector, number of establishments: each physical worksite of an employer, counted once (annual average of the quarterly counts).", avg_annual_pay: "Private sector, average annual pay per job (total wages divided by average employment)." } as const;
 

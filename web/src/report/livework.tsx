@@ -1,11 +1,11 @@
 // The Live and Work figure: the balance diagram of the WFRC Commute Patterns app (commute in, live and work here, commute out: two tapered
-// ribbons and a ring of two circling arrows), drawn in the report's colours, with a faint outline of the area behind the ring and the five
+// ribbons and a ring of two circling arrows), drawn in the report's colors, with a faint outline of the area behind the ring and the five
 // areas most residents work in and most workers live in. In a panel that is tall enough the diagram runs across the top and the two lists
 // stand side by side below it; in a wide, short one the lists stack on the right. It fills the space the commute flow map used to take.
 import { Circle, G, Line, Path, Polygon, Rect, Svg } from "@react-pdf/renderer";
 import { geoMercator, geoPath } from "d3-geo";
 import type { ReactElement } from "react";
-import { HERE_COLOUR, IN_COLOUR, OUT_COLOUR, Txt, fit, type Fmt } from "./charts";
+import { HERE_COLOR, IN_COLOR, OUT_COLOR, Txt, fit, type Fmt } from "./charts";
 import { C } from "./theme";
 
 type Feature = GeoJSON.Feature<GeoJSON.Geometry, any>;
@@ -21,11 +21,11 @@ export interface LiveWorkProps {
 }
 
 /** The five rows of one list: rank, name and number, and a bar on a pale track. */
-function Ranked({ x, y, w, h, title, sub, colour, rows, fmt }: { x: number; y: number; w: number; h: number; title: string; sub: string; colour: string; rows: Segment[]; fmt: Fmt }): ReactElement {
+function Ranked({ x, y, w, h, title, sub, color, rows, fmt }: { x: number; y: number; w: number; h: number; title: string; sub: string; color: string; rows: Segment[]; fmt: Fmt }): ReactElement {
   const step = Math.min(22, (h - 17) / 5), max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <G>
-      <Circle cx={n2(x + 3)} cy={n2(y + 4.6)} r={3} fill={colour} />
+      <Circle cx={n2(x + 3)} cy={n2(y + 4.6)} r={3} fill={color} />
       <Txt x={x + 10} y={y + 7} s={title} size={7.2} weight={800} />
       <Txt x={x + w} y={y + 7} s={fit(sub, w - 10 - title.length * 7.2 * 0.56 - 8, 6.6)} size={6.6} fill={C.muted} anchor="end" />
       <Line x1={x} x2={x + w} y1={y + 12} y2={y + 12} stroke={C.border} strokeWidth={0.6} />
@@ -37,7 +37,7 @@ function Ranked({ x, y, w, h, title, sub, colour, rows, fmt }: { x: number; y: n
             <Txt x={x + 11} y={ry + 6.4} s={fit(r.label, w - 11 - fmt(r.value).length * 6.6 * 0.55 - 5, 6.8)} size={6.8} />
             <Txt x={x + w} y={ry + 6.4} s={fmt(r.value)} size={6.8} weight={800} anchor="end" />
             <Rect x={x + 11} y={ry + 9.2} width={n2(trackW)} height={2.4} rx={1.2} fill={C.grid} />
-            <Rect x={x + 11} y={ry + 9.2} width={n2(fill)} height={2.4} rx={1.2} fill={colour} fillOpacity={0.85} />
+            <Rect x={x + 11} y={ry + 9.2} width={n2(fill)} height={2.4} rx={1.2} fill={color} fillOpacity={0.85} />
           </G>
         );
       })}
@@ -67,7 +67,7 @@ function Diagram({ w, h, area, fmt, live, inflow, outflow, liveSub }: Omit<LiveW
   const lRibbon = `M${n2(x0)},${n2(cy - rwIn / 2)}C${n2(lCP1)},${n2(cy - rwIn / 2)} ${n2(lCP2)},${cy - W_TIP / 2} ${n2(lBodyX)},${cy - W_TIP / 2}L${n2(lBodyX)},${cy + W_TIP / 2}C${n2(lCP2)},${n2(cy + rwIn / 2)} ${n2(lCP1)},${n2(cy + rwIn / 2)} ${n2(x0)},${n2(cy + rwIn / 2)}Z`;
   const rRibbon = `M${n2(rTipX)},${cy - W_TIP / 2}C${n2(rCP1)},${cy - W_TIP / 2} ${n2(rCP2)},${n2(cy - rwOut / 2)} ${n2(rBodyEnd)},${n2(cy - rwOut / 2)}L${n2(rBodyEnd)},${n2(cy + rwOut / 2)}C${n2(rCP2)},${n2(cy + rwOut / 2)} ${n2(rCP1)},${cy + W_TIP / 2} ${n2(rTipX)},${cy + W_TIP / 2}Z`;
   const ltx = cx - R - 58, rtx = cx + R + 58;
-  // A faint outline of the area, about 1.4 times the ring across and off its centre, so part lies inside the ring and part outside.
+  // A faint outline of the area, about 1.4 times the ring across and off its center, so part lies inside the ring and part outside.
   let outline = "";
   if (area) {
     const s = 250, ox = cx + 22, oy = cy - 6;
@@ -83,22 +83,22 @@ function Diagram({ w, h, area, fmt, live, inflow, outflow, liveSub }: Omit<LiveW
   return (
     <G transform={`scale(${n2(k * 1000) / 1000})`}>
       {outline && <Path d={outline} fill={C.sel} fillOpacity={0.1} stroke={C.sel} strokeOpacity={0.35} strokeWidth={0.8} strokeLinejoin="round" />}
-      <Path d={lRibbon} fill={IN_COLOUR} fillOpacity={0.16} stroke={IN_COLOUR} strokeOpacity={0.32} strokeWidth={1} />
-      <Path d={rRibbon} fill={OUT_COLOUR} fillOpacity={0.16} stroke={OUT_COLOUR} strokeOpacity={0.32} strokeWidth={1} />
+      <Path d={lRibbon} fill={IN_COLOR} fillOpacity={0.16} stroke={IN_COLOR} strokeOpacity={0.32} strokeWidth={1} />
+      <Path d={rRibbon} fill={OUT_COLOR} fillOpacity={0.16} stroke={OUT_COLOR} strokeOpacity={0.32} strokeWidth={1} />
       <Circle cx={n2(cx)} cy={n2(cy)} r={R} fill="none" stroke="#e4e8ea" strokeWidth={sw + 2} />
       {lab(ltx, cy - rwIn / 2 - 9, fmt(inflow), 24, IN_INK)}
       {lab(ltx, cy + rwIn / 2 + 17, "WORKERS IN", 12, IN_INK, 700)}
       {lab(rtx, cy - rAh - 6, fmt(outflow), 24, OUT_INK)}
       {lab(rtx, cy + rAh + 17, "RESIDENTS OUT", 12, OUT_INK, 700)}
-      <Polygon points={`${n2(lTipX)},${cy} ${n2(lBodyX)},${cy - lAh} ${n2(lBodyX)},${cy + lAh}`} fill={IN_COLOUR} fillOpacity={0.75} />
-      <Polygon points={`${n2(rEnd)},${cy} ${n2(rBodyEnd)},${n2(cy - rAh)} ${n2(rBodyEnd)},${n2(cy + rAh)}`} fill={OUT_COLOUR} fillOpacity={0.75} />
-      <Path d={arc(rad(-60), rad(90))} fill="none" stroke={HERE_COLOUR} strokeOpacity={0.6} strokeWidth={sw} strokeLinecap="round" />
-      <Polygon points={botAH} fill={HERE_COLOUR} fillOpacity={0.8} />
-      <Path d={arc(rad(120), rad(270))} fill="none" stroke={HERE_COLOUR} strokeOpacity={0.6} strokeWidth={sw} strokeLinecap="round" />
-      <Polygon points={topAH} fill={HERE_COLOUR} fillOpacity={0.8} />
-      {lab(cx, cy - 22, "LIVE & WORK", 13, HERE_COLOUR, 400)}
+      <Polygon points={`${n2(lTipX)},${cy} ${n2(lBodyX)},${cy - lAh} ${n2(lBodyX)},${cy + lAh}`} fill={IN_COLOR} fillOpacity={0.75} />
+      <Polygon points={`${n2(rEnd)},${cy} ${n2(rBodyEnd)},${n2(cy - rAh)} ${n2(rBodyEnd)},${n2(cy + rAh)}`} fill={OUT_COLOR} fillOpacity={0.75} />
+      <Path d={arc(rad(-60), rad(90))} fill="none" stroke={HERE_COLOR} strokeOpacity={0.6} strokeWidth={sw} strokeLinecap="round" />
+      <Polygon points={botAH} fill={HERE_COLOR} fillOpacity={0.8} />
+      <Path d={arc(rad(120), rad(270))} fill="none" stroke={HERE_COLOR} strokeOpacity={0.6} strokeWidth={sw} strokeLinecap="round" />
+      <Polygon points={topAH} fill={HERE_COLOR} fillOpacity={0.8} />
+      {lab(cx, cy - 22, "LIVE & WORK", 13, HERE_COLOR, 400)}
       {lab(cx, cy + 5, fmt(live), 23, C.ink)}
-      {lab(cx, cy + 30, fit(liveSub.split(" ")[0] ?? "", 80, 17), 17, HERE_COLOUR, 700)}
+      {lab(cx, cy + 30, fit(liveSub.split(" ")[0] ?? "", 80, 17), 17, HERE_COLOR, 700)}
     </G>
   );
 }
@@ -113,8 +113,8 @@ export function LiveWorkDiagram(p: LiveWorkProps): ReactElement {
       <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
         <Diagram {...p} h={top} />
         <Line x1={0} x2={w} y1={n2(top + 4)} y2={n2(top + 4)} stroke={C.border} strokeWidth={0.6} />
-        <Ranked x={0} y={top + 12} w={colW} h={listH} title="Top 5 destinations" sub="where residents work" colour={OUT_COLOUR} rows={dests} fmt={fmt} />
-        <Ranked x={colW + 24} y={top + 12} w={colW} h={listH} title="Top 5 origins" sub="where workers live" colour={IN_COLOUR} rows={origins} fmt={fmt} />
+        <Ranked x={0} y={top + 12} w={colW} h={listH} title="Top 5 destinations" sub="where residents work" color={OUT_COLOR} rows={dests} fmt={fmt} />
+        <Ranked x={colW + 24} y={top + 12} w={colW} h={listH} title="Top 5 origins" sub="where workers live" color={IN_COLOR} rows={origins} fmt={fmt} />
       </Svg>
     );
   }
@@ -123,8 +123,8 @@ export function LiveWorkDiagram(p: LiveWorkProps): ReactElement {
     <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
       <Diagram {...p} w={cw} />
       <Line x1={n2(cw + 6)} x2={n2(cw + 6)} y1={2} y2={h - 2} stroke={C.border} strokeWidth={0.6} />
-      <Ranked x={cw + 12} y={0} w={listW} h={rows} title="Top 5 destinations" sub="where residents work" colour={OUT_COLOUR} rows={dests} fmt={fmt} />
-      <Ranked x={cw + 12} y={rows + 6} w={listW} h={rows} title="Top 5 origins" sub="where workers live" colour={IN_COLOUR} rows={origins} fmt={fmt} />
+      <Ranked x={cw + 12} y={0} w={listW} h={rows} title="Top 5 destinations" sub="where residents work" color={OUT_COLOR} rows={dests} fmt={fmt} />
+      <Ranked x={cw + 12} y={rows + 6} w={listW} h={rows} title="Top 5 origins" sub="where workers live" color={IN_COLOR} rows={origins} fmt={fmt} />
     </Svg>
   );
 }

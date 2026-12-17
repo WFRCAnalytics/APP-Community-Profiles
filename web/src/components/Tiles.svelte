@@ -178,7 +178,7 @@
           compare: cmp ? { label: cmp.label, value: cv == null ? "–" : fmtInt(cv) } : null,
           hint: "Counted from WFRC's Housing Unit Inventory, every residential parcel. The strip and its pop-up use the ACS estimate, which covers every area.",
           spread: { kind: "acs", id }, strip: strips[i], fid: id,
-          source: HUI(ind.label, "Every residential parcel with its unit count, summed by the parcel's centre point; mostly as of 2024. Used where it holds at least 90% of the units the ACS counts.") }];
+          source: HUI(ind.label, "Every residential parcel with its unit count, summed by the parcel's center point; mostly as of 2024. Used where it holds at least 90% of the units the ACS counts.") }];
       }
       const then = hist[i].find((p) => p.vintage === v - 5)?.value;
       return [{
@@ -205,15 +205,15 @@
     const peerWorkers = (id: string) => lodesPeers?.workers.get(id) ?? null;
     const peerRatio = (id: string) => { const j = lodesPeers?.jobs.get(id), w = lodesPeers?.workers.get(id); return j != null && w ? j / w : null; };
     if (wac) out.push({
-      label: "Jobs located here", value: fmtInt(wac.get(`${sel.id}|C000`)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Jobs located here", "Jobs counted where the job is (WAC)."), fid: "lodes:jobs",
+      label: "Jobs located here", value: fmtInt(wac.get(`${sel.id}|C000`)), meta: `LODES8* ${year}`, method: "aggregated", source: LODES("Jobs located here", "Jobs counted where the job is (WAC)."), fid: "lodes:jobs",
       compare: cmp ? { label: cmp.label, value: fmtInt(wac.get(`${cmp.id}|C000`)) } : null,
       spread: { kind: "lodes", id: "jobs" }, strip: lodesStrip({ kind: "lodes", id: "jobs" }, peerJobs),
     });
     if (rac) {
       const w = (id: string) => rac.get(`${id}|C000`) ?? 0, j = (id: string) => wac?.get(`${id}|C000`) ?? 0;
-      if (workers) out.push({ label: "Workers who live here", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Workers who live here", "Workers counted where they live (RAC)."), fid: "lodes:workers", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null,
+      if (workers) out.push({ label: "Worker population", value: fmtInt(w(sel.id)), meta: `LODES8 ${year}`, method: "aggregated", source: LODES("Worker population", "Workers counted where they live (RAC)."), fid: "lodes:workers", compare: cmp ? { label: cmp.label, value: fmtInt(w(cmp.id)) } : null,
         spread: { kind: "lodes", id: "workers" }, strip: lodesStrip({ kind: "lodes", id: "workers" }, peerWorkers) });
-      out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8 ${year}`, method: "derived", source: LODES("Jobs per resident worker", "Jobs located here (WAC) divided by workers who live here (RAC)."), fid: "lodes:jobs", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null,
+      out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8* ${year}`, method: "derived", source: LODES("Jobs per resident worker", "Jobs located here (WAC) divided by workers who live here (RAC)."), fid: "lodes:jobs", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null,
         spread: { kind: "lodes", id: "ratio" }, strip: lodesStrip({ kind: "lodes", id: "ratio" }, peerRatio) });
     }
     // A projection sits right after the count it projects (Residents in 2050 after Population, Households in 2050 after Households);
@@ -246,7 +246,7 @@
     const refs = [sel, ...(cmp ? [cmp] : [])];
     const [now, then] = await Promise.all([lodesValues(db, "wac", refs, lodesYear), lodesValues(db, "wac", refs, lodesYear - 5).catch(() => new Map<string, number>())]);
     const ch = pct(now.get(`${sel.id}|C000`), then.get(`${sel.id}|C000`));
-    return { label: "Jobs located here", value: fmtInt(now.get(`${sel.id}|C000`)), meta: `LODES8 ${lodesYear}`, method: "aggregated", fid: "lodes:jobs",
+    return { label: "Jobs located here", value: fmtInt(now.get(`${sel.id}|C000`)), meta: `LODES8* ${lodesYear}`, method: "aggregated", fid: "lodes:jobs",
       source: LODES("Jobs located here", "Jobs counted where the job is (WAC)."),
       change: ch && { ...ch, since: `since ${lodesYear - 5}` },
       compare: cmp ? { label: cmp.label, value: fmtInt(now.get(`${cmp.id}|C000`)) } : null };

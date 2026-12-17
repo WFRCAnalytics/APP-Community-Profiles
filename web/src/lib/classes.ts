@@ -1,4 +1,4 @@
-// Choropleth classes and colours (pure, so they are unit tested; the map itself needs a browser).
+// Choropleth classes and colors (pure, so they are unit tested; the map itself needs a browser).
 // One yellow-to-green hue (ColorBrewer YlGn), light to dark and, in dark mode, dim to bright. The accent and brick mean "selected"
 // and "compared" everywhere, so data never uses them and both outlines stay readable on every fill.
 export const RAMPS = {
@@ -31,7 +31,7 @@ export function quantileBreaks(values: (number | null | undefined)[], classes = 
 
 export const classOf = (value: number, cuts: number[]) => cuts.filter((c) => value >= c).length;
 
-export function colourFor(value: number | null | undefined, cuts: number[], mode: Mode): string {
+export function colorFor(value: number | null | undefined, cuts: number[], mode: Mode): string {
   if (value == null || !Number.isFinite(value)) return NO_DATA[mode];
   const ramp = RAMPS[mode];
   return ramp[Math.min(ramp.length - 1, Math.round((classOf(value, cuts) / Math.max(1, cuts.length)) * (ramp.length - 1)))];
@@ -44,7 +44,7 @@ export const BIVARIATE = {
   dark: [["#2A3441", "#3E5683", "#5C86C7"], ["#3F5A4A", "#4F7A86", "#5E9AB0"], ["#4F8A5E", "#5BA08A", "#6FC2B4"]],
 } as const;
 
-export function biColour(a: number | null | undefined, b: number | null | undefined, cutsA: number[], cutsB: number[], mode: Mode): string {
+export function biColor(a: number | null | undefined, b: number | null | undefined, cutsA: number[], cutsB: number[], mode: Mode): string {
   if (a == null || b == null || !Number.isFinite(a) || !Number.isFinite(b)) return NO_DATA[mode];
   return BIVARIATE[mode][Math.min(2, classOf(b, cutsB))][Math.min(2, classOf(a, cutsA))];
 }

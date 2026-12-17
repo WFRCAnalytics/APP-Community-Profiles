@@ -38,7 +38,7 @@ class Theme {
 
 export const theme = new Theme();
 
-// Colours the charts read from CSS variables, so they follow the theme without a second palette in code.
+// Colors the charts read from CSS variables, so they follow the theme without a second palette in code.
 export function palette() {
   const css = getComputedStyle(document.documentElement);
   const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;

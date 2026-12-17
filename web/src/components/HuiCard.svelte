@@ -1,7 +1,7 @@
 <script lang="ts">
   // Homes by housing type or by decade built, from WFRC's Housing Unit Inventory (a count of every residential parcel), where it covers
   // every area shown; otherwise the ACS chart passed as `fallback`. An area counts as covered when the inventory holds at least 90% of
-  // the units the ACS counts there (the inventory covers the Wasatch Front and some neighbours, each county at its own vintage).
+  // the units the ACS counts there (the inventory covers the Wasatch Front and some neighbors, each county at its own vintage).
   // One area is drawn as counts; two as shares, so areas of different sizes compare.
   import type { Snippet } from "svelte";
   import { app } from "../lib/app.svelte";
@@ -58,7 +58,7 @@
     <ChartCard
       {title}
       source={HUI(title, "Units by housing subtype and decade built, summed over the parcels inside the area.")}
-      note={`WFRC Housing Unit Inventory: every residential parcel with its housing type, unit count and approximate year built, mostly as of 2024. ${share ? "Shares of each area's homes." : "Homes (housing units)."} Parcels are placed by their centre point. It counts homes that exist, including vacant ones, so it can differ a little from the ACS.`}
+      note={`WFRC Housing Unit Inventory: every residential parcel with its housing type, unit count and approximate year built, mostly as of 2024. ${share ? "Shares of each area's homes." : "Homes (housing units)."} Parcels are placed by their center point. It counts homes that exist, including vacant ones, so it can differ a little from the ACS.`}
       {load}
       isEmpty={(d) => !d.rows.length}
       draw={(d, width, height, pal) => (view === "decade" ? columns : bars)({ rows: d.rows, order: d.order, seriesOrder: d.series, pal, format: fmt, tickFormat: share ? fmtPctTick : fmtCompact, labels: d.series.length === 1, width, height })}

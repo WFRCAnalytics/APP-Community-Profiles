@@ -1,7 +1,7 @@
 // Lays the report out as a PDF with react-pdf, set as a printed reference handbook:
 // - The cover is the area itself: its name set large on the basin navy beside a fine-line atlas of the state's counties with the
 //   area lit in amber, and six key figures beneath.
-// - A thumb index runs down the right edge of every page: each section owns a colour (theme SECTION_COLOR) and a tab at its own
+// - A thumb index runs down the right edge of every page: each section owns a color (theme SECTION_COLOR) and a tab at its own
 //   height, so a reader finds a section by thumb. The cover and contents show every tab; an inside page lights its own.
 // - Inside pages open with a large section number and the page's title, then one ruled row of key figures, then numbered figures,
 //   each with its note and source beneath. A running head and the page number frame every page.
@@ -83,7 +83,7 @@ function Furniture({ m, section }: { m: ReportModel; section: string }): ReactEl
   );
 }
 
-/** Which colour stands for which area: a filled dot for the selected area and a ring for the compared one, as in the app. */
+/** Which color stands for which area: a filled dot for the selected area and a ring for the compared one, as in the app. */
 function AreaKey({ m }: { m: ReportModel }): ReactElement | null {
   const { sel, cmp } = m.ctx;
   if (!cmp) return null;
@@ -95,8 +95,8 @@ function AreaKey({ m }: { m: ReportModel }): ReactElement | null {
   );
 }
 
-/** A page's opening: the section's number, large and light in the section's colour, beside the section's name and the page's title;
- *  the key to the two areas' colours at the right when two are compared. */
+/** A page's opening: the section's number, large and light in the section's color, beside the section's name and the page's title;
+ *  the key to the two areas' colors at the right when two are compared. */
 function SectionHeading({ m, section, num, title }: { m: ReportModel; section: string; num: number; title: string }): ReactElement {
   const g = GEO[m.orientation];
   const color = sectionColor(section);
@@ -217,8 +217,8 @@ function Chart({ data, w, h }: { data: PanelData; w: number; h: number }): React
 
 const noteLines = (note: string | undefined, w: number) => (note ? Math.min(4, Math.ceil((note.length * 6 * 0.5) / w)) : 0);
 
-/** A figure: a rule in its section's colour, its number and title, the chart, and the note and source at the foot. `fig` is its
- *  number ("3.2": the section, then the figure's place in it); `color` the section's colour. */
+/** A figure: a rule in its section's color, its number and title, the chart, and the note and source at the foot. `fig` is its
+ *  number ("3.2": the section, then the figure's place in it); `color` the section's color. */
 export function PanelView({ panel, w, h, fig, color = C.ink, kicker }: { panel: Panel; w: number; h: number; fig?: string; color?: string; kicker?: string }): ReactElement {
   const lines = noteLines(panel.note, w);
   const noteH = lines ? lines * 7.6 + 4 : 0;
@@ -514,7 +514,7 @@ function ContentsPage({ m }: { m: ReportModel }): ReactElement {
 
 // ---- indicator table ----------------------------------------------------------------------------------------------
 
-/** The section an appendix group belongs to, for its colour. */
+/** The section an appendix group belongs to, for its color. */
 const GROUP_SECTION: Record<string, string> = {
   Population: "People", "Households and housing": "Housing", "Income and education": "Income and poverty", Commuting: "Commute", Jobs: "Jobs and economy",
 };

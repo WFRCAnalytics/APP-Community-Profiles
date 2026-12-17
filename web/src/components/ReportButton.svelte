@@ -189,7 +189,7 @@
     </div>
 
     {#if format === "document"}
-      <!-- The shape of the report before it is built: one thumbnail per page, the cover in the frame colour. -->
+      <!-- The shape of the report before it is built: one thumbnail per page, the cover in the frame color. -->
       <ol class="strip" aria-label="Pages of the report">
         {#each thumbs as t, k}
           {#each Array(t.n) as _, j}

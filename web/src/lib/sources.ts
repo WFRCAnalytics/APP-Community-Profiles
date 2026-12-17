@@ -37,6 +37,9 @@ export function fromRate(title: string, spec: RateSpec): Source {
     formula: "Each group's rate is the sum of its first variables divided by the sum of its second (everyone in that group)." };
 }
 
+/** What LODES leaves out, for the "LODES8*" marks and the sources sheet. */
+export const LODES_COVERAGE = "LODES counts jobs covered by state unemployment insurance. It leaves out military, the self-employed and informal work, and some federal and farm jobs, so Hill Air Force Base and similar sites are greatly undercounted.";
+export const LODES_COVERAGE_URL = "https://lehd.ces.census.gov/doc/help/onthemap/FederalEmploymentInOnTheMap.pdf";
 export const LODES = (title: string, note?: string): Source => ({ title, kind: "lodes", note });
 export const QCEW = (title: string, note?: string): Source => ({ title, kind: "qcew", note });
 export const BEA = (title: string, note?: string): Source => ({ title, kind: "bea", note });

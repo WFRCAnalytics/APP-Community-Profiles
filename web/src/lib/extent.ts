@@ -1,5 +1,5 @@
 // The frame the map (Map tab) opens on (pure, so it is unit tested). The selected and compared areas get room around them, never less
-// than MIN_W by MIN_H degrees so a small city still shows its neighbours, and all of Utah when the area is very large.
+// than MIN_W by MIN_H degrees so a small city still shows its neighbors, and all of Utah when the area is very large.
 export type Bounds = [[number, number], [number, number]];
 export const MIN_W = 0.12, MIN_H = 0.09, ROOM = 1.6;
 

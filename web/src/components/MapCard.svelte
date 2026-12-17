@@ -40,6 +40,7 @@
   let idY = $state("");
   let layer = $state<"areas" | "tracts">("areas");
   let showCenters = $state(false);
+  let transparency = $state(0); // percent: 0 draws the shading as is, 100 shows only the basemap and the outlines
   let centersFailed = $state(false);
   const indX = $derived(BY_ID[idX]);
   const indY = $derived(idY ? BY_ID[idY] : null);
@@ -86,6 +87,7 @@
     return () => c.destroy();
   });
   $effect(() => { controller?.setMode(mode); });
+  $effect(() => { controller?.setTransparency(transparency / 100); });
   $effect(() => {
     const c = controller, on = showCenters;
     if (!c) return;
@@ -250,7 +252,7 @@
     </div>
     {:else}
     <div class="vars" data-tour="map-vars" data-export-skip>
-      <div class="vr"><span>Colour by</span><Dropdown bind:value={idX} options={mapInds.map((i) => ({ id: i.id, label: i.label }))} label="Colour the map by" /></div>
+      <div class="vr"><span>Color by</span><Dropdown bind:value={idX} options={mapInds.map((i) => ({ id: i.id, label: i.label }))} label="Color the map by" /></div>
       <div class="vr"><span>and</span><Dropdown bind:value={idY} options={[{ id: "", label: "No second variable" }, ...mapInds.filter((i) => i.id !== idX).map((i) => ({ id: i.id, label: i.label }))]} label="Add a second variable for a bivariate map" /></div>
     </div>
     {/if}
@@ -258,8 +260,8 @@
       {#if legend.bi}
         <div class="bi">
           <div class="grid" style:opacity={showCenters ? 0.55 : 1}>
-            {#each legend.bi.rows as row, r}{#each row as colour, c}
-              <i style="background:{colour}" class:sel={selCell?.[0] === r && selCell?.[1] === c} class:cmp={cmpCell?.[0] === r && cmpCell?.[1] === c}></i>
+            {#each legend.bi.rows as row, r}{#each row as color, c}
+              <i style="background:{color}" class:sel={selCell?.[0] === r && selCell?.[1] === c} class:cmp={cmpCell?.[0] === r && cmpCell?.[1] === c}></i>
             {/each}{/each}
           </div>
           <span class="ax y">{indY?.label} →</span>
@@ -274,6 +276,10 @@
           <div class="ends"><span>{growth ? signedShort(legend.edges[0]) : tick(legend.edges[0], indX.format, span)}</span><span>{growth ? signedShort(legend.edges[legend.edges.length - 1]) : tick(legend.edges[legend.edges.length - 1], indX.format, span)}</span></div>
         </div>
       {/if}
+      <div class="tr" data-export-skip data-hint="Make the shading more see-through to read the map beneath it">
+        <div class="tr-h"><label for="map-transparency">Transparency</label><output for="map-transparency">{transparency}%</output></div>
+        <input id="map-transparency" type="range" min="0" max="100" step="5" bind:value={transparency} style:--p="{transparency}%" aria-valuetext="{transparency} percent" />
+      </div>
       {#if showCenters}
         <div class="wc">
           {#if centersFailed}<span>Could not load the centers.</span>{:else}
@@ -303,6 +309,21 @@
   .vars { display: grid; gap: 4px; margin-bottom: 8px; }
   .vr { min-width: 0; display: flex; align-items: center; gap: 6px; }
   .vr span { width: 52px; flex: none; font-size: 0.7rem; }
+  /* Transparency: a name and its value above a slim track that fills with the accent as the shading fades. */
+  .tr { margin-top: 8px; }
+  .tr-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.7rem; margin-bottom: 2px; }
+  .tr-h output { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tr input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 18px; margin: 0; background: transparent; cursor: pointer; }
+  .tr input::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(to right, var(--accent) var(--p), var(--border) var(--p)); }
+  .tr input::-moz-range-track { height: 4px; border-radius: 99px; background: var(--border); }
+  .tr input::-moz-range-progress { height: 4px; border-radius: 99px; background: var(--accent); }
+  .tr input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.12s; }
+  .tr input::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform 0.12s; }
+  .tr input:hover::-webkit-slider-thumb, .tr input:active::-webkit-slider-thumb { transform: scale(1.18); }
+  .tr input:hover::-moz-range-thumb, .tr input:active::-moz-range-thumb { transform: scale(1.18); }
+  .tr input:focus-visible { outline: none; }
+  .tr input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tr input:focus-visible::-moz-range-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
   .map-sw { padding: 7px 12px; font-size: 0.78rem; font-weight: 600; color: var(--text); cursor: pointer; }
   .sw { gap: 8px; padding: 6px 12px 6px 8px; }
   .track { position: relative; width: 28px; height: 16px; flex: none; border-radius: 99px; background: var(--border); transition: background 0.15s; }

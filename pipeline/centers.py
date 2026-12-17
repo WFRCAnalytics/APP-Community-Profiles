@@ -2,7 +2,7 @@
 
 Reads raw/wfrc/centers.geojson (downloaded by `profiles wfrc`, already simplified to about 20 m) and writes
 data/wfrc/centers.geojson with each shape's name (CenterName), type (CenterType) and city (City), coordinates rounded to five
-decimals (about a metre). The map colours them by type in the layer's own renderer colours (see web/src/lib/centers.ts).
+decimals (about a meter). The map colors them by type in the layer's own renderer colors (see web/src/lib/centers.ts).
 """
 from __future__ import annotations
 

@@ -23,11 +23,11 @@
   <Tiles wc={["jobs_auto", "jobs_transit"]} ids={["unemployment", "labor_force"]} jobs workers={false} />
   {#if sub === "jobs"}
     <div class="g lead">
-      <CardSwitch items={[{ id: "jobs", label: "Jobs located here" }, { id: "proj", label: "Projected jobs" }, { id: "workers", label: "Workers who live here" }]}>
+      <CardSwitch items={[{ id: "jobs", label: "Jobs located here" }, { id: "proj", label: "Projected jobs" }, { id: "workers", label: "Worker population" }]}>
         {#snippet children(k)}
           {#if k === "jobs"}<SeriesCard kind="jobs" title="Jobs over time" />
           {:else if k === "proj"}<GrowthCard measure="jobs" title="Jobs to 2050" />
-          {:else}<SeriesCard kind="workers" title="Workers who live here over time" />{/if}
+          {:else}<SeriesCard kind="workers" title="Worker population over time" />{/if}
         {/snippet}
       </CardSwitch>
       <LodesCard id="a" initial="age" />
@@ -42,11 +42,11 @@
     <!-- The ACS measures exist only for counties and the state; the region and the RPO get the QCEW chart alone. -->
     {@const acs = app.selected?.type === "county" || app.selected?.type === "state"}
     <div class={acs ? "g lead" : "g"} style={acs ? "" : "grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)"}>
-      <CardSwitch items={[{ id: "employment", label: "Jobs" }, { id: "estabs", label: "Establishments" }, { id: "avg_annual_pay", label: "Average pay" }]}>
+      <CardSwitch items={[{ id: "employment", label: "Jobs" }, { id: "estabs", label: "Establishments" }, { id: "avg_annual_pay", label: "Avg pay" }]}>
         {#snippet children(k)}
           {#if k === "employment"}<EconomyCard measure="employment" title="Jobs covered by unemployment insurance" />
           {:else if k === "estabs"}<EconomyCard measure="estabs" title="Establishments" />
-          {:else}<EconomyCard measure="avg_annual_pay" title="Average annual pay" />{/if}
+          {:else}<EconomyCard measure="avg_annual_pay" title="Avg annual pay" />{/if}
         {/snippet}
       </CardSwitch>
       {#if acs}

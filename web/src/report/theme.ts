@@ -1,4 +1,4 @@
-// Colours and fonts for the PDF report. The PDF is drawn by react-pdf and cannot read CSS variables, so the app's light tokens
+// Colors and fonts for the PDF report. The PDF is drawn by react-pdf and cannot read CSS variables, so the app's light tokens
 // (app.css) are written out as literal hex. The report is always light, whatever theme the reader is using. The face is the app's
 // Overpass, as static .woff files bundled with the build, so a report renders the same offline.
 import { Font } from "@react-pdf/renderer";
@@ -36,8 +36,8 @@ export const C = {
   amberInk: "#85560a",
 } as const;
 
-/** Each section's colour, from the Wasatch Choice palette (reference_wasatch-choice-colors), used only to find a section: its
- *  number, its figure numbers and its tab on the page edge. Charts keep the area colours above. */
+/** Each section's color, from the Wasatch Choice palette (reference_wasatch-choice-colors), used only to find a section: its
+ *  number, its figure numbers and its tab on the page edge. Charts keep the area colors above. */
 export const SECTION_COLOR: Record<string, string> = {
   Overview: "#10313f", People: "#a62966", Households: "#e65937", Housing: "#e0901f", "Income and poverty": "#8e6bb8",
   Education: "#3d5a80", "Jobs and economy": "#116466", Commute: "#4c7a6b", Maps: "#7a8497", Appendix: "#56656e",
@@ -46,7 +46,7 @@ export const sectionColor = (section: string) => SECTION_COLOR[section] ?? C.fra
 /** The cover's accent: the area lit on the locator and the kicker above its name. */
 export const AMBER = "#f2a03e";
 
-/** Tones of one area's colour for the parts of a whole, strongest first (the app's 100 / 42 / 22 / 12 percent mixes with white). */
+/** Tones of one area's color for the parts of a whole, strongest first (the app's 100 / 42 / 22 / 12 percent mixes with white). */
 export function tones(hex: string, n: number): string[] {
   const steps = n <= 4 ? [1, 0.42, 0.22, 0.12] : Array.from({ length: n }, (_, i) => 1 - (0.88 * i) / (n - 1));
   const [r, g, b] = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));

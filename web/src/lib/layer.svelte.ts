@@ -94,7 +94,7 @@ export const TARGETS: Record<string, Target> = {
   median_income: T("economy", "income", undefined, "Median household income"),
   low_income: T("economy", "income", "low", "Households under $25,000"),
   high_income: T("economy", "income", "high", "Households at $100,000"),
-  avg_hh_size: T("people", "households", "avg_hh_size", "Average household size"),
+  avg_hh_size: T("people", "households", "avg_hh_size", "Avg household size"),
   living_alone: T("people", "households", "living_alone", "One-person households"),
   married: T("people", "households", "types", "Household types"),
   renters: T("people", "households", undefined, "Own or rent"),
@@ -119,5 +119,5 @@ export const TARGETS: Record<string, Target> = {
   ...Object.fromEntries(["wc:pop", "wc:hh", "wc:ht_share", "wc:h_cost", "wc:t_cost", "wc:jobs_auto", "wc:jobs_transit", "wc:walk_transit"].map((k) => [k, T("overview", undefined, undefined, "Wasatch Choice progress")])),
   "lodes:jobs": T("economy", "jobs", "jobs", "Jobs over time"),
   "bea:jobs": T("economy", "jobs", "proj", "Jobs to"),
-  "lodes:workers": T("economy", "jobs", "workers", "Workers who live here"),
+  "lodes:workers": T("economy", "jobs", "workers", "Worker population"),
 };

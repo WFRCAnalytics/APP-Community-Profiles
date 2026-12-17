@@ -32,7 +32,7 @@ function radius(v: string, w: number, h: number): number {
   return Math.min(v.endsWith("%") ? (n / 100) * Math.min(w, h) : n, w / 2, h / 2);
 }
 
-// A left-to-right or top-to-bottom linear gradient with evenly spaced colours (a legend ramp), as an SVG gradient; its id, or
+// A left-to-right or top-to-bottom linear gradient with evenly spaced colors (a legend ramp), as an SVG gradient; its id, or
 // null for any other background image.
 function gradient(bg: string, c: Ctx): string | null {
   const m = bg.match(/^linear-gradient\((.*)\)$/);
@@ -266,7 +266,7 @@ const CRC = (() => {
 })();
 const crc32 = (b: Uint8Array) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 
-// A pHYs chunk after the header says how many pixels make a metre, so the image is placed at its intended print size.
+// A pHYs chunk after the header says how many pixels make a meter, so the image is placed at its intended print size.
 function withDpi(png: Uint8Array, dpi: number): Uint8Array<ArrayBuffer> {
   const ppm = Math.round(dpi / 0.0254);
   const chunk = new Uint8Array(21);
@@ -275,7 +275,7 @@ function withDpi(png: Uint8Array, dpi: number): Uint8Array<ArrayBuffer> {
   chunk.set([0x70, 0x48, 0x59, 0x73], 4); // "pHYs"
   v.setUint32(8, ppm);
   v.setUint32(12, ppm);
-  chunk[16] = 1; // unit: metre
+  chunk[16] = 1; // unit: meter
   v.setUint32(17, crc32(chunk.subarray(4, 17)));
   const at = 8 + 25; // signature, then the IHDR chunk
   const out = new Uint8Array(png.length + chunk.length);

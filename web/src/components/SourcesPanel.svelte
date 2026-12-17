@@ -6,7 +6,7 @@
   import { app, TABS } from "../lib/app.svelte";
   import { variableInfo } from "../lib/data";
   import { layer, type Entry } from "../lib/layer.svelte";
-  import { tablesOf, type Part, type Source } from "../lib/sources";
+  import { LODES_COVERAGE, LODES_COVERAGE_URL, tablesOf, type Part, type Source } from "../lib/sources";
   import { site } from "../lib/site";
   import { STAND_IN } from "../lib/progress";
   import { METHODS } from "../lib/format";
@@ -146,10 +146,11 @@
                     <p>U.S. Bureau of Economic Analysis, <a href="https://bea.gov/products/employment-county-metro-and-other-areas" target="_blank" rel="noopener">employment by county</a> (table CAEMP25N, <a href="https://apps.bea.gov/regional/zip/CAEMP25N.zip" target="_blank" rel="noopener">download</a>): every job, wage and salary and self-employed, including farm and military, 2001 to 2022. BEA discontinued the county table in 2024, so 2022 is the last year. The AOG and Morgan RPO are the sums of their counties.</p>
                     <p class="muted">The same count as the Gardner Policy Institute's job projections. Cities and workshop areas, which BEA does not cover, use LEHD LODES.</p>
                   {:else if s.kind === "hui"}
-                    <p>Wasatch Front Regional Council, <a href="https://www.arcgis.com/home/item.html?id=a518a7248bc64ad1a231ef82fcb1e0d9" target="_blank" rel="noopener">Housing Unit Inventory</a>: every residential parcel with its housing type, unit count and approximate year built, mostly as of 2024. Summed over the parcels whose centre point is inside the area.</p>
+                    <p>Wasatch Front Regional Council, <a href="https://www.arcgis.com/home/item.html?id=a518a7248bc64ad1a231ef82fcb1e0d9" target="_blank" rel="noopener">Housing Unit Inventory</a>: every residential parcel with its housing type, unit count and approximate year built, mostly as of 2024. Summed over the parcels whose center point is inside the area.</p>
                     <p class="muted">Shown where the inventory holds at least 90% of the homes the ACS counts in every area shown; elsewhere this chart uses the American Community Survey.</p>
                   {:else if s.kind === "lodes"}
                     <p><a href="https://lehd.ces.census.gov/data/#lodes" target="_blank" rel="noopener">LEHD Origin-Destination Employment Statistics</a> version 8, {lodesYear}, U.S. Census Bureau. All jobs, summed from census blocks.</p>
+                    <p class="muted">{LODES_COVERAGE} <a href={LODES_COVERAGE_URL} target="_blank" rel="noopener">How federal jobs are counted</a></p>
                     {#if s.note}<p class="muted">{s.note}</p>{/if}
                   {:else if s.kind === "qcew"}
                     <p><a href="https://www.bls.gov/cew/" target="_blank" rel="noopener">Quarterly Census of Employment and Wages</a>, {qcewYear}, U.S. Bureau of Labor Statistics. County annual averages.</p>

@@ -1,19 +1,19 @@
-// The picture on the area plate: the area's own boundary, the neighbouring areas of the same kind, and the compared area, fitted to
+// The picture on the area plate: the area's own boundary, the neighboring areas of the same kind, and the compared area, fitted to
 // the plate. Contour rings around the boundary (lines of equal distance, traced from a distance field with d3-contour) are still
-// available with `count`, but the plate now draws none: it shows the area as a raised tile among its neighbours.
+// available with `count`, but the plate now draws none: it shows the area as a raised tile among its neighbors.
 import { contours } from "d3-contour";
 import { geojson } from "./data";
 
 type Ring = number[][];
 const ringsOf = (g: any): Ring[] => (!g ? [] : g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : []);
 
-// `near`, one per neighbour in `others`: 1 for a neighbour touching the area, falling to 0 for one far from it (about one area-size
+// `near`, one per neighbor in `others`: 1 for a neighbor touching the area, falling to 0 for one far from it (about one area-size
 // away), so the context thins out around the area's own shape instead of at the picture's edge.
 // `size`: the area's larger side on screen, for scaling effects around it (the plate's halo).
 export interface Plate { width: number; height: number; rings: { d: string; i: number }[]; shape: string; others: string[]; near: number[]; compare: string | null; size: number }
 
-export function plate({ shape, neighbours = [], compare = null, width = 640, height = 270, fill = 0.66, step = 11, count = 14 }: {
-  shape: any; neighbours?: any[]; compare?: any; width?: number; height?: number; fill?: number; step?: number; count?: number;
+export function plate({ shape, neighbors = [], compare = null, width = 640, height = 270, fill = 0.66, step = 11, count = 14 }: {
+  shape: any; neighbors?: any[]; compare?: any; width?: number; height?: number; fill?: number; step?: number; count?: number;
 }): Plate | null {
   const own = ringsOf(shape);
   if (!own.length) return null;
@@ -27,7 +27,7 @@ export function plate({ shape, neighbours = [], compare = null, width = 640, hei
   const path = (rs: Ring[]) => rs.map((r) => "M" + r.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("L") + "Z").join("");
 
   // Distance from every cell of a coarse grid to the boundary (zero inside), then contours of it at equal steps. Skipped with no rings.
-  // How near each neighbour comes to the area: its closest point to the area's box on screen, against the area's size.
+  // How near each neighbor comes to the area: its closest point to the area's box on screen, against the area's size.
   const bx0 = X(lon0), bx1 = X(lon1), by0 = Y(lat1), by1 = Y(lat0), size = Math.max(bx1 - bx0, by1 - by0);
   const nearness = (rs: Ring[]) => {
     let best = Infinity;
@@ -41,7 +41,7 @@ export function plate({ shape, neighbours = [], compare = null, width = 640, hei
     for (const r of rs) for (const p of r) { const x = X(p[0]), y = Y(p[1]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     return x1 > -20 && x0 < width + 20 && y1 > -20 && y0 < height + 20;
   };
-  const kept = neighbours.map(ringsOf).filter((rs) => rs.length && visible(rs));
+  const kept = neighbors.map(ringsOf).filter((rs) => rs.length && visible(rs));
   const nbrPaths = kept.map(path), near = kept.map(nearness);
   if (count <= 0) {
     const cmp0 = ringsOf(compare);
@@ -79,7 +79,7 @@ export function plate({ shape, neighbours = [], compare = null, width = 640, hei
     d: c.coordinates.flat().map((r) => "M" + r.map((p) => `${(p[0] * cell).toFixed(1)},${(p[1] * cell).toFixed(1)}`).join("L") + "Z").join(""),
   }));
 
-  // Neighbours: only those that reach into the picture.
+  // Neighbors: only those that reach into the picture.
   const cmp = ringsOf(compare);
   return { width, height, rings, shape: path(own), others: nbrPaths, near, compare: cmp.length && visible(cmp) ? path(cmp) : null, size };
 }
@@ -95,7 +95,7 @@ export async function areaPlate(sel: { id: string; type: string }, cmp: { id: st
   const [shapes, others, counties] = await Promise.all([geojson(sel.type), cmp && cmp.type !== "state" ? geojson(cmp.type) : null, wide ? geojson("county") : null]);
   const shape = feature(shapes, sel.id);
   if (!shape) return null;
-  const neighbours = wide ? counties.features.map((f: any) => f.geometry)
+  const neighbors = wide ? counties.features.map((f: any) => f.geometry)
     : ["place", "county", "fws", "center"].includes(sel.type) ? shapes.features.filter((f: any) => f.properties.id !== sel.id && !String(f.properties.id).startsWith("other")).map((f: any) => f.geometry) : [];
-  return plate({ shape: shape.geometry, neighbours, compare: cmp ? feature(others, cmp.id)?.geometry : null, width: 720, height: 250, fill: 0.66, count: 0 });
+  return plate({ shape: shape.geometry, neighbors, compare: cmp ? feature(others, cmp.id)?.geometry : null, width: 720, height: 250, fill: 0.66, count: 0 });
 }

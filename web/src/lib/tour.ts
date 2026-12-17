@@ -10,15 +10,15 @@ const KEY = "wfrc-profiles-tour-off";
 type Step = { tab: "overview" | "people" | "map"; target: string; title: string; text: string; side?: "top" | "bottom" | "left" | "right" };
 
 const STEPS: Step[] = [
-  { tab: "overview", target: '[data-tour="search"]', title: "Pick an area", text: "Search or browse counties, cities, regions and more. Everything on the page follows the area you choose.", side: "bottom" },
-  { tab: "overview", target: '[data-tour="rail"]', title: "Categories", text: "Move between people, housing, the economy, getting around and the full indicator table. The map is the last button.", side: "right" },
-  { tab: "people", target: '[data-tour="subtabs"]', title: "Topics within a category", text: "Each category splits into topics. This is the People tab; the others work the same way.", side: "bottom" },
+  { tab: "overview", target: '[data-tour="search"]', title: "Pick an area", text: "Search or browse counties, cities, regions and more. The data shown is for the area you choose.", side: "bottom" },
+  { tab: "overview", target: '[data-tour="rail"]', title: "Categories", text: "Move between people, housing, the economy, getting around and the full indicator table. The last button provides a map-based view.", side: "right" },
+  { tab: "people", target: '[data-tour="subtabs"]', title: "Topics within a category", text: "Each category contains a range of topics. This is the People category showing the Age topic; the other category buttons work the same way.", side: "bottom" },
   { tab: "people", target: '[data-tour="year"]', title: "Change the year", text: "On the topic tabs every figure is for one American Community Survey year. Click the year to pick another, or press Play to step through them all. The overview always shows the latest data.", side: "bottom" },
-  { tab: "people", target: '[data-tour="compare"]', title: "Compare two areas", text: "Put a second area next to this one in every chart, table and map.", side: "bottom" },
+  { tab: "people", target: '[data-tour="compare"]', title: "Compare two areas", text: "Selecting a comparison area will show that second area in every chart, table and map.", side: "bottom" },
   { tab: "people", target: '[data-tour="report"]', title: "Download a PDF report", text: "A designed profile of the chosen area, as a letter-size document or a 24 × 36 in poster.", side: "bottom" },
-  { tab: "map", target: '[data-tour="map"]', title: "The map", text: "Every area of the same kind, shaded by one variable. Hover for the value and its trend, click to select, hold Shift and click to compare.", side: "right" },
+  { tab: "map", target: '[data-tour="map"]', title: "The map", text: "Geographic areas of the same level are colored by one variable of your choosing. Hover for the value and its trend, click to make that area the selected community, hold Shift and click to compare.", side: "right" },
   { tab: "map", target: '[data-tour="map-layer"]', title: "Census tracts", text: "This is not a geography filter. Turn it on to draw the same variable for the small census tracts instead of whole counties or cities, for a finer look.", side: "bottom" },
-  { tab: "map", target: '[data-tour="map-vars"]', title: "Change what it shows", text: "Choose the variable that colours the map. Add a second one to see where two things overlap.", side: "top" },
+  { tab: "map", target: '[data-tour="map-vars"]', title: "Change what it shows", text: "Choose the variable that colors the map. Add a second one to see where two things overlap.", side: "top" },
   { tab: "map", target: '[data-tour="map-expand"]', title: "Expand the map", text: "Open the map full screen for a closer look. Press Esc or the same button to come back.", side: "left" },
 ];
 

@@ -158,7 +158,7 @@ export const SPECS: Record<string, Spec> = {
     { label: "Drove alone", vars: codes("B08301", 3) }, { label: "Carpooled", vars: codes("B08301", 4) },
     { label: "Public transportation", vars: codes("B08301", 10) }, { label: "Walked", vars: codes("B08301", 19) },
     { label: "Bicycle", vars: codes("B08301", 18) }, { label: "Taxi, motorcycle or other", vars: codes("B08301", 16, 17, 20) },
-    { label: "Worked from home", vars: codes("B08301", 21) }] },
+    { label: "Worked at home", vars: codes("B08301", 21) }] },
   travelTime: { ordered: true, topic: "commute", den: codes("B08303", 1), categories: [
     { label: "Under 10 minutes", vars: codes("B08303", 2, 3) }, { label: "10 to 19", vars: codes("B08303", 4, 5) },
     { label: "20 to 29", vars: codes("B08303", 6, 7) }, { label: "30 to 44", vars: codes("B08303", 8, 9, 10) },

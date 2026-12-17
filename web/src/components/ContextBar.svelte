@@ -1,7 +1,7 @@
 <script lang="ts">
   // The area header, on the frame. Overview has the full plate: the area's name, large, with its kind and county, the compared area,
   // the year (every 5-year estimate as a tick, with Play), and on the right, in its own space, the area's boundary with contour rings
-  // and its neighbours, the compared area outlined and named in brine. Every other tab has the compact bar instead: a small map of
+  // and its neighbors, the compared area outlined and named in brine. Every other tab has the compact bar instead: a small map of
   // Utah marking the area, the name, the compared area and the year in one row, held at the top of the window as the page scrolls.
   // On Overview the same bar slides in once the plate has scrolled away. The tab's key figures follow (Tiles moves them here).
   import { onDestroy } from "svelte";
@@ -100,7 +100,7 @@
       const one = (fc: any, id: string) => fc?.features.find((f: any) => f.properties.id === id) ?? null;
       const m = silhouette({ state: state.features[0], shape: one(shapes, sel.id), other: cmp ? one(others, cmp.id) : null, width: 34, height: 42 });
       mark = m;
-      // The compared area's centre, from its drawn outline.
+      // The compared area's center, from its drawn outline.
       const n = m.other?.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [];
       const xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2 === 1);
       const c = xs.length ? { cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2 } : null;
@@ -192,7 +192,7 @@
       <!-- The map has its own space, so nothing sits over it; it is fitted whole and fades out at its edge. -->
       <div class="plate-art" aria-hidden="true">
         {#if pic}
-          <!-- A raised tile: the neighbours are faint tiles parted by thin gaps of the frame colour, the area itself a solid tile lifted
+          <!-- A raised tile: the neighbors are faint tiles parted by thin gaps of the frame color, the area itself a solid tile lifted
                above them on a soft shadow. -->
           <!-- Drawn wide enough to fill its column (slice crops a little top or bottom rather than leave empty sides). -->
           <svg viewBox="0 0 {pic.width} {pic.height}" preserveAspectRatio="xMidYMid slice" focusable="false">

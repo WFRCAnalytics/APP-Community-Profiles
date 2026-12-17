@@ -1,6 +1,6 @@
 // Lays out the poster: one page of 24 by 36 inches, in the document's identity. A navy band carries the area's name set large, the
 // state's counties with the area lit (as on the document's cover) and the QR code to the live profile; two ruled rows of key figures
-// follow; then the panels, each topped by a rule in its topic's colour and named by its topic (the document's section colours). The
+// follow; then the panels, each topped by a rule in its topic's color and named by its topic (the document's section colors). The
 // page is designed on a canvas half the sheet's size (CANVAS in posterBuild.ts) and scaled up by ZOOM, so every figure, chart and
 // map written for the document is reused and comes out at poster size.
 import { Document, Link, Page, Text, View, type DocumentProps } from "@react-pdf/renderer";

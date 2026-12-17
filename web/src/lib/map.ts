@@ -208,9 +208,9 @@ export class MapController {
     }
     const add = (layer: maplibregl.LayerSpecification) => map.addLayer(layer, before);
     const line = mode === "dark" ? "#0A1F2E" : "#FFFFFF";
-    add({ id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": NO_DATA[mode], "fill-opacity": this.centers ? 0.45 : 0.88, "fill-color-transition": { duration: 600, delay: 0 } } });
+    add({ id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": NO_DATA[mode], "fill-opacity": this.shading(), "fill-color-transition": { duration: 600, delay: 0 } } });
     add({ id: "areas-line", type: "line", source: "areas", paint: { "line-color": line, "line-width": 0.8, "line-opacity": 0.9 } });
-    add({ id: "tracts-fill", type: "fill", source: "tracts", paint: { "fill-color": NO_DATA[mode], "fill-opacity": this.centers ? 0.45 : 0.88, "fill-color-transition": { duration: 600, delay: 0 } } });
+    add({ id: "tracts-fill", type: "fill", source: "tracts", paint: { "fill-color": NO_DATA[mode], "fill-opacity": this.shading(), "fill-color-transition": { duration: 600, delay: 0 } } });
     add({ id: "tracts-line", type: "line", source: "tracts", paint: { "line-color": line, "line-width": 0.4, "line-opacity": 0.8 } });
     // Wasatch Choice centers and districts over the shading, in WFRC's colors by type.
     const vis = this.centers ? "visible" : "none";
@@ -353,8 +353,22 @@ export class MapController {
     (map.getSource("centers") as maplibregl.GeoJSONSource).setData(fc ?? EMPTY);
     for (const id of ["centers-fill", "centers-line"]) map.setLayoutProperty(id, "visibility", fc ? "visible" : "none");
     // The shading steps back while centers are shown, so both can be read.
-    for (const id of ["areas-fill", "tracts-fill"]) map.setPaintProperty(id, "fill-opacity", fc ? 0.45 : 0.88);
+    this.applyShading();
     if (!fc) this.tooltip.hideTip();
+  }
+
+  // How see-through the shading is, 0 (as drawn) to 1 (clear), so the basemap beneath can be read; outlines and labels stay.
+  private fade = 0;
+  setTransparency(t: number) {
+    this.fade = Math.min(1, Math.max(0, t));
+    this.applyShading();
+  }
+  // The shading's opacity: it steps back while centers are shown, then fades by the transparency.
+  private shading() { return (this.centers ? 0.45 : 0.88) * (1 - this.fade); }
+  private applyShading() {
+    const map = this.map;
+    if (!map.getLayer("areas-fill")) return; // installed with the next style
+    for (const id of ["areas-fill", "tracts-fill"]) map.setPaintProperty(id, "fill-opacity", this.shading());
   }
 
   update(view: MapView) {
@@ -373,9 +387,10 @@ export class MapController {
     if (!view) return "";
     const mode = this.mode, areas = view.layer === "areas", line = mode === "dark" ? "#0A1F2E" : "#FFFFFF";
     const out: string[] = [`<g fill-rule="evenodd" stroke="${line}" stroke-width="${areas ? 0.8 : 0.4}" stroke-linejoin="round">`];
+    const svgFade = +((this.centers ? 0.45 : 1) * (1 - this.fade)).toFixed(3);
     for (const f of view.shapes.features) {
       const id = String(f.properties?.id), d = geoPath(map, f.geometry);
-      if (d) out.push(`<path d="${d}" fill="${this.colors.get(id) ?? NO_DATA[mode]}"${this.centers ? ' fill-opacity="0.45"' : ""}><title>${xmlEscape(view.names.get(id) ?? id)}</title></path>`);
+      if (d) out.push(`<path d="${d}" fill="${this.colors.get(id) ?? NO_DATA[mode]}"${svgFade < 1 ? ` fill-opacity="${svgFade}"` : ""}><title>${xmlEscape(view.names.get(id) ?? id)}</title></path>`);
     }
     out.push("</g>");
     if (this.centers) {

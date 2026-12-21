@@ -27,7 +27,7 @@
 
 <header class="nav">
   <a class="logo-link" href="https://wfrc.utah.gov" aria-label="Wasatch Front Regional Council (wfrc.utah.gov)"><img class="wfrc-logo" src={logoWhite} alt="" width="53" height="30" /></a>
-  <h1 class="brand">Community profiles</h1>
+  <h1 class="brand">Community Profiles</h1>
   {#if showDraft}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <span class="draft" tabindex="0" role="note" data-hint="Not every number has been checked yet" aria-label="Draft: not every number has been checked yet">Draft</span>

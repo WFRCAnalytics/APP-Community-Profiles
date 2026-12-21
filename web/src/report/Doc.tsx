@@ -360,7 +360,7 @@ function Cover({ m }: { m: ReportModel }): ReactElement {
         <View style={{ position: "absolute", left: 0, top: 0, width: g.W, height: field, backgroundColor: C.frame }} />
         <View style={{ position: "absolute", left: g.L, top: 42 }}>
           <Text style={body(9.6, { color: C.white, fontWeight: 700 })}>Wasatch Front Regional Council</Text>
-          <Text style={body(9, { color: "#9fb3ba", marginTop: 2 })}>Community profiles</Text>
+          <Text style={body(9, { color: "#9fb3ba", marginTop: 2 })}>Community Profiles</Text>
         </View>
         <View style={{ position: "absolute", left: 336, top: 70 }}><Locator loc={m.locator} w={216} h={300 - lift} /></View>
         <View style={{ position: "absolute", left: g.L, top: 218 - lift, width: 300 }}>
@@ -400,7 +400,7 @@ function Cover({ m }: { m: ReportModel }): ReactElement {
       <View style={{ position: "absolute", left: 0, top: 0, width: col, height: g.H, backgroundColor: C.frame }} />
       <View style={{ position: "absolute", left: 32, top: 34 }}>
         <Text style={body(9.6, { color: C.white, fontWeight: 700 })}>Wasatch Front Regional Council</Text>
-        <Text style={body(9, { color: "#9fb3ba", marginTop: 2 })}>Community profiles</Text>
+        <Text style={body(9, { color: "#9fb3ba", marginTop: 2 })}>Community Profiles</Text>
       </View>
       <View style={{ position: "absolute", left: 32, top: 104, width: col - 56 }}>
         <Text style={body(10.5, { color: AMBER, fontWeight: 700, marginBottom: 5 })}>Community profile</Text>

@@ -116,8 +116,14 @@
         {:else}
           {@const i = areaRows.indexOf(r)}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <li id="opt-{r.geo.geo_id}" role="option" aria-selected={i === active} onclick={() => choose(r.geo)} onmousemove={() => (active = i)}>
-            <span class="name">{label(r.geo)}{#if r.geo.geo_id === app.id} <span class="kind">(open)</span>{/if}</span>
+          <li id="opt-{r.geo.geo_id}" role="option" aria-selected={i === active} aria-current={r.geo.geo_id === app.id ? "true" : undefined} onclick={() => choose(r.geo)} onmousemove={() => (active = i)}>
+            <span class="name">{label(r.geo)}</span>
+            {#if r.geo.geo_id === app.id}<span class="here" title="The area you have open">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <mask id="open-check" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" /><path d="M7.4 12.4l3.1 3.1 6.1-6.6" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></mask>
+                <circle cx="12" cy="12" r="10.5" fill="currentColor" mask="url(#open-check)" />
+              </svg>
+            </span>{/if}
             <span class="kind">{KIND_LABEL[r.geo.geo_type]}</span>
             {#if mode === "area"}<button class="act" onclick={(e) => { e.stopPropagation(); choose(r.geo, true); }} aria-label="Compare with {label(r.geo)}">Compare</button>{/if}
           </li>

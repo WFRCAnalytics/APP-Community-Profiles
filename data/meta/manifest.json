@@ -878,8 +878,7 @@
     ]
   },
   "wfrc_projections": {
-    "areas": 286,
-    "city_areas_outside_utah": [],
+    "areas": 331,
     "city_areas_without_a_place": [
       "Box Elder County North",
       "Box Elder County South",
@@ -918,7 +917,45 @@
       "West Mountain",
       "Westside Mountains"
     ],
-    "rows": 27456,
-    "source": "WFRC travel-model city-area projections, RTP 2023 (tdm_population.geojson, tdm_households.geojson, tdm_jobs.geojson)"
+    "places_from_zones": [
+      "4902960",
+      "4905050",
+      "4906700",
+      "4909725",
+      "4910440",
+      "4912200",
+      "4916490",
+      "4919020",
+      "4920780",
+      "4920850",
+      "4921990",
+      "4923640",
+      "4927270",
+      "4927902",
+      "4936730",
+      "4942010",
+      "4943110",
+      "4944870",
+      "4947180",
+      "4951470",
+      "4952460",
+      "4959555",
+      "4960270",
+      "4964230",
+      "4969280",
+      "4970190",
+      "4971255",
+      "4971455",
+      "4972060",
+      "4972170",
+      "4972720",
+      "4974095",
+      "4975470",
+      "4976280",
+      "4981190",
+      "4984950"
+    ],
+    "rows": 31776,
+    "source": "WFRC travel-model zone projections, RTP 2023 (taz_population.geojson, taz_households.geojson, taz_jobs.geojson)"
   }
 }

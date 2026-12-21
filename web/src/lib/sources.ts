@@ -40,6 +40,8 @@ export function fromRate(title: string, spec: RateSpec): Source {
 /** What LODES leaves out, for the "LODES8*" marks and the sources sheet. */
 export const LODES_COVERAGE = "LODES counts jobs covered by state unemployment insurance. It leaves out military, the self-employed and informal work, and some federal and farm jobs, so Hill Air Force Base and similar sites are greatly undercounted.";
 export const LODES_COVERAGE_URL = "https://lehd.ces.census.gov/doc/help/onthemap/FederalEmploymentInOnTheMap.pdf";
+/** The line under an area's name on the PDF report, the poster and the report pop-up: names the main source and says there are others, so it holds for every figure in them. */
+export const profileBasis = (v: number) => `Regional metrics from the Census ACS (${v - 4}–${String(v).slice(2)}) and other sources`;
 export const LODES = (title: string, note?: string): Source => ({ title, kind: "lodes", note });
 export const QCEW = (title: string, note?: string): Source => ({ title, kind: "qcew", note });
 export const BEA = (title: string, note?: string): Source => ({ title, kind: "bea", note });

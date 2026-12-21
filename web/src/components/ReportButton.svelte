@@ -6,6 +6,7 @@
   import { formatHash } from "../lib/hash";
   import { site } from "../lib/site";
   import Icon from "./Icon.svelte";
+  import { profileBasis } from "../lib/sources";
   import { DEFAULT_SECTIONS, PRESETS, SECTIONS, pageCount } from "../report/sections";
 
   const KEY = "wfrc-profiles-report-orientation", FORMAT_KEY = "wfrc-profiles-report-format", SECTIONS_KEY = "wfrc-profiles-report-sections";
@@ -123,7 +124,7 @@
     <div class="top">
       <div>
         <h2>PDF report</h2>
-        <p class="sub">{app.selected?.label}{app.compare ? ` compared with ${app.compare.label}` : ""}, {app.v - 4}–{app.v} American Community Survey</p>
+        <p class="sub">{app.selected?.label}{app.compare ? ` compared with ${app.compare.label}` : ""} · {profileBasis(app.v)}</p>
       </div>
       <button class="x" type="button" aria-label="Close" disabled={busy} onclick={() => (open = false)}><Icon name="x" size={20} /></button>
     </div>

@@ -8,6 +8,7 @@ import type { ReactElement } from "react";
 import { Locator, PanelView, Qr, TileView, kindOf } from "./Doc";
 import { CANVAS, GRID, SHEET, ZOOM, type PosterModel } from "./posterBuild";
 import { AMBER, C, F, sectionColor } from "./theme";
+import { profileBasis } from "../lib/sources";
 
 const M = 24, GAP = 12, ROW_GAP = 12, FOOT = 26;
 const body = (size: number, extra: object = {}) => ({ fontFamily: F.body, fontSize: size, color: C.ink, ...extra });
@@ -41,7 +42,7 @@ function Poster({ m }: { m: PosterModel }): ReactElement {
         <Text style={body(8.6, { color: C.white, fontWeight: 700 })}>Wasatch Front Regional Council</Text>
         <Text style={body(10, { color: AMBER, fontWeight: 700, marginTop: portrait ? 22 : 14 })}>Community profile</Text>
         <Text style={body(nameSize, { color: C.white, fontWeight: 900, lineHeight: 0.95, letterSpacing: -1.6, marginTop: 3 })}>{sel.label}</Text>
-        <Text style={body(9, { color: C.salt2, marginTop: 6 })}>{kindOf(sel.type)}, {m.ctx.v - 4}–{m.ctx.v} American Community Survey and other sources{cmp ? "" : "."}</Text>
+        <Text style={body(9, { color: C.salt2, marginTop: 6 })}>{kindOf(sel.type)} · {profileBasis(m.ctx.v)}{cmp ? "" : "."}</Text>
         {cmp && <Text style={body(9, { color: C.white, marginTop: 2 })}>Compared with <Text style={{ fontWeight: 700, color: C.brineOnFrame }}>{cmp.label}</Text>: {sel.label} in blue, {cmp.label} in red.</Text>}
       </View>
       <View style={{ position: "absolute", left: M + nameW + 60, top: 17 }}><Locator loc={m.locator} w={locW} h={locH} /></View>

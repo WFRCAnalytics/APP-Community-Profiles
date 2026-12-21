@@ -45,9 +45,15 @@ test("search picks an area and the compare picker suggests areas of the same kin
   await page.goto("/#type=county&id=49035");
   await ready(page);
   await page.getByRole("button", { name: /Search or browse areas/ }).click();
-  // Places outside the five WFRC counties (config app.listed) are not listed, but open from their address.
-  await page.getByRole("combobox", { name: "Search for an area" }).fill("provo");
+  // Places the list rules (config app.listed) leave out are not listed, but open from their address; Utah County's places are listed except Genola and Goshen.
+  await page.getByRole("combobox", { name: "Search for an area" }).fill("logan");
   await expect(page.locator("#picker-list").getByRole("option")).toHaveCount(0);
+  // The list rules: Utah County's places (Provo), single places added by id (Brigham City, Willard, Perry), and Genola and Goshen left out.
+  const search = page.getByRole("combobox", { name: "Search for an area" });
+  for (const [q, n] of [["provo", 1], ["brigham", 1], ["willard", 1], ["perry", 1], ["genola", 0], ["goshen", 0]] as const) {
+    await search.fill(q);
+    await expect(page.locator("#picker-list").getByRole("option")).toHaveCount(n);
+  }
   await page.getByRole("combobox", { name: "Search for an area" }).fill("layton");
   await page.getByRole("option", { name: /^Layton/ }).first().click();
   await expect(page.getByRole("heading", { level: 2 })).toContainText("Layton");

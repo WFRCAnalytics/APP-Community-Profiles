@@ -11,6 +11,7 @@ Everything below is a change to `config/config.yml`, then `uv run python -m pipe
 | An ACS table | add it under `acs.tables` with topic, weight and unit | none for the pipeline; a chart in `web/src/tabs` to show it |
 | A planning area layer (another AOG, MPO, RPO, workshop area) | add a layer under `arcgis.layers` and the organization under `arcgis.organizations` | add its type to `web/src/lib/indicators.ts` `GEO_TYPES` |
 | A layer owned by another organization (the travel model area, `tdm`, is "WFRC & MAG") | give the layer its own `organizations` list under `arcgis.layers` | none; a new type also needs its name in `app.region_labels` and an entry in `web/src/components/AreaPicker.svelte` and the lists of region types in the web app (search for `"tdm"`) |
+| A city or county in the area picker (or out of it) | `config/areas.yml`: every county with its places nested under it; a line written out is listed, a line commented out is not (comment out a county's `county:` line to list only its places). It still opens from its address. `uv run python -m pipeline areas` rewrites the file from the registry, keeping what is listed and adding new areas commented out; `export` checks it | none, and no rebuild beyond `uv run python -m pipeline export` |
 | A simplification tolerance for a new type | `export.simplify` | none |
 | Another state | change `state` (abbr, fips, name), the `arcgis` source, `pep.files`, `app.defaults`, `app.benchmarks`, `app.region_labels`, `lodes.other_id`, `qa.reference_area` | none for one state at a time |
 

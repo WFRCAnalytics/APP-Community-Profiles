@@ -44,9 +44,8 @@ app:
   # The places a city or town is shown among in the "across the region" view and the figures' strips: those inside these
   # counties (by centroid). An empty list means every county in the state.
   peers: { counties: [], label: "" }
-  # What the area picker lists: these counties, the cities, towns and CDPs inside them (by centroid), and every area that is not
-  # a county or a place. Every other county and place is still built and opens from its address (#type=place&id=...).
-  listed: { counties: ["49011", "49029", "49035", "49045", "49057"] }
+  # Which counties and places the area picker lists is config/areas.yml (every county and place, listed or commented out); `listed`
+  # in data/meta/app.json is written from it.
 
 # The area the QA checks reconcile against its member counties (a geo_id from the arcgis layers).
 qa:

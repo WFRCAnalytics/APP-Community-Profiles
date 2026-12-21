@@ -27,7 +27,7 @@ from pyproj import Transformer
 from shapely.geometry import Point
 from shapely.ops import nearest_points, polylabel, transform
 
-from . import lodes, tiger
+from . import areas, lodes, tiger
 from .db import connect, sql_path, write_parquet
 from .paths import BOUNDARIES, DATA, META, RAW
 from .util import load_config, update_manifest, write_if_changed
@@ -171,7 +171,7 @@ def display_names(con, cfg: dict) -> dict[str, str]:
 def app_meta(cfg: dict) -> bytes:
     """data/meta/app.json: the names and defaults the web app reads instead of carrying its own."""
     first_bg = cfg["acs"]["geographies"]["block_group"]["since"]   # custom areas start with the first block-group vintage
-    meta = {**cfg["app"], "state": cfg["state"], "outside_id": cfg["lodes"]["other_id"], "custom_since": first_bg}
+    meta = {**cfg["app"], "listed": areas.listed(), "state": cfg["state"], "outside_id": cfg["lodes"]["other_id"], "custom_since": first_bg}
     return json.dumps(meta, indent=1, sort_keys=True).encode("utf-8") + b"\n"
 
 
@@ -209,3 +209,4 @@ def run(refresh: bool = False) -> None:
     write_parquet(con, centroids(con, sources, od_types, weighted) + " UNION ALL SELECT geo_id, geo_type, lon, lat FROM rest_df",
                   META / "centroids.parquet", "geo_type, geo_id")
     print(f"centroids: {', '.join(od_types)}")
+    areas.check()   # config/areas.yml against the registry and the places' interior points (needs the centroids just written)

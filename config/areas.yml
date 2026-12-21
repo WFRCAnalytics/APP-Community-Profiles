@@ -1,0 +1,460 @@
+# The counties and places the area picker lists. Every county is here, with the cities, towns and CDPs inside it (by the
+# place's interior point) under it. A line that is written out is listed; a line that is commented out is not, but the
+# area still opens from its address (#type=place&id=...).
+#
+#   - To hide a place, comment out its line. To show it, remove the "#".
+#   - To list a county, keep its `county:` line; comment it out to list only the county's places (as for Utah County).
+#   - The name after each id is a comment, for reading; the ids are what count.
+#
+# `uv run python -m pipeline areas` rewrites this file from the registry, keeping what is listed now and adding any new
+# area commented out. `uv run python -m pipeline export` checks it and passes it to the app.
+
+Beaver County:
+  # county: "49001"
+  places:
+    # - "4904060"  # Beaver
+    # - "4950040"  # Milford
+    # - "4950590"  # Minersville (town)
+
+Box Elder County:
+  # county: "49003"
+  places:
+    # - "4903950"  # Bear River City
+    - "4908460"  # Brigham City
+    # - "4915830"  # Corinne
+    # - "4919680"  # Deweyville (town)
+    # - "4922760"  # Elwood (town)
+    # - "4925290"  # Fielding (town)
+    # - "4928150"  # Garland
+    # - "4936290"  # Honeyville
+    # - "4936620"  # Howell (town)
+    # - "4947840"  # Mantua (town)
+    - "4959390"  # Perry
+    # - "4961260"  # Plymouth (town)
+    # - "4961590"  # Portage (town)
+    # - "4964230"  # Riverside (CDP)
+    # - "4969970"  # Snowville (town)
+    # - "4971255"  # South Willard (CDP)
+    # - "4975800"  # Thatcher (CDP)
+    # - "4977120"  # Tremonton
+    - "4984710"  # Willard
+
+Cache County:
+  # county: "49005"
+  places:
+    # - "4901090"  # Amalga (town)
+    # - "4902960"  # Avon (CDP)
+    # - "4905050"  # Benson (CDP)
+    # - "4909725"  # Cache (CDP)
+    # - "4913190"  # Clarkston (town)
+    # - "4915940"  # Cornish (town)
+    # - "4916490"  # Cove (CDP)
+    # - "4937390"  # Hyde Park
+    # - "4937500"  # Hyrum
+    # - "4944760"  # Lewiston
+    # - "4945860"  # Logan
+    # - "4949160"  # Mendon
+    # - "4950370"  # Millville
+    # - "4954550"  # Newton (town)
+    # - "4954660"  # Nibley
+    # - "4954990"  # North Logan
+    # - "4957850"  # Paradise (town)
+    # - "4959555"  # Peter (CDP)
+    # - "4962360"  # Providence
+    # - "4963680"  # Richmond
+    # - "4964120"  # River Heights
+    # - "4969640"  # Smithfield
+    # - "4977230"  # Trenton (town)
+    # - "4982620"  # Wellsville
+
+Carbon County:
+  # county: "49007"
+  places:
+    # - "4910440"  # Carbonville (CDP)
+    # - "4913740"  # Clear Creek (CDP)
+    # - "4920890"  # East Carbon
+    # - "4934530"  # Helper
+    # - "4941020"  # Kenilworth (CDP)
+    # - "4962030"  # Price
+    # - "4967990"  # Scofield (town)
+    # - "4972060"  # Spring Glen (CDP)
+    # - "4982510"  # Wellington
+    # - "4983730"  # West Wood (CDP)
+
+Daggett County:
+  # county: "49009"
+  places:
+    # - "4920780"  # Dutch John (town)
+    # - "4925910"  # Flaming Gorge (CDP)
+    # - "4947620"  # Manila (town)
+
+Davis County:
+  county: "49011"
+  places:
+    - "4907690"  # Bountiful
+    - "4911980"  # Centerville
+    - "4913850"  # Clearfield
+    - "4914290"  # Clinton
+    - "4924740"  # Farmington
+    - "4927490"  # Fruit Heights
+    - "4940360"  # Kaysville
+    - "4943660"  # Layton
+    - "4955210"  # North Salt Lake
+    - "4971180"  # South Weber
+    - "4974480"  # Sunset
+    - "4974810"  # Syracuse
+    - "4982840"  # West Bountiful
+    - "4983390"  # West Point
+    - "4985370"  # Woods Cross
+
+Duchesne County:
+  # county: "49013"
+  places:
+    # - "4900760"  # Altamont (town)
+    # - "4906590"  # Bluebell (CDP)
+    # - "4920340"  # Duchesne
+    # - "4953340"  # Myton
+    # - "4954110"  # Neola (CDP)
+    # - "4964670"  # Roosevelt
+    # - "4974920"  # Tabiona (town)
+
+Emery County:
+  # county: "49015"
+  places:
+    # - "4910660"  # Castle Dale
+    # - "4913300"  # Clawson (town)
+    # - "4914070"  # Cleveland (town)
+    # - "4922540"  # Elmo (town)
+    # - "4922870"  # Emery (town)
+    # - "4925180"  # Ferron
+    # - "4931670"  # Green River
+    # - "4936950"  # Huntington
+    # - "4956860"  # Orangeville
+
+Garfield County:
+  # county: "49017"
+  places:
+    # - "4901860"  # Antimony (town)
+    # - "4907470"  # Boulder (town)
+    # - "4908787"  # Bryce Canyon City (town)
+    # - "4910330"  # Cannonville (town)
+    # - "4923750"  # Escalante
+    # - "4933760"  # Hatch (town)
+    # - "4934750"  # Henrieville (town)
+    # - "4957740"  # Panguitch
+    # - "4977560"  # Tropic (town)
+
+Grand County:
+  # county: "49019"
+  places:
+    # - "4911000"  # Castle Valley (town)
+    # - "4950700"  # Moab
+    # - "4976180"  # Thompson Springs (CDP)
+
+Iron County:
+  # county: "49021"
+  places:
+    # - "4905380"  # Beryl Junction (CDP)
+    # - "4908020"  # Brian Head (town)
+    # - "4911320"  # Cedar City
+    # - "4911435"  # Cedar Highlands (CDP)
+    # - "4923200"  # Enoch
+    # - "4940030"  # Kanarraville (town)
+    # - "4950810"  # Modena (CDP)
+    # - "4954330"  # Newcastle (CDP)
+    # - "4957960"  # Paragonah (town)
+    # - "4958510"  # Parowan
+    # - "4974040"  # Summit (CDP)
+
+Juab County:
+  # county: "49023"
+  places:
+    # - "4924080"  # Eureka
+    # - "4944650"  # Levan (town)
+    # - "4951140"  # Mona
+    # - "4954220"  # Nephi
+    # - "4964590"  # Rocky Ridge (town)
+
+Kane County:
+  # county: "49025"
+  places:
+    # - "4900870"  # Alton (town)
+    # - "4905534"  # Big Water (town)
+    # - "4929360"  # Glendale (town)
+    # - "4939920"  # Kanab
+    # - "4957080"  # Orderville (town)
+
+Millard County:
+  # county: "49027"
+  places:
+    # - "4918910"  # Delta
+    # - "4919020"  # Deseret (CDP)
+    # - "4925510"  # Fillmore
+    # - "4935740"  # Hinckley (town)
+    # - "4935960"  # Holden (town)
+    # - "4940250"  # Kanosh (town)
+    # - "4943880"  # Leamington (town)
+    # - "4946740"  # Lynndyl (town)
+    # - "4948830"  # Meadow (town)
+    # - "4955430"  # Oak City (town)
+    # - "4955760"  # Oasis (CDP)
+    # - "4967880"  # Scipio (town)
+    # - "4974590"  # Sutherland (CDP)
+
+Morgan County:
+  county: "49029"
+  places:
+    - "4923310"  # Enterprise (CDP)
+    - "4951910"  # Morgan
+    - "4952460"  # Mountain Green (CDP)
+
+Piute County:
+  # county: "49031"
+  places:
+    # - "4912970"  # Circleville (town)
+    # - "4939590"  # Junction (town)
+    # - "4941350"  # Kingston (town)
+    # - "4948610"  # Marysvale (town)
+
+Rich County:
+  # county: "49033"
+  places:
+    # - "4927902"  # Garden (CDP)
+    # - "4927930"  # Garden City (town)
+    # - "4942560"  # Laketown (town)
+    # - "4963020"  # Randolph (town)
+    # - "4985260"  # Woodruff (town)
+
+Salt Lake County:
+  county: "49035"
+  places:
+    - "4900650"  # Alta (town)
+    - "4906810"  # Bluffdale
+    - "4908570"  # Brighton (town)
+    - "4915720"  # Copperton metro township
+    - "4916270"  # Cottonwood Heights
+    - "4920120"  # Draper
+    - "4922875"  # Emigration Canyon metro township
+    - "4930900"  # Granite (CDP)
+    - "4934970"  # Herriman
+    - "4936070"  # Holladay
+    - "4940470"  # Kearns metro township
+    - "4947290"  # Magna metro township
+    - "4949710"  # Midvale
+    - "4950150"  # Millcreek
+    - "4953230"  # Murray
+    - "4964340"  # Riverton
+    - "4967000"  # Salt Lake City
+    - "4967440"  # Sandy
+    - "4970850"  # South Jordan
+    - "4971070"  # South Salt Lake
+    - "4975360"  # Taylorsville
+    - "4982950"  # West Jordan
+    - "4983470"  # West Valley City
+    - "4984050"  # White City metro township
+
+San Juan County:
+  # county: "49037"
+  places:
+    # - "4901530"  # Aneth (CDP)
+    # - "4906370"  # Blanding
+    # - "4906700"  # Bluff (town)
+    # - "4933002"  # Halchita (CDP)
+    # - "4933027"  # Halls Crossing (CDP)
+    # - "4943110"  # La Sal (CDP)
+    # - "4949380"  # Mexican Hat (CDP)
+    # - "4951470"  # Montezuma Creek (CDP)
+    # - "4951580"  # Monticello
+    # - "4953890"  # Navajo Mountain (CDP)
+    # - "4956440"  # Oljato-Monument Valley (CDP)
+    # - "4971455"  # Spanish Valley (CDP)
+    # - "4977697"  # Tselakai Dezza (CDP)
+    # - "4984095"  # White Mesa (CDP)
+
+Sanpete County:
+  # county: "49039"
+  places:
+    # - "4911870"  # Centerfield (town)
+    # - "4923530"  # Ephraim
+    # - "4924630"  # Fairview
+    # - "4925070"  # Fayette (town)
+    # - "4926720"  # Fountain Green
+    # - "4932660"  # Gunnison
+    # - "4947730"  # Manti
+    # - "4948720"  # Mayfield (town)
+    # - "4952130"  # Moroni
+    # - "4953010"  # Mount Pleasant
+    # - "4971730"  # Spring City
+    # - "4972940"  # Sterling (town)
+    # - "4980860"  # Wales (town)
+
+Sevier County:
+  # county: "49041"
+  places:
+    # - "4901750"  # Annabella (town)
+    # - "4902740"  # Aurora
+    # - "4912260"  # Central Valley (town)
+    # - "4922650"  # Elsinore (town)
+    # - "4929580"  # Glenwood (town)
+    # - "4939370"  # Joseph (town)
+    # - "4941680"  # Koosharem (town)
+    # - "4951360"  # Monroe
+    # - "4963240"  # Redmond (town)
+    # - "4963570"  # Richfield
+    # - "4965880"  # Salina
+    # - "4968650"  # Sigurd (town)
+
+Summit County:
+  # county: "49043"
+  places:
+    # - "4914840"  # Coalville
+    # - "4920850"  # East Basin (CDP)
+    # - "4921880"  # Echo (CDP)
+    # - "4926940"  # Francis (town)
+    # - "4934640"  # Henefer (town)
+    # - "4936730"  # Hoytsville (CDP)
+    # - "4939810"  # Kamas
+    # - "4948170"  # Marion (CDP)
+    # - "4955650"  # Oakley
+    # - "4958070"  # Park City
+    # - "4959280"  # Peoa (CDP)
+    # - "4967400"  # Samak (CDP)
+    # - "4969280"  # Silver Summit (CDP)
+    # - "4970190"  # Snyderville (CDP)
+    # - "4974095"  # Summit Park (CDP)
+    # - "4981190"  # Wanship (CDP)
+    # - "4985040"  # Woodland (CDP)
+
+Tooele County:
+  county: "49045"
+  places:
+    - "4920450"  # Dugway (CDP)
+    - "4923640"  # Erda
+    - "4931120"  # Grantsville
+    - "4942010"  # Lake Point
+    - "4956750"  # Ophir (CDP)
+    - "4965240"  # Rush Valley (town)
+    - "4972720"  # Stansbury Park (CDP)
+    - "4973050"  # Stockton (town)
+    - "4976680"  # Tooele
+    - "4980200"  # Vernon (town)
+    - "4982730"  # Wendover
+
+Uintah County:
+  # county: "49047"
+  places:
+    # - "4903345"  # Ballard (town)
+    # - "4906920"  # Bonanza (CDP)
+    # - "4926610"  # Fort Duchesne (CDP)
+    # - "4939040"  # Jensen (CDP)
+    # - "4942890"  # Lapoint (CDP)
+    # - "4947180"  # Maeser (CDP)
+    # - "4953560"  # Naples
+    # - "4962910"  # Randlett (CDP)
+    # - "4980090"  # Vernal
+    # - "4984160"  # Whiterocks (CDP)
+
+Utah County:
+  # county: "49049"
+  places:
+    - "4900540"  # Alpine
+    - "4901310"  # American Fork
+    - "4904720"  # Benjamin (CDP)
+    - "4911430"  # Cedar Fort (town)
+    - "4911440"  # Cedar Hills
+    - "4920810"  # Eagle Mountain
+    - "4922210"  # Elberta (CDP)
+    - "4922370"  # Elk Ridge
+    - "4924410"  # Fairfield (town)
+    # - "4928810"  # Genola (town)
+    # - "4930130"  # Goshen (town)
+    - "4935190"  # Highland
+    - "4935823"  # Hobble Creek (CDP)
+    - "4942230"  # Lake Shore (CDP)
+    - "4944320"  # Lehi
+    - "4945090"  # Lindon
+    - "4947950"  # Mapleton
+    - "4957300"  # Orem
+    - "4957630"  # Palmyra (CDP)
+    - "4958730"  # Payson
+    - "4960930"  # Pleasant Grove
+    - "4962470"  # Provo
+    - "4965770"  # Salem
+    - "4967770"  # Santaquin
+    - "4967825"  # Saratoga Springs
+    - "4971290"  # Spanish Fork
+    - "4972170"  # Spring Lake (CDP)
+    - "4972280"  # Springville
+    - "4974260"  # Sundance (CDP)
+    - "4980420"  # Vineyard (town)
+    - "4983252"  # West Mountain (CDP)
+    - "4985050"  # Woodland Hills
+
+Wasatch County:
+  # county: "49051"
+  places:
+    # - "4912420"  # Charleston (town)
+    # - "4918140"  # Daniel (town)
+    # - "4934200"  # Heber
+    # - "4935120"  # Hideout (town)
+    # - "4937690"  # Independence (town)
+    # - "4937924"  # Interlaken (town)
+    # - "4949820"  # Midway
+    # - "4976280"  # Timber Lakes (CDP)
+    # - "4980970"  # Wallsburg (town)
+
+Washington County:
+  # county: "49053"
+  places:
+    # - "4901905"  # Apple Valley (town)
+    # - "4912200"  # Central (CDP)
+    # - "4918090"  # Dammeron Valley (CDP)
+    # - "4923420"  # Enterprise
+    # - "4935300"  # Hildale
+    # - "4937170"  # Hurricane
+    # - "4938710"  # Ivins
+    # - "4943440"  # La Verkin
+    # - "4944100"  # Leeds (town)
+    # - "4954440"  # New Harmony (town)
+    # - "4960270"  # Pine Valley (CDP)
+    # - "4964560"  # Rockville (town)
+    # - "4967660"  # Santa Clara
+    # - "4971840"  # Springdale (town)
+    # - "4965330"  # St. George
+    # - "4976900"  # Toquerville
+    # - "4980310"  # Veyo (CDP)
+    # - "4980530"  # Virgin (town)
+    # - "4981960"  # Washington
+
+Wayne County:
+  # county: "49055"
+  places:
+    # - "4905490"  # Bicknell (town)
+    # - "4927270"  # Fremont (CDP)
+    # - "4933100"  # Hanksville (town)
+    # - "4945530"  # Loa (town)
+    # - "4946410"  # Lyman (town)
+    # - "4975470"  # Teasdale (CDP)
+    # - "4977010"  # Torrey (town)
+
+Weber County:
+  county: "49057"
+  places:
+    - "4921990"  # Eden (CDP)
+    - "4924850"  # Farr West
+    - "4933540"  # Harrisville
+    - "4936400"  # Hooper
+    - "4937060"  # Huntsville (town)
+    - "4944870"  # Liberty (CDP)
+    - "4948300"  # Marriott-Slaterville
+    - "4955100"  # North Ogden
+    - "4955980"  # Ogden
+    - "4960710"  # Plain City
+    - "4961150"  # Pleasant View
+    - "4964010"  # Riverdale
+    - "4965110"  # Roy
+    - "4970960"  # South Ogden
+    - "4977890"  # Uintah (town)
+    - "4982070"  # Washington Terrace
+    - "4982930"  # West Haven
+    - "4984950"  # Wolf Creek (CDP)

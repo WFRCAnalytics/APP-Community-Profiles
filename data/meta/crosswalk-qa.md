@@ -44,6 +44,11 @@ These used the next available count (housing units, then land area):
 
 - `aog-wfrc` block group 490459800001: used aland
 - `rpo-tooele` block group 490459800001: used aland
+- `tdm-tdm` block group 490490011033: used aland
+- `tdm-tdm` block group 490490101283: used aland
+- `tdm-tdm` block group 490490101320: used none
+- `tdm-tdm` block group 490499801001: used aland
+- `tdm-tdm` block group 490499806001: used aland
 
 ## Employment data (LODES and QCEW)
 

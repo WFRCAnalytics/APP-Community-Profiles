@@ -11,6 +11,8 @@
   import type { TipData } from "../lib/charts";
   import { fmtCompact, fmtInt, fmtPct } from "../lib/format";
   import { site } from "../lib/site";
+  import { layer } from "../lib/layer.svelte";
+  import { LODES } from "../lib/sources";
   import { theme } from "../lib/theme.svelte";
   import DataTable from "./DataTable.svelte";
   import Dropdown from "./Dropdown.svelte";
@@ -20,8 +22,8 @@
 
   let { style = "" }: { style?: string } = $props();
 
-  const OD_TYPES = ["aog", "mpo", "rpo", "fws", "county", "place"];
-  const NO_OD = "Commute flows are published for the region, MPO, RPO, workshop areas, counties and cities.";
+  const OD_TYPES = ["aog", "mpo", "tdm", "rpo", "fws", "county", "place"];
+  const NO_OD = "Commute flows are published for the region, MPO, TDM boundary, RPO, workshop areas, counties and cities.";
   // Which lines to draw: two joined toggle buttons, each on or off; both on draws both directions, and the one left on stays on.
   const SIDES = [
     { id: "work", label: "Where residents work", note: "Lines to the areas where the selected area's residents work" },
@@ -159,6 +161,12 @@
   // Downloads of the panel as shown (title, figures, map with its routes, legend, scale, attribution, source): a PNG with the map
   // drawn afresh at 300 dpi; an SVG with the outlines, routes and places as vector shapes and no basemap; or the routes as CSV.
   let panel: HTMLElement | undefined = $state();
+  // Listed in the Sources panel, and the chart the "Resident workers who work here" key figure leads to.
+  $effect(() => {
+    if (!supported) return;
+    const r = layer.add({ title: "Commute flow map", group: "chart", source: LODES("Commute flow map", "Origin-destination flows (OD), all jobs."), el: () => panel });
+    return r.remove;
+  });
   let busy = $state(false);
   let menu = $state(false);
   async function download(kind: "png" | "svg" | "csv") {
@@ -295,10 +303,10 @@
   .fm-min { min-width: 0; }
   .fm-dl { display: inline-flex; align-items: center; }
   .fm-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 10px; margin: 2px 0 8px; flex: none; }
-  .fm-fig { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; min-width: 0; }
+  .fm-fig { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; min-width: 0; container-type: inline-size; }
   .fm-fig + .fm-fig { border-left: 1px solid var(--border); }
   .fm-k { font-size: 0.72rem; color: var(--muted); }
-  .fm-n { font-family: var(--f-display); font-size: 1.35rem; font-weight: 700; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; }
+  .fm-n { font-family: var(--f-display); font-size: clamp(1rem, 17cqw, 1.35rem); white-space: nowrap; font-weight: 700; line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; }
   .fm-m { font-size: 0.7rem; color: var(--muted); line-height: 1.3; }
   .fm-mapwrap { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; background: var(--raised); }
   .fm-mapwrap[hidden] { display: none; }

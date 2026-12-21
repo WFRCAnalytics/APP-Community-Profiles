@@ -299,6 +299,10 @@
       "bytes": 12731,
       "rows": 1966
     },
+    "commute/tdm": {
+      "bytes": 7419,
+      "rows": 624
+    },
     "education/aog": {
       "bytes": 4665,
       "rows": 420
@@ -314,6 +318,10 @@
     "education/rpo": {
       "bytes": 7092,
       "rows": 905
+    },
+    "education/tdm": {
+      "bytes": 5652,
+      "rows": 420
     },
     "employment/aog": {
       "bytes": 9552,
@@ -331,6 +339,10 @@
       "bytes": 16227,
       "rows": 2450
     },
+    "employment/tdm": {
+      "bytes": 11707,
+      "rows": 1092
+    },
     "households/aog": {
       "bytes": 7171,
       "rows": 744
@@ -346,6 +358,10 @@
     "households/rpo": {
       "bytes": 9851,
       "rows": 1722
+    },
+    "households/tdm": {
+      "bytes": 5590,
+      "rows": 744
     },
     "housing/aog": {
       "bytes": 16386,
@@ -363,6 +379,10 @@
       "bytes": 24223,
       "rows": 5002
     },
+    "housing/tdm": {
+      "bytes": 15195,
+      "rows": 2172
+    },
     "income/aog": {
       "bytes": 8882,
       "rows": 972
@@ -378,6 +398,10 @@
     "income/rpo": {
       "bytes": 15619,
       "rows": 2265
+    },
+    "income/tdm": {
+      "bytes": 10788,
+      "rows": 972
     },
     "population/aog": {
       "bytes": 17051,
@@ -395,6 +419,10 @@
       "bytes": 31780,
       "rows": 5218
     },
+    "population/tdm": {
+      "bytes": 21937,
+      "rows": 2256
+    },
     "social/aog": {
       "bytes": 12426,
       "rows": 1598
@@ -410,6 +438,10 @@
     "social/rpo": {
       "bytes": 19975,
       "rows": 3292
+    },
+    "social/tdm": {
+      "bytes": 15671,
+      "rows": 1598
     }
   },
   "bea": {
@@ -483,6 +515,18 @@
         "name": "BND_RPO",
         "sha256": "a637c05636b44cdf2f3a01b73b95879bb9e23c9ee87dceb16ccc07e36dd37d05",
         "source_features": 3
+      },
+      "tdm": {
+        "feature_count": 1,
+        "ids": [
+          "tdm-tdm"
+        ],
+        "kept_features": 1,
+        "last_edit": "2026-06-22",
+        "layer": 4,
+        "name": "BND_TDM",
+        "sha256": "732acb4ad02b385b08166311c358bc303ad963e7e178b178ff4b5a7412b42ee7",
+        "source_features": 1
       }
     },
     "organizations": [
@@ -515,11 +559,11 @@
   "crosswalk": {
     "2010": {
       "blocks": 115406,
-      "blocks_in_any_area": 33544
+      "blocks_in_any_area": 50888
     },
     "2020": {
       "blocks": 71207,
-      "blocks_in_any_area": 25409
+      "blocks_in_any_area": 35581
     }
   },
   "crosswalk_qa": {
@@ -659,6 +703,9 @@
       "od/rpo": {
         "bytes": 6749
       },
+      "od/tdm": {
+        "bytes": 4578
+      },
       "rac/aog": {
         "bytes": 3858
       },
@@ -679,6 +726,9 @@
       },
       "rac/state": {
         "bytes": 3939
+      },
+      "rac/tdm": {
+        "bytes": 3722
       },
       "rac/tract": {
         "bytes": 61419
@@ -703,6 +753,9 @@
       },
       "wac/state": {
         "bytes": 4053
+      },
+      "wac/tdm": {
+        "bytes": 3899
       },
       "wac/tract": {
         "bytes": 60257
@@ -735,7 +788,7 @@
   },
   "web_export": {
     "aog": {
-      "bytes": 27242
+      "bytes": 27248
     },
     "county": {
       "bytes": 278393
@@ -744,7 +797,7 @@
       "bytes": 49277
     },
     "mpo": {
-      "bytes": 15678
+      "bytes": 15673
     },
     "place": {
       "bytes": 445348
@@ -764,11 +817,17 @@
     "rest-rpo": {
       "bytes": 20486
     },
+    "rest-tdm": {
+      "bytes": 28764
+    },
     "rpo": {
       "bytes": 24254
     },
     "state": {
       "bytes": 1167
+    },
+    "tdm": {
+      "bytes": 33662
     },
     "tract": {
       "bytes": 1044156

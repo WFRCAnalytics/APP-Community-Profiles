@@ -71,7 +71,7 @@ def make_id(geo_type: str, name: str, strip: list[str]) -> str:
 
 def process_layer(con: duckdb.DuckDBPyConnection, raw_path: Path, geo_type: str, cfg: dict,
                   orgs: list[str]) -> str:
-    """Filter to the configured organizations, dissolve same-name rows and assign stable IDs.
+    """Filter to the organizations (a layer can name its own, as the travel model area, owned by WFRC and MAG together, does), dissolve same-name rows and assign stable IDs.
     Creates table `areas_<geo_type>` (geo_id, geo_type, geo_name, organization, acronym, notes, geometry)
     in EPSG:4326 and returns its name."""
     table = f"areas_{geo_type}"
@@ -115,7 +115,7 @@ def run(refresh: bool = False) -> duckdb.DuckDBPyConnection:
     for geo_type, lc in cfg["layers"].items():
         raw_path, meta = fetch_layer(cfg["service"], lc["layer"], refresh)
         source_rows = con.execute(f"SELECT count(*) FROM read_parquet('{sql_path(raw_path)}')").fetchone()[0]
-        table = process_layer(con, raw_path, geo_type, lc, cfg["organizations"])
+        table = process_layer(con, raw_path, geo_type, lc, lc.get("organizations", cfg["organizations"]))
         written, digest = write_snapshot(con, table, geo_type)
         ids = [r[0] for r in con.execute(f"SELECT geo_id FROM {table} ORDER BY geo_id").fetchall()]
         tables.append(table)

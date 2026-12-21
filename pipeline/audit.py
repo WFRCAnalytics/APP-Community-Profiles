@@ -90,7 +90,7 @@ def run(refresh: bool = False, con: duckdb.DuckDBPyConnection | None = None) -> 
     summary: dict[str, dict] = {}
     for geo_type, lc in acfg["layers"].items():
         raw_path, meta = fetch_layer(acfg["service"], lc["layer"], refresh)
-        table = process_layer(con, raw_path, geo_type, lc, acfg["organizations"])
+        table = process_layer(con, raw_path, geo_type, lc, lc.get("organizations", acfg["organizations"]))
         con.execute(f"""
             CREATE OR REPLACE TABLE {table}_m AS
             SELECT geo_id, geo_name, {_to_metric(crs, 'EPSG:4326')} AS g FROM {table}
@@ -98,7 +98,7 @@ def run(refresh: bool = False, con: duckdb.DuckDBPyConnection | None = None) -> 
         n_areas = con.execute(f"SELECT count(*) FROM {table}_m").fetchone()[0]
         lines += [f"## {geo_type.upper()}: {lc['label']}", "",
                   f"Layer `{meta['name']}`, last edited {meta['last_edit']}, {n_areas} area(s).", ""]
-        for note in _same_name_rows(con, raw_path, acfg["organizations"], crs, aud["overlap_tolerance_m2"]):
+        for note in _same_name_rows(con, raw_path, lc.get("organizations", acfg["organizations"]), crs, aud["overlap_tolerance_m2"]):
             lines.append(f"- {note}")
         bad = [r[0] for r in con.execute(
             f"SELECT geo_id FROM {table}_m WHERE ST_IsEmpty(g) OR NOT ST_IsValid(g)").fetchall()]

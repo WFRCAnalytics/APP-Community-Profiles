@@ -102,6 +102,7 @@ export const TARGETS: Record<string, Target> = {
   no_internet: T("around", "cars", "net", "Households with no internet access"),
   fewer_vehicles: T("around", "cars", "fewer", "Households with fewer vehicles than workers"),
   walk_bike: T("around", "travel", "walk", "Workers who walk or bike"),
+  "lodes:stay": T("around", "flows", undefined, "Commute flow map"),
   housing_units: T("housing", "supply", undefined, "Housing units"),
   vacant: T("housing", "supply", "occ", "Occupied and vacant"),
   rental_vacancy: T("housing", "supply", "vac", "Why homes are vacant"),

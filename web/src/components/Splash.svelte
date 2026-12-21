@@ -38,7 +38,7 @@
 
   // The area the address names, found as app.readHash will find it: the id if that type's shapes have it, else the type's default
   // area (site settings, data/meta/app.json), else the type's first. The shapes carry each area's name (pipeline/export.py).
-  const TYPES = ["aog", "mpo", "rpo", "fws", "county", "place", "state"];
+  const TYPES = ["aog", "mpo", "tdm", "rpo", "fws", "county", "place", "state"];
   async function area(): Promise<{ id: string; type: string; name: string } | null> {
     const site = await (await fetch(dataUrl("meta/app.json"))).json();
     const type = h.type && TYPES.includes(h.type) ? h.type : site.default_type;
@@ -49,7 +49,7 @@
 
   // The kind of area sets the header's height (its subtitle) and which figures have a peer strip; the address usually names it.
   let atype = $state(h.type && TYPES.includes(h.type) ? h.type : "aog");
-  const noStrip = $derived(["aog", "mpo", "rpo", "state"].includes(atype)); // counts compare only cities, counties, workshop areas
+  const noStrip = $derived(["aog", "mpo", "tdm", "rpo", "state"].includes(atype)); // counts compare only cities, counties, workshop areas
   let name = $state("");
   let pic = $state.raw<Plate | null>(null);
   let mark = $state.raw<Silhouette | null>(null);

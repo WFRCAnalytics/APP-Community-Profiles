@@ -3,19 +3,23 @@
   // tab, so each tab still chooses its own figures). Each ACS figure has its margin, its change since the last 5-year period that does
   // not overlap (the Census Bureau's advice for comparing 5-year estimates), and where the area sits among its peers.
   import { app } from "../lib/app.svelte";
-  import { GPI_TYPES, beaJobsSeries, gpiProjectionSeries, gpiProjectionsByType, hasPep, huiRows, indicatorSeries, indicatorValues, jobsAt, lodesTotals, lodesValues, pepByType } from "../lib/data";
+  import { GPI_TYPES, beaJobsSeries, odFlows, gpiProjectionSeries, gpiProjectionsByType, hasPep, huiRows, indicatorSeries, indicatorValues, jobsAt, lodesTotals, lodesValues, pepByType } from "../lib/data";
   import { FORMATS, fmtFlagged, fmtInt, fmtPct, lowReliability, type Method } from "../lib/format";
   import { BY_ID, changeSince } from "../lib/indicators";
+  import { summarizeFlows } from "../lib/flows";
   import { isCount, peersOf, scaler, spreadable, useLog, type Spread } from "../lib/spread";
   import { MEASURES, STAND_IN, at, figure, progressData, seriesFor } from "../lib/progress";
   import Tile, { type Strip } from "./Tile.svelte";
   import { BEA, GPI, HUI, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
+  import { site } from "../lib/site";
+
+  const OD_TYPES = ["aog", "mpo", "tdm", "rpo", "fws", "county", "place"];
 
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area. "jobs" in ids is the one jobs figure
   // (BEA total employment where BEA publishes the area, as the growth chart's history; LODES jobs located here elsewhere).
   // jobs adds jobs located here, workers who live here (unless workers is false) and jobs per resident worker. A row holds at most
-  // six figures, as on Overview.
-  let { ids, wc = [], jobs = false, workers = true, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; workers?: boolean; cols?: number; style?: string } = $props();
+  // six figures, as on Overview. order lists figure labels in the order to show them (any not named follow). stay adds the share of resident workers who also work in the area (LEHD origin-destination flows).
+  let { ids, wc = [], jobs = false, workers = true, stay = false, order, cols, style = "" }: { ids: string[]; wc?: string[]; jobs?: boolean; workers?: boolean; stay?: boolean; order?: string[]; cols?: number; style?: string } = $props();
 
   interface T { label: string; value: string; moe?: string; change?: { text: string; since: string }; meta?: string; caution?: boolean; method: Method | null; compare: { label: string; value: string } | null; hint?: string; spread?: Spread; strip?: Strip | null; source?: Source; fid?: string }
 
@@ -41,6 +45,12 @@
       peersOf(db, sel.type, geo?.kind === "CDP", (id) => app.byId.get(id)?.kind).catch(() => null),
       ids.includes("jobs") ? jobsFigure(db, sel, cmp, v, year).catch(() => null) : null,
     ]);
+    // Share of resident workers who work in their own area, from the area's origin-destination flows (areas with no flows get no figure).
+    const stayOf = async (r: { id: string; type: string }) => {
+      if (!OD_TYPES.includes(r.type)) return null;
+      return summarizeFlows(await odFlows(db, r.type, r.id, year), r.id).liveShare;
+    };
+    const [stayNow, stayCmp] = stay ? await Promise.all([stayOf(sel).catch(() => null), cmp ? stayOf(cmp).catch(() => null) : null]) : [null, null];
     // Housing units: WFRC's Housing Unit Inventory (every residential parcel, mostly as of 2024) for the latest year, where it covers
     // the area (at least 90% of the units the ACS counts, the Housing tab's rule); the ACS estimate otherwise and for earlier years.
     // The strip stays on the ACS, which covers every peer.
@@ -216,6 +226,11 @@
       out.push({ label: "Jobs per resident worker", value: w(sel.id) ? (j(sel.id) / w(sel.id)).toFixed(2) : "–", meta: `LODES8* ${year}`, method: "derived", source: LODES("Jobs per resident worker", "Jobs located here (WAC) divided by workers who live here (RAC)."), fid: "lodes:jobs", compare: cmp ? { label: cmp.label, value: w(cmp.id) ? (j(cmp.id) / w(cmp.id)).toFixed(2) : "–" } : null,
         spread: { kind: "lodes", id: "ratio" }, strip: lodesStrip({ kind: "lodes", id: "ratio" }, peerRatio) });
     }
+    if (stay && stayNow != null) out.push({
+      label: "Resident workers who work here", value: fmtPct(stayNow, 0), meta: "of worker population*", method: "derived", fid: "lodes:stay",
+      hint: `Of the workers who live in ${sel.label} (those with a job in ${site.state.name}), the share whose job is also in ${sel.label}: workers who live and work here, divided by workers who live here. The rest commute out. LODES8, ${year}.`,
+      source: LODES("Resident workers who work here", "Origin-destination flows (OD), all jobs: workers who live and work in the area, divided by all workers who live in it."),
+      compare: cmp ? { label: cmp.label, value: stayCmp == null ? "–" : fmtPct(stayCmp, 0) } : null });
     // A projection sits right after the count it projects (Residents in 2050 after Population, Households in 2050 after Households);
     // the other Wasatch Choice measures lead the row.
     const AFTER: Record<string, string> = { "wc:pop": "pop", "wc:hh": "households", "gpi:pop": "pop", "gpi:hh": "households" };
@@ -224,6 +239,7 @@
       const i = t.fid && AFTER[t.fid] ? row.findIndex((o) => o.fid === AFTER[t.fid!]) : -1;
       if (i >= 0) row.splice(i + 1, 0, t);
     }
+    if (order) { const rank = (t: T) => { const i = order.indexOf(t.label); return i < 0 ? order.length : i; }; row.sort((a, b) => rank(a) - rank(b)); }
     return row;
   });
   // The jobs figure: BEA total employment (full- and part-time jobs, wage and salary plus self-employed; ends 2022) for the areas BEA
@@ -261,7 +277,7 @@
     p.then((l) => { if (live) { list = l; failed = ""; } }).catch((e) => { if (live) failed = e instanceof Error ? e.message : String(e); });
     return () => { live = false; };
   });
-  const n = $derived(list ? list.length : ids.length + wc.length + (jobs ? (workers ? 3 : 2) : 0));
+  const n = $derived(list ? list.length : ids.length + wc.length + (jobs ? (workers ? 3 : 2) : 0) + (stay ? 1 : 0));
   const across = $derived(cols ?? (n > 6 ? Math.ceil(n / 2) : n));
 </script>
 

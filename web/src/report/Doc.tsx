@@ -21,6 +21,7 @@ import { LiveWorkDiagram } from "./livework";
 import { placePanels } from "./layout";
 import type { Orientation, Panel, PanelData, Tile } from "./model";
 import { SECTIONS } from "./sections";
+import { profileBasis } from "../lib/sources";
 import { AMBER, C, F, METHOD_STYLE, sectionColor } from "./theme";
 
 type Feature = GeoJSON.Feature<GeoJSON.Geometry, any>;
@@ -359,7 +360,7 @@ function Cover({ m }: { m: ReportModel }): ReactElement {
         <View style={{ position: "absolute", left: 0, top: 0, width: g.W, height: field, backgroundColor: C.frame }} />
         <View style={{ position: "absolute", left: g.L, top: 42 }}>
           <Text style={body(9.6, { color: C.white, fontWeight: 700 })}>Wasatch Front Regional Council</Text>
-          <Text style={body(9, { color: "#9fb3ba", marginTop: 2 })}>Community profiles</Text>
+          <Text style={body(9, { color: "#9fb3ba", marginTop: 2 })}>Community Profiles</Text>
         </View>
         <View style={{ position: "absolute", left: 336, top: 70 }}><Locator loc={m.locator} w={216} h={300 - lift} /></View>
         <View style={{ position: "absolute", left: g.L, top: 218 - lift, width: 300 }}>
@@ -367,7 +368,7 @@ function Cover({ m }: { m: ReportModel }): ReactElement {
           <Text style={body(nameSize, { color: C.white, fontWeight: 900, lineHeight: 0.92, letterSpacing: -2.4 })}>{sel.label}</Text>
         </View>
         <View style={{ position: "absolute", left: g.L, top: 404 - lift, width: 420 }}>
-          <Text style={body(11, { color: C.salt2, lineHeight: 1.45 })}>{kindOf(sel.type)}{"\n"}{m.ctx.v - 4}–{m.ctx.v} American Community Survey and other sources</Text>
+          <Text style={body(11, { color: C.salt2, lineHeight: 1.45 })}>{kindOf(sel.type)}{"\n"}{profileBasis(m.ctx.v)}</Text>
           {cmp && <Text style={body(11, { color: C.white, marginTop: 4 })}>Compared with <Text style={{ fontWeight: 700, color: C.brineOnFrame }}>{cmp.label}</Text></Text>}
         </View>
         <View style={{ position: "absolute", left: g.L, right: g.R + 4, top: 460 - lift, borderTopWidth: 0.6, borderTopColor: "#3a5866", paddingTop: 7, flexDirection: "row", justifyContent: "space-between" }}>
@@ -399,12 +400,12 @@ function Cover({ m }: { m: ReportModel }): ReactElement {
       <View style={{ position: "absolute", left: 0, top: 0, width: col, height: g.H, backgroundColor: C.frame }} />
       <View style={{ position: "absolute", left: 32, top: 34 }}>
         <Text style={body(9.6, { color: C.white, fontWeight: 700 })}>Wasatch Front Regional Council</Text>
-        <Text style={body(9, { color: "#9fb3ba", marginTop: 2 })}>Community profiles</Text>
+        <Text style={body(9, { color: "#9fb3ba", marginTop: 2 })}>Community Profiles</Text>
       </View>
       <View style={{ position: "absolute", left: 32, top: 104, width: col - 56 }}>
         <Text style={body(10.5, { color: AMBER, fontWeight: 700, marginBottom: 5 })}>Community profile</Text>
         <Text style={body(nameSize, { color: C.white, fontWeight: 900, lineHeight: 0.92, letterSpacing: -1.8 })}>{sel.label}</Text>
-        <Text style={body(10, { color: C.salt2, lineHeight: 1.45, marginTop: 12 })}>{kindOf(sel.type)}{"\n"}{m.ctx.v - 4}–{m.ctx.v} American Community Survey and other sources</Text>
+        <Text style={body(10, { color: C.salt2, lineHeight: 1.45, marginTop: 12 })}>{kindOf(sel.type)}{"\n"}{profileBasis(m.ctx.v)}</Text>
         {cmp && <Text style={body(10, { color: C.white, marginTop: 4 })}>Compared with <Text style={{ fontWeight: 700, color: C.brineOnFrame }}>{cmp.label}</Text></Text>}
       </View>
       <View style={{ position: "absolute", left: 60, bottom: 46 }}><Locator loc={m.locator} w={180} h={240} /></View>

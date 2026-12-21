@@ -11,7 +11,7 @@ from .paths import ROOT
 def main(argv: list[str] | None = None) -> int:
     load_dotenv(ROOT / ".env")
     parser = argparse.ArgumentParser(prog="profiles", description="WFRC community profiles data pipeline")
-    parser.add_argument("command", choices=["boundaries", "audit", "validate", "acs", "geographies", "crosswalk", "aggregate", "gpi", "pep", "hui", "bea", "lodes", "qcew", "wfrc", "progress", "projections", "centers", "county-measures", "qa", "export", "sources", "all"],
+    parser.add_argument("command", choices=["boundaries", "audit", "validate", "acs", "geographies", "crosswalk", "aggregate", "gpi", "pep", "hui", "bea", "lodes", "qcew", "wfrc", "progress", "projections", "centers", "county-measures", "qa", "export", "areas", "sources", "all"],
                         help="boundaries: snapshot ArcGIS boundaries; audit: compare with counties; "
                              "validate: check ACS tables; acs: pull ACS tables; geographies: build the "
                              "geography registry; crosswalk: Decennial block weights and block group shares; "
@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
                              "qcew: county employment and wages by industry; wfrc: download WFRC open data; progress: Wasatch Choice progress measures; "
                              "projections: WFRC travel-model residents, households and jobs to 2050 (after export); centers: Wasatch Choice centers for the map; "
                              "county-measures: ACS labor force 20-64, part-time work and Gini for counties; "
-                             "qa: crosswalk checks; export: web-ready map geometry; sources: check local copies against config/sources.yml; all: everything")
+                             "qa: crosswalk checks; export: web-ready map geometry; areas: rewrite config/areas.yml (the counties and places the picker lists) from the registry, keeping what is listed; sources: check local copies against config/sources.yml; all: everything")
     parser.add_argument("--refresh", action="store_true", help="ignore cached raw downloads and fetch again")
     args = parser.parse_args(argv)
 
@@ -27,6 +27,7 @@ def main(argv: list[str] | None = None) -> int:
     from . import (
         acs,
         aggregate,
+        areas,
         audit,
         bea,
         boundaries,
@@ -88,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
         projections.run(args.refresh)
     if args.command in ("qa", "all"):
         qa.run(args.refresh)
+    if args.command == "areas":
+        areas.run(args.refresh)
     if args.command in ("sources", "all"):
         sources.run(args.refresh)
     return 0

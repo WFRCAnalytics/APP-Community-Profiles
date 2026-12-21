@@ -53,9 +53,9 @@
     return `${what}. Retrieved from ${site.title}, ${location.href}`;
   }
   const PROJ_LAYER = {
-    pop: { name: "Population_Projections_City_Area_RTP_2023", field: "HHPOP", what: "residents of households, not counting group quarters" },
-    hh: { name: "Household_Projections_City_Area_RTP_2023", field: "TOTHH", what: "households" },
-    jobs: { name: "All_Jobs_Projections_City_Area_RTP_2023", field: "ALLEMP", what: "all jobs" },
+    pop: { name: "Population_Projections_TAZ_RTP_2023", field: "HHPOP", what: "residents of households, not counting group quarters" },
+    hh: { name: "Household_Projections_TAZ_RTP_2023", field: "TOTHH", what: "households" },
+    jobs: { name: "All_Jobs_Projections_TAZ_RTP_2023", field: "ALLEMP", what: "all jobs" },
   };
   const gpiCite = $derived(`Kem C. Gardner Policy Institute, State and County Projections 2025–2065 and Projection Scenarios 2030–2065. Retrieved from ${site.title}, ${location.href}`);
   const projCite = (layer: string) => `Wasatch Front Regional Council, travel demand model projections for the 2023 Regional Transportation Plan, ${layer}. Retrieved from ${site.title}, ${location.href}`;
@@ -146,7 +146,7 @@
         <section>
           <h3>Projection (dashed line)</h3>
           <p>Wasatch Front Regional Council travel demand model, 2023 Regional Transportation Plan: <a href="https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/{layer.name}/FeatureServer/0" target="_blank" rel="noopener">{layer.name}</a> (field SECategory = {layer.field}: {layer.what}), one value a year from 2019 to 2050.</p>
-          <p>The layer is by WFRC city area, which can take in land just outside the city limits. A city takes the city area of its name. Counties, the AOG and the state are the sums of the city areas inside them. For the MPO planning area, its counties and cities, residents and households are WFRC's own figures from the Wasatch Choice progress measures, which come from the same model. Workshop areas and tracts have no projection.</p>
+          <p>The layer is by traffic analysis zone (9,815 statewide), each with the WFRC city area it belongs to; the city areas can take in land just outside the city limits. A city takes the zones of the city area of its name; a city with no city area of its name takes the zones whose center lies in it, when there are at least three. Counties, the AOG, the Travel Demand Model Boundary, workshop areas and the state are the sums of the zones whose center lies inside them. For the MPO planning area, its counties and cities, residents and households are WFRC's own figures from the Wasatch Choice progress measures, which come from the same model. Tracts have no projection.</p>
         </section>
         <section class="cite"><h3>Cite the projection</h3><p>{projCite(layer.name)}</p><button class="mini-btn" onclick={() => copy(projCite(layer.name))}>{copied ? "Copied" : "Copy citation"}</button></section>
       {/if}

@@ -1,6 +1,7 @@
 import { createReadStream, cpSync, existsSync, statSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
@@ -58,19 +59,35 @@ function dataPlugin(): Plugin {
   };
 }
 
-// In the build, a preload hint for DuckDB's WebAssembly engine (the "eh" bundle every current browser picks), so the browser starts
-// fetching the largest file of the load while the app's own scripts are still arriving. The file name carries a hash, so the hint
-// is written from the bundle rather than by hand.
-function preloadEngine(): Plugin {
+// DuckDB's WebAssembly engine is the largest file of the load (36 MB as built; about 7 MB gzipped). Not every host compresses .wasm (the
+// official site's does not), so the build writes a gzipped copy next to each engine file (lib/db.ts unzips it in the browser) and the
+// page starts fetching the "eh" one (the bundle every current browser picks) from an inline script, before the app's own scripts have
+// arrived. The fetch is kept for the app to use: a plain preload hint is not shared with the worker that loads the engine, so each
+// file was downloaded twice. The file name carries a hash, so the script is written from the bundle rather than by hand.
+function engineAssets(): Plugin {
   return {
-    name: "profiles-preload-engine",
+    name: "profiles-engine-assets",
     apply: "build",
+    generateBundle(_, bundle) {
+      for (const [name, file] of Object.entries(bundle)) {
+        if (file.type !== "asset" || !/duckdb-(eh|mvp).*\.wasm$/.test(name)) continue;
+        this.emitFile({ type: "asset", fileName: `${name}.gz`, source: gzipSync(file.source as Uint8Array, { level: 9 }) });
+      }
+    },
     transformIndexHtml: {
       order: "post",
-      handler(html, ctx) {
-        const wasm = Object.keys(ctx.bundle ?? {}).find((f) => /duckdb-eh.*\.wasm$/.test(f));
-        if (!wasm) return html;
-        return { html, tags: [{ tag: "link", attrs: { rel: "preload", href: `./${wasm}`, as: "fetch", type: "application/wasm", crossorigin: "anonymous" }, injectTo: "head" }] };
+      handler(_html, ctx) {
+        const eh = Object.keys(ctx.bundle ?? {}).find((f) => /duckdb-eh.*\.wasm$/.test(f));
+        if (!eh) return [];
+        // The engine is kept in the browser's cache storage for 30 days (the reader gets the newest build about once a month, and
+        // never downloads it again in between, whatever the host's cache headers say); a file left by an older build is removed.
+        const js = `(function(){var u=new URL("./${eh}.gz",location.href).href,K="wfrc-profiles-engine",D=30*864e5;` +
+          `function get(){return fetch(u).then(function(r){return r.ok?r:Promise.reject()})}` +
+          `window.__engine=!window.caches?get():caches.open(K).then(function(c){return c.keys().then(function(ks){ks.forEach(function(k){if(k.url!==u)c.delete(k)});` +
+          `return c.match(u)}).then(function(m){if(m&&Date.now()-Number(m.headers.get("x-stored"))<D)return m;` +
+          `return get().then(function(r){var h=new Headers(r.headers);h.set("x-stored",String(Date.now()));` +
+          `c.put(u,new Response(r.clone().body,{headers:h})).catch(function(){});return r})})}).catch(get)})();`;
+        return [{ tag: "script", children: js, injectTo: "head-prepend" as const }];
       },
     },
   };
@@ -89,7 +106,7 @@ function channel(): Plugin {
 // BASE is configurable for the Pages deploy (e.g. /APP-Community-Profiles/). The default "./" keeps every URL relative.
 export default defineConfig({
   base: process.env.BASE ?? "./",
-  plugins: [svelte(), dataPlugin(), preloadEngine(), channel()],
+  plugins: [svelte(), dataPlugin(), engineAssets(), channel()],
   server: { port: 5173, host: true, fs: { allow: [".."] } }, // host: true listens on IPv4 and IPv6, so both localhost and 127.0.0.1 work
   preview: { port: 4173, host: true },
   build: { target: "es2022", chunkSizeWarningLimit: 1500 },

@@ -5,7 +5,9 @@
 - Taxable_Sales, layer 0: Utah State Tax Commission taxable sales by city and supersector, summed per fiscal year;
 - WCV_Centers_and_Regional_Land_Uses, layer 0: Wasatch Choice centers and districts;
 - Final_2023_RTP_Projects, layer 1: 2023 RTP project lines;
-- Population_, Household_ and All_Jobs_Projections_City_Area_RTP_2023: travel demand model city-area projections, 2019-2050.
+- Population_, Household_ and All_Jobs_Projections_TAZ_RTP_2023: travel demand model projections by traffic analysis zone, 2019-2050
+  (9,815 zones statewide; the polygons come with the population layer only, the other two are matched by TAZID). WFRC's city-area layers
+  of the same names are these zones summed by CityArea (they agree to the decimal), so they are not downloaded.
 """
 from __future__ import annotations
 
@@ -80,8 +82,8 @@ def run(refresh: bool = False) -> None:
         _save(f"sales_{y}.json", lambda y=y: _sales(f"End_Year={y}", "End_Value"), refresh)
     _save("centers.geojson", lambda: _features("WCV_Centers_and_Regional_Land_Uses", 0, {**geo, "maxAllowableOffset": "0.0002"}), refresh)
     _save("rtp_lines.geojson", lambda: _features("Final_2023_RTP_Projects", 1, {**geo, "maxAllowableOffset": "0.0003"}), refresh)
-    tdm = {"where": "1=1", "outFields": "CityArea,SECategory,RELEASE," + ",".join(f"YEAR{y}" for y in range(2019, 2051)),
-           "returnGeometry": "true", "maxAllowableOffset": "0.0005", "outSR": "4326", "f": "geojson"}
-    _save("tdm_households.geojson", lambda: _features("Household_Projections_City_Area_RTP_2023", 0, tdm), refresh)
-    _save("tdm_jobs.geojson", lambda: _features("All_Jobs_Projections_City_Area_RTP_2023", 0, tdm), refresh)
-    _save("tdm_population.geojson", lambda: _features("Population_Projections_City_Area_RTP_2023", 0, tdm), refresh)
+    taz = {"where": "1=1", "outFields": "TAZID,CityArea,CO_TAZID,CO_NAME,RELEASE,SECategory," + ",".join(f"YEAR{y}" for y in range(2019, 2051)),
+           "outSR": "4326", "geometryPrecision": "5", "maxAllowableOffset": "0.0005", "f": "geojson"}
+    _save("taz_population.geojson", lambda: _features("Population_Projections_TAZ_RTP_2023", 0, {**taz, "returnGeometry": "true"}), refresh)
+    _save("taz_households.geojson", lambda: _features("Household_Projections_TAZ_RTP_2023", 0, {**taz, "returnGeometry": "false"}), refresh)
+    _save("taz_jobs.geojson", lambda: _features("All_Jobs_Projections_TAZ_RTP_2023", 0, {**taz, "returnGeometry": "false"}), refresh)

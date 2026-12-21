@@ -100,19 +100,19 @@ sources:
     role: population, age groups, households and jobs to 2065 for the state and counties
 
   - id: wfrc-projections
-    title: Travel demand model city-area projections, 2023 RTP (population, households, all jobs)
+    title: Travel demand model zone projections, 2023 RTP (population, households, all jobs by traffic analysis zone)
     publisher: Wasatch Front Regional Council
-    urls: ["https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Population_Projections_City_Area_RTP_2023/FeatureServer/0",
-           "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Household_Projections_City_Area_RTP_2023/FeatureServer/0",
-           "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/All_Jobs_Projections_City_Area_RTP_2023/FeatureServer/0"]
-    local: raw/wfrc/tdm_*.geojson
+    urls: ["https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Population_Projections_TAZ_RTP_2023/FeatureServer/0",
+           "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Household_Projections_TAZ_RTP_2023/FeatureServer/0",
+           "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/All_Jobs_Projections_TAZ_RTP_2023/FeatureServer/0"]
+    local: raw/wfrc/taz_*.geojson
     outputs: [data/wfrc/projections.parquet]
     step: wfrc
     links:
-      - { label: "Population projections by city area, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Population_Projections_City_Area_RTP_2023/FeatureServer/0" }
-      - { label: "Household projections by city area, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Household_Projections_City_Area_RTP_2023/FeatureServer/0" }
-      - { label: "All jobs projections by city area, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/All_Jobs_Projections_City_Area_RTP_2023/FeatureServer/0" }
-    role: residents, households and jobs to 2050 for cities and WFRC areas
+      - { label: "Population projections by traffic analysis zone, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Population_Projections_TAZ_RTP_2023/FeatureServer/0" }
+      - { label: "Household projections by traffic analysis zone, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/Household_Projections_TAZ_RTP_2023/FeatureServer/0" }
+      - { label: "All jobs projections by traffic analysis zone, RTP 2023 (ArcGIS service)", url: "https://services1.arcgis.com/taguadKoI1XFwivx/arcgis/rest/services/All_Jobs_Projections_TAZ_RTP_2023/FeatureServer/0" }
+    role: residents, households and jobs to 2050 for cities, counties and WFRC areas, summed from the zones
 
   - id: wfrc-progress
     title: Wasatch Choice progress measures

@@ -1,6 +1,5 @@
 """Projections summed from WFRC's traffic analysis zones (pipeline/projections.py): the areas the city-area layers never covered have figures."""
 import duckdb
-import pytest
 
 from pipeline.paths import DATA
 

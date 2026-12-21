@@ -37,7 +37,7 @@
 }} />
 
 <header class="nav">
-  <a class="logo-link" href="https://wfrc.utah.gov" aria-label={tdm ? "WF-TDM, the Wasatch Front travel demand model (wfrc.utah.gov)" : "Wasatch Front Regional Council (wfrc.utah.gov)"}>
+  <a class="logo-link" href={tdm ? "https://wfrc.utah.gov/wftdm-docs" : "https://wfrc.utah.gov"} aria-label={tdm ? "WF-TDM, the Wasatch Front travel demand model (documentation at wfrc.utah.gov/wftdm-docs)" : "Wasatch Front Regional Council (wfrc.utah.gov)"}>
     {#if tdm}<img class="wfrc-logo" src={tdmLogo} alt="" width="124" height="30" />{:else}<img class="wfrc-logo" src={logoWhite} alt="" width="53" height="30" />{/if}
   </a>
   <h1 class="brand">Community Profiles</h1>

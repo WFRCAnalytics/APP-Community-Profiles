@@ -35,7 +35,8 @@
   "label": ""
  },
  "region_labels": {
-  "aog-wfrc": "WFRC region"
+  "aog-wfrc": "WFRC region (AOG)",
+  "mpo-wfrc": "WFRC region (MPO)"
  },
  "state": {
   "abbr": "UT",

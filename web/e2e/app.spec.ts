@@ -24,7 +24,7 @@ test("loads the overview for the default area with no errors", async ({ page }) 
   const errors = watchErrors(page);
   await page.goto("/");
   await ready(page);
-  await expect(page.getByRole("heading", { level: 2 })).toContainText("WFRC region");
+  await expect(page.getByRole("heading", { level: 2 })).toContainText("WFRC region (AOG)");
   await expect(page.getByRole("heading", { name: "Residents to 2065" })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -102,7 +102,7 @@ test("Overview has the full plate; other tabs have the compact bar, and Overview
   await expect(page.locator(".ctx-bar")).not.toHaveAttribute("inert", "");
   await page.getByRole("tab", { name: "People" }).click();
   await expect(page.locator(".plate")).toHaveCount(0);
-  await expect(page.locator(".ctx-bar h2")).toHaveText("WFRC region");
+  await expect(page.locator(".ctx-bar h2")).toHaveText("WFRC region (AOG)");
 });
 
 test("the / key opens the area search", async ({ page }) => {

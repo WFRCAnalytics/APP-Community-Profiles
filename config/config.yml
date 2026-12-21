@@ -36,7 +36,7 @@ app:
   default_type: aog
   defaults: { aog: aog-wfrc, mpo: mpo-wfrc, county: "49035", place: "4967000", state: "49" }
   benchmarks: ["49", aog-wfrc, mpo-wfrc]
-  region_labels: { aog-wfrc: WFRC region }
+  region_labels: { aog-wfrc: WFRC region (AOG), mpo-wfrc: WFRC region (MPO) }
   custom_types: [aog, mpo, rpo, fws]   # areas built from block groups: ACS history starts at the first block-group vintage
   # The places a city or town is shown among in the "across the region" view and the figures' strips: those inside these
   # counties (by centroid). An empty list means every county in the state.

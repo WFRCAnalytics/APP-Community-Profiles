@@ -71,7 +71,7 @@
   {#if sub === "travel"}
     <Tiles wc={["walk_transit"]} ids={["drive_alone", "transit", "walk_bike", "wfh", "mean_travel"]} />
   {:else}
-    <Tiles ids={["mean_travel", "long_commute"]} jobs />
+    <Tiles ids={["mean_travel", "long_commute"]} jobs stay order={["Worker population", "Jobs located here", "Jobs per resident worker", "Resident workers who work here", "Avg commute time (min)", "Workers commuting 45+ minutes"]} />
   {/if}
   {#if sub === "travel"}
     <div class="g lead">

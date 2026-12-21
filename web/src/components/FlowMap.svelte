@@ -11,6 +11,8 @@
   import type { TipData } from "../lib/charts";
   import { fmtCompact, fmtInt, fmtPct } from "../lib/format";
   import { site } from "../lib/site";
+  import { layer } from "../lib/layer.svelte";
+  import { LODES } from "../lib/sources";
   import { theme } from "../lib/theme.svelte";
   import DataTable from "./DataTable.svelte";
   import Dropdown from "./Dropdown.svelte";
@@ -159,6 +161,12 @@
   // Downloads of the panel as shown (title, figures, map with its routes, legend, scale, attribution, source): a PNG with the map
   // drawn afresh at 300 dpi; an SVG with the outlines, routes and places as vector shapes and no basemap; or the routes as CSV.
   let panel: HTMLElement | undefined = $state();
+  // Listed in the Sources panel, and the chart the "Resident workers who work here" key figure leads to.
+  $effect(() => {
+    if (!supported) return;
+    const r = layer.add({ title: "Commute flow map", group: "chart", source: LODES("Commute flow map", "Origin-destination flows (OD), all jobs."), el: () => panel });
+    return r.remove;
+  });
   let busy = $state(false);
   let menu = $state(false);
   async function download(kind: "png" | "svg" | "csv") {

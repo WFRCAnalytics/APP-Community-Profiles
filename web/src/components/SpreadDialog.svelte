@@ -13,7 +13,19 @@
   let dlg: HTMLDialogElement | undefined = $state();
   let width = $state(760);
   let hover = $state<{ x: number; y: number; name: string; value: string } | null>(null);
-  const R = 5, PAD = 28, AXIS = 26;
+  // The strip is always CH tall (a pile of dots with nearly the same value is squeezed to fit, not drawn taller), so the placeholder
+  // shown while the values load is the same size as the chart that replaces it.
+  const R = 5, PAD = 28, AXIS = 26, TOP = 54, CH = 240;
+  const HALF = (CH - TOP - AXIS - 8) / 2;
+  // The placeholder's dots: a bell-shaped pile, deterministic, laid out like the real swarm (columns of dots stacked about the middle).
+  const ghost = $derived.by(() => {
+    const cols = 24, step = (width - 2 * PAD) / (cols - 1), out: { x: number; y: number }[] = [];
+    for (let j = 0; j < cols; j++) {
+      const n = Math.round(1 + 5 * Math.exp(-((j - 8.5) ** 2) / 22));
+      for (let k = 0; k < n; k++) out.push({ x: PAD + j * step, y: HALF + TOP + (k - (n - 1) / 2) * (2 * R + 1.2) });
+    }
+    return out;
+  });
 
   $effect(() => {
     if (!dlg) return;
@@ -117,8 +129,11 @@
     const at = scaler(lo, hi, log);
     const sx = (v: number) => PAD + at(v) * (width - 2 * PAD);
     const sw = swarm(d.dots.map((p) => ({ ...p, x: sx(p.v) })), R);
+    // Squeeze a tall pile of dots into the fixed frame (they overlap, which the dots' outline keeps readable).
     const spread = Math.max(R * 2, ...sw.map((p) => Math.abs(p.dy) + R));
-    const top = 54, mid = top + spread, h = mid + spread + AXIS + 8;
+    const k = spread > HALF ? (HALF - R) / (spread - R) : 1;
+    for (const p of sw) p.dy *= k;
+    const top = TOP, mid = top + HALF, h = CH;
     const dv = d.dots.map((p) => p.v), vlo = Math.min(...dv.filter((v) => !log || v > 0)), vhi = Math.max(...dv);
     const cs = scaler(vlo, vhi, log);
     const col = (v: number) => viridis(vhi > vlo ? cs(v) : 0.5);
@@ -166,7 +181,7 @@
     <div class="head">
       <div>
         <h2 id="spread-title">{meta.label}</h2>
-        {#await data then d}{#if d}<p class="sub">{app.selected?.label} among {d.dots.length} {d.noun}, {d.year}</p>{/if}{/await}
+        {#await data}<p class="sub" aria-hidden="true">&nbsp;</p>{:then d}{#if d}<p class="sub">{app.selected?.label} among {d.dots.length} {d.noun}, {d.year}</p>{/if}{/await}
       </div>
       <div class="acts">
         <div class="dl">
@@ -184,7 +199,14 @@
     </div>
     <div class="body" bind:clientWidth={width}>
       {#await data}
-        <div class="loading" style="height:180px" aria-busy="true"></div>
+        <svg class="ghost" width={width} height={CH} aria-busy="true" role="img" aria-label="Loading the areas">
+          {#each [0.1, 0.3, 0.5, 0.7, 0.9] as f}
+            <line class="grid" x1={PAD + f * (width - 2 * PAD)} x2={PAD + f * (width - 2 * PAD)} y1={TOP - 40} y2={CH - AXIS} />
+            <rect class="bar" x={PAD + f * (width - 2 * PAD) - 14} y={CH - 16} width="28" height="8" rx="4" />
+          {/each}
+          {#each ghost as g}<circle class="gd" cx={g.x} cy={g.y} r={R} />{/each}
+        </svg>
+        <div class="ghost-keys" aria-hidden="true"><i></i><i></i><i style="width:150px"></i></div>
       {:then d}
         {#if d && d.dots.length}
           {@const L = layout(d)}
@@ -246,6 +268,11 @@
   .tick { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
   .ref { stroke: var(--muted); stroke-dasharray: 3 3; }
   .reflab { font-size: 11px; fill: var(--muted); }
+  .ghost .gd, .ghost .bar { fill: color-mix(in srgb, var(--muted) 30%, transparent); animation: pulse 1.4s ease-in-out infinite; }
+  .ghost-keys { display: flex; gap: 6px 18px; margin: 10px 0 0; height: 21px; align-items: center; }
+  .ghost-keys i { display: block; width: 90px; height: 11px; border-radius: 6px; background: color-mix(in srgb, var(--muted) 30%, transparent); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) { .ghost .gd, .ghost .bar, .ghost-keys i { animation: none; } }
   .dot { stroke: var(--surface); stroke-width: 1; cursor: default; }
   .dot:hover { stroke: var(--text); stroke-width: 2; }
   .mark { stroke: var(--surface); stroke-width: 1.5; }

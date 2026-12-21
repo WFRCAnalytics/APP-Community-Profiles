@@ -10,6 +10,7 @@ Everything below is a change to `config/config.yml`, then `uv run python -m pipe
 | A new PEP release | add a `pep.files` entry (use `{fips}` in file names) | none |
 | An ACS table | add it under `acs.tables` with topic, weight and unit | none for the pipeline; a chart in `web/src/tabs` to show it |
 | A planning area layer (another AOG, MPO, RPO, workshop area) | add a layer under `arcgis.layers` and the organization under `arcgis.organizations` | add its type to `web/src/lib/indicators.ts` `GEO_TYPES` |
+| A layer owned by another organization (the travel model area, `tdm`, is "WFRC & MAG") | give the layer its own `organizations` list under `arcgis.layers` | none; a new type also needs its name in `app.region_labels` and an entry in `web/src/components/AreaPicker.svelte` and the lists of region types in the web app (search for `"tdm"`) |
 | A simplification tolerance for a new type | `export.simplify` | none |
 | Another state | change `state` (abbr, fips, name), the `arcgis` source, `pep.files`, `app.defaults`, `app.benchmarks`, `app.region_labels`, `lodes.other_id`, `qa.reference_area` | none for one state at a time |
 

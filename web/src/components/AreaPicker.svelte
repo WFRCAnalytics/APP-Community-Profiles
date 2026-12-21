@@ -7,11 +7,14 @@
   import { site } from "../lib/site";
   import Icon from "./Icon.svelte";
 
-  const KIND_LABEL: Record<string, string> = { aog: "Region", mpo: "MPO", rpo: "RPO", fws: "Workshop area", county: "County", place: "City or town", state: "State" };
-  const PLURAL: Record<string, string> = { county: "Counties", place: "Cities/Towns", fws: "Workshop areas", rpo: "RPOs", mpo: "MPOs", aog: "Regions" };
-  const AREA_KINDS = [["all", "All"], ["aog", "Region"], ["mpo", "MPO"], ["rpo", "RPO"], ["fws", "Workshop areas"], ["county", "Counties"], ["place", "Cities/Towns"]] as const;
-  const COMPARE_KINDS = [["suggested", "Suggested"], ["county", "Counties"], ["place", "Cities/Towns"], ["fws", "Workshop areas"], ["rpo", "RPO"], ["mpo", "MPO"], ["aog", "Region"]] as const;
-  const ORDER = ["state", "aog", "mpo", "rpo", "fws", "county", "place"];
+  const KIND_LABEL: Record<string, string> = { aog: "Region", mpo: "MPO", tdm: "TDM", rpo: "RPO", fws: "Workshop area", county: "County", place: "City or town", state: "State" };
+  const PLURAL: Record<string, string> = { county: "Counties", place: "Cities/Towns", fws: "Workshop areas", rpo: "RPOs", mpo: "MPOs", tdm: "TDM boundaries", aog: "Regions" };
+  const AREA_KINDS = [["all", "All"], ["regions", "Regions"], ["fws", "Workshop areas"], ["county", "Counties"], ["place", "Cities/Towns"]] as const;
+  const COMPARE_KINDS = [["suggested", "Suggested"], ["county", "Counties"], ["place", "Cities/Towns"], ["fws", "Workshop areas"], ["regions", "Regions"]] as const;
+  // One switch for the regional areas (the WFRC region, MPO, TDM boundary and RPOs), not one each.
+  const REGIONS = ["aog", "mpo", "tdm", "rpo"];
+  const inKind = (g: Geography, k: string) => k === "all" || k === "suggested" || (k === "regions" ? REGIONS.includes(g.geo_type) : g.geo_type === k);
+  const ORDER = ["state", "aog", "mpo", "tdm", "rpo", "fws", "county", "place"];
 
   const mode = $derived(app.picker);
   let query = $state("");
@@ -47,7 +50,7 @@
     if (q) {
       const starts: Geography[] = [], inside: Geography[] = [];
       for (const g of everything) {
-        if (kind !== "all" && kind !== "suggested" && g.geo_type !== kind) continue;
+        if (!inKind(g, kind)) continue;
         const n = label(g).toLowerCase();
         if (n.startsWith(q)) starts.push(g); else if (n.includes(q)) inside.push(g);
       }
@@ -62,7 +65,7 @@
       if (larger.length) out.push({ kind: "group", label: "Larger areas" }, ...larger.map((geo) => ({ kind: "area" as const, geo })));
       return out;
     }
-    const pool = kind === "all" || kind === "suggested" ? everything : everything.filter((g) => g.geo_type === kind);
+    const pool = everything.filter((g) => inKind(g, kind));
     return pool.sort(byName).map((geo) => ({ kind: "area", geo }));
   });
   const areaRows = $derived(rows.filter((r): r is Extract<Row, { kind: "area" }> => r.kind === "area"));
@@ -81,7 +84,7 @@
   }
   $effect(() => { query; kind; active = 0; });
   const kinds = $derived(mode === "compare" ? COMPARE_KINDS : AREA_KINDS);
-  const note = $derived(mode === "compare" ? "Same kind first, then the larger areas around it" : `${app.geos.length} areas: region, MPO, RPO, workshop areas, counties, cities and towns`);
+  const note = $derived(mode === "compare" ? "Same kind first, then the larger areas around it" : `${app.geos.length} areas: regions, workshop areas, counties, cities and towns`);
 </script>
 
 <svelte:window onresize={measure} />

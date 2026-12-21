@@ -18,9 +18,9 @@
   // A content page: the parent tab owns the sub-tab strip and passes the page to show as `sub`.
   let { sub }: { sub: string } = $props();
 
-  const OD_TYPES = ["aog", "mpo", "rpo", "fws", "county", "place"];
+  const OD_TYPES = ["aog", "mpo", "tdm", "rpo", "fws", "county", "place"];
   const lodes = $derived(Math.min(app.v, app.lodesLatest));
-  const NO_OD = "Commute flows are published for the region, MPO, RPO, workshop areas, counties and cities.";
+  const NO_OD = "Commute flows are published for the region, MPO, TDM boundary, RPO, workshop areas, counties and cities.";
 
   // The same chart by where workers live (the usual ACS tables) and by where they work (the workplace tables, published for the state, counties and cities).
   const MODE = [{ id: "home", label: "From here", spec: SPECS.commuteMode }, { id: "work", label: "To here", spec: SPECS.commuteModeWork }];

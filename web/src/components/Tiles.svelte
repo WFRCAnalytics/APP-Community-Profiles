@@ -13,7 +13,7 @@
   import { BEA, GPI, HUI, LODES, PEP, WFRC, fromIndicator, type Source } from "../lib/sources";
   import { site } from "../lib/site";
 
-  const OD_TYPES = ["aog", "mpo", "rpo", "fws", "county", "place"];
+  const OD_TYPES = ["aog", "mpo", "tdm", "rpo", "fws", "county", "place"];
 
   // wc: Wasatch Choice progress measures shown first, when WFRC publishes them for the area. "jobs" in ids is the one jobs figure
   // (BEA total employment where BEA publishes the area, as the growth chart's history; LODES jobs located here elsewhere).

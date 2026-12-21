@@ -160,3 +160,12 @@ describe("commute balance", () => {
     expect(new Set(COMMUTE_MIX.flatMap((m) => m.groups.map(([k]) => k))).size).toBe(9);
   });
 });
+
+describe("logoOn", () => {
+  it("picks the white logo on the dark bars and the color one on a light bar", async () => {
+    const { logoOn } = await import("./brand");
+    expect(logoOn("#10313f")).toBe("white");
+    expect(logoOn("#08161c")).toBe("white");
+    expect(logoOn("#f4f7f8")).toBe("color");
+  });
+});

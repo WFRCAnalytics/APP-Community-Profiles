@@ -91,7 +91,7 @@ export const feature = (fc: any, id: string) => fc?.features.find((f: any) => f.
 // (the region, the MPO, the RPOs) sit among the counties, as on the map; others among the areas of their kind, except the catch-all
 // "rest of" areas and anything too fine to read (block groups, tracts).
 export async function areaPlate(sel: { id: string; type: string }, cmp: { id: string; type: string } | null = null): Promise<Plate | null> {
-  const wide = ["aog", "mpo", "rpo"].includes(sel.type);
+  const wide = ["aog", "mpo", "tdm", "rpo"].includes(sel.type);
   const [shapes, others, counties] = await Promise.all([geojson(sel.type), cmp && cmp.type !== "state" ? geojson(cmp.type) : null, wide ? geojson("county") : null]);
   const shape = feature(shapes, sel.id);
   if (!shape) return null;

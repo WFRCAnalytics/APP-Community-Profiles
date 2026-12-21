@@ -435,7 +435,7 @@ export async function loadMap(ctx: Ctx, bases: MapBase[], def: MapDef): Promise<
 
 // ---- commute flows ------------------------------------------------------------------------------------------------
 
-export const OD_TYPES = ["aog", "mpo", "rpo", "fws", "county", "place"];
+export const OD_TYPES = ["aog", "mpo", "tdm", "rpo", "fws", "county", "place"];
 
 export interface FlowPage { tiles: Tile[]; map: PanelData; byArea: PanelData; mix: PanelData }
 
@@ -464,7 +464,7 @@ export async function loadFlows(ctx: Ctx): Promise<FlowPage | null> {
   const area = feats.find((f) => f.properties.id === sel.id) ?? null;
   // An area made of whole counties (the region) has no neighbors of its own kind to draw lines to, so its flows are drawn between the
   // area and the counties around it, summed from the county flow file.
-  if (places.size < 4 && ["aog", "mpo", "rpo", "fws"].includes(sel.type)) {
+  if (places.size < 4 && ["aog", "mpo", "tdm", "rpo", "fws"].includes(sel.type)) {
     const members = new Set(await areaCounties(db, sel.id).catch(() => [] as string[]));
     const here = places.get(sel.id);
     if (members.size && here) {

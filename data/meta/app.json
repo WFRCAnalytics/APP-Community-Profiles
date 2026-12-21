@@ -9,7 +9,8 @@
   "aog",
   "mpo",
   "rpo",
-  "fws"
+  "fws",
+  "tdm"
  ],
  "default_type": "aog",
  "defaults": {
@@ -36,7 +37,8 @@
  },
  "region_labels": {
   "aog-wfrc": "WFRC region (AOG)",
-  "mpo-wfrc": "WFRC region (MPO)"
+  "mpo-wfrc": "WFRC region (MPO)",
+  "tdm-tdm": "Travel Demand Model Boundary"
  },
  "state": {
   "abbr": "UT",

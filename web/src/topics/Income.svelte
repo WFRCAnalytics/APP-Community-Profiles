@@ -10,7 +10,7 @@
   // A content page: the parent tab owns the sub-tab strip and passes the page to show as `sub`.
   let { sub }: { sub: string } = $props();
   // Poverty is not published below the tract, so a WFRC area is split from tracts and is the more approximate table.
-  const custom = $derived(app.refs.some((r) => ["aog", "mpo", "rpo", "fws"].includes(r.type)));
+  const custom = $derived(app.refs.some((r) => ["aog", "mpo", "tdm", "rpo", "fws"].includes(r.type)));
   const planning = $derived(custom ? "Planning areas are split from tracts, so this is approximate." : "")
 </script>
 

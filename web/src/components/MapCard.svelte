@@ -46,8 +46,8 @@
   const indY = $derived(idY ? BY_ID[idY] : null);
   const mapInds = INDICATORS.filter((i) => i.map);
   const mode = $derived(theme.resolved);
-  const PLURAL: Record<string, string> = { county: "counties", place: "cities/towns", fws: "workshop areas", rpo: "RPOs", mpo: "MPOs", aog: "regions", state: "states" };
-  const layerPlural = $derived(PLURAL[["state", "aog", "mpo", "rpo"].includes(app.type) ? "county" : app.type] ?? app.typeInfo.plural);
+  const PLURAL: Record<string, string> = { county: "counties", place: "cities/towns", fws: "workshop areas", rpo: "RPOs", mpo: "MPOs", tdm: "regions", aog: "regions", state: "states" };
+  const layerPlural = $derived(PLURAL[["state", "aog", "mpo", "tdm", "rpo"].includes(app.type) ? "county" : app.type] ?? app.typeInfo.plural);
 
   const tick = (v: number, f: FormatId, span: number) =>
     f === "money" ? (v >= 10000 ? `$${Math.round(v / 1000)}K` : `$${Math.round(v).toLocaleString("en-US")}`) : f === "pct" ? fmtPct(v, span < 0.1 ? 1 : 0) : f === "int" ? fmtCompact(v) : FORMATS[f](v);
@@ -111,7 +111,7 @@
     const g = growth ? { m: gMeasure, as: gAs } : null;
     // Areas that are one or two polygons (the state, the region, the MPO, the RPOs) are shown against the counties. Projections exist
     // for cities and counties only, so growth shows cities for a city and counties for anything else.
-    const type = g ? (sel.type === "place" ? "place" : "county") : tracts ? "tract" : ["state", "aog", "mpo", "rpo"].includes(sel.type) ? "county" : sel.type, period = app.v, db = app.db!;
+    const type = g ? (sel.type === "place" ? "place" : "county") : tracts ? "tract" : ["state", "aog", "mpo", "tdm", "rpo"].includes(sel.type) ? "county" : sel.type, period = app.v, db = app.db!;
     const mine = ++token;
     if (g) {
       const gpi = type === "county", FROM = gpi ? 2025 : 2024, TO = gpi ? 2065 : 2050;

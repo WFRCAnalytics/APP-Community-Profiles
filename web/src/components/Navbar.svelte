@@ -4,6 +4,9 @@
   import { app } from "../lib/app.svelte";
   import { theme } from "../lib/theme.svelte";
   import logoWhite from "../assets/wfrc-white.png";
+  import tdmWhite from "../assets/wf-tdm-white.png";
+  import tdmColor from "../assets/wf-tdm-color.png";
+  import { TDM_ID, logoOn } from "../lib/brand";
   import Icon from "./Icon.svelte";
   import ReportButton from "./ReportButton.svelte";
   import { layer } from "../lib/layer.svelte";
@@ -12,6 +15,14 @@
 
   const themeName = $derived(theme.pref === "system" ? "Auto" : theme.pref === "light" ? "Light" : "Dark");
   const themeIcon = $derived(theme.pref === "system" ? "monitor" : theme.pref === "light" ? "sun" : "moon");
+  // The travel demand model region shows the model's own logo, in whichever version contrasts with the bar (the bar's color is the
+  // theme's --frame).
+  const tdm = $derived(app.selected?.id === TDM_ID);
+  const tdmLogo = $derived.by(() => {
+    theme.resolved; // the bar's color changes with the theme
+    const bar = getComputedStyle(document.documentElement).getPropertyValue("--frame").trim();
+    return /^#[0-9a-f]{6}$/i.test(bar) && logoOn(bar) === "color" ? tdmColor : tdmWhite;
+  });
   let help = $state(false);
   let box: HTMLDivElement | undefined = $state();
   const pick = (f: () => void) => { help = false; f(); };
@@ -26,7 +37,9 @@
 }} />
 
 <header class="nav">
-  <a class="logo-link" href="https://wfrc.utah.gov" aria-label="Wasatch Front Regional Council (wfrc.utah.gov)"><img class="wfrc-logo" src={logoWhite} alt="" width="53" height="30" /></a>
+  <a class="logo-link" href="https://wfrc.utah.gov" aria-label={tdm ? "WF-TDM, the Wasatch Front travel demand model (wfrc.utah.gov)" : "Wasatch Front Regional Council (wfrc.utah.gov)"}>
+    {#if tdm}<img class="wfrc-logo" src={tdmLogo} alt="" width="124" height="30" />{:else}<img class="wfrc-logo" src={logoWhite} alt="" width="53" height="30" />{/if}
+  </a>
   <h1 class="brand">Community Profiles</h1>
   {#if showDraft}
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

@@ -33,7 +33,7 @@ ITEM = "a518a7248bc64ad1a231ef82fcb1e0d9"  # the feature service on ArcGIS Onlin
 FIELDS = ["OBJECTID", "TYPE", "SUBTYPE", "UNIT_COUNT", "APX_BLT_YR", "VINTAGE", "CITY", "COUNTY"]
 RAW_FILE = DATA / "source" / "wfrc" / "hui_points.parquet"
 SOURCE_FILE = DATA / "source" / "wfrc" / "hui_points.source.json"
-AREAS = ["state", "county", "place", "aog", "mpo", "rpo", "fws", "tract"]
+AREAS = ["state", "county", "place", "aog", "mpo", "rpo", "fws", "tdm", "tract"]
 
 
 def _get(url: str, params: dict) -> dict:

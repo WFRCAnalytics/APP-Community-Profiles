@@ -14,6 +14,10 @@
     { topic: "Annual population before 2020", source: "Census Population Estimates Program", years: "2010–2019", finest: "County, city" },
     { topic: "County projections", source: "Kem C. Gardner Policy Institute State and County Projections", years: "2025–2065", finest: "County" },
     { topic: "Jobs, workers, commute flows", source: "LEHD LODES8", years: "2002–2024", finest: "Block" },
+    { topic: "Total employment by industry", source: "Bureau of Economic Analysis, CAEMP25N (final release)", years: "2001–2022", finest: "County" },
+    { topic: "City and planning area projections", source: `${site.organization} travel demand model, 2023 Regional Transportation Plan`, years: "2019–2050", finest: "Traffic analysis zone" },
+    { topic: "Progress measures and centers", source: `${site.organization} Wasatch Choice`, years: "2019–2050", finest: "City" },
+    { topic: "Homes by type and year built", source: `${site.organization} Housing Unit Inventory`, years: "2024 in most counties", finest: "Parcel" },
     { topic: "Employment and wages by industry", source: "Quarterly Census of Employment and Wages (BLS)", years: "2014–2025", finest: "County" },
     { topic: "Boundaries", source: `${site.organization} planning areas, Census TIGER/Line`, years: "Current", finest: "" },
   ];
@@ -76,7 +80,7 @@
             <text class="cap" x="8" y="106">42% of people inside</text>
           </svg>
           <b>Split block groups</b>
-          <span>The ACS counts block groups. A block group partly inside is split by the people in each block, from the Decennial Census, not by how many blocks. Every table uses these population weights.</span>
+          <span>The ACS counts block groups. A block group partly inside is split by what its table counts (people, households or homes) in each block, from the Decennial Census, not by how many blocks. The picture shows people.</span>
         </li>
         <li>
           <svg viewBox="0 0 160 110" role="img" aria-label="Pieces added together with margins of error combined by squares">

@@ -357,38 +357,38 @@ Uintah County:
 Utah County:
   # county: "49049"
   places:
-    - "4900540"  # Alpine
-    - "4901310"  # American Fork
-    - "4904720"  # Benjamin (CDP)
-    - "4911430"  # Cedar Fort (town)
-    - "4911440"  # Cedar Hills
-    - "4920810"  # Eagle Mountain
-    - "4922210"  # Elberta (CDP)
-    - "4922370"  # Elk Ridge
-    - "4924410"  # Fairfield (town)
+    # - "4900540"  # Alpine
+    # - "4901310"  # American Fork
+    # - "4904720"  # Benjamin (CDP)
+    # - "4911430"  # Cedar Fort (town)
+    # - "4911440"  # Cedar Hills
+    # - "4920810"  # Eagle Mountain
+    # - "4922210"  # Elberta (CDP)
+    # - "4922370"  # Elk Ridge
+    # - "4924410"  # Fairfield (town)
     # - "4928810"  # Genola (town)
     # - "4930130"  # Goshen (town)
-    - "4935190"  # Highland
-    - "4935823"  # Hobble Creek (CDP)
-    - "4942230"  # Lake Shore (CDP)
-    - "4944320"  # Lehi
-    - "4945090"  # Lindon
-    - "4947950"  # Mapleton
-    - "4957300"  # Orem
-    - "4957630"  # Palmyra (CDP)
-    - "4958730"  # Payson
-    - "4960930"  # Pleasant Grove
-    - "4962470"  # Provo
-    - "4965770"  # Salem
-    - "4967770"  # Santaquin
-    - "4967825"  # Saratoga Springs
-    - "4971290"  # Spanish Fork
-    - "4972170"  # Spring Lake (CDP)
-    - "4972280"  # Springville
-    - "4974260"  # Sundance (CDP)
-    - "4980420"  # Vineyard (town)
-    - "4983252"  # West Mountain (CDP)
-    - "4985050"  # Woodland Hills
+    # - "4935190"  # Highland
+    # - "4935823"  # Hobble Creek (CDP)
+    # - "4942230"  # Lake Shore (CDP)
+    # - "4944320"  # Lehi
+    # - "4945090"  # Lindon
+    # - "4947950"  # Mapleton
+    # - "4957300"  # Orem
+    # - "4957630"  # Palmyra (CDP)
+    # - "4958730"  # Payson
+    # - "4960930"  # Pleasant Grove
+    # - "4962470"  # Provo
+    # - "4965770"  # Salem
+    # - "4967770"  # Santaquin
+    # - "4967825"  # Saratoga Springs
+    # - "4971290"  # Spanish Fork
+    # - "4972170"  # Spring Lake (CDP)
+    # - "4972280"  # Springville
+    # - "4974260"  # Sundance (CDP)
+    # - "4980420"  # Vineyard (town)
+    # - "4983252"  # West Mountain (CDP)
+    # - "4985050"  # Woodland Hills
 
 Wasatch County:
   # county: "49051"
